@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { FINANCE_NAV, isActive, type NavItem } from "@/lib/financeNav";
 import { navIconPath } from "@/lib/navIcons";
+import { FreBookGlyph, FreBookWordmark } from "@/components/FreBookLogo";
 
 const SERIF = "'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif";
 const TILES = ["/finance", "/finance/chat-book", "/finance/inbox", "/finance/portfolio"];
@@ -47,8 +48,8 @@ export default function SideNav({ pathname, search, accountant, onToggleMode, in
           {logo
             // eslint-disable-next-line @next/next/no-img-element
             ? <img src={logo.src} alt="" className="sn-logo-img" />
-            : <span className="sn-logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 4h5a2 2 0 012 2v14a2 2 0 00-2-2H5zM19 4h-5a2 2 0 00-2 2v14a2 2 0 012-2h5z" /></svg></span>}
-          <span style={{ minWidth: 0 }}><b>{logo?.name ?? "FreBook"}</b><i>{logo?.tagline ?? "Chat in. Books out."}</i></span>
+            : <FreBookGlyph size={54} tone="gold" />}
+          <span style={{ minWidth: 0 }}><b>{logo ? logo.name : <FreBookWordmark size={25} dark />}</b><i>{logo?.tagline ?? "Chat in. Books out."}</i></span>
         </Link>
         <div ref={plusRef} style={{ position: "relative" }}>
           <button className="sn-plus" aria-label="Create new" aria-expanded={plus} onClick={() => setPlus(p => !p)}>+</button>

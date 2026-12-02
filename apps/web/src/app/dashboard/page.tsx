@@ -1,5 +1,6 @@
 "use client";
 
+import { FreBookMark } from "@/components/FreBookLogo";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import AdminCosts from "./AdminCosts";
@@ -684,7 +685,7 @@ export default function DashboardPage() {
 
             <Link href="/finance" className="dbx-frebook">
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
-                <span style={{ fontSize: 12, fontWeight: 800, letterSpacing: "0.16em", textTransform: "uppercase", color: "#FFD9C7" }}>FreBook · AI accountant</span>
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 10, fontSize: 12, fontWeight: 800, letterSpacing: "0.16em", textTransform: "uppercase", color: "#FFD9C7" }}><FreBookMark size={30} />FreBook · AI accountant</span>
                 <span className="dbx-plan" style={{ background: finActive ? "rgba(74,222,128,0.18)" : "rgba(255,255,255,0.14)", color: finActive ? "#86EFAC" : "#FFFFFF" }}>
                   {finActive ? `Active · till ${new Date(finSub!.subscription_ends_at!).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}` : "14 days free"}
                 </span>

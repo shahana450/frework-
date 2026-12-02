@@ -10,9 +10,9 @@ export default function manifest(): MetadataRoute.Manifest {
     background_color: "#F2F3F6",
     theme_color: "#232A63",
     icons: [
-      { src: "/frebook-icon/192", sizes: "192x192", type: "image/png", purpose: "any" },
-      { src: "/frebook-icon/512", sizes: "512x512", type: "image/png", purpose: "any" },
-      { src: "/frebook-icon/512m", sizes: "512x512", type: "image/png", purpose: "maskable" },
+      { src: "/frebook-icon/192?v=3", sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: "/frebook-icon/512?v=3", sizes: "512x512", type: "image/png", purpose: "any" },
+      { src: "/frebook-icon/512m?v=3", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
   };
 }

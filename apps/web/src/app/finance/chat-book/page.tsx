@@ -1,4 +1,5 @@
 "use client";
+import { FreBookWordmark } from "@/components/FreBookLogo";
 import { featureHelp, smallTalk } from "@/lib/featureHelp";
 import { splitDated } from "@/lib/splitDated";
 import { gstReturnLink } from "@/lib/gstIntent";
@@ -760,7 +761,7 @@ export default function FreBookPage() {
       {/* Top nav */}
       <nav className="fb-top" style={{ borderBottom: "1px solid rgba(217,181,111,0.18)", padding: "0 1rem", display: "flex", alignItems: "center", gap: "0.6rem", height: 60, background: "#0F2B25", flexShrink: 0, zIndex: 20, overflowX: "auto", paddingTop: "env(safe-area-inset-top)" }}>
         <button onClick={() => setSidebarOpen(o => !o)} aria-label="Previous chats" style={{ background: "none", border: "none", color: "#C9D3CE", cursor: "pointer", fontSize: "1.1rem", padding: "4px 8px" }}>☰</button>
-        <Link href="/finance" style={{ display: "flex", alignItems: "center", gap: 8, textDecoration: "none" }}><img src="/frebook-face.jpg" alt="" aria-hidden="true" width={30} height={30} style={{ width: 30, height: 30, borderRadius: "50%", objectFit: "cover", boxShadow: "0 0 0 2px #5DCAA5" }} /><span style={{ fontFamily: "'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif", fontWeight: 700, fontSize: "1.45rem", color: "#FFFFFF" }}>FreBook</span><span className="fb-tag" style={{ fontFamily: "'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif", fontStyle: "italic", fontSize: "0.85rem", color: "#D9B56F" }}>Chat in. Books out.</span></Link>
+        <Link href="/finance" style={{ display: "flex", alignItems: "center", gap: 8, textDecoration: "none" }}><img src="/frebook-face.jpg" alt="" aria-hidden="true" width={30} height={30} style={{ width: 30, height: 30, borderRadius: "50%", objectFit: "cover", boxShadow: "0 0 0 2px #5DCAA5" }} /><FreBookWordmark size={23} dark /><span className="fb-tag" style={{ fontFamily: "'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif", fontStyle: "italic", fontSize: "0.85rem", color: "#D9B56F" }}>Chat in. Books out.</span></Link>
                 <Link href="/finance/select-business" title="Switch business" className="fb-bizpill" style={{ marginLeft: 10, fontSize: "0.78rem", fontWeight: 700, color: "#E7ECE9", border: "1px solid rgba(217,181,111,0.3)", background: "rgba(255,255,255,0.04)", padding: "6px 12px", borderRadius: 999, whiteSpace: "nowrap", textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 6, minWidth: 0 }}><span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{bizName}</span> <span aria-hidden="true" style={{ color: "#D9B56F", flexShrink: 0 }}>⇄</span></Link>
         {/* Tally status + auto-push */}
         <div className="fb-tallybox" style={{ marginLeft: 6, display: "flex", alignItems: "center", gap: 0, border: "1px solid rgba(217,181,111,0.3)", background: "rgba(255,255,255,0.04)", borderRadius: 999, height: 32, flexShrink: 0, overflow: "hidden" }}>

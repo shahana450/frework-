@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { FreBookLogo } from "@/components/FreBookLogo";
 import Link from "next/link";
 import { FREBOOK_PLAN, FREBOOK_PRICE_LABEL, LOWEST_PLAN } from "@/lib/plans";
 import { FB_CSS, FbHeader, FbFooter, FbRelated } from "@/components/frebook/shell";
@@ -122,7 +123,8 @@ export default function FreBookLandingPage() {
 
         <section className="fb-hero">
           <div className="fb-wrap">
-            <span className="fb-tag">AI Accountant · Built for India</span>
+            <div style={{ marginBottom: 18 }}><FreBookLogo size={44} /></div>
+          <span className="fb-tag">AI Accountant · Built for India</span>
             <h1>AI Bookkeeping &amp; Accounting Software for Indian Businesses</h1>
             <p className="fb-lead">
               Chat in. Books out. FreBook is your AI accountant: type a transaction in English or Hinglish — on the web or WhatsApp — and it drafts the entry,

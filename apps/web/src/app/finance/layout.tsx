@@ -19,7 +19,7 @@ import { PAYMENTS_LIVE } from "@/lib/plans";
 import { supabase } from "@/lib/supabase";
 import { currentUser } from "@/lib/currentUser";
 import { FINANCE_NAV, isActive } from "@/lib/financeNav";
-import { FreBookMark } from "@/components/FreBookLogo";
+import { FreBookMark, FreBookGlyph } from "@/components/FreBookLogo";
 import UpdatePrompt from "@/components/UpdatePrompt";
 import { navIconPath } from "@/lib/navIcons";
 import { ActiveBusinessProvider, useActiveBusinessStore, setActiveBusiness, readActiveBusiness, getActiveBusiness, rememberedBusiness, tabBusiness } from "@/lib/activeBusiness";
@@ -451,7 +451,7 @@ export default function FinanceLayout({ children }: { children: React.ReactNode 
             </Link>
           )}
           <button onClick={() => { setPeek(false); setCollapsed(c => !c); }} aria-label={collapsed ? "Pin the menu open" : "Collapse menu"} style={{ width: slim ? 48 : "auto", height: slim ? 48 : "auto", borderRadius: "50%", border: slim ? "1px solid rgba(217,181,111,0.55)" : "none", display: "flex", alignItems: "center", justifyContent: "center", background: "none", color: "#D9B56F", cursor: "pointer", padding: 4, fontSize: "0.9rem", marginLeft: slim ? "auto" : 0, marginRight: slim ? "auto" : 0 }}>
-            {slim ? <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 4h5a2 2 0 012 2v14a2 2 0 00-2-2H5zM19 4h-5a2 2 0 00-2 2v14a2 2 0 012-2h5z" /></svg> : "←"}
+            {slim ? <FreBookGlyph size={34} tone="gold" /> : "←"}
           </button>
         </div>
 

@@ -6,7 +6,7 @@ export async function GET(req: NextRequest) {
   if (!num) return new Response("FreBook's WhatsApp number isn't set up yet.", { status: 404 });
   let photo = "";
   try {
-    const r = await fetch(new URL("/frebook-logo.png", req.nextUrl.origin));
+    const r = await fetch(new URL("/frebook-icon/512", req.nextUrl.origin));
     if (r.ok) photo = Buffer.from(await r.arrayBuffer()).toString("base64");
   } catch { /* contact works without the picture */ }
   const card = [

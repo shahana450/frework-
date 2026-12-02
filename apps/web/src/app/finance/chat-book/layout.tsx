@@ -5,7 +5,7 @@ export const metadata: Metadata = {
   title: "FreBook",
   manifest: "/frebook.webmanifest",
   appleWebApp: { capable: true, title: "FreBook", statusBarStyle: "black-translucent" },
-  icons: { apple: "/frebook-icon/180?v=2" },
+  icons: { apple: "/frebook-icon/180?v=3" },
 };
 
 export const viewport: Viewport = { themeColor: "#1E2457", width: "device-width", initialScale: 1, viewportFit: "cover" };
