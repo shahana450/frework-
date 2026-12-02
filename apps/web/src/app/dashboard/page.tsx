@@ -583,52 +583,75 @@ export default function DashboardPage() {
     "text-slate-400 bg-white border-slate-200";
 
   return (
-    <div style={{ minHeight: "100vh", background: "#F2F3F6", color: "#141A3A", fontFamily: "'DM Sans',system-ui,sans-serif" }}>
+    <div style={{ minHeight: "100vh", background: "#F4EFE4", color: "#10241F", fontFamily: "system-ui,-apple-system,'Segoe UI',sans-serif" }}>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700;9..40,800;9..40,900&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
-        * { box-sizing: border-box; }
-        .db-bg { background-image: radial-gradient(circle, rgba(99,130,246,0.035) 1px, transparent 1px); background-size: 30px 30px; }
-        .db-nav-link { display: flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 8px; font-size: 0.84rem; font-weight: 600; color: rgba(20,26,58,0.80); text-decoration: none; transition: all 0.15s; }
-        .db-nav-link:hover { color: #141A3A; background: rgba(20,26,58,0.06); }
-        .db-stat { background: rgba(20,26,58,0.05); border: 1px solid rgba(20,26,58,0.07); border-radius: 16px; padding: 1.1rem 1.25rem; transition: border-color 0.2s; }
-        .db-stat:hover { border-color: rgba(20,26,58,0.62); }
-        .db-card { background: rgba(20,26,58,0.05); border: 1px solid rgba(20,26,58,0.07); border-radius: 16px; overflow: hidden; }
-        .db-card-hd { display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.25rem; border-bottom: 1px solid rgba(20,26,58,0.06); }
-        .db-startup-row { display: flex; align-items: center; gap: 0.9rem; padding: 0.75rem 1.25rem; border-top: 1px solid rgba(20,26,58,0.05); transition: background 0.15s; }
-        .db-startup-row:hover { background: rgba(20,26,58,0.05); }
-        .db-ql { display: flex; flex-direction: column; align-items: center; gap: 0.4rem; padding: 0.85rem; border-radius: 12px; border: 1px solid rgba(20,26,58,0.07); text-decoration: none; font-size: 0.72rem; font-weight: 700; text-align: center; transition: all 0.15s; background: rgba(20,26,58,0.05); }
-        .db-ql:hover { background: rgba(20,26,58,0.06); border-color: rgba(20,26,58,0.62); transform: translateY(-1px); }
-        .db-space-card { background: rgba(20,26,58,0.05); border: 1px solid rgba(20,26,58,0.07); border-radius: 14px; padding: 1.1rem; display: flex; flex-direction: column; gap: 0.75rem; }
-        ::-webkit-scrollbar { width: 5px; } ::-webkit-scrollbar-track { background: transparent; } ::-webkit-scrollbar-thumb { background: rgba(20,26,58,0.08); border-radius: 4px; }
+                * { box-sizing: border-box; }
+        .db-bg { background-image: radial-gradient(circle, rgba(201,162,74,0.07) 1px, transparent 1px); background-size: 30px 30px; }
+        .db-nav-link { display: flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 8px; font-size: 0.84rem; font-weight: 600; color: rgba(16,36,31,0.80); text-decoration: none; transition: all 0.15s; }
+        .db-nav-link:hover { color: #10241F; background: rgba(16,36,31,0.06); }
+        .db-stat { background: rgba(16,36,31,0.05); border: 1px solid rgba(16,36,31,0.07); border-radius: 16px; padding: 1.1rem 1.25rem; transition: border-color 0.2s; }
+        .db-stat:hover { border-color: rgba(16,36,31,0.62); }
+        .db-card { background: rgba(16,36,31,0.05); border: 1px solid rgba(16,36,31,0.07); border-radius: 16px; overflow: hidden; }
+        .db-card-hd { display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.25rem; border-bottom: 1px solid rgba(16,36,31,0.06); }
+        .db-startup-row { display: flex; align-items: center; gap: 0.9rem; padding: 0.75rem 1.25rem; border-top: 1px solid rgba(16,36,31,0.05); transition: background 0.15s; }
+        .db-startup-row:hover { background: rgba(16,36,31,0.05); }
+        .db-ql { display: flex; flex-direction: column; align-items: center; gap: 0.4rem; padding: 0.85rem; border-radius: 12px; border: 1px solid rgba(16,36,31,0.07); text-decoration: none; font-size: 0.72rem; font-weight: 700; text-align: center; transition: all 0.15s; background: rgba(16,36,31,0.05); }
+        .db-ql:hover { background: rgba(16,36,31,0.06); border-color: rgba(16,36,31,0.62); transform: translateY(-1px); }
+        .db-space-card { background: rgba(16,36,31,0.05); border: 1px solid rgba(16,36,31,0.07); border-radius: 14px; padding: 1.1rem; display: flex; flex-direction: column; gap: 0.75rem; }
+        ::-webkit-scrollbar { width: 5px; } ::-webkit-scrollbar-track { background: transparent; } ::-webkit-scrollbar-thumb { background: rgba(16,36,31,0.08); border-radius: 4px; }
         select option { background: #FFFFFF; }
         .dbx-hero { display: grid; grid-template-columns: 1fr 1.15fr; gap: 1rem; margin-bottom: 1.75rem; }
-        .dbx-hello { background: #FFFFFF; border: 1px solid rgba(20,26,58,0.08); border-radius: 22px; padding: 1.6rem 1.75rem; }
-        .dbx-chip { font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 999px; background: #F2F3F6; color: #4A5070; }
-        .dbx-frebook { display: block; text-decoration: none; border-radius: 22px; padding: 1.6rem 1.75rem; background: radial-gradient(120% 120% at 100% 0%, #3A438E 0%, #232A63 45%, #161B47 100%); box-shadow: 0 18px 40px rgba(35,42,99,0.28); transition: transform .15s; }
+        .dbx-hello { background: #FFFDF8; border: 1px solid rgba(16,36,31,0.08); border-radius: 22px; padding: 1.6rem 1.75rem; }
+        .dbx-chip { font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 999px; background: #F4EEE2; color: #3E4B46; }
+        .dbx-frebook { display: block; text-decoration: none; border-radius: 22px; padding: 1.6rem 1.75rem; background: radial-gradient(120% 120% at 100% 0%, #1F4A3F 0%, #12352D 45%, #0B231D 100%); box-shadow: 0 18px 40px rgba(15,43,37,0.32); transition: transform .15s; }
         .dbx-frebook:hover { transform: translateY(-2px); }
         .dbx-plan { font-size: 12px; font-weight: 800; padding: 5px 11px; border-radius: 999px; white-space: nowrap; }
-        .dbx-cta { display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border-radius: 12px; background: #F0662B; color: #FFFFFF; font-weight: 800; font-size: 15px; }
-        .dbx-h2 { margin: 0 0 .85rem; font-size: 1.05rem; font-weight: 900; letter-spacing: -0.01em; color: #141A3A; }
+        .dbx-cta { display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border-radius: 12px; background: linear-gradient(160deg,#F0D392,#C9A24A); color: #10241F; font-weight: 800; font-size: 15px; }
+        .dbx-h2 { margin: 0 0 .85rem; font-family: 'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif; font-size: 1.6rem; font-weight: 400; letter-spacing: 0; color: #10241F; }
         .dbx-tiles { display: grid; grid-template-columns: repeat(6, 1fr); gap: .75rem; }
-        .dbx-tile { display: flex; flex-direction: column; gap: 6px; padding: 1rem; border-radius: 18px; background: #FFFFFF; border: 1px solid rgba(20,26,58,0.08); text-decoration: none; transition: transform .15s, box-shadow .15s; }
-        .dbx-tile:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(20,26,58,0.10); }
+        .dbx-tile { display: flex; flex-direction: column; gap: 6px; padding: 1rem; border-radius: 18px; background: #FFFDF8; border: 1px solid rgba(16,36,31,0.08); text-decoration: none; transition: transform .15s, box-shadow .15s; }
+        .dbx-tile:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(16,36,31,0.10); }
         .dbx-ico { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; margin-bottom: 4px; }
         .dbx-wa { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 1rem 1.25rem; border-radius: 18px; background: #F0FBF4; border: 1px solid rgba(14,122,67,0.18); text-decoration: none; margin-bottom: 1.75rem; }
         .dbx-services { display: grid; grid-template-columns: repeat(2, 1fr); gap: .75rem; }
-        .dbx-svc { display: flex; align-items: center; gap: 12px; padding: .9rem 1rem; border-radius: 16px; background: #FFFFFF; border: 1px solid rgba(20,26,58,0.08); text-decoration: none; }
-        .dbx-svc:hover { border-color: rgba(35,42,99,0.3); }
+        .dbx-svc { display: flex; align-items: center; gap: 12px; padding: .9rem 1rem; border-radius: 16px; background: #FFFFFF; border: 1px solid rgba(16,36,31,0.08); text-decoration: none; }
+        .dbx-svc:hover { border-color: rgba(18,53,45,0.3); }
         .dbx-two { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-items: start; }
         @media (max-width: 1000px) { .dbx-tiles { grid-template-columns: repeat(3, 1fr); } }
         @media (max-width: 760px) { .dbx-hero, .dbx-two, .dbx-services { grid-template-columns: 1fr; } .dbx-tiles { grid-template-columns: repeat(2, 1fr); } }
         @media (prefers-reduced-motion: reduce) { .dbx-frebook, .dbx-tile { transition: none; } }
+        .dbx-more { font-size: 14px; font-weight: 700; color: #9A6B22; text-decoration: none; }
+        .dbx-note { margin: -0.4rem 0 1rem; font-size: 14px; color: #6B7570; }
+        .dbx-plans { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: .9rem; }
+        .dbx-plan-card { position: relative; display: flex; flex-direction: column; gap: 4px; padding: 1.3rem 1.25rem 1.1rem; border-radius: 20px; background: #FFFDF8; border: 1px solid #E6DFD0; text-decoration: none; color: #10241F; transition: transform .15s, box-shadow .15s; }
+        .dbx-plan-card:hover { transform: translateY(-2px); box-shadow: 0 16px 30px -22px rgba(15,43,37,.6); }
+        .dbx-plan-card.hot { background: #12352D; color: #FFFFFF; border-color: #12352D; }
+        .dbx-badge { position: absolute; top: 14px; right: 14px; font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: linear-gradient(160deg,#F0D392,#C9A24A); color: #10241F; }
+        .dbx-pname { font-family: 'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif; font-size: 1.45rem; }
+        .dbx-paud { font-size: 13px; color: #6B7570; } .hot .dbx-paud { color: #C9D3CE; }
+        .dbx-price { font-family: 'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif; font-size: 2rem; margin-top: 10px; } .dbx-price small { font-size: 14px; color: #6B7570; margin-left: 4px; } .hot .dbx-price small { color: #C9D3CE; }
+        .dbx-pyear { font-size: 13px; color: #9A6B22; } .hot .dbx-pyear { color: #F0D392; }
+        .dbx-pfeat { font-size: 13px; color: #3E4B46; margin-top: 8px; padding-top: 10px; border-top: 1px solid #EFE8DA; } .hot .dbx-pfeat { color: #DCE6E2; border-top-color: rgba(255,255,255,.14); }
+        .dbx-pgo { margin-top: 12px; font-weight: 800; font-size: 14px; color: #12352D; } .hot .dbx-pgo { color: #F0D392; }
+        .dbx-adv { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: .9rem; }
+        .dbx-adv-card { display: flex; flex-direction: column; gap: 8px; padding: 1.3rem 1.25rem 1.1rem; border-radius: 20px; background: linear-gradient(170deg,#FFFDF8,#FBF5E8); border: 1px solid #E6DFD0; text-decoration: none; color: #10241F; transition: transform .15s, border-color .15s; }
+        .dbx-adv-card:hover { transform: translateY(-2px); border-color: #C9A24A; }
+        .dbx-adv-ic { width: 44px; height: 44px; border-radius: 13px; display: grid; place-items: center; background: #12352D; color: #F0D392; }
+        .dbx-adv-t { font-family: 'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif; font-size: 1.25rem; line-height: 1.2; margin-top: 4px; }
+        .dbx-adv-d { font-size: 13.5px; color: #5E6B66; line-height: 1.55; flex: 1; }
+        .dbx-adv-p { font-family: 'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif; font-size: 1.55rem; color: #12352D; } .dbx-adv-p small { font-family: system-ui,sans-serif; font-size: 12px; color: #9A6B22; margin: 0 4px; }
+        .dbx-adv-go { font-weight: 800; font-size: 14px; color: #9A6B22; }
+        @media (max-width: 1000px) { .dbx-plans, .dbx-adv { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+        @media (max-width: 560px) { .dbx-plans, .dbx-adv { grid-template-columns: 1fr; } }
+        @media (prefers-reduced-motion: reduce) { .dbx-plan-card, .dbx-adv-card { transition: none; } }
       `}</style>
 
       {/* Header */}
-      <header style={{ borderBottom: "1px solid rgba(20,26,58,0.06)", background: "rgba(255,255,255,0.92)", backdropFilter: "blur(16px)", position: "sticky", top: 0, zIndex: 40, padding: "0 1.5rem", height: 60, display: "flex", alignItems: "center" }}>
+      <header style={{ borderBottom: "1px solid rgba(16,36,31,0.06)", background: "rgba(255,255,255,0.92)", backdropFilter: "blur(16px)", position: "sticky", top: 0, zIndex: 40, padding: "0 1.5rem", height: 60, display: "flex", alignItems: "center" }}>
         <div style={{ maxWidth: 1200, margin: "0 auto", width: "100%", display: "flex", alignItems: "center", gap: "0.75rem" }}>
           <Link href="/" style={{ display: "flex", alignItems: "center", gap: 10, textDecoration: "none" }}>
             <FreWorkLogo size={30} />
-            <span style={{ fontWeight: 900, fontSize: "1.05rem", color: "#141A3A", letterSpacing: "-0.02em" }}>FreWork</span>
+            <span style={{ fontWeight: 900, fontSize: "1.05rem", color: "#10241F", letterSpacing: "-0.02em" }}>FreWork</span>
           </Link>
 
           <nav style={{ display: "flex", alignItems: "center", gap: "0.2rem", marginLeft: "1.5rem" }}>
@@ -646,13 +669,13 @@ export default function DashboardPage() {
 
           <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
             {user?.avatar ? (
-              <img src={user.avatar} alt={user.name} style={{ width: 32, height: 32, borderRadius: "50%", border: "1.5px solid rgba(20,26,58,0.10)" }} />
+              <img src={user.avatar} alt={user.name} style={{ width: 32, height: 32, borderRadius: "50%", border: "1.5px solid rgba(16,36,31,0.10)" }} />
             ) : (
-              <div style={{ width: 32, height: 32, borderRadius: "50%", background: "rgba(35,42,99,0.2)", border: "1.5px solid rgba(35,42,99,0.35)", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                <span style={{ fontSize: "0.75rem", fontWeight: 800, color: "#232A63" }}>{user?.name?.[0]?.toUpperCase()}</span>
+              <div style={{ width: 32, height: 32, borderRadius: "50%", background: "rgba(18,53,45,0.2)", border: "1.5px solid rgba(18,53,45,0.35)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                <span style={{ fontSize: "0.75rem", fontWeight: 800, color: "#12352D" }}>{user?.name?.[0]?.toUpperCase()}</span>
               </div>
             )}
-            <span style={{ fontSize: "0.84rem", fontWeight: 600, color: "rgba(20,26,58,1.00)" }} className="hidden sm:block">{user?.name}</span>
+            <span style={{ fontSize: "0.84rem", fontWeight: 600, color: "rgba(16,36,31,1.00)" }} className="hidden sm:block">{user?.name}</span>
             <button onClick={handleSignOut} style={{ display: "flex", alignItems: "center", gap: 6, padding: "6px 12px", borderRadius: 8, border: "1px solid rgba(194,50,31,0.2)", background: "rgba(194,50,31,0.06)", color: "#C2321F", fontSize: "0.78rem", fontWeight: 600, cursor: "pointer" }}>
               <LogOut className="w-3.5 h-3.5" /> Sign out
             </button>
@@ -668,14 +691,14 @@ export default function DashboardPage() {
             <div className="dbx-hello">
               <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
                 {user?.avatar
-                  ? <img src={user.avatar} alt="" width={56} height={56} style={{ borderRadius: 18, border: "2px solid #FFFFFF", boxShadow: "0 6px 18px rgba(20,26,58,0.15)" }} />
-                  : <div style={{ width: 56, height: 56, borderRadius: 18, background: "#232A63", color: "#FFFFFF", display: "grid", placeItems: "center", fontWeight: 900, fontSize: 22 }}>{firstName[0]?.toUpperCase()}</div>}
+                  ? <img src={user.avatar} alt="" width={56} height={56} style={{ borderRadius: 18, border: "2px solid #FFFFFF", boxShadow: "0 6px 18px rgba(16,36,31,0.15)" }} />
+                  : <div style={{ width: 56, height: 56, borderRadius: 18, background: "#12352D", color: "#FFFFFF", display: "grid", placeItems: "center", fontWeight: 900, fontSize: 22 }}>{firstName[0]?.toUpperCase()}</div>}
                 <div>
-                  <p style={{ margin: 0, fontSize: 14, color: "#5A6080", fontWeight: 600 }}>{greeting}</p>
-                  <h1 style={{ margin: "2px 0 0", fontSize: "clamp(1.8rem,3.4vw,2.5rem)", fontWeight: 900, letterSpacing: "-0.03em", color: "#141A3A", lineHeight: 1.05 }}>{firstName}</h1>
+                  <p style={{ margin: 0, fontSize: 14, color: "#6B7570", fontWeight: 600 }}>{greeting}</p>
+                  <h1 style={{ margin: "2px 0 0", fontSize: "clamp(2rem,3.6vw,2.8rem)", fontWeight: 400, fontStyle: "italic", fontFamily: "'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif", letterSpacing: "0", color: "#10241F", lineHeight: 1.05 }}>{firstName}</h1>
                 </div>
               </div>
-              <p style={{ margin: "18px 0 0", fontSize: 15, color: "#4A5070", lineHeight: 1.6, maxWidth: 440 }}>
+              <p style={{ margin: "18px 0 0", fontSize: 15, color: "#3E4B46", lineHeight: 1.6, maxWidth: 440 }}>
                 What happened in the business today? Tell FreBook in a line — or drop a bill — and your books, GST and Tally stay up to date.
               </p>
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 18 }}>
@@ -685,13 +708,13 @@ export default function DashboardPage() {
 
             <Link href="/finance" className="dbx-frebook">
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
-                <span style={{ display: "inline-flex", alignItems: "center", gap: 10, fontSize: 12, fontWeight: 800, letterSpacing: "0.16em", textTransform: "uppercase", color: "#FFD9C7" }}><FreBookMark size={30} />FreBook · AI accountant</span>
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 10, fontSize: 12, fontWeight: 800, letterSpacing: "0.16em", textTransform: "uppercase", color: "#F0D392" }}><FreBookMark size={30} />FreBook · AI accountant</span>
                 <span className="dbx-plan" style={{ background: finActive ? "rgba(74,222,128,0.18)" : "rgba(255,255,255,0.14)", color: finActive ? "#86EFAC" : "#FFFFFF" }}>
                   {finActive ? `Active · till ${new Date(finSub!.subscription_ends_at!).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}` : "14 days free"}
                 </span>
               </div>
-              <h2 style={{ margin: "16px 0 6px", fontSize: "clamp(1.5rem,2.6vw,2rem)", fontWeight: 900, color: "#FFFFFF", letterSpacing: "-0.02em", lineHeight: 1.1 }}>Chat in. Books out.</h2>
-              <p style={{ margin: 0, color: "#C8D2F2", fontSize: 14, lineHeight: 1.6 }}>
+              <h2 style={{ margin: "16px 0 6px", fontSize: "clamp(1.7rem,2.8vw,2.3rem)", fontWeight: 400, fontFamily: "'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif", color: "#FFFFFF", letterSpacing: "0", lineHeight: 1.1 }}>Chat in. Books out.</h2>
+              <p style={{ margin: 0, color: "#C9D3CE", fontSize: 14, lineHeight: 1.6 }}>
                 Entries drafted for you · GST-ready invoices · bank &amp; bill import · live P&amp;L · two-way Tally sync.
               </p>
               <div style={{ display: "flex", gap: 10, marginTop: 20, flexWrap: "wrap" }}>
@@ -705,7 +728,7 @@ export default function DashboardPage() {
             <h2 className="dbx-h2">Jump back in</h2>
             <div className="dbx-tiles">
               {[
-                { href: "/finance/chat-book", icon: MessageSquare, label: "Record by chat", sub: "“Paid rent 25,000 by bank”", tint: "#EEF0FB", ink: "#232A63" },
+                { href: "/finance/chat-book", icon: MessageSquare, label: "Record by chat", sub: "“Paid rent 25,000 by bank”", tint: "#EAF2EE", ink: "#12352D" },
                 { href: "/finance/sales/new", icon: ReceiptText, label: "New invoice", sub: "Bill a customer in a minute", tint: "#FFF1E8", ink: "#C2410C" },
                 { href: "/finance/inbox", icon: FileText, label: "Smart Inbox", sub: "Drop bills & bank statements", tint: "#E9F7F0", ink: "#0B7A55" },
                 { href: "/finance/reports?tab=profit_loss", icon: BarChart3, label: "Reports", sub: "P&L · Balance Sheet", tint: "#F3EEFB", ink: "#5B4BC4" },
@@ -714,8 +737,8 @@ export default function DashboardPage() {
               ].map(t => (
                 <Link key={t.label} href={t.href} className="dbx-tile">
                   <span className="dbx-ico" style={{ background: t.tint, color: t.ink }}><t.icon className="w-5 h-5" /></span>
-                  <span style={{ fontWeight: 800, fontSize: 15, color: "#141A3A" }}>{t.label}</span>
-                  <span style={{ fontSize: 12.5, color: "#5A6080" }}>{t.sub}</span>
+                  <span style={{ fontWeight: 800, fontSize: 15, color: "#10241F" }}>{t.label}</span>
+                  <span style={{ fontSize: 12.5, color: "#6B7570" }}>{t.sub}</span>
                 </Link>
               ))}
             </div>
@@ -727,27 +750,53 @@ export default function DashboardPage() {
               <svg viewBox="0 0 24 24" width="22" height="22" fill="#FFFFFF" aria-hidden="true"><path d="M12.04 2a9.93 9.93 0 0 0-8.6 14.9L2 22l5.25-1.38A9.94 9.94 0 1 0 12.04 2zm5.8 14.06c-.24.68-1.42 1.32-1.96 1.36-.5.05-1.13.07-1.82-.11a16.6 16.6 0 0 1-1.65-.61 12.9 12.9 0 0 1-4.94-4.37c-.36-.49-.87-1.46-.87-2.79 0-1.33.7-1.99.95-2.26.24-.27.53-.34.71-.34h.51c.16 0 .38-.06.6.46.22.53.75 1.83.82 1.96.07.13.11.29.02.47-.09.18-.13.29-.27.45-.13.16-.28.36-.4.48-.13.13-.27.28-.12.55.16.27.69 1.14 1.48 1.84 1.02.9 1.88 1.18 2.15 1.32.27.13.42.11.58-.07.16-.18.67-.78.85-1.05.18-.27.36-.22.6-.13.25.09 1.56.74 1.83.87.27.13.45.2.51.31.07.11.07.64-.17 1.32z"/></svg>
             </span>
             <span style={{ flex: 1, minWidth: 200 }}>
-              <b style={{ display: "block", fontSize: 15, color: "#141A3A" }}>FreBook on WhatsApp</b>
-              <span style={{ fontSize: 13, color: "#5A6080" }}>Record entries and ask &ldquo;profit this month&rdquo; from your phone. Link your number once in FreBook → WhatsApp.</span>
+              <b style={{ display: "block", fontSize: 15, color: "#10241F" }}>FreBook on WhatsApp</b>
+              <span style={{ fontSize: 13, color: "#6B7570" }}>Record entries and ask &ldquo;profit this month&rdquo; from your phone. Link your number once in FreBook → WhatsApp.</span>
             </span>
             <span style={{ fontWeight: 800, fontSize: 14, color: "#0E7A43", whiteSpace: "nowrap" }}>Open chat →</span>
           </a>
 
-          {/* Need a CA? */}
-          <section style={{ marginBottom: "1.75rem" }}>
+          {/* FreBook plans */}
+          <section style={{ marginBottom: "2rem" }}>
             <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
-              <h2 className="dbx-h2">Need a CA?</h2>
-              <Link href="/services" style={{ fontSize: 13, fontWeight: 700, color: "#232A63", textDecoration: "none" }}>All services →</Link>
+              <h2 className="dbx-h2">FreBook <i style={{ color: "#9A6B22" }}>plans</i></h2>
+              <Link href="/finance/pricing" className="dbx-more">Compare plans →</Link>
             </div>
-            <div className="dbx-services">
-              {PAID_SERVICES.slice(0, 4).map(s => (
-                <Link key={s.label} href={s.href} className="dbx-svc">
-                  <span className="dbx-ico" style={{ background: "#F2F3F6", color: "#232A63" }}><s.icon className="w-5 h-5" /></span>
-                  <span style={{ flex: 1, minWidth: 0 }}>
-                    <b style={{ display: "block", fontSize: 14, color: "#141A3A" }}>{s.label}</b>
-                    <span style={{ fontSize: 12, color: "#5A6080" }}>{s.sub}</span>
-                  </span>
-                  <span style={{ fontWeight: 900, color: "#232A63", fontSize: 15 }}>{s.price}</span>
+            <p className="dbx-note">Every plan has every feature — they differ only in how many businesses and statement pages. Prices + 18% GST · yearly saves 2 months · {finActive ? "you're on FreBook" : "14 days free to start"}.</p>
+            <div className="dbx-plans">
+              {FREBOOK_PLANS_LIST.map(p => (
+                <Link key={p.id} href={`/finance/pricing?plan=${p.id}`} className={"dbx-plan-card" + (p.badge ? " hot" : "")}>
+                  {p.badge && <span className="dbx-badge">{p.badge}</span>}
+                  <span className="dbx-pname">{p.name}</span>
+                  <span className="dbx-paud">{p.audience}</span>
+                  <span className="dbx-price">₹{p.price.toLocaleString("en-IN")}<small>/month</small></span>
+                  <span className="dbx-pyear">or ₹{p.yearly.toLocaleString("en-IN")} a year</span>
+                  <span className="dbx-pfeat">{p.businesses == null ? "Unlimited businesses" : `${p.businesses} business${p.businesses === 1 ? "" : "es"}`} · {p.pages.toLocaleString("en-IN")} PDF pages / month</span>
+                  <span className="dbx-pgo">{finActive ? "Change plan" : "Start free trial"} →</span>
+                </Link>
+              ))}
+            </div>
+          </section>
+
+          {/* Advisory: loans, structure, investors, CFO */}
+          <section style={{ marginBottom: "2rem" }}>
+            <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
+              <h2 className="dbx-h2">Grow &amp; fund <i style={{ color: "#9A6B22" }}>your business</i></h2>
+              <Link href="/contact" className="dbx-more">Talk to us →</Link>
+            </div>
+            <div className="dbx-adv">
+              {[
+                { t: "Project Report for Bank Loan", d: "CMA data, projected P&L, balance sheet and cash flow, ratios (DSCR, current ratio) — in the format banks ask for term loans, CC / OD and MSME schemes.", p: 4999, icon: FileText },
+                { t: "Business Structuring", d: "Proprietorship, partnership, LLP or company — the right structure for tax, liability and funding, with the move planned step by step.", p: 9999, icon: Building2 },
+                { t: "DPR & Pitch Deck", d: "Detailed project report for subsidies and lenders, and an investor pitch deck with the financial model behind it.", p: 14999, icon: BarChart3 },
+                { t: "Virtual CFO", d: "Monthly MIS, budgets and cash-flow planning, cost control, compliance oversight and a finance head on call — without the full-time cost.", p: 24999, icon: TrendingUp, per: "/month" },
+              ].map(s => (
+                <Link key={s.t} href={`/contact?service=${encodeURIComponent(s.t)}`} className="dbx-adv-card">
+                  <span className="dbx-adv-ic"><s.icon className="w-5 h-5" /></span>
+                  <span className="dbx-adv-t">{s.t}</span>
+                  <span className="dbx-adv-d">{s.d}</span>
+                  <span className="dbx-adv-p"><small>from</small> ₹{s.p.toLocaleString("en-IN")}{s.per ? <small>{s.per}</small> : null}</span>
+                  <span className="dbx-adv-go">Enquire →</span>
                 </Link>
               ))}
             </div>
@@ -759,30 +808,30 @@ export default function DashboardPage() {
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "1rem" }}>
               <div>
                 <h2 style={{ margin: 0, fontSize: "1rem", fontWeight: 800, display: "flex", alignItems: "center", gap: 8 }}>
-                  <Building2 className="w-4 h-4" style={{ color: "#232A63" }} /> My Listed Spaces
+                  <Building2 className="w-4 h-4" style={{ color: "#12352D" }} /> My Listed Spaces
                 </h2>
-                <p style={{ margin: "0.2rem 0 0", fontSize: "0.74rem", color: "rgba(20,26,58,0.70)" }}>Manage your coworking spaces · Approved listings go live publicly</p>
+                <p style={{ margin: "0.2rem 0 0", fontSize: "0.74rem", color: "rgba(16,36,31,0.70)" }}>Manage your coworking spaces · Approved listings go live publicly</p>
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: "0.6rem" }}>
-                <Link href="/dashboard/coworking" style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "7px 14px", borderRadius: 10, border: "1px solid rgba(240,102,43,0.25)", color: "#C2410C", background: "rgba(240,102,43,0.07)", fontSize: "0.76rem", fontWeight: 700, textDecoration: "none" }}>
+                <Link href="/dashboard/coworking" style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "7px 14px", borderRadius: 10, border: "1px solid rgba(201,162,74,0.25)", color: "#C2410C", background: "rgba(201,162,74,0.07)", fontSize: "0.76rem", fontWeight: 700, textDecoration: "none" }}>
                   <CheckCircle className="w-3.5 h-3.5" /> Review Submissions
                 </Link>
-                <Link href="/dashboard/workspace/submit" style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "7px 14px", borderRadius: 10, background: "linear-gradient(135deg,#232A63,#232A63)", color: "#fff", fontSize: "0.76rem", fontWeight: 700, textDecoration: "none" }}>
+                <Link href="/dashboard/workspace/submit" style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "7px 14px", borderRadius: 10, background: "linear-gradient(135deg,#12352D,#12352D)", color: "#fff", fontSize: "0.76rem", fontWeight: 700, textDecoration: "none" }}>
                   <Plus className="w-3.5 h-3.5" /> Add New Space
                 </Link>
               </div>
             </div>
 
             {mySpaces.length === 0 ? (
-              <div style={{ borderRadius: 16, border: "2px dashed rgba(35,42,99,0.2)", padding: "2.5rem", textAlign: "center" }}>
-                <div style={{ width: 48, height: 48, borderRadius: 12, background: "rgba(35,42,99,0.08)", border: "1px solid rgba(35,42,99,0.15)", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 0.75rem" }}>
-                  <Building2 className="w-5 h-5" style={{ color: "#232A63", opacity: 0.7 }} />
+              <div style={{ borderRadius: 16, border: "2px dashed rgba(18,53,45,0.2)", padding: "2.5rem", textAlign: "center" }}>
+                <div style={{ width: 48, height: 48, borderRadius: 12, background: "rgba(18,53,45,0.08)", border: "1px solid rgba(18,53,45,0.15)", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 0.75rem" }}>
+                  <Building2 className="w-5 h-5" style={{ color: "#12352D", opacity: 0.7 }} />
                 </div>
-                <p style={{ fontWeight: 600, fontSize: "0.84rem", color: "rgba(20,26,58,0.95)", marginBottom: "0.3rem" }}>No spaces listed yet</p>
-                <p style={{ fontSize: "0.74rem", color: "rgba(20,26,58,0.65)", marginBottom: "1.25rem", maxWidth: 340, margin: "0 auto 1.25rem", lineHeight: 1.7 }}>
+                <p style={{ fontWeight: 600, fontSize: "0.84rem", color: "rgba(16,36,31,0.95)", marginBottom: "0.3rem" }}>No spaces listed yet</p>
+                <p style={{ fontSize: "0.74rem", color: "rgba(16,36,31,0.65)", marginBottom: "1.25rem", maxWidth: 340, margin: "0 auto 1.25rem", lineHeight: 1.7 }}>
                   Add your coworking space or office for free. Once approved it appears publicly on frework.online/coworking.
                 </p>
-                <Link href="/dashboard/workspace/submit" style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "9px 20px", borderRadius: 10, background: "linear-gradient(135deg,#232A63,#232A63)", color: "#fff", fontSize: "0.8rem", fontWeight: 700, textDecoration: "none" }}>
+                <Link href="/dashboard/workspace/submit" style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "9px 20px", borderRadius: 10, background: "linear-gradient(135deg,#12352D,#12352D)", color: "#fff", fontSize: "0.8rem", fontWeight: 700, textDecoration: "none" }}>
                   <Plus className="w-3.5 h-3.5" /> List Your First Space — Free
                 </Link>
               </div>
@@ -794,45 +843,45 @@ export default function DashboardPage() {
                   return (
                     <div key={space.id} className="db-space-card">
                       <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: "0.5rem" }}>
-                        <div style={{ width: 36, height: 36, borderRadius: 10, background: "rgba(35,42,99,0.08)", border: "1px solid rgba(35,42,99,0.15)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-                          <Building2 className="w-4 h-4" style={{ color: "#232A63" }} />
+                        <div style={{ width: 36, height: 36, borderRadius: 10, background: "rgba(18,53,45,0.08)", border: "1px solid rgba(18,53,45,0.15)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                          <Building2 className="w-4 h-4" style={{ color: "#12352D" }} />
                         </div>
-                        <span style={{ fontSize: "0.65rem", fontWeight: 700, padding: "3px 10px", borderRadius: 10, background: isApproved ? "rgba(11,122,85,0.1)" : isPending ? "rgba(240,102,43,0.1)" : "rgba(20,26,58,0.05)", border: `1px solid ${isApproved ? "rgba(11,122,85,0.25)" : isPending ? "rgba(240,102,43,0.25)" : "rgba(20,26,58,0.10)"}`, color: isApproved ? "#0B7A55" : isPending ? "#B45309" : "rgba(20,26,58,0.75)", flexShrink: 0 }}>
+                        <span style={{ fontSize: "0.65rem", fontWeight: 700, padding: "3px 10px", borderRadius: 10, background: isApproved ? "rgba(11,122,85,0.1)" : isPending ? "rgba(201,162,74,0.1)" : "rgba(16,36,31,0.05)", border: `1px solid ${isApproved ? "rgba(11,122,85,0.25)" : isPending ? "rgba(201,162,74,0.25)" : "rgba(16,36,31,0.10)"}`, color: isApproved ? "#0B7A55" : isPending ? "#B45309" : "rgba(16,36,31,0.75)", flexShrink: 0 }}>
                           {isApproved ? "● Live" : isPending ? "⏳ Reviewing" : space.status}
                         </span>
                       </div>
                       <div>
                         <p style={{ fontWeight: 700, fontSize: "0.84rem", margin: "0 0 0.2rem" }}>{space.name}</p>
-                        <p style={{ fontSize: "0.7rem", color: "rgba(20,26,58,0.70)", margin: 0, display: "flex", alignItems: "center", gap: 4 }}>
+                        <p style={{ fontSize: "0.7rem", color: "rgba(16,36,31,0.70)", margin: 0, display: "flex", alignItems: "center", gap: 4 }}>
                           <MapPin className="w-3 h-3" />{space.city} · {space.type}
                         </p>
                       </div>
                       <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", fontSize: "0.72rem" }}>
-                        {space.price_per_day && <span style={{ fontWeight: 700, color: "rgba(20,26,58,1.00)" }}>₹{space.price_per_day.toLocaleString("en-IN")}/day</span>}
-                        {space.price_per_month && <span style={{ fontWeight: 700, color: "rgba(20,26,58,1.00)" }}>₹{space.price_per_month.toLocaleString("en-IN")}/mo</span>}
-                        <span style={{ marginLeft: "auto", color: "rgba(20,26,58,0.62)", display: "flex", alignItems: "center", gap: 4 }}>
+                        {space.price_per_day && <span style={{ fontWeight: 700, color: "rgba(16,36,31,1.00)" }}>₹{space.price_per_day.toLocaleString("en-IN")}/day</span>}
+                        {space.price_per_month && <span style={{ fontWeight: 700, color: "rgba(16,36,31,1.00)" }}>₹{space.price_per_month.toLocaleString("en-IN")}/mo</span>}
+                        <span style={{ marginLeft: "auto", color: "rgba(16,36,31,0.62)", display: "flex", alignItems: "center", gap: 4 }}>
                           <Clock className="w-3 h-3" />
                           {new Date(space.created_at).toLocaleDateString("en-IN", { day:"numeric", month:"short" })}
                         </span>
                       </div>
                       {isApproved && (
-                        <Link href="/coworking" style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 5, padding: "7px", borderRadius: 9, border: "1px solid rgba(35,42,99,0.2)", color: "#232A63", fontSize: "0.72rem", fontWeight: 700, textDecoration: "none" }}>
+                        <Link href="/coworking" style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 5, padding: "7px", borderRadius: 9, border: "1px solid rgba(18,53,45,0.2)", color: "#12352D", fontSize: "0.72rem", fontWeight: 700, textDecoration: "none" }}>
                           <ExternalLink className="w-3 h-3" /> View on FreWork
                         </Link>
                       )}
                       {isPending && (
-                        <p style={{ textAlign: "center", fontSize: "0.68rem", color: "#B45309", background: "rgba(240,102,43,0.08)", border: "1px solid rgba(240,102,43,0.2)", borderRadius: 9, padding: "7px", margin: 0, fontWeight: 600 }}>
+                        <p style={{ textAlign: "center", fontSize: "0.68rem", color: "#B45309", background: "rgba(201,162,74,0.08)", border: "1px solid rgba(201,162,74,0.2)", borderRadius: 9, padding: "7px", margin: 0, fontWeight: 600 }}>
                           Reviewing — goes live within 24 hrs
                         </p>
                       )}
                     </div>
                   );
                 })}
-                <Link href="/dashboard/workspace/submit" style={{ borderRadius: 14, border: "2px dashed rgba(20,26,58,0.08)", padding: "1.25rem", textDecoration: "none", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "0.5rem", textAlign: "center", minHeight: 140, transition: "border-color 0.15s" }}
-                  onMouseEnter={e => (e.currentTarget as HTMLElement).style.borderColor = "rgba(35,42,99,0.25)"}
-                  onMouseLeave={e => (e.currentTarget as HTMLElement).style.borderColor = "rgba(20,26,58,0.08)"}>
-                  <Plus className="w-5 h-5" style={{ color: "rgba(20,26,58,0.62)" }} />
-                  <span style={{ fontSize: "0.78rem", fontWeight: 600, color: "rgba(20,26,58,0.65)" }}>Add Another Space</span>
+                <Link href="/dashboard/workspace/submit" style={{ borderRadius: 14, border: "2px dashed rgba(16,36,31,0.08)", padding: "1.25rem", textDecoration: "none", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "0.5rem", textAlign: "center", minHeight: 140, transition: "border-color 0.15s" }}
+                  onMouseEnter={e => (e.currentTarget as HTMLElement).style.borderColor = "rgba(18,53,45,0.25)"}
+                  onMouseLeave={e => (e.currentTarget as HTMLElement).style.borderColor = "rgba(16,36,31,0.08)"}>
+                  <Plus className="w-5 h-5" style={{ color: "rgba(16,36,31,0.62)" }} />
+                  <span style={{ fontSize: "0.78rem", fontWeight: 600, color: "rgba(16,36,31,0.65)" }}>Add Another Space</span>
                 </Link>
               </div>
             )}
@@ -845,22 +894,22 @@ export default function DashboardPage() {
           <div className="db-card">
             <div className="db-card-hd">
               <div style={{ display: "flex", alignItems: "center", gap: "0.6rem" }}>
-                <div style={{ width: 28, height: 28, borderRadius: 8, background: "rgba(35,42,99,0.1)", border: "1px solid rgba(35,42,99,0.2)", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                  <MessageSquare className="w-3.5 h-3.5" style={{ color: "#232A63" }} />
+                <div style={{ width: 28, height: 28, borderRadius: 8, background: "rgba(18,53,45,0.1)", border: "1px solid rgba(18,53,45,0.2)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                  <MessageSquare className="w-3.5 h-3.5" style={{ color: "#12352D" }} />
                 </div>
                 <span style={{ fontWeight: 700, fontSize: "0.84rem" }}>My Service Queries</span>
               </div>
-              <Link href="/contact" style={{ fontSize: "0.74rem", color: "#232A63", textDecoration: "none", fontWeight: 700, display: "flex", alignItems: "center", gap: 4 }}>
+              <Link href="/contact" style={{ fontSize: "0.74rem", color: "#12352D", textDecoration: "none", fontWeight: 700, display: "flex", alignItems: "center", gap: 4 }}>
                 New query <ArrowRight className="w-3 h-3" />
               </Link>
             </div>
             <div style={{ padding: "2.5rem 1.25rem", textAlign: "center" }}>
-              <div style={{ width: 44, height: 44, borderRadius: 12, background: "rgba(35,42,99,0.08)", border: "1px solid rgba(35,42,99,0.15)", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 0.75rem" }}>
-                <FileText className="w-5 h-5" style={{ color: "#232A63", opacity: 0.6 }} />
+              <div style={{ width: 44, height: 44, borderRadius: 12, background: "rgba(18,53,45,0.08)", border: "1px solid rgba(18,53,45,0.15)", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 0.75rem" }}>
+                <FileText className="w-5 h-5" style={{ color: "#12352D", opacity: 0.6 }} />
               </div>
-              <p style={{ fontWeight: 600, fontSize: "0.84rem", color: "rgba(20,26,58,1.00)", marginBottom: "0.3rem" }}>No queries yet</p>
-              <p style={{ fontSize: "0.72rem", color: "rgba(20,26,58,0.65)", marginBottom: "1rem", lineHeight: 1.6 }}>Submit a query and our expert team responds within 2 hours.</p>
-              <Link href="/contact" style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "8px 18px", borderRadius: 10, background: "linear-gradient(135deg,#232A63,#232A63)", color: "#fff", fontSize: "0.78rem", fontWeight: 700, textDecoration: "none" }}>
+              <p style={{ fontWeight: 600, fontSize: "0.84rem", color: "rgba(16,36,31,1.00)", marginBottom: "0.3rem" }}>No queries yet</p>
+              <p style={{ fontSize: "0.72rem", color: "rgba(16,36,31,0.65)", marginBottom: "1rem", lineHeight: 1.6 }}>Submit a query and our expert team responds within 2 hours.</p>
+              <Link href="/contact" style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "8px 18px", borderRadius: 10, background: "linear-gradient(135deg,#12352D,#12352D)", color: "#fff", fontSize: "0.78rem", fontWeight: 700, textDecoration: "none" }}>
                 <Plus className="w-3 h-3" /> Submit a query
               </Link>
             </div>
@@ -884,7 +933,7 @@ export default function DashboardPage() {
             </div>
             {startups.length === 0 ? (
               <div style={{ padding: "2.5rem 1.25rem", textAlign: "center" }}>
-                <p style={{ fontSize: "0.8rem", color: "rgba(20,26,58,0.65)", marginBottom: "1rem" }}>No startups listed yet</p>
+                <p style={{ fontSize: "0.8rem", color: "rgba(16,36,31,0.65)", marginBottom: "1rem" }}>No startups listed yet</p>
                 <Link href="/dashboard/startup/submit" style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "8px 18px", borderRadius: 10, background: "rgba(91,75,196,0.12)", border: "1px solid rgba(91,75,196,0.25)", color: "#5B4BC4", fontSize: "0.78rem", fontWeight: 700, textDecoration: "none" }}>
                   <Rocket className="w-3 h-3" /> List your startup — Free
                 </Link>
@@ -898,12 +947,12 @@ export default function DashboardPage() {
                     </div>
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <p style={{ fontWeight: 600, fontSize: "0.82rem", margin: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{s.name}</p>
-                      <p style={{ fontSize: "0.68rem", color: "rgba(20,26,58,0.70)", margin: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{s.tagline}</p>
+                      <p style={{ fontSize: "0.68rem", color: "rgba(16,36,31,0.70)", margin: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{s.tagline}</p>
                     </div>
                     <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexShrink: 0 }}>
                       <span className={`text-xs px-2 py-0.5 rounded-full border font-medium ${statusColor(s.status)}`}>{s.status}</span>
                       {s.status === "live" && (
-                        <Link href={`/startups/${s.slug}`} style={{ color: "rgba(20,26,58,0.65)", textDecoration: "none" }}>
+                        <Link href={`/startups/${s.slug}`} style={{ color: "rgba(16,36,31,0.65)", textDecoration: "none" }}>
                           <ExternalLink className="w-3.5 h-3.5" />
                         </Link>
                       )}

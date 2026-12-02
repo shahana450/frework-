@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Phone, Mail, MapPin, CheckCircle, Loader2, Clock, ArrowRight, Star, Shield, Zap, MessageCircle } from "lucide-react";
 import { Navbar } from "@/components/layout/navbar";
@@ -9,7 +9,8 @@ import { supabase } from "@/lib/supabase";
 
 const SERVICES = [
   "GST Registration & Filing", "Income Tax Return", "Company / LLP Registration",
-  "Monthly Accounting", "Audit", "ROC Compliance", "Virtual CFO", "Other",
+  "Monthly Accounting", "Audit", "ROC Compliance",
+  "Project Report for Bank Loan", "Business Structuring", "DPR & Pitch Deck", "Virtual CFO", "Other",
 ];
 
 /* Floating dot positions — static to avoid hydration mismatch */
@@ -28,6 +29,11 @@ export default function ContactClient() {
   const [sent, setSent] = useState(false);
   const [loading, setLoading] = useState(false);
   const [form, setForm] = useState({ name: "", email: "", mobile: "", service: "", message: "" });
+  // Opened from a service card (/contact?service=Virtual%20CFO): that service is already chosen
+  useEffect(() => {
+    const s = new URLSearchParams(window.location.search).get("service");
+    if (s && SERVICES.includes(s)) setForm(f => ({ ...f, service: s }));
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
