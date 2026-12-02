@@ -40,6 +40,7 @@ export default function BulkTemplateModal({ fileName, fileKey, sentences, bizId,
   const [confirmFlagged, setConfirmFlagged] = useState(0);
   const [heads, setHeads] = useState<Record<string, string>>({});
   const [needHeads, setNeedHeads] = useState<{ account: string; suggested: string }[]>([]);
+  const [pickHeads, setPickHeads] = useState<Set<string>>(new Set());   // new ledgers ticked for "Assign selected to"
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const started = useRef(false);
 
@@ -128,7 +129,10 @@ export default function BulkTemplateModal({ fileName, fileKey, sentences, bizId,
         const d = await res.json().catch(() => ({}));
         if (d.needs_heads) {
           setNeedHeads(d.needs_heads);
-          setHeads(h => ({ ...Object.fromEntries((d.needs_heads as { account: string; suggested: string }[]).map(n => [n.account, guessGroup(n.account) === "indirect_expense" ? n.suggested : guessGroup(n.account)])), ...h }));
+          // A ledger credited against Depreciation is the asset being written down: start it as a fixed asset
+          const depAsset = new Set(rows.flatMap(r => r.tx && r.tx.lines.some(l => (l.debit || 0) > 0 && /depreciation|amorti[sz]ation/i.test(l.account)) ? r.tx.lines.filter(l => (l.credit || 0) > 0 && !/accumulated|provision/i.test(l.account)).map(l => l.account.trim().toLowerCase()) : []));
+          setHeads(h => ({ ...Object.fromEntries((d.needs_heads as { account: string; suggested: string }[]).map(n => [n.account, depAsset.has(n.account.trim().toLowerCase()) ? "fixed_asset" : guessGroup(n.account) === "indirect_expense" ? n.suggested : guessGroup(n.account)])), ...h }));
+          setPickHeads(new Set());
           setRows(prev => prev.map(r => r.state === "posting" ? { ...r, state: "ready" } : r));
           setMsg({ ok: false, text: "Choose a group for the new ledgers below, then press Post again." });
           return;
@@ -258,23 +262,28 @@ export default function BulkTemplateModal({ fileName, fileKey, sentences, bizId,
         <footer style={{ borderTop: `1px solid ${C.line}`, background: "#FBF7EE", padding: "14px 22px", display: "flex", flexDirection: "column", gap: 10 }}>
           {needHeads.length > 0 && (
             <div style={{ display: "flex", flexDirection: "column", gap: 8, fontSize: 13.5 }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-                <b style={{ color: C.warn }}>{needHeads.length} new ledger{needHeads.length === 1 ? "" : "s"}</b>
-                <span style={{ color: C.muted }}>FreBook picked a group for each — change any that are wrong, then press Post.</span>
-                {needHeads.length > 1 && (
-                  <label style={{ marginLeft: "auto", display: "inline-flex", alignItems: "center", gap: 8, color: C.muted }}>Set all to
-                    <span style={{ width: 190 }}><GroupSelect label="Set every new ledger to" value="" onChange={k => setHeads(Object.fromEntries(needHeads.map(n => [n.account, k])))} /></span>
-                  </label>
-                )}
+              <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+                <label style={{ display: "inline-flex", alignItems: "center", gap: 8, fontWeight: 700, cursor: "pointer" }}>
+                  <input type="checkbox" checked={pickHeads.size === needHeads.length} ref={el => { if (el) el.indeterminate = pickHeads.size > 0 && pickHeads.size < needHeads.length; }}
+                    onChange={e => setPickHeads(e.target.checked ? new Set(needHeads.map(n => n.account)) : new Set())} style={{ width: 17, height: 17, accentColor: "#12352D" }} />
+                  <span style={{ color: C.warn }}>{needHeads.length} new ledger{needHeads.length === 1 ? "" : "s"}</span>
+                </label>
+                <span style={{ color: C.muted }}>{pickHeads.size ? `${pickHeads.size} selected` : "Tick the ones that belong together, then assign their group — or change each one below."}</span>
+                <label style={{ marginLeft: "auto", display: "inline-flex", alignItems: "center", gap: 8, fontWeight: 700, color: pickHeads.size ? C.ink : C.muted }}>
+                  Assign {pickHeads.size ? `${pickHeads.size} selected` : "all"} to
+                  <span style={{ width: 200 }}><GroupSelect label={pickHeads.size ? "Group for the selected ledgers" : "Group for every new ledger"} value=""
+                    onChange={k => { const who = pickHeads.size ? [...pickHeads] : needHeads.map(n => n.account); setHeads(h => ({ ...h, ...Object.fromEntries(who.map(a => [a, k])) })); setPickHeads(new Set()); }} /></span>
+                </label>
               </div>
               {/* A compact list that scrolls on its own, so the Post button always stays in view */}
-              <div style={{ maxHeight: "26vh", overflowY: "auto", display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(300px,1fr))", gap: "6px 18px", padding: "2px 2px 4px" }}>
-                {needHeads.map(n => (
-                  <div key={n.account} style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) 170px", gap: 10, alignItems: "center", padding: "4px 10px", borderRadius: 10, background: "#FFFFFF", border: `1px solid ${C.line}` }}>
-                    <span title={n.account} style={{ fontWeight: 700, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{n.account}</span>
+              <div style={{ maxHeight: "26vh", overflowY: "auto", display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(310px,1fr))", gap: "6px 18px", padding: "2px 2px 4px" }}>
+                {needHeads.map(n => { const on = pickHeads.has(n.account); return (
+                  <div key={n.account} style={{ display: "grid", gridTemplateColumns: "22px minmax(0,1fr) 170px", gap: 10, alignItems: "center", padding: "4px 10px", borderRadius: 10, background: on ? "#FBF3E2" : "#FFFFFF", border: `1px solid ${on ? "#C9A24A" : C.line}` }}>
+                    <input type="checkbox" checked={on} aria-label={`Select ${n.account}`} onChange={() => setPickHeads(s => { const x = new Set(s); if (x.has(n.account)) x.delete(n.account); else x.add(n.account); return x; })} style={{ width: 16, height: 16, accentColor: "#12352D" }} />
+                    <span title={n.account} onClick={() => setPickHeads(s => { const x = new Set(s); if (x.has(n.account)) x.delete(n.account); else x.add(n.account); return x; })} style={{ fontWeight: 700, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", cursor: "pointer" }}>{n.account}</span>
                     <GroupSelect label={`Group for ${n.account}`} value={heads[n.account] ?? n.suggested} onChange={k => setHeads(h => ({ ...h, [n.account]: k }))} />
                   </div>
-                ))}
+                ); })}
               </div>
             </div>
           )}
