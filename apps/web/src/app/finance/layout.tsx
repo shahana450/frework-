@@ -210,6 +210,7 @@ export default function FinanceLayout({ children }: { children: React.ReactNode 
   // Collapsed menu opens while the pointer is over it (desktop), and closes when it leaves
   const [peek, setPeek] = useState(false);
   const [showModules, setShowModules] = useState(false);
+  const [mobTools, setMobTools] = useState(false);   // phone Home: Workspace, settings and shortcuts shown on request
   useEffect(() => {
     const all = FINANCE_NAV.flatMap(g => g.items);
     const qs = typeof window !== "undefined" ? window.location.search : "";
@@ -217,6 +218,17 @@ export default function FinanceLayout({ children }: { children: React.ReactNode 
     const label = pathname === "/finance" ? "Home" : hit?.label;
     if (label) document.title = `${label === "FreBook" ? "FreBook AI" : label} · FreBook`;
   }, [pathname]);
+  // Installing from any FreBook page installs FreBook (its own name, icon and green theme), not the FreWork site
+  useEffect(() => {
+    if (!document.querySelector('link[rel="manifest"][href="/frebook.webmanifest"]')) {
+      document.querySelectorAll('link[rel="manifest"]').forEach(l => l.remove());
+      const l = document.createElement("link"); l.rel = "manifest"; l.href = "/frebook.webmanifest"; document.head.appendChild(l);
+    }
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", "#12352D");
+    // iPhone "Add to Home Screen" uses this picture
+    document.querySelectorAll('link[rel="apple-touch-icon"],link[rel="apple-touch-icon-precomposed"]').forEach(x => x.remove());
+    const a = document.createElement("link"); a.rel = "apple-touch-icon"; a.href = "/frebook-icon/180?v=4"; document.head.appendChild(a);
+  }, []);
   useEffect(() => { try { setShowModules(localStorage.getItem("fw-home-modules") === "1"); } catch { /* */ } }, []);
   const toggleModules = () => setShowModules(v => { try { localStorage.setItem("fw-home-modules", v ? "0" : "1"); } catch { /* */ } return !v; });
   const peekTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -608,7 +620,12 @@ export default function FinanceLayout({ children }: { children: React.ReactNode 
           {/* Home: the sections grouped into panels (other pages keep the one-line strip) */}
           {pathname === "/finance" && !viewOnly ? (
             <>
-            {/* Home header: title + the two main actions, Workspace and Settings cards, then the special features */}
+            {/* Home header: title + the two main actions, Workspace and Settings cards, then the special features.
+                On a phone all of it waits behind "More tools" — the composer and the bottom bar cover the everyday things. */}
+            <button type="button" className="fw-mtools" aria-expanded={mobTools} onClick={() => setMobTools(v => !v)}>
+              <span aria-hidden="true">{mobTools ? "−" : "＋"}</span>{mobTools ? "Hide tools" : "More tools · Workspace, reports, settings"}
+            </button>
+            <div className={"fw-homebits" + (mobTools ? " open" : "")}>
             <div className="fw-hhead">
               <div style={{ minWidth: 0 }}>
                 <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: "0.22em", color: "#5E6B66" }}>DASHBOARD</div>
@@ -655,7 +672,15 @@ export default function FinanceLayout({ children }: { children: React.ReactNode 
                 <Link key={href} href={href} className="fw-qchip"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={navIconPath(href.split("?")[0])} /></svg>{label}</Link>
               ))}
             </div>
+            </div>
             <style>{`
+              .fw-mtools{display:none}
+              @media (max-width:760px){
+                .fw-homebits{display:none}.fw-homebits.open{display:block;padding-bottom:8px}
+                .fw-mtools{display:flex;align-items:center;justify-content:center;gap:8px;margin:12px 14px 0;width:calc(100% - 28px);height:44px;border-radius:14px;border:1px dashed #D9C79A;background:#FFFBF1;color:#0B2C25;font:inherit;font-size:14.5px;font-weight:700;cursor:pointer}
+                .fw-mtools span{color:#9A6B22;font-size:18px}
+                .fw-homebits .fw-hhead>div:first-child{display:none}
+              }
               .fw-hhead{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:18px 22px 0}
               .fw-hrow{display:flex;gap:14px;flex-wrap:wrap;margin:16px 22px 0}
               .fw-work{flex:3 1 640px;display:grid;grid-template-columns:auto repeat(4,minmax(0,1fr));align-items:stretch;gap:10px;padding:14px 16px;border-radius:22px;background:linear-gradient(145deg,#FFFBF1,#F6EAD0);border:1px solid #EFE2C4;box-shadow:0 14px 30px -24px rgba(154,107,34,.6)}

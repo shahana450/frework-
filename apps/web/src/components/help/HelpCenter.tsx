@@ -1,6 +1,6 @@
 "use client";
 // Help & FAQ: search, topic chips, questions that open with a simple picture (steps, chat, GST split, where to click).
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { HELP, type Illustration, type QA } from "@/lib/helpContent";
 import { FREBOOK_PLANS_LIST } from "@/lib/plans";
@@ -112,6 +112,11 @@ export default function HelpCenter({ inApp = false }: { inApp?: boolean }) {
   const [query, setQuery] = useState("");
   const [topic, setTopic] = useState<string>(HELP[0]?.id ?? "all");
   const [open, setOpen] = useState<string | null>(`${HELP[0]?.id}-0`);
+  // A link like /help#gst (sent from WhatsApp) opens that topic
+  useEffect(() => {
+    const id = decodeURIComponent(window.location.hash.replace(/^#/, ""));
+    if (id && HELP.some(t => t.id === id)) { setTopic(id); setOpen(`${id}-0`); setTimeout(() => document.getElementById(`t-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" }), 60); }
+  }, []);
   const q = query.trim().toLowerCase();
   const topics = useMemo(() => HELP
     .filter(t => topic === "all" || t.id === topic || q)
