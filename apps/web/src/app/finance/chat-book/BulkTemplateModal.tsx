@@ -5,7 +5,7 @@ import { cur, activeMoney } from "@/lib/money";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ParsedTransaction } from "@/lib/intentEngine";
 import { LEDGER_HEADS } from "@/lib/ledgerHeads";
-import GroupChips, { guessGroup } from "@/components/GroupChips";
+import { GroupSelect, guessGroup } from "@/components/GroupChips";
 import { useAutoDraft } from "@/lib/importDraft";
 import { mergeSameLedgerLines } from "@/lib/frebook/mergeLines";
 
@@ -257,14 +257,25 @@ export default function BulkTemplateModal({ fileName, fileKey, sentences, bizId,
 
         <footer style={{ borderTop: `1px solid ${C.line}`, background: "#FBF7EE", padding: "14px 22px", display: "flex", flexDirection: "column", gap: 10 }}>
           {needHeads.length > 0 && (
-            <div style={{ display: "flex", gap: "8px 16px", flexWrap: "wrap", alignItems: "center", fontSize: 13 }}>
-              <b style={{ color: C.warn, width: "100%" }}>New ledgers — likely group is ticked ✓; change if wrong, then post again:</b>
-              {needHeads.map(n => (
-                <div key={n.account} style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", width: "100%" }}>
-                  <b style={{ minWidth: 140 }}>{n.account}</b>
-                  <GroupChips compact value={heads[n.account] ?? n.suggested} onChange={k => setHeads(h => ({ ...h, [n.account]: k }))} />
-                </div>
-              ))}
+            <div style={{ display: "flex", flexDirection: "column", gap: 8, fontSize: 13.5 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+                <b style={{ color: C.warn }}>{needHeads.length} new ledger{needHeads.length === 1 ? "" : "s"}</b>
+                <span style={{ color: C.muted }}>FreBook picked a group for each — change any that are wrong, then press Post.</span>
+                {needHeads.length > 1 && (
+                  <label style={{ marginLeft: "auto", display: "inline-flex", alignItems: "center", gap: 8, color: C.muted }}>Set all to
+                    <span style={{ width: 190 }}><GroupSelect label="Set every new ledger to" value="" onChange={k => setHeads(Object.fromEntries(needHeads.map(n => [n.account, k])))} /></span>
+                  </label>
+                )}
+              </div>
+              {/* A compact list that scrolls on its own, so the Post button always stays in view */}
+              <div style={{ maxHeight: "26vh", overflowY: "auto", display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(300px,1fr))", gap: "6px 18px", padding: "2px 2px 4px" }}>
+                {needHeads.map(n => (
+                  <div key={n.account} style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) 170px", gap: 10, alignItems: "center", padding: "4px 10px", borderRadius: 10, background: "#FFFFFF", border: `1px solid ${C.line}` }}>
+                    <span title={n.account} style={{ fontWeight: 700, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{n.account}</span>
+                    <GroupSelect label={`Group for ${n.account}`} value={heads[n.account] ?? n.suggested} onChange={k => setHeads(h => ({ ...h, [n.account]: k }))} />
+                  </div>
+                ))}
+              </div>
             </div>
           )}
           <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>

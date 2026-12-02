@@ -45,6 +45,18 @@ export function guessGroup(name: string, side?: "in" | "out" | "party" | null): 
   return business ? "creditors" : "indirect_expense";
 }
 
+/** The same choice as one small dropdown — for long lists of new ledgers, where a row of chips each would crowd the screen. */
+export function GroupSelect({ value, onChange, label }: { value: string; onChange: (key: string) => void; label?: string }) {
+  return (
+    <select aria-label={label ?? "Ledger group"} value={value} onChange={e => e.target.value && onChange(e.target.value)}
+      style={{ height: 36, minWidth: 0, width: "100%", borderRadius: 10, border: "1px solid #D9CDB2", background: "#FFFFFF", color: "#10241F", padding: "0 10px", fontSize: 13.5, fontFamily: "inherit", fontWeight: 600, cursor: "pointer" }}>
+      {!value && <option value="">Choose…</option>}
+      <optgroup label="Common">{QUICK.map(q => <option key={q.key} value={q.key}>{q.label}</option>)}</optgroup>
+      <optgroup label="All groups">{LEDGER_HEADS.filter(x => !QUICK.some(q => q.key === x.key)).map(x => <option key={x.key} value={x.key}>{x.label}</option>)}</optgroup>
+    </select>
+  );
+}
+
 export default function GroupChips({ value, onChange, compact }: { value: string; onChange: (key: string) => void; compact?: boolean }) {
   const inQuick = QUICK.some(q => q.key === value);
   const h = compact ? 28 : 32;

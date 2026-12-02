@@ -6,7 +6,7 @@ import { LEDGER_HEADS } from "@/lib/ledgerHeads";
 import { useTally, tallyUrl } from "@/lib/tallyConnection";
 import { readTallyLedgerGroups } from "@/lib/integrations/tallyClient";
 import { headForTallyGroup } from "@/lib/integrations/tally";
-import GroupChips, { guessGroup } from "@/components/GroupChips";
+import { GroupSelect, guessGroup } from "@/components/GroupChips";
 import { useAutoDraft } from "@/lib/importDraft";
 
 // Closest Tally ledger for a name: exact (ignoring case/spaces/punctuation), else one containing the other
@@ -136,7 +136,7 @@ export default function SimpleTemplateModal({ fileName, fileKey, entries, bizId,
                     </label>
                     <label style={{ display: "flex", flexDirection: "column", gap: 3 }}>
                       <span style={{ fontSize: 11, fontWeight: 700, color: C.muted }}>Group{parent ? ` · Tally: ${parent}` : ""}</span>
-                      <GroupChips value={heads[nd.account] ?? ""} onChange={k => setHeads(h => ({ ...h, [nd.account]: k }))} />
+                      <GroupSelect label={`Group for ${nd.account}`} value={heads[nd.account] ?? ""} onChange={k => setHeads(h => ({ ...h, [nd.account]: k }))} />
                     </label>
                   </div>
                 );
