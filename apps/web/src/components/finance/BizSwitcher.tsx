@@ -7,7 +7,7 @@ import { setActiveBusiness, confirmBusinessSwitch, getActiveBusiness } from "@/l
 
 type Biz = { id: string; name: string; role?: string };
 
-export default function BizSwitcher({ bizName }: { bizName: string }) {
+export default function BizSwitcher({ bizName, trigger }: { bizName: string; trigger?: (open: boolean, toggle: () => void) => React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const [list, setList] = useState<Biz[] | null>(null);
   const [q, setQ] = useState("");
@@ -47,14 +47,14 @@ export default function BizSwitcher({ bizName }: { bizName: string }) {
   const shown = (list ?? []).filter(b => b.name.toLowerCase().includes(q.trim().toLowerCase()));
 
   return (
-    <div ref={box} style={{ position: "relative", marginBottom: 6 }}>
-      <button type="button" onClick={() => setOpen(o => !o)} aria-haspopup="listbox" aria-expanded={open} title="Switch business"
+    <div ref={box} style={{ position: "relative", marginBottom: trigger ? 0 : 6 }}>
+      {trigger ? trigger(open, () => setOpen(o => !o)) : <button type="button" onClick={() => setOpen(o => !o)} aria-haspopup="listbox" aria-expanded={open} title="Switch business"
         style={{ width: "100%", display: "flex", alignItems: "center", gap: 6, cursor: "pointer", textAlign: "left", background: open ? "rgba(255,255,255,0.1)" : "rgba(255,255,255,0.05)", border: "1px solid rgba(217,181,111,0.3)", borderRadius: 8, padding: "5px 8px", fontFamily: "inherit" }}>
         <span title={bizName} style={{ fontSize: "0.75rem", fontWeight: 700, color: "#FFFFFF", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", flex: 1 }}>{bizName}</span>
         <span aria-hidden="true" style={{ fontSize: "0.65rem", color: "#D9B56F", flexShrink: 0, transform: open ? "rotate(180deg)" : "none", transition: "transform .15s" }}>▼</span>
-      </button>
+      </button>}
       {open && (
-        <div role="listbox" aria-label="Your businesses" style={{ position: "absolute", left: 0, top: "calc(100% + 4px)", width: 260, zIndex: 300, background: "#FFFDF8", border: "1px solid #E6DFD0", borderRadius: 12, boxShadow: "0 18px 40px -12px rgba(15,43,37,0.55)", overflow: "hidden", color: "#10241F" }}>
+        <div role="listbox" aria-label="Your businesses" style={{ position: "absolute", left: 0, top: "calc(100% + 4px)", width: trigger ? "100%" : 260, minWidth: 240, zIndex: 300, background: "#FFFDF8", border: "1px solid #E6DFD0", borderRadius: 12, boxShadow: "0 18px 40px -12px rgba(15,43,37,0.55)", overflow: "hidden", color: "#10241F" }}>
           <div style={{ padding: 8, borderBottom: "1px solid #EFE8DA" }}>
             <input autoFocus value={q} onChange={e => setQ(e.target.value)} placeholder="Search business…" aria-label="Search business"
               onKeyDown={e => { if (e.key === "Enter" && shown.length === 1) pick(shown[0]); }}
@@ -76,7 +76,10 @@ export default function BizSwitcher({ bizName }: { bizName: string }) {
               );
             })}
           </div>
-          <Link href="/finance/select-business" onClick={() => setOpen(false)} style={{ display: "block", padding: "9px 12px", borderTop: "1px solid #EFE8DA", fontSize: 12.5, fontWeight: 800, color: "#12352D", textDecoration: "none", background: "#FBF8F1" }}>All businesses →</Link>
+          <div style={{ display: "flex", borderTop: "1px solid #EFE8DA", background: "#FBF8F1" }}>
+            <Link href="/finance/setup" onClick={() => setOpen(false)} style={{ flex: 1, padding: "10px 12px", fontSize: 12.5, fontWeight: 800, color: "#9A6B22", textDecoration: "none" }}>＋ Add business</Link>
+            <Link href="/finance/select-business" onClick={() => setOpen(false)} style={{ padding: "10px 12px", fontSize: 12.5, fontWeight: 800, color: "#12352D", textDecoration: "none" }}>All businesses →</Link>
+          </div>
         </div>
       )}
     </div>

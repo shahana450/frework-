@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { FINANCE_NAV, isActive, type NavItem } from "@/lib/financeNav";
 import { navIconPath } from "@/lib/navIcons";
 import { FreBookGlyph, FreBookWordmark } from "@/components/FreBookLogo";
+import BizSwitcher from "@/components/finance/BizSwitcher";
 
 const SERIF = "'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif";
 const TILES = ["/finance", "/finance/chat-book", "/finance/inbox", "/finance/portfolio"];
@@ -64,14 +65,17 @@ export default function SideNav({ pathname, search, accountant, onToggleMode, in
         <button className="sn-col" onClick={onCollapse} aria-label="Collapse menu" title="Collapse menu">←</button>
       </div>
 
-      <Link href="/finance/select-business" className="sn-biz" title={`${bizName} — switch business`}>
-        <span className="sn-ini">{initials}</span>
-        <span style={{ minWidth: 0, flex: 1 }}>
-          <b>{bizName || "Choose a business"}</b>
-          <span className="sn-tally"><span aria-hidden="true" style={{ background: tally.connected ? "#5BD39B" : tally.error ? "#F3A58F" : "#E5B85C" }} />Tally {tally.word.toLowerCase()}</span>
-        </span>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
-      </Link>
+      {/* Click: the list of your businesses drops down right here — search, switch, or add one */}
+      <BizSwitcher bizName={bizName} trigger={(open, toggle) => (
+        <button type="button" className={"sn-biz" + (open ? " open" : "")} onClick={toggle} aria-haspopup="listbox" aria-expanded={open} title={`${bizName} — switch business`}>
+          <span className="sn-ini">{initials}</span>
+          <span style={{ minWidth: 0, flex: 1, textAlign: "left" }}>
+            <b>{bizName || "Choose a business"}</b>
+            <span className="sn-tally"><span aria-hidden="true" style={{ background: tally.connected ? "#5BD39B" : tally.error ? "#F3A58F" : "#E5B85C" }} />Tally {tally.word.toLowerCase()}</span>
+          </span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true" style={{ transform: open ? "rotate(180deg)" : "none", transition: "transform .15s" }}><path d="M6 9l6 6 6-6" /></svg>
+        </button>
+      )} />
 
       <nav aria-label="Finance" style={{ display: "flex", flexDirection: "column", gap: 14 }}>
         <div className="sn-tiles">
@@ -121,8 +125,8 @@ const CSS = `
 .sn-menu a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;color:#10241F;text-decoration:none;font-size:14.5px}
 .sn-menu a:hover,.sn-menu a:focus-visible{background:#F4EEE2;outline:none}
 .sn-menu a svg{color:#9A6B22}
-.sn-biz{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:20px;text-decoration:none;color:#FFFFFF;background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
-.sn-biz:hover{border-color:rgba(233,194,122,.5)}
+.sn-biz{width:100%;font:inherit;cursor:pointer;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:20px;text-decoration:none;color:#FFFFFF;background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.sn-biz:hover,.sn-biz.open{border-color:rgba(233,194,122,.5)}
 .sn-biz b{display:block;font-size:15.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sn-biz>svg{color:#C9D3CE;flex-shrink:0}
 .sn-ini{width:46px;height:46px;flex-shrink:0;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.1);font-weight:800;font-size:15px}
