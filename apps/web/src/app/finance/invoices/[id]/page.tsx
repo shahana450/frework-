@@ -153,6 +153,23 @@ export default function InvoicePage() {
     setMsg(r?.ok ? { ok: true, text: d.message ?? "✓ Sent to your WhatsApp." } : { ok: false, text: d.error ?? "Couldn't send it to WhatsApp. Try again." });
   }
 
+  // Print / PDF: the designed A4 invoice (same as on WhatsApp), with any edits on screen, opened in a new tab
+  const [pdfBusy, setPdfBusy] = useState(false);
+  async function openPdf() {
+    if (!doc || !bizId) return;
+    const tab = window.open("", "_blank");   // opened now, inside the click, so pop-up blockers allow it
+    setPdfBusy(true); setMsg(null);
+    try {
+      const r = await fetch("/api/finance/invoice-pdf", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ business_id: bizId, doc }) });
+      if (!r.ok) { const d = await r.json().catch(() => ({})); throw new Error(d.error ?? "Couldn't make the PDF."); }
+      const url = URL.createObjectURL(await r.blob());
+      if (tab) tab.location.href = url;
+      else { const a = document.createElement("a"); a.href = url; a.download = `Invoice-${(doc.invoiceNo || "draft").replace(/[^A-Za-z0-9-]+/g, "-")}.pdf`; a.click(); }
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    } catch (e) { tab?.close(); setMsg({ ok: false, text: e instanceof Error ? e.message : "Couldn't make the PDF." }); }
+    setPdfBusy(false);
+  }
+
   async function save() {
     if (!doc) return;
     setSaving(true); setMsg(null);
@@ -178,7 +195,7 @@ export default function InvoicePage() {
         @media print {
           @page { size: A4; margin: 12mm; }
           body { background: #FFFFFF !important; }
-          .fw-side, .fw-tabs, .no-print { display: none !important; }
+          .fw-side, .fw-tabs, .no-print, .fw-topicons, .fw-bizbar, .fw-homebits, .fw-mtools, .fbb, .nt, .fw-printhide { display: none !important; }
           .fw-main { margin: 0 !important; padding: 0 !important; }
           .inv-wrap { padding: 0 !important; background: #FFFFFF !important; }
           .inv-sheet { box-shadow: none !important; border: none !important; padding: 0 !important; max-width: none !important; }
@@ -201,7 +218,7 @@ export default function InvoicePage() {
           <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm0 18.2a8.2 8.2 0 01-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1112 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 01-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 00-.7.3 3 3 0 00-.9 2.2 5.2 5.2 0 001.1 2.8 11.9 11.9 0 004.6 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 001.8-1.3 2.2 2.2 0 00.1-1.3c0-.1-.2-.2-.4-.3z" /></svg>
           {waBusy ? "Sending…" : "Send to my WhatsApp"}
         </button>
-        <button onClick={() => window.print()} style={{ height: 40, padding: "0 18px", borderRadius: 10, border: "none", background: C.primary, color: "#FFFFFF", fontWeight: 800, cursor: "pointer" }}>Print / PDF</button>
+        <button onClick={openPdf} disabled={pdfBusy} title="Opens the invoice as an A4 PDF — print it or save it from there" style={{ height: 40, padding: "0 18px", borderRadius: 10, border: "none", background: C.primary, color: "#FFFFFF", fontWeight: 800, cursor: pdfBusy ? "wait" : "pointer" }}>{pdfBusy ? "Preparing…" : "Print / PDF"}</button>
         <a href={`/finance/invoices/${id}/receipt`} target="_blank" rel="noopener" title="Print on a 58 mm or 80 mm thermal printer" style={{ height: 40, padding: "0 16px", borderRadius: 10, border: `1px solid ${C.strong}`, background: "#FFFFFF", color: C.ink, fontWeight: 700, display: "inline-flex", alignItems: "center", textDecoration: "none" }}>🧾 Thermal receipt</a>
       </div>
       {mismatch && <div className="no-print" style={{ maxWidth: 860, margin: "0 auto 14px", background: C.warnSoft, color: C.warn, borderRadius: 10, padding: "10px 14px", fontSize: 13.5, fontWeight: 600 }}>The invoice total ({cur()}{money(tot!.total)}) differs from the posted entry ({cur()}{money(bookTotal!)}). Your books aren&apos;t changed by edits here — post an adjustment if the sale amount was wrong.</div>}
