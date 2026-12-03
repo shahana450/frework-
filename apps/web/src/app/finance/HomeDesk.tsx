@@ -142,7 +142,7 @@ export default function HomeDesk({ dash, bizName, greeting, controls, dashErr, o
       `}</style>
 
       {/* Tax & finance news, running along the top */}
-      <NewsTicker />
+      <NewsTicker country={dash?.complianceSetup?.country ?? activeCountry()} dues={dues} />
 
       {/* Hero: greeting and the Record / Ask box on a deep panel */}
       <section aria-label="Record or ask" className="hd-hero" style={{ position: "relative", overflow: "hidden", background: C.green, borderRadius: 26, padding: "clamp(20px,3vw,34px)", color: "#F4EFE4", boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.08)" }}>

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
-export const revalidate = 3600; // cache 1 hour
+// Per request (the country is in the address); each country's feeds are still fetched at most once an hour
+export const dynamic = "force-dynamic";
 
 export interface TaxNewsItem {
   id: string;
@@ -9,23 +10,62 @@ export interface TaxNewsItem {
   url: string;
   source: string;
   publishedAt: string;
-  category: "Income Tax" | "GST" | "Compliance" | "General";
+  category: string;   // "GST", "Income Tax", "VAT", "Corporate Tax", "Payroll", "Compliance" …
 }
 
-const FEEDS = [
-  {
-    url: "https://news.google.com/rss/search?q=GST+India+tax+CBIC&hl=en-IN&gl=IN&ceid=IN:en",
-    category: "GST" as const,
-  },
-  {
-    url: "https://news.google.com/rss/search?q=income+tax+India+CBDT+ITR&hl=en-IN&gl=IN&ceid=IN:en",
-    category: "Income Tax" as const,
-  },
-  {
-    url: "https://news.google.com/rss/search?q=MCA+ROC+compliance+India+company&hl=en-IN&gl=IN&ceid=IN:en",
-    category: "Compliance" as const,
-  },
-];
+// Google News searches per country: tax news from that country's authority, in English, for that region.
+// ?country=AE (the open business's country) picks the set; India is the default.
+const gn = (q: string, gl: string) => `https://news.google.com/rss/search?q=${encodeURIComponent(q)}&hl=en-${gl}&gl=${gl}&ceid=${gl}:en`;
+const FEEDS_BY_COUNTRY: Record<string, { url: string; category: string }[]> = {
+  IN: [
+    { url: gn("GST India tax CBIC", "IN"), category: "GST" },
+    { url: gn("income tax India CBDT ITR", "IN"), category: "Income Tax" },
+    { url: gn("MCA ROC compliance India company", "IN"), category: "Compliance" },
+  ],
+  AE: [
+    { url: gn("UAE VAT Federal Tax Authority", "AE"), category: "VAT" },
+    { url: gn("UAE corporate tax FTA", "AE"), category: "Corporate Tax" },
+    { url: gn("UAE e-invoicing business compliance", "AE"), category: "Compliance" },
+  ],
+  SA: [
+    { url: gn("ZATCA VAT Saudi Arabia", "SA"), category: "VAT" },
+    { url: gn("ZATCA zakat income tax Saudi", "SA"), category: "Zakat & Tax" },
+    { url: gn("ZATCA e-invoicing Fatoora", "SA"), category: "E-invoicing" },
+  ],
+  QA: [
+    { url: gn("Qatar General Tax Authority tax", "QA"), category: "Tax" },
+    { url: gn("Qatar Dhareeba income tax", "QA"), category: "Income Tax" },
+  ],
+  OM: [
+    { url: gn("Oman Tax Authority VAT", "OM"), category: "VAT" },
+    { url: gn("Oman income tax companies", "OM"), category: "Income Tax" },
+  ],
+  BH: [
+    { url: gn("Bahrain NBR VAT", "BH"), category: "VAT" },
+    { url: gn("Bahrain tax business", "BH"), category: "Tax" },
+  ],
+  KW: [
+    { url: gn("Kuwait tax companies Ministry of Finance", "KW"), category: "Tax" },
+    { url: gn("Kuwait business tax", "KW"), category: "Compliance" },
+  ],
+  GB: [
+    { url: gn("HMRC VAT businesses", "GB"), category: "VAT" },
+    { url: gn("HMRC corporation tax", "GB"), category: "Corporation Tax" },
+    { url: gn("HMRC PAYE payroll Making Tax Digital", "GB"), category: "Payroll" },
+  ],
+  US: [
+    { url: gn("IRS small business tax", "US"), category: "Federal Tax" },
+    { url: gn("IRS payroll tax employers", "US"), category: "Payroll" },
+    { url: gn("sales tax small business states", "US"), category: "Sales Tax" },
+  ],
+  SG: [
+    { url: gn("IRAS GST Singapore", "SG"), category: "GST" },
+    { url: gn("IRAS corporate income tax Singapore", "SG"), category: "Corporate Tax" },
+    { url: gn("CPF employers Singapore", "SG"), category: "Payroll" },
+  ],
+};
+// A country without its own set: general tax news for that country
+const feedsFor = (cc: string) => FEEDS_BY_COUNTRY[cc] ?? [{ url: gn(`${cc} tax business news`, "US"), category: "Tax" }];
 
 const decode = (s: string) => s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&");
 
@@ -35,7 +75,7 @@ function stripHtml(html: string): string {
   return decode(decode(unwrapped).replace(/<[^>]*>/g, " ")).replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
 }
 
-function parseItems(xml: string, category: TaxNewsItem["category"]): TaxNewsItem[] {
+function parseItems(xml: string, category: string): TaxNewsItem[] {
   const items: TaxNewsItem[] = [];
   const itemMatches = xml.matchAll(/<item>([\s\S]*?)<\/item>/g);
 
@@ -62,10 +102,11 @@ function parseItems(xml: string, category: TaxNewsItem["category"]): TaxNewsItem
   return items.slice(0, 4);
 }
 
-export async function GET() {
+export async function GET(req: Request) {
   try {
+    const cc = (new URL(req.url).searchParams.get("country") || "IN").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 2) || "IN";
     const results = await Promise.allSettled(
-      FEEDS.map(async (feed) => {
+      feedsFor(cc).map(async (feed) => {
         const res = await fetch(feed.url, {
           headers: { "User-Agent": "Mozilla/5.0 FreWork-Bot/1.0" },
           next: { revalidate: 3600 },
@@ -96,7 +137,7 @@ export async function GET() {
       return db - da;
     });
 
-    return NextResponse.json({ items: deduped.slice(0, 9), fetchedAt: new Date().toISOString() }, {
+    return NextResponse.json({ items: deduped.slice(0, 9), country: cc, fetchedAt: new Date().toISOString() }, {
       headers: { "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=7200" },
     });
   } catch (err) {
