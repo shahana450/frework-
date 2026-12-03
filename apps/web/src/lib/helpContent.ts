@@ -34,6 +34,7 @@ export const HELP: HelpTopic[] = [
     id: "plans", title: "Plans & billing", icon: "💳", blurb: "Prices, trial, yearly plans, upgrades",
     items: [
       { q: "How much does FreBook cost?", a: [`${planLine}. Prices are plus 18% GST.`, "Every plan has every feature. Plans differ only in how many businesses you keep and how many PDF bank-statement pages the AI reads each month."], pic: { kind: "plans" }, link: { label: "See plans", href: "/pricing" } },
+      { q: "What is FreBook's fee structure?", a: [`Every plan has every feature; plans differ only in how many businesses one login keeps and how many PDF statement pages the AI reads each month. ${planLine}. Prices are before 18% GST; a yearly plan gives 2 months free.`], pic: { kind: "plans" }, link: { label: "See plans", href: "/finance/pricing" } },
       { q: "Is there a free trial?", a: [`Yes — ${TRIAL_DAYS} days with every feature and any number of businesses. No card is needed to start.`] },
       { q: "What do I save with a yearly plan?", a: ["Yearly plans cost the same as 10 months — you get 2 months free. Choose Yearly on the Plans page before paying."] },
       { q: "What happens when I add more businesses than my plan allows?", a: ["FreBook tells you and offers the next plan that fits — for example, from Starter (1 business) to Basic (2). Tap Upgrade, pay, and add the business."],
@@ -86,6 +87,9 @@ export const HELP: HelpTopic[] = [
     items: [
       { q: "How do I import my bank statement?", a: ["Go to Banking → Import Statement and upload the statement. FreBook reads each transaction and suggests the ledger (rent, sales, a supplier…). Check the suggestions and post."],
         pic: { kind: "steps", steps: ["Download statement from your bank", "Upload in Import Statement", "Check suggested ledgers", "Post"] } },
+      { q: "How do I enter many bills or entries at once (bulk)?", a: ["Two ways. Drop all the files — bills, invoices, statements, photos — into Smart Inbox and review one list. Or download the Excel template in FreBook AI (Bulk entries · Excel template), fill one row per entry, and attach it: every row comes up for review and posts together."],
+        pic: { kind: "steps", steps: ["Smart Inbox: drop the files", "Or FreBook AI → Excel template", "Check the list", "Post all"] }, link: { label: "Open Smart Inbox", href: "/finance/inbox" } },
+      { q: "What is Smart Inbox?", a: ["Smart Inbox reads many files at once — bank statements, purchase and sales bills, GSTR-2B, Form 26AS, Excel — in the background. You get one list of drafted entries to check and post, and every file is kept on the Shelf."], link: { label: "Open Smart Inbox", href: "/finance/inbox" } },
       { q: "Which statement format is best?", a: ["Excel (.xlsx) or CSV — read exactly, instantly, and free. PDFs and photos also work; the AI reads them and they count toward your monthly PDF pages."] },
       { q: "My PDF statement is very long. Will it work?", a: ["Yes. Long PDFs are read in small batches of pages with a progress bar — a 1,000-page statement takes several minutes, so keep the tab open. If a few pages can't be read, you keep the rest and FreBook tells you which pages to upload again."] },
       { q: "Can FreBook fetch my bank transactions automatically?", a: ["Not yet. We are working on bank feeds through India's Account Aggregator system. Until then, upload the statement (Excel is quickest)."] },
@@ -114,6 +118,8 @@ export const HELP: HelpTopic[] = [
     items: [
       { q: "Does FreBook work with Tally?", a: ["Yes. FreBook can push your entries into Tally (manually or automatically) and import from Tally. A small FreBook Tally Bridge runs on the computer where Tally is open."],
         pic: { kind: "steps", steps: ["Install Tally Bridge", "Open Tally with your company", "Turn on Auto-push in FreBook", "Entries appear in Tally"] } },
+      { q: "How do I connect Tally?", a: ["Open Tally with your company on your computer, then in FreBook go to Settings → Tally. Download and run the FreBook Tally Bridge once, press Connect and pick your Tally company. Keep Tally and the bridge open while you push entries."],
+        pic: { kind: "steps", steps: ["Open Tally with your company", "FreBook → Settings → Tally", "Run the Tally Bridge", "Connect and pick the company"] }, link: { label: "Open Tally settings", href: "/finance/tally" } },
       { q: "What is Auto-push?", a: ["With Auto-push on (the switch in FreBook's top bar), new entries go to Tally by themselves while the bridge is running. Anything missed is caught up the next time it connects."] },
       { q: "Tally says “Educational mode” and some dates fail.", a: ["Tally's Educational version only accepts entries on certain days of the month. Use a licensed Tally for real books — FreBook won't change your entry dates to get around it."] },
     ],

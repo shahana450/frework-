@@ -1,6 +1,7 @@
 "use client";
 import { FreBookWordmark } from "@/components/FreBookLogo";
 import { featureHelp, smallTalk } from "@/lib/featureHelp";
+import { helpAnswer, isAppQuestion, isTopicWord } from "@/lib/helpSearch";
 import { splitDated } from "@/lib/splitDated";
 import { gstReturnLink } from "@/lib/gstIntent";
 import { useState, useEffect, useLayoutEffect, useRef, useCallback } from "react";
@@ -504,6 +505,8 @@ export default function FreBookPage() {
     // Several lines with different dates ("Sales / 30-04-2025 25000 / 31-05-2025 35000") → one entry per date
     if (!file) { const parts = splitDated(text); if (parts) { setInput(""); setMessages(prev => [...prev, { id: `u-${Date.now()}`, role: "user", text: text.trim(), timestamp: Date.now() }, { id: `s-${Date.now()}`, role: "system", text: `📅 ${parts.length} different dates — ${parts.length} entries, opened together for review.`, timestamp: Date.now() }]); setBulk({ fileName: "Your message", fileKey: `msg-${Date.now()}`, sentences: parts }); return; } }
     if (!file) { const hi = smallTalk(text); if (hi) { const now = Date.now(); setMessages(prev => [...prev, { id: `u-${now}`, role: "user", text: text.trim(), timestamp: now }, { id: `h-${now}`, role: "ai", help: [{ title: "", body: hi }], timestamp: now }]); setInput(""); return; } }
+    // "How do I connect Tally?", "Smart inbox", "Fee structure?" — the Help Centre answer, with a link for more
+    if (!file && (isAppQuestion(text) || isTopicWord(text))) { const ans = helpAnswer(text); if (ans) { const now = Date.now(); setMessages(prev => [...prev, { id: `u-${now}`, role: "user", text: text.trim(), timestamp: now }, { id: `h-${now}`, role: "ai", help: [{ title: ans.q, body: ans.body, href: ans.href }, { title: "More help", body: "Step-by-step guides for every part of FreBook.", href: "/help" }], timestamp: now }]); setInput(""); return; } }
     if (!file) { const help = featureHelp(text); if (help) { const now = Date.now(); setMessages(prev => [...prev, { id: `u-${now}`, role: "user", text: text.trim(), timestamp: now }, { id: `h-${now}`, role: "ai", help, timestamp: now }]); setInput(""); return; } }
     (recognitionRef.current as { stop: () => void } | null)?.stop(); recognitionRef.current = null; setListening(false); setVoiceInterim("");
     setLoading(true);
