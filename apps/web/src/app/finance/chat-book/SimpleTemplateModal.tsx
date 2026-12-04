@@ -21,6 +21,7 @@ function bestMatch(name: string, ledgers: string[]): string | null {
   return close.length === 1 ? close[0] : null;
 }
 import { voucherOf, type SimpleEntry } from "@/lib/simpleTemplate";
+import { tradeInvoiceMeta, type TradeEntry } from "@/lib/tradeTemplate";
 
 const C = { ink: "#10241F", muted: "#5E6B66", line: "#E6DFD0", soft: "#FBF8F1", forest: "#0F2B25", gold: "#C99A4E", pos: "#0B7A55", posSoft: "#E3F6EE", neg: "#C2321F", negSoft: "#FDECEA" };
 const MONO = "'IBM Plex Mono',ui-monospace,monospace";
@@ -71,13 +72,17 @@ export default function SimpleTemplateModal({ fileName, fileKey, entries, bizId,
     for (let i = 0; i < chosen.length; i += 100) {
       const chunk = chosen.slice(i, i + 100);
       setMsg(`Posting ${i + 1}–${i + chunk.length} of ${chosen.length}…`);
-      const items = chunk.map(e => ({
+      const items = chunk.map(e => {
+        // Sales / Purchase template rows post as Sales / Purchase vouchers with their invoice details (GSTR-1, ITC, the invoice)
+        const tr = "kind" in e ? e as TradeEntry : null;
+        return {
         ref: String(e.row), client_key: `tpl:${fileKey}:${e.row}`, original_message: `${fileName} row ${e.row}: ${e.narration}`,
-        transaction: { status: "complete", transaction_date: e.date, transaction_type: voucherOf(e.lines), narrative: e.narration.slice(0, 200), amount: e.debit,
-          party_name: null, party_type: null, invoice_number: null, payment_mode: null, bank_account_name: null,
+        party_name: tr?.party ?? null, gst_invoice: tr ? tradeInvoiceMeta(tr) : undefined,
+        transaction: { status: "complete", transaction_date: e.date, transaction_type: tr?.kind ?? voucherOf(e.lines), narrative: e.narration.slice(0, 200), amount: e.debit,
+          party_name: tr?.party ?? null, party_type: tr ? (tr.kind === "sales" ? "customer" : "supplier") : null, invoice_number: tr?.invoiceNo || null, payment_mode: null, bank_account_name: null,
           lines: e.lines.map(l => ({ account: nameFor(l.ledger), debit: l.debit, credit: l.credit, confidence: 1, is_new_account: false, suggested_type: null })),
           needs_clarification: [], warnings: [], confidence: 1 },
-      }));
+      }; });
       const r = await fetch("/api/finance/chat-book/confirm-batch", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ items, business_id: bizId, account_heads: Object.fromEntries(Object.entries(heads).map(([k, v]) => [nameFor(k), v])), source: "template" }) });
       const d = await r.json().catch(() => ({}));
       if (d.needs_heads?.length) {
@@ -153,7 +158,7 @@ export default function SimpleTemplateModal({ fileName, fileKey, entries, bizId,
                 <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", fontSize: 13.5 }}>
                   <input type="checkbox" aria-label={`Select row ${e.row}`} disabled={!!e.error || !!posted} checked={sel.has(e.row) && !e.error} onChange={() => setSel(s => { const n = new Set(s); if (n.has(e.row)) n.delete(e.row); else n.add(e.row); return n; })} />
                   <span style={{ fontFamily: MONO, color: C.muted }}>{e.date}</span>
-                  <span style={{ fontSize: 11, fontWeight: 800, padding: "2px 7px", borderRadius: 6, background: "#EFE8D9", color: C.ink, textTransform: "capitalize" }}>{voucherOf(e.lines)}</span>
+                  <span style={{ fontSize: 11, fontWeight: 800, padding: "2px 7px", borderRadius: 6, background: "#EFE8D9", color: C.ink, textTransform: "capitalize" }}>{"kind" in e ? (e as TradeEntry).kind : voucherOf(e.lines)}</span>
                   <b style={{ flex: 1, minWidth: 160 }}>{e.narration}</b>
                   <span style={{ fontFamily: MONO, fontWeight: 600 }}>{cur()}{inr(e.debit)}</span>
                   <span style={{ fontSize: 12, color: C.muted }}>row {e.row}</span>

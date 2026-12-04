@@ -13,7 +13,16 @@ export const runtime = "edge";
 
 const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!);
 
-type Item = { ref: string; transaction: ParsedTransaction; original_message?: string; client_key?: string; confirm_duplicate?: boolean; against_invoice_id?: string | null; party_name?: string | null };
+type Item = { ref: string; transaction: ParsedTransaction; original_message?: string; client_key?: string; confirm_duplicate?: boolean; against_invoice_id?: string | null; party_name?: string | null; gst_invoice?: Record<string, unknown> };
+
+// Invoice details from the Sales / Purchase templates (party GSTIN, items): kept on the entry for GSTR-1, ITC and the invoice
+const s = (v: unknown, n: number) => v == null || v === "" ? null : String(v).slice(0, n);
+const f = (v: unknown) => { const x = Number(v); return Number.isFinite(x) ? Math.round(x * 100) / 100 : 0; };
+function cleanInvoice(g: Record<string, unknown> | undefined) {
+  if (!g || typeof g !== "object") return null;
+  const items = Array.isArray(g.items) ? (g.items as Record<string, unknown>[]).slice(0, 300).map(i => ({ desc: s(i.desc, 300) ?? "", hsn: s(i.hsn, 8) ?? "", qty: f(i.qty), uqc: s(i.uqc, 8) ?? "NOS", gst_rate: f(i.gst_rate), taxable: f(i.taxable), igst: f(i.igst), cgst: f(i.cgst), sgst: f(i.sgst) })) : [];
+  return { customer_gstin: s(g.customer_gstin, 15), supplier_gstin: s(g.supplier_gstin, 15), invoice_no: s(g.invoice_no, 40), party: s(g.party, 200), source: s(g.source, 30), items };
+}
 
 // Posts many entries; each one is atomic on its own, so one bad row never blocks the rest
 export async function POST(req: NextRequest) {
@@ -103,6 +112,7 @@ export async function POST(req: NextRequest) {
             referenceNo: t.invoice_number, partyName: t.party_name ?? it.party_name ?? null, source, aiGenerated: true, againstInvoiceId: it.against_invoice_id ?? null,
             lines: t.lines.map(l => ({ accountId: resolved.ids.get(l.account.trim())!.id, dr: l.debit ?? 0, cr: l.credit ?? 0 })),
             metadata: { client_key: it.client_key ?? null, original_message: it.original_message, transaction_type: t.transaction_type, confirmed_by: user_id, gst: t.gst ?? null, tds: t.tds ?? null,
+              ...(it.gst_invoice && /^(sales|purchase)$/.test(voucherTypeFor(t.transaction_type)) ? { gst_invoice: cleanInvoice(it.gst_invoice) } : {}),
               ...(bank ? { bank_account_id: bank.id, bank_ref: (t as ParsedTransaction & { bank_ref?: string | null }).bank_ref ?? null, bank_batch_id: batchId } : {}) },
           });
           results.push({ ref: it.ref, entry_no: posted.entryNo, journal_id: posted.id });
