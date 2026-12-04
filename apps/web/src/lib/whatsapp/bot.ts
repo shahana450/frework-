@@ -1,6 +1,7 @@
 // FreBook on WhatsApp. A registered number acts as its FreWork user: drafts entries (posted only on YES) and answers questions
 // with the same engine, rules, compliance checks and duplicate guard as FreBook in the app.
 import { featureHelp, smallTalk } from "@/lib/featureHelp";
+import { relevantAccounts } from "@/lib/aiLedgers";
 import { helpAnswer, isAppQuestion, isTopicWord, HELP_FALLBACK } from "@/lib/helpSearch";
 import { splitDated } from "@/lib/splitDated";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -280,7 +281,7 @@ Works once and expires soon. Don't forward this link — it signs in as you. Sha
   const header = [
     `Today: ${today}.`, `Business: ${biz.name}, Country: ${biz.country}, State: ${biz.state ?? "not set"}, Tax ID: ${biz.gstin ?? "not set"}, Base currency: ${biz.baseCurrency}.`,
     `Financial Year: ${fy?.label ?? "unknown"} (${fy?.start_date} to ${fy?.end_date}).`,
-    `Available Accounts: ${accountListForAI(accounts ?? [])}.`,
+    `Available Accounts: ${accountListForAI(relevantAccounts(accounts ?? [], `${message} ${attachment?.text?.slice(0, 6000) ?? attachment?.name ?? ""} ${(sess.history ?? []).slice(-4).map((h: { content?: string }) => h.content ?? "").join(" ")}`))}.`,
     attachment ? `Attached file: ${attachment.name}.${attachment.text ? `\nFile contents:\n${attachment.text}` : " (see attached document)"}` : "",
   ].join(" ");
   // A draft waiting for YES: a short follow-up ("date 01-11-2026", "salary was 15000", "from bank not cash") corrects

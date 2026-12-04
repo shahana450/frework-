@@ -104,13 +104,36 @@ export function getAI(): Anthropic {
   return { messages: { create: anthropicCreate } } as unknown as Anthropic;
 }
 
+// Cost: text-only work (chat entries, questions, categorising) goes to Claude Haiku — about a third of Sonnet's
+// price and plenty for it. Sonnet stays for files (statements, bills, photos), where reading accuracy matters most.
+const HAIKU = "claude-haiku-4-5-20251001";
+export function claudeModelFor(params: { model?: unknown; messages?: unknown }): string {
+  const asked = String(params.model ?? "claude-sonnet-4-6");
+  const msgs = Array.isArray(params.messages) ? params.messages as { content?: unknown }[] : [];
+  const hasFile = msgs.some(m => Array.isArray(m.content) && (m.content as { type?: string }[]).some(b => b.type === "image" || b.type === "document"));
+  return /sonnet/i.test(asked) && !hasFile ? HAIKU : asked;
+}
+// Cost: the long fixed instructions are the same on every call — mark them for prompt caching, so repeats are
+// billed at about a tenth. (Below Claude's minimum cacheable length the mark is simply ignored.)
+export function withPromptCache(system: unknown): unknown {
+  const CACHE = { type: "ephemeral" };
+  if (typeof system === "string") return system.length > 3000 ? [{ type: "text", text: system, cache_control: CACHE }] : system;
+  if (Array.isArray(system) && system.length) {
+    const out = system.map(b => ({ type: "text", ...(b as object) })) as Record<string, unknown>[];
+    const last = out.length - 1;
+    if (String(out[last].text ?? "").length > 3000 || out.reduce((s, b) => s + String(b.text ?? "").length, 0) > 3000) out[last] = { ...out[last], cache_control: CACHE };
+    return out;
+  }
+  return system;
+}
+
 // Plain request to the Messages API (the SDK reads files at load time, which the edge runtime can't)
 async function anthropicCreate(params: Record<string, unknown>) {
   {
     const res = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: { "content-type": "application/json", "x-api-key": process.env.ANTHROPIC_API_KEY ?? "", "anthropic-version": "2023-06-01" },
-      body: JSON.stringify({ ...params, model: process.env.ANTHROPIC_MODEL || params.model }),
+      body: JSON.stringify({ ...params, ...(params.system !== undefined ? { system: withPromptCache(params.system) } : {}), model: process.env.ANTHROPIC_MODEL || claudeModelFor(params) }),
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(`Anthropic ${res.status}: ${data?.error?.message ?? "request failed"}`);

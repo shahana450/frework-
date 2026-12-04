@@ -1,6 +1,7 @@
 // FreBook chat handler, shared by the Node route (messages with files) and the Edge route (typed messages).
 // It never imports the file readers itself — the Node route passes them in — so it can run at the edge.
 import { NextRequest, NextResponse, after } from "next/server";
+import { relevantAccounts } from "@/lib/aiLedgers";
 import { createClient } from "@supabase/supabase-js";
 import type Anthropic from "@anthropic-ai/sdk";
 import { getAI } from "@/lib/ai";
@@ -102,7 +103,8 @@ export async function handleChatBook(req: NextRequest, deps: { readAttachment?: 
         .slice(-12);
     }
 
-    const accountList = accountListForAI(accounts ?? []);
+    // Only the ledgers this message can involve (big books: cash/bank, tax, everyday heads, named ones) — fewer tokens per call
+    const accountList = accountListForAI(relevantAccounts(accounts ?? [], `${message} ${attachment?.text?.slice(0, 6000) ?? attachment?.name ?? ""} ${history.slice(-4).map(h => h.content).join(" ")}`));
 
     const today = new Date().toLocaleDateString("en-CA");
     const contextHeader = [
