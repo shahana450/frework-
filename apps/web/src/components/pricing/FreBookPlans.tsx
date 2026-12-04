@@ -23,9 +23,10 @@ const CSS = `
 .fbp-toggle button[aria-checked="true"] .fbp-chip { background: var(--gold); color: var(--forest); }
 
 .fbp-grid { display: grid; gap: 14px; grid-template-columns: repeat(5, minmax(0,1fr)); align-items: stretch; }
-@media (max-width: 1180px) { .fbp-grid { grid-template-columns: repeat(3, minmax(0,1fr)); } }
-@media (max-width: 760px) { .fbp-grid { grid-template-columns: repeat(2, minmax(0,1fr)); } }
-@media (max-width: 520px) { .fbp-grid { grid-template-columns: minmax(0,1fr); } }
+/* 3 + 2 and 2 + 2 + 1 rows stay centred */
+@media (max-width: 1180px) { .fbp-grid { grid-template-columns: repeat(6, minmax(0,1fr)); } .fbp-card { grid-column: span 2; } .fbp-card:nth-child(4) { grid-column: 2 / span 2; } }
+@media (max-width: 760px) { .fbp-grid { grid-template-columns: repeat(4, minmax(0,1fr)); } .fbp-card, .fbp-card:nth-child(4) { grid-column: span 2; } .fbp-card:nth-child(5) { grid-column: 2 / span 2; } }
+@media (max-width: 520px) { .fbp-grid { grid-template-columns: minmax(0,1fr); } .fbp-card, .fbp-card:nth-child(4), .fbp-card:nth-child(5) { grid-column: auto; } }
 .fbp-card { position: relative; display: flex; flex-direction: column; gap: 14px; padding: 22px 18px 18px; border-radius: 22px; background: var(--card); border: 1px solid var(--line); transition: transform .18s, box-shadow .18s; }
 .fbp-card:hover { transform: translateY(-4px); box-shadow: 0 24px 50px -30px rgba(15,43,37,.55); }
 .fbp-card.pop { background: linear-gradient(165deg, var(--forest) 0%, var(--forest2) 100%); color: #fff; border-color: var(--forest); box-shadow: 0 30px 60px -30px rgba(15,43,37,.8); }
@@ -168,7 +169,7 @@ export function FreBookPlans({ billing, onBilling, cta, discountPct = 0 }: {
               );
             })}
           </div>
-          <div style={{ fontSize: 12.5, color: "var(--muted)" }}>AI credits you get for every ₹100. CA Practice gives {creditSavingPct(PLANS[PLANS.length - 1])}% more AI work per rupee than Starter.</div>
+          <div style={{ fontSize: 12.5, color: "var(--muted)" }}>AI credits you get for every ₹100. A CA Practice credit costs {creditSavingPct(PLANS[PLANS.length - 1])}% less than a Starter credit.</div>
         </section>
 
         <section className="fbp-panel" aria-labelledby="fbp-find-h">

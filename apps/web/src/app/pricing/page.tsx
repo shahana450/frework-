@@ -114,7 +114,7 @@ export default function PricingPage() {
             Bookkeeping that runs itself, <span style={{ color: GREEN }}>priced to grow with you</span>
           </h1>
           <p className="text-lg mb-8 leading-relaxed" style={{ color: MUTED }}>
-            Every FreBook feature on every plan. Choose by businesses and AI credits — bigger plans get up to {Math.max(...FREBOOK_PLANS_LIST.map(p => Math.round((1 - (p.price / p.credits) / (FREBOOK_PLANS_LIST[0].price / FREBOOK_PLANS_LIST[0].credits)) * 100)))}% more AI work per rupee. From {FREBOOK_PRICE_LABEL}/month + GST.
+            Every FreBook feature on every plan. Choose by businesses and AI credits — bigger plans get AI credits up to {Math.max(...FREBOOK_PLANS_LIST.map(p => Math.round((1 - (p.price / p.credits) / (FREBOOK_PLANS_LIST[0].price / FREBOOK_PLANS_LIST[0].credits)) * 100)))}% cheaper. From {FREBOOK_PRICE_LABEL}/month + GST.
           </p>
 
           <div className="flex flex-wrap justify-center gap-2.5">
