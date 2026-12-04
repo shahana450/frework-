@@ -21,6 +21,29 @@ export const isCashBankAccount = (a?: RuleAccount | null) => !!a && (
   (/\b(cash|bank)\b/i.test(a.name) && !/charges?|commission|interest|fees?|loan|overdraft charges/i.test(a.name) && (a.type ?? "asset") === "asset"));
 export const isGstAccount = (a?: RuleAccount | null) => !!a && /\b(gst|igst|cgst|sgst|utgst|cess)\b/i.test(a.name);
 
+/**
+ * The voucher type the lines actually describe. A bill read as a "payment" that never touches cash or bank
+ * (Dr Office Expenses + Input GST / Cr the supplier) is a purchase on credit; a "receipt" with no cash/bank debit
+ * is a sale on credit; anything else without cash/bank is a journal. Types that already fit are kept.
+ */
+export function fitVoucherType(type: string, lines: { account: RuleAccount | undefined; dr: number; cr: number }[]): string {
+  const t = (type || "journal").toLowerCase();
+  const cb = lines.filter(l => isCashBankAccount(l.account));
+  const gstName = (l: { account: RuleAccount | undefined }) => l.account?.name ?? "";
+  if (t === "payment" && !cb.some(l => l.cr > 0)) {
+    if (cb.some(l => l.dr > 0)) return "receipt";
+    if (lines.some(l => l.dr > 0 && /input|itc/i.test(gstName(l)) && isGstAccount(l.account)) || lines.some(l => l.dr > 0 && /purchase|expense|cost/i.test(`${l.account?.name} ${l.account?.type ?? ""} ${l.account?.sub_type ?? ""}`))) return "purchase";
+    return "journal";
+  }
+  if (t === "receipt" && !cb.some(l => l.dr > 0)) {
+    if (cb.some(l => l.cr > 0)) return "payment";
+    if (lines.some(l => l.cr > 0 && /output/i.test(gstName(l)) && isGstAccount(l.account)) || lines.some(l => l.cr > 0 && /sales|revenue|income/i.test(`${l.account?.name} ${l.account?.type ?? ""} ${l.account?.sub_type ?? ""}`))) return "sales";
+    return "journal";
+  }
+  if (t === "contra" && cb.length !== lines.length) return "journal";
+  return t;
+}
+
 export function validateJournal(input: { type: string; date: string; lines: PostingLine[] }, ctx: RuleContext): RuleResult {
   const { type, date } = input;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || isNaN(Date.parse(date))) throw new PostingError("INVALID", `Invalid date "${date}"`);

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { fitVoucherType, type RuleAccount } from "@/lib/journalRules";
 import { createClient } from "@supabase/supabase-js";
 import type { ParsedTransaction } from "../route";
 import { requireBusiness, serverError } from "@/lib/apiAuth";
@@ -106,13 +107,15 @@ export async function POST(req: NextRequest) {
         const prior = it.client_key ? done.get(it.client_key) : undefined;
         if (prior) { results.push({ ref: it.ref, entry_no: prior.entry_no, journal_id: prior.id, already: true }); return; }
         try {
+          // A bill read as a "payment" with no cash/bank line is a credit purchase (and so on): post the type the lines describe
+          const vtype = fitVoucherType(voucherTypeFor(t.transaction_type), t.lines.map(l => ({ account: resolved.ids.get(l.account.trim()) as RuleAccount | undefined, dr: l.debit ?? 0, cr: l.credit ?? 0 })));
           const posted = await postJournal(supabase, {
-            businessId: business_id, actorId: user_id, date: t.transaction_date, type: voucherTypeFor(t.transaction_type),
+            businessId: business_id, actorId: user_id, date: t.transaction_date, type: vtype,
             narration: t.narrative || it.original_message?.slice(0, 200) || (source === "template" ? "Template entry" : "Bank statement entry"),
             referenceNo: t.invoice_number, partyName: t.party_name ?? it.party_name ?? null, source, aiGenerated: true, againstInvoiceId: it.against_invoice_id ?? null,
             lines: t.lines.map(l => ({ accountId: resolved.ids.get(l.account.trim())!.id, dr: l.debit ?? 0, cr: l.credit ?? 0 })),
             metadata: { client_key: it.client_key ?? null, original_message: it.original_message, transaction_type: t.transaction_type, confirmed_by: user_id, gst: t.gst ?? null, tds: t.tds ?? null,
-              ...(it.gst_invoice && /^(sales|purchase)$/.test(voucherTypeFor(t.transaction_type)) ? { gst_invoice: cleanInvoice(it.gst_invoice) } : {}),
+              ...(it.gst_invoice && /^(sales|purchase)$/.test(vtype) ? { gst_invoice: cleanInvoice(it.gst_invoice) } : {}),
               ...(bank ? { bank_account_id: bank.id, bank_ref: (t as ParsedTransaction & { bank_ref?: string | null }).bank_ref ?? null, bank_batch_id: batchId } : {}) },
           });
           results.push({ ref: it.ref, entry_no: posted.entryNo, journal_id: posted.id });

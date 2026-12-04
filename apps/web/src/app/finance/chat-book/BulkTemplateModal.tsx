@@ -35,6 +35,7 @@ export default function BulkTemplateModal({ fileName, fileKey, sentences, bizId,
     return { title: `${fileName} · ${rows.length} template rows`, pending, posted: rows.length - pending, data: { fileName, fileKey, sentences, rows } };
   }, [rows]);
   const [selected, setSelected] = useState<Set<number>>(new Set());
+  const [view, setView] = useState<"all" | "ready" | "dup" | "check" | "question" | "error" | "posted">("all");
   const [posting, setPosting] = useState(false);
   // B14 — flagged entries need a second, deliberate click (no browser pop-up)
   const [confirmFlagged, setConfirmFlagged] = useState(0);
@@ -88,7 +89,9 @@ export default function BulkTemplateModal({ fileName, fileKey, sentences, bizId,
   }), [rows]);
   const balanced = (tx?: ParsedTransaction) => !!tx && tx.lines.length >= 2 && tx.lines.every(l => l.account.trim() && (l.debit || 0) + (l.credit || 0) > 0)
     && tx.lines.some(l => l.debit > 0) && tx.lines.some(l => l.credit > 0) && Math.abs(tx.lines.reduce((s, l) => s + (l.debit || 0) - (l.credit || 0), 0)) < 0.01;
-  const chosen = rows.filter(r => selected.has(r.i) && r.state === "ready" && r.tx && balanced(r.tx));
+  const editable = (r: BRow) => r.state === "ready" || r.state === "failed";
+  const tickable = (r: BRow) => (r.state === "ready" || r.state === "failed") && !!r.tx && balanced(r.tx) && !r.locked;
+  const chosen = rows.filter(r => selected.has(r.i) && tickable(r));
   const chosenTotal = chosen.reduce((s, r) => s + (r.tx!.lines.reduce((t, l) => t + (l.debit || 0), 0)), 0);
 
   // Edit a draft's lines: change Dr/Cr or amount, add a line, remove one (an entry keeps at least two)
@@ -169,7 +172,19 @@ export default function BulkTemplateModal({ fileName, fileKey, sentences, bizId,
   const total = (tx?: ParsedTransaction) => tx ? tx.lines.reduce((s, l) => s + (l.debit || 0), 0) : 0;
   // "Voucher 16 from KIZZA BILL.PDF: Purchase bill …" → "Purchase bill …"
   const title = (r: BRow) => (r.tx?.narrative || r.text).replace(/^Template row \d+:\s*/, "").replace(/^Voucher \d+ from [^:]+:\s*/i, "");
-  const readyRows = rows.filter(r => r.state === "ready" && balanced(r.tx) && !r.locked);
+  // Filters: what to look at, and what "Select all" ticks (every postable row in the view)
+  const VIEWS = [
+    { k: "all", l: "All", f: (r: BRow) => r.state !== "posted" },
+    { k: "ready", l: "Ready", f: (r: BRow) => r.state === "ready" && !r.duplicate && !r.issues?.length },
+    { k: "dup", l: "Possible duplicates", f: (r: BRow) => !!r.duplicate && r.state !== "posted" },
+    { k: "check", l: "Warnings", f: (r: BRow) => !!r.issues?.length && r.state !== "posted" },
+    { k: "question", l: "Need detail", f: (r: BRow) => r.state === "question" },
+    { k: "error", l: "Errors", f: (r: BRow) => r.state === "error" || r.state === "failed" },
+    { k: "posted", l: "Posted", f: (r: BRow) => r.state === "posted" },
+  ] as const;
+  const viewF = VIEWS.find(v => v.k === view)?.f ?? VIEWS[0].f;
+  const shown = rows.filter(viewF);
+  const readyRows = shown.filter(tickable);
   const allTicked = readyRows.length > 0 && readyRows.every(r => selected.has(r.i));
   const done = rows.length - counts.reading;
 
@@ -200,22 +215,31 @@ export default function BulkTemplateModal({ fileName, fileKey, sentences, bizId,
           )}
         </header>
 
-        <div style={{ padding: "10px 22px", display: "flex", alignItems: "center", gap: 12, borderBottom: `1px solid ${C.line}`, background: "#FBF7EE", fontSize: 13 }}>
-          <label style={{ display: "inline-flex", alignItems: "center", gap: 8, fontWeight: 700, cursor: "pointer" }}>
-            <input type="checkbox" checked={allTicked} disabled={!readyRows.length} onChange={e => setSelected(e.target.checked ? new Set(readyRows.map(r => r.i)) : new Set())} style={{ width: 17, height: 17, accentColor: "#12352D" }} />
-            Select all ready ({readyRows.length})
+        <div style={{ padding: "10px 22px", display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", borderBottom: `1px solid ${C.line}`, background: "#FBF7EE", fontSize: 13 }}>
+          <label style={{ display: "inline-flex", alignItems: "center", gap: 8, fontWeight: 700, cursor: readyRows.length ? "pointer" : "default", marginRight: 6 }}>
+            <input type="checkbox" checked={allTicked} disabled={!readyRows.length} ref={el => { if (el) el.indeterminate = !allTicked && readyRows.some(r => selected.has(r.i)); }}
+              onChange={e => setSelected(s => { const n = new Set(s); readyRows.forEach(r => e.target.checked ? n.add(r.i) : n.delete(r.i)); return n; })} style={{ width: 17, height: 17, accentColor: "#12352D" }} />
+            Select all{view === "all" ? "" : " shown"} ({readyRows.length})
           </label>
-          <span style={{ color: C.muted }}>Rows with a warning aren&apos;t ticked automatically — check them first.</span>
+          <div role="tablist" aria-label="Show" style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+            {VIEWS.map(v => { const n = rows.filter(v.f).length; if (!n && v.k !== "all" && v.k !== view) return null; const on = view === v.k;
+              const tone = v.k === "dup" || v.k === "check" ? C.warn : v.k === "error" ? C.neg : C.ink;
+              return <button key={v.k} role="tab" aria-selected={on} onClick={() => setView(v.k)} className="br-btn"
+                style={{ height: 30, padding: "0 12px", borderRadius: 999, border: `1px solid ${on ? "#12352D" : C.line}`, background: on ? "#12352D" : "#FFFFFF", color: on ? "#FFFFFF" : tone, fontWeight: 700, fontSize: 12.5, cursor: "pointer", fontFamily: "inherit" }}>
+                {v.l} <span style={{ opacity: 0.75 }}>{n}</span></button>; })}
+          </div>
+          {selected.size > 0 && <button className="br-btn" onClick={() => setSelected(new Set())} style={{ marginLeft: "auto", border: "none", background: "none", color: C.muted, textDecoration: "underline", cursor: "pointer", fontFamily: "inherit", fontSize: 12.5 }}>Clear {selected.size} ticked</button>}
         </div>
 
         <div style={{ flex: 1, overflow: "auto", padding: "14px 18px 18px", display: "flex", flexDirection: "column", gap: 10 }}>
-          {rows.map(r => {
-            const canTick = r.state === "ready" && balanced(r.tx) && !r.locked;
+          {!shown.length && <div style={{ padding: 30, textAlign: "center", color: C.muted }}>Nothing in this view.</div>}
+          {shown.map(r => {
+            const canTick = tickable(r);
             const on = selected.has(r.i);
             const flags = [
               r.question && { t: `🤔 ${r.question}`, c: C.warn, bg: C.warnSoft },
               r.error && { t: r.error, c: C.neg, bg: C.negSoft },
-              r.duplicate && r.state === "ready" && { t: `⚠ Possible duplicate of ${r.duplicate}`, c: C.warn, bg: C.warnSoft },
+              r.duplicate && (r.state === "ready" || r.state === "failed") && { t: `⚠ Possible duplicate of ${r.duplicate}`, c: C.warn, bg: C.warnSoft },
               !!r.issues?.length && r.state === "ready" && { t: `⚠ ${r.issues.join(" · ")}`, c: C.neg, bg: C.negSoft },
               r.locked && { t: "🔒 This date is in a locked year", c: C.neg, bg: C.negSoft },
               r.tx && r.state === "ready" && !balanced(r.tx) && { t: r.tx.lines.some(l => !l.account.trim()) ? "Choose a ledger for every line" : r.tx.lines.some(l => !((l.debit || 0) + (l.credit || 0))) ? "Every line needs an amount" : `Debits and credits don't match (difference ${fmt(Math.abs(r.tx.lines.reduce((s, l) => s + (l.debit || 0) - (l.credit || 0), 0)))})`, c: C.neg, bg: C.negSoft },
@@ -231,22 +255,22 @@ export default function BulkTemplateModal({ fileName, fileKey, sentences, bizId,
                     <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
                       {r.tx.lines.map((l, li) => (
                         <div key={li} style={{ display: "grid", gridTemplateColumns: "38px minmax(0,320px) 110px 30px", gap: 8, alignItems: "center", paddingLeft: l.debit ? 0 : 18 }}>
-                          <button type="button" className="br-btn" disabled={r.state !== "ready"} onClick={() => flipSide(r.i, li)} title={r.state === "ready" ? "Switch between debit and credit" : undefined} aria-label={`Line ${li + 1} is a ${l.debit ? "debit" : "credit"} — switch`} style={{ display: "inline-grid", placeItems: "center", height: 22, border: "none", borderRadius: 6, fontSize: 10.5, fontWeight: 900, letterSpacing: "0.04em", background: l.debit ? "#12352D" : "#F3E8D2", color: l.debit ? "#D9B56F" : "#8A6420", cursor: r.state === "ready" ? "pointer" : "default", fontFamily: "inherit" }}>{l.debit ? "DR" : "CR"}</button>
+                          <button type="button" className="br-btn" disabled={!editable(r)} onClick={() => flipSide(r.i, li)} title={editable(r) ? "Switch between debit and credit" : undefined} aria-label={`Line ${li + 1} is a ${l.debit ? "debit" : "credit"} — switch`} style={{ display: "inline-grid", placeItems: "center", height: 22, border: "none", borderRadius: 6, fontSize: 10.5, fontWeight: 900, letterSpacing: "0.04em", background: l.debit ? "#12352D" : "#F3E8D2", color: l.debit ? "#D9B56F" : "#8A6420", cursor: editable(r) ? "pointer" : "default", fontFamily: "inherit" }}>{l.debit ? "DR" : "CR"}</button>
                           <span style={{ display: "flex", alignItems: "center", gap: 6, minWidth: 0 }}>
-                            <input className="br-led" list="bulk-ledgers" value={l.account} disabled={r.state !== "ready"} onChange={e => setAccount(r.i, li, e.target.value)} aria-label={`Ledger for entry ${r.i + 1} line ${li + 1}`}
-                              style={{ flex: 1, minWidth: 0, height: 32, border: `1px solid ${C.line}`, borderRadius: 9, padding: "0 10px", fontSize: 13, background: r.state === "ready" ? "#FFFFFF" : "transparent", color: C.ink, fontFamily: "inherit" }} />
+                            <input className="br-led" list="bulk-ledgers" value={l.account} disabled={!editable(r)} onChange={e => setAccount(r.i, li, e.target.value)} aria-label={`Ledger for entry ${r.i + 1} line ${li + 1}`}
+                              style={{ flex: 1, minWidth: 0, height: 32, border: `1px solid ${C.line}`, borderRadius: 9, padding: "0 10px", fontSize: 13, background: editable(r) ? "#FFFFFF" : "transparent", color: C.ink, fontFamily: "inherit" }} />
                             {l.is_new_account && <span style={{ fontSize: 10.5, fontWeight: 800, padding: "2px 7px", borderRadius: 999, background: "#EEE8FB", color: C.purple }}>new</span>}
                           </span>
-                          {r.state === "ready"
+                          {editable(r)
                             ? <input key={`${li}-${l.debit || l.credit}`} className="br-led" inputMode="decimal" defaultValue={(l.debit || l.credit) ? String(l.debit || l.credit) : ""} placeholder="0.00" onBlur={e => setAmount(r.i, li, Math.round((parseFloat(e.target.value.replace(/[^\d.]/g, "")) || 0) * 100) / 100)} onKeyDown={e => { if (e.key === "Enter") (e.target as HTMLInputElement).blur(); }} aria-label={`Amount for entry ${r.i + 1} line ${li + 1}`}
                                 style={{ height: 32, border: `1px solid ${C.line}`, borderRadius: 9, padding: "0 10px", fontSize: 13, textAlign: "right", fontVariantNumeric: "tabular-nums", background: "#FFFFFF", color: C.ink, fontFamily: "inherit", width: "100%", boxSizing: "border-box" }} />
                             : <span style={{ fontSize: 13, fontVariantNumeric: "tabular-nums", color: C.muted, textAlign: "right" }}>{fmt(l.debit || l.credit)}</span>}
-                          {r.state === "ready" && r.tx!.lines.length > 2
+                          {editable(r) && r.tx!.lines.length > 2
                             ? <button type="button" className="br-btn" onClick={() => delLine(r.i, li)} title="Remove this line" aria-label={`Remove line ${li + 1} of entry ${r.i + 1}`} style={{ width: 30, height: 30, borderRadius: "50%", border: "1px solid rgba(194,50,31,0.3)", background: "transparent", color: C.neg, cursor: "pointer", fontSize: 14 }}>×</button>
                             : <span />}
                         </div>
                       ))}
-                      {r.state === "ready" && <button type="button" className="br-btn" onClick={() => addLine(r.i)} style={{ alignSelf: "flex-start", marginTop: 2, height: 28, padding: "0 12px", borderRadius: 999, border: "1px dashed #C9A24A", background: "transparent", color: "#8A6420", fontSize: 12, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>+ Add line</button>}
+                      {editable(r) && <button type="button" className="br-btn" onClick={() => addLine(r.i)} style={{ alignSelf: "flex-start", marginTop: 2, height: 28, padding: "0 12px", borderRadius: 999, border: "1px dashed #C9A24A", background: "transparent", color: "#8A6420", fontSize: 12, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>+ Add line</button>}
                     </div>
                   )}
                   {flags.length > 0 && <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>{flags.map(f => <span key={f.t} style={{ fontSize: 12, fontWeight: 600, padding: "4px 10px", borderRadius: 999, background: f.bg, color: f.c }}>{f.t}</span>)}</div>}
