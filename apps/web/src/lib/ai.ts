@@ -95,7 +95,8 @@ export function getAI(): Anthropic {
         // Busy, rate-limited, or out of credit / billing problem (402, 403 billing): Claude answers instead
         const busy = /Gemini (402|429|500|503)|high demand|overloaded|UNAVAILABLE|RESOURCE_EXHAUSTED|credits? (are )?depleted|billing|prepay/i.test(e instanceof Error ? e.message : String(e));
         if (!busy || !process.env.ANTHROPIC_API_KEY) throw e;
-        console.warn("Gemini unavailable (busy or out of credit) — answering with Claude");
+        // The reason (rate limit, free quota used up, billing) — so the logs say what to fix
+        console.warn(`Gemini unavailable — answering with Claude. Gemini said: ${(e instanceof Error ? e.message : String(e)).slice(0, 300)}`);
         return anthropicCreate(params as unknown as Record<string, unknown>);
       }
     };
