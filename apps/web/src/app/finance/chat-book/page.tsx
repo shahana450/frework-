@@ -972,30 +972,55 @@ export default function FreBookPage() {
                       <span style={{ fontSize: "0.72rem", fontWeight: 800, letterSpacing: "0.12em", color: "#8A6420" }}>MANY ENTRIES AT ONCE</span>
                       <span style={{ fontSize: "0.74rem", color: "#6B7570" }}>Fill in Excel → attach with 📎 → review → post</span>
                     </div>
-                    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: 10 }}>
+                    {/* Templates in three groups — each a column with a coloured header, each template one row with its download */}
+                    <div className="tpl-groups">
                       {([
-                        ["Journal entries", "Any entry — one row per ledger, debit and credit", "M4 5h16M4 10h16M4 15h10M4 20h7", downloadTemplate],
-                        ["Receipts & payments", "Cash / bank in and out — one row per entry", "M12 3v18M7 8l5-5 5 5M7 16l5 5 5-5", downloadCashBankTemplate],
-                        ["Sales · invoice-wise", "One row per invoice — taxable value and GST %", "M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6", () => downloadTradeTemplate("sales", false)],
-                        ["Sales · item-wise", "One row per item — qty, rate, HSN; same invoice no. joins", "M6 3h12v18l-3-2-3 2-3-2-3 2zM9 7h6M9 10h6M9 13h6M9 16h4", () => downloadTradeTemplate("sales", true)],
-                        ["Purchase · invoice-wise", "One row per supplier bill — taxable value and GST %", "M5 7h14l-1.5 12h-11zM9 7a3 3 0 016 0", () => downloadTradeTemplate("purchase", false)],
-                        ["Purchase · item-wise", "One row per item bought — qty, rate, HSN", "M5 7h14l-1.5 12h-11zM9 7a3 3 0 016 0M9 12h6M9 15h4", () => downloadTradeTemplate("purchase", true)],
-                      ] as const).map(([label, sub, icon, fn]) => (
-                        <button key={label} onClick={() => void fn()} className="fb-qtile" title={`Download the ${label} template (Excel)`}
-                          style={{ display: "flex", alignItems: "center", gap: 12, textAlign: "left", padding: "12px 14px", borderRadius: 14, border: "1px solid #E0D6C1", background: "#FFFFFF", cursor: "pointer", fontFamily: "inherit" }}>
-                          <span aria-hidden="true" style={{ width: 38, height: 38, borderRadius: 11, flexShrink: 0, display: "grid", placeItems: "center", background: "#E8F2EC", color: "#0F2B25" }}>
-                            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={icon} /></svg>
-                          </span>
-                          <span style={{ flex: 1, minWidth: 0 }}>
-                            <b style={{ display: "block", fontSize: "0.88rem", color: "#10241F" }}>{label}</b>
-                            <span style={{ fontSize: "0.74rem", color: "#6B7570" }}>{sub}</span>
-                          </span>
-                          <span style={{ flexShrink: 0, display: "inline-flex", alignItems: "center", gap: 4, height: 28, padding: "0 10px", borderRadius: 999, background: "#0F2B25", color: "#FFFFFF", fontSize: "0.72rem", fontWeight: 800 }}>
-                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></svg>.xlsx
-                          </span>
-                        </button>
+                        { title: "Journal & cash", tag: "Any entry", tone: "#0F2B25", tint: "#E8F2EC", icon: "M4 5h16M4 10h16M4 15h10M4 20h7", items: [
+                          ["Journal entries", "One row per ledger · Dr / Cr", downloadTemplate],
+                          ["Receipts & payments", "Cash or bank in / out · one row each", downloadCashBankTemplate],
+                        ] },
+                        { title: "Sales", tag: "GSTR-1 ready", tone: "#9A6B22", tint: "#FBF0D9", icon: "M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6", items: [
+                          ["Invoice-wise", "One row per invoice · taxable + GST %", () => downloadTradeTemplate("sales", false)],
+                          ["Item-wise", "One row per item · qty, rate, HSN", () => downloadTradeTemplate("sales", true)],
+                        ] },
+                        { title: "Purchases", tag: "ITC ready", tone: "#2F5E8C", tint: "#E7EEF7", icon: "M5 7h14l-1.5 12h-11zM9 7a3 3 0 016 0", items: [
+                          ["Invoice-wise", "One row per bill · taxable + GST %", () => downloadTradeTemplate("purchase", false)],
+                          ["Item-wise", "One row per item · qty, rate, HSN", () => downloadTradeTemplate("purchase", true)],
+                        ] },
+                      ] as const).map(g => (
+                        <section key={g.title} className="tpl-card" style={{ ["--tone" as string]: g.tone, ["--tint" as string]: g.tint }}>
+                          <header className="tpl-head">
+                            <span className="tpl-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={g.icon} /></svg></span>
+                            <span className="tpl-title">{g.title}</span>
+                            <span className="tpl-tag">{g.tag}</span>
+                          </header>
+                          {g.items.map(([label, sub, fn]) => (
+                            <button key={label} type="button" className="tpl-row" onClick={() => void fn()} title={`Download the ${g.title} — ${label} template (Excel)`}>
+                              <span className="tpl-txt"><b>{label}</b><small>{sub}</small></span>
+                              <span className="tpl-dl" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></svg>Excel</span>
+                            </button>
+                          ))}
+                        </section>
                       ))}
                     </div>
+                    <style>{`
+                      .tpl-groups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+                      @media (max-width:900px){.tpl-groups{grid-template-columns:minmax(0,1fr)}}
+                      .tpl-card{display:flex;flex-direction:column;border-radius:18px;background:#FFFFFF;border:1px solid #E6DCC6;overflow:hidden;box-shadow:0 10px 24px -22px rgba(15,43,37,.6)}
+                      .tpl-head{display:flex;align-items:center;gap:10px;padding:12px 14px;background:linear-gradient(180deg,var(--tint),#FFFFFF);border-bottom:1px solid #EFE7D6}
+                      .tpl-ic{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:var(--tone);color:#FFFFFF;flex-shrink:0}
+                      .tpl-title{flex:1;font-family:'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif;font-size:1.05rem;font-weight:700;color:#10241F}
+                      .tpl-tag{font-size:.66rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:var(--tint);color:var(--tone);white-space:nowrap}
+                      .tpl-row{display:flex;align-items:center;gap:12px;width:100%;padding:11px 14px;border:none;border-top:1px solid #F3EDE0;background:transparent;text-align:left;font-family:inherit;cursor:pointer;transition:background .15s}
+                      .tpl-row:first-of-type{border-top:none}
+                      .tpl-row:hover,.tpl-row:focus-visible{background:#FBF7EE;outline:none}
+                      .tpl-txt{flex:1;min-width:0}
+                      .tpl-txt b{display:block;font-size:.9rem;color:#10241F}
+                      .tpl-txt small{display:block;font-size:.74rem;color:#6B7570;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+                      .tpl-dl{flex-shrink:0;display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 12px;border-radius:999px;background:var(--tone);color:#FFFFFF;font-size:.72rem;font-weight:800;transition:transform .15s,box-shadow .15s}
+                      .tpl-row:hover .tpl-dl{transform:translateY(-1px);box-shadow:0 6px 14px -8px var(--tone)}
+                      @media (prefers-reduced-motion:reduce){.tpl-row,.tpl-dl{transition:none}.tpl-row:hover .tpl-dl{transform:none}}
+                    `}</style>
                     <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
                       <span style={{ fontSize: "0.72rem", fontWeight: 800, letterSpacing: "0.12em", color: "#8A6420", marginRight: 2 }}>OR</span>
                       {([
