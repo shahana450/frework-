@@ -164,3 +164,77 @@ export function BrandsTab() {
     </div>
   );
 }
+
+// AI credits: who is on the free-trial allowance and how much is used; staff add more trial credits on request
+type CreditAccount = { owner_id: string; name: string; email: string; plan: string | null; status: string | null; trial: boolean; used: number; granted: number; allowance: number };
+export function CreditsTab() {
+  const [rows, setRows] = useState<CreditAccount[] | null>(null);
+  const [grant, setGrant] = useState(300);
+  const [err, setErr] = useState("");
+  const [msg, setMsg] = useState("");
+  const [busy, setBusy] = useState("");
+  const [email, setEmail] = useState("");
+  const [q, setQ] = useState("");
+  const load = () => get<{ accounts: CreditAccount[]; grant: number; setup_needed?: string }>("/api/admin/credits").then(({ data, error }) => {
+    setErr(error || data?.setup_needed || ""); setRows(data?.accounts ?? []); if (data?.grant) setGrant(data.grant);
+  });
+  useEffect(() => { load(); }, []);
+  async function give(target: { owner_id?: string; email?: string }, label: string) {
+    setBusy(target.owner_id ?? "email"); setMsg("");
+    const { data: { session } } = await supabase.auth.getSession();
+    const r = await fetch("/api/admin/credits", { method: "POST", headers: { Authorization: `Bearer ${session?.access_token ?? ""}`, "Content-Type": "application/json" }, body: JSON.stringify({ ...target, credits: grant }) }).catch(() => null);
+    const d = await r?.json().catch(() => ({})) ?? {};
+    setBusy("");
+    if (!r?.ok) { setMsg(`✗ ${d.error ?? "Couldn't add credits."}`); return; }
+    setMsg(`✓ Added ${grant} trial credits to ${label}.`); setEmail(""); load();
+  }
+  const shown = (rows ?? []).filter(a => !q || `${a.name} ${a.email}`.toLowerCase().includes(q.toLowerCase()));
+  const out = (rows ?? []).filter(a => a.trial && a.used >= a.allowance).length;
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+      <div style={{ display: "grid", gap: 12, gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))" }}>
+        <Stat label="Accounts using AI" value={rows?.length ?? "…"} sub="since credits started" />
+        <Stat label="Trial credits used up" value={rows ? out : "…"} sub="AI paused until a plan or a grant" />
+        <Stat label="Trial allowance" value="300" sub={`+${grant} per staff grant`} />
+      </div>
+      <div style={{ ...card, display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
+        <b style={{ fontFamily: SERIF, fontSize: 17 }}>Give trial credits</b>
+        <input value={email} onChange={e => setEmail(e.target.value)} placeholder="Account email" aria-label="Account email" style={{ flex: 1, minWidth: 200, height: 38, borderRadius: 10, border: `1px solid ${C.line}`, padding: "0 12px", background: "#FFFFFF", color: C.ink }} />
+        <button disabled={!email.includes("@") || !!busy} onClick={() => give({ email }, email)} style={{ height: 38, padding: "0 16px", borderRadius: 10, border: 0, background: C.green, color: "#F0D392", fontWeight: 800, cursor: "pointer", opacity: !email.includes("@") || busy ? 0.5 : 1 }}>+{grant} credits</button>
+        {msg && <span role="status" style={{ fontSize: 13, fontWeight: 700, color: msg.startsWith("✓") ? C.pos : C.neg }}>{msg}</span>}
+      </div>
+      <div style={card}>
+        <div style={{ display: "flex", justifyContent: "space-between", gap: 10, flexWrap: "wrap", alignItems: "center", marginBottom: 10 }}>
+          <h2 style={{ ...h2, margin: 0 }}>AI credits by account</h2>
+          <input value={q} onChange={e => setQ(e.target.value)} placeholder="Search name or email" aria-label="Search accounts" style={{ height: 34, borderRadius: 10, border: `1px solid ${C.line}`, padding: "0 10px", background: "#FFFFFF", color: C.ink, minWidth: 200 }} />
+        </div>
+        {err && <p style={{ color: C.warn, fontSize: 13 }}>{err}</p>}
+        {!rows ? <p style={{ color: C.muted }}>Loading…</p> : !shown.length ? <p style={{ color: C.muted }}>No accounts have used AI credits yet.</p> : (
+          <div style={{ overflowX: "auto" }}>
+            <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13.5, minWidth: 620 }}>
+              <thead><tr style={{ textAlign: "left", color: C.muted, fontSize: 11.5, textTransform: "uppercase", letterSpacing: ".08em" }}>
+                {["Account", "Plan", "Used", "", "Granted", ""].map((h, i) => <th key={i} style={{ padding: "8px 10px", borderBottom: `1px solid ${C.line}` }}>{h}</th>)}
+              </tr></thead>
+              <tbody>
+                {shown.map(a => {
+                  const pct = Math.min(100, Math.round(a.used / (a.allowance || 1) * 100));
+                  const full = a.used >= a.allowance;
+                  return (
+                    <tr key={a.owner_id} style={{ borderBottom: `1px solid ${C.line}` }}>
+                      <td style={{ padding: "10px" }}><b>{a.name || "—"}</b><div style={{ color: C.muted, fontSize: 12 }}>{a.email || a.owner_id.slice(0, 8)}</div></td>
+                      <td style={{ padding: "10px" }}>{a.trial ? <Pill ok={null} text="Free trial" /> : <Pill ok={true} text={a.plan ?? "Paid"} />}</td>
+                      <td style={{ padding: "10px", fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>{a.used.toLocaleString("en-IN")} / {a.allowance.toLocaleString("en-IN")}{a.trial ? "" : " this month"}</td>
+                      <td style={{ padding: "10px", width: 140 }}><div style={{ height: 8, borderRadius: 99, background: "#EEF0EF", overflow: "hidden" }}><div style={{ width: `${pct}%`, height: "100%", background: full ? C.neg : pct >= 80 ? C.warn : C.pos }} /></div></td>
+                      <td style={{ padding: "10px", fontVariantNumeric: "tabular-nums" }}>{a.granted ? `+${a.granted.toLocaleString("en-IN")}` : "—"}</td>
+                      <td style={{ padding: "10px", textAlign: "right" }}>{a.trial && <button disabled={!!busy} onClick={() => give({ owner_id: a.owner_id }, a.email || a.name || "this account")} style={{ height: 32, padding: "0 12px", borderRadius: 9, border: `1px solid ${C.green}`, background: full ? C.green : "transparent", color: full ? "#F0D392" : C.green, fontWeight: 800, cursor: "pointer", whiteSpace: "nowrap" }}>{busy === a.owner_id ? "Adding…" : `+${grant}`}</button>}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

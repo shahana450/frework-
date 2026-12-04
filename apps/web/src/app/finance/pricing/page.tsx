@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import Link from "next/link";
 import { FreBookPlans } from "@/components/pricing/FreBookPlans";
-import { type Billing, isLegacyPlan, planLabel, planById, REFERRAL_DISCOUNT_PCT, SUBSCRIPTION_GST_RATE, type FreBookPlan } from "@/lib/plans";
+import { TRIAL_CREDITS, type Billing, isLegacyPlan, planLabel, planById, REFERRAL_DISCOUNT_PCT, SUBSCRIPTION_GST_RATE, type FreBookPlan } from "@/lib/plans";
 import { TRIAL_DAYS } from "@/lib/claimTrial";
 
 declare global {
@@ -133,7 +133,7 @@ export default function PricingPage() {
             <span aria-hidden="true" style={{ fontSize: 30 }}>🎁</span>
             <div style={{ flex: 1, minWidth: 220 }}>
               <div style={{ fontWeight: 900, fontSize: 18 }}>Try everything free for {TRIAL_DAYS} days</div>
-              <div style={{ color: "#C9D3CE", fontSize: 14 }}>All features and any number of businesses. No card needed. Choose a plan when the trial ends.</div>
+              <div style={{ color: "#C9D3CE", fontSize: 14 }}>All features, any number of businesses and {TRIAL_CREDITS} AI credits. No card needed. Choose a plan when the trial ends.</div>
             </div>
             <button onClick={claimTrial} disabled={paying !== null} style={{ height: 44, padding: "0 20px", borderRadius: 12, border: "none", background: C.gold, color: "#1B2A22", fontWeight: 900, cursor: "pointer" }}>
               {paying === "trial" ? "Starting…" : `Start free ${TRIAL_DAYS}-day trial`}

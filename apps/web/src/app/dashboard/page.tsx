@@ -16,7 +16,7 @@ import {
   CheckCircle, Clock,
 } from "lucide-react";
 import { FreWorkLogo } from "@/components/ui/frework-logo";
-import { FREBOOK_PLAN, FREBOOK_PLANS_LIST, planLabel } from "@/lib/plans";
+import { FREBOOK_PLAN, FREBOOK_PLANS_LIST, rupeesPer100Credits, creditSavingPct, TRIAL_CREDITS, planLabel } from "@/lib/plans";
 
 const PAID_SERVICES = [
   {
@@ -622,17 +622,38 @@ export default function DashboardPage() {
         @media (prefers-reduced-motion: reduce) { .dbx-frebook, .dbx-tile { transition: none; } }
         .dbx-more { font-size: 14px; font-weight: 700; color: #9A6B22; text-decoration: none; }
         .dbx-note { margin: -0.4rem 0 1rem; font-size: 14px; color: #6B7570; }
-        .dbx-plans { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: .9rem; }
-        .dbx-plan-card { position: relative; display: flex; flex-direction: column; gap: 4px; padding: 1.3rem 1.25rem 1.1rem; border-radius: 20px; background: #FFFDF8; border: 1px solid #E6DFD0; text-decoration: none; color: #10241F; transition: transform .15s, box-shadow .15s; }
-        .dbx-plan-card:hover { transform: translateY(-2px); box-shadow: 0 16px 30px -22px rgba(15,43,37,.6); }
-        .dbx-plan-card.hot { background: #12352D; color: #FFFFFF; border-color: #12352D; }
-        .dbx-badge { position: absolute; top: 14px; right: 14px; font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: linear-gradient(160deg,#F0D392,#C9A24A); color: #10241F; }
-        .dbx-pname { font-family: 'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif; font-size: 1.45rem; }
-        .dbx-paud { font-size: 13px; color: #6B7570; } .hot .dbx-paud { color: #C9D3CE; }
-        .dbx-price { font-family: 'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif; font-size: 2rem; margin-top: 10px; } .dbx-price small { font-size: 14px; color: #6B7570; margin-left: 4px; } .hot .dbx-price small { color: #C9D3CE; }
-        .dbx-pyear { font-size: 13px; color: #9A6B22; } .hot .dbx-pyear { color: #F0D392; }
-        .dbx-pfeat { font-size: 13px; color: #3E4B46; margin-top: 8px; padding-top: 10px; border-top: 1px solid #EFE8DA; } .hot .dbx-pfeat { color: #DCE6E2; border-top-color: rgba(255,255,255,.14); }
-        .dbx-pgo { margin-top: 12px; font-weight: 800; font-size: 14px; color: #12352D; } .hot .dbx-pgo { color: #F0D392; }
+        .dbx-plans { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: .85rem; align-items: stretch; }
+        .dbx-plan-card { position: relative; display: flex; flex-direction: column; gap: 10px; padding: 1.25rem 1.1rem 1.1rem; border-radius: 22px; background: #FFFDF8; border: 1px solid #E6DFD0; text-decoration: none; color: #10241F; transition: transform .18s, box-shadow .18s; overflow: hidden; }
+        .dbx-plan-card::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: linear-gradient(90deg, #12352D, #3E7D62); opacity: .14; }
+        .dbx-plan-card:hover { transform: translateY(-3px); box-shadow: 0 22px 40px -26px rgba(15,43,37,.65); }
+        .dbx-plan-card:focus-visible { outline: 3px solid #C9A24A; outline-offset: 3px; }
+        .dbx-plan-card.hot { background: radial-gradient(120% 70% at 100% 0%, #1F4A3E 0%, #12352D 55%, #0D2923 100%); color: #FFFFFF; border-color: #12352D; box-shadow: 0 26px 50px -30px rgba(13,41,35,.9); }
+        .dbx-plan-card.hot::before { background: linear-gradient(90deg, #F0D392, #C9A24A); opacity: 1; }
+        .dbx-plan-card.best { border: 2px solid transparent; background: linear-gradient(#FFFDF8, #FBF4E4) padding-box, linear-gradient(140deg, #F0D392, #C9A24A 55%, #9A6B22) border-box; }
+        .dbx-plan-card.best::before { display: none; }
+        .dbx-ptop { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+        .dbx-badge { font-size: 10.5px; font-weight: 900; letter-spacing: .04em; padding: 4px 10px; border-radius: 999px; background: linear-gradient(160deg,#F0D392,#C9A24A); color: #10241F; white-space: nowrap; }
+        .dbx-pname { font-family: 'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif; font-size: 1.4rem; line-height: 1.1; }
+        .dbx-paud { display: block; font-size: 12.5px; color: #6B7570; margin-top: 3px; } .hot .dbx-paud { color: #B9C8C2; }
+        .dbx-price { font-family: 'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif; font-size: 2.15rem; line-height: 1; letter-spacing: -.01em; font-variant-numeric: tabular-nums; } .dbx-price small { font-family: system-ui,sans-serif; font-size: 12.5px; color: #6B7570; margin-left: 4px; letter-spacing: 0; } .hot .dbx-price small { color: #B9C8C2; }
+        .dbx-pyear { font-size: 12.5px; font-weight: 700; color: #9A6B22; margin-top: -4px; } .hot .dbx-pyear { color: #F0D392; }
+        .dbx-pstats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+        .dbx-pstat { border-radius: 14px; padding: 9px 10px 7px; background: #F5F0E4; } .hot .dbx-pstat { background: rgba(255,255,255,.08); } .best .dbx-pstat { background: #FFFFFF; }
+        .dbx-pstat b { display: block; font-size: 1.15rem; font-weight: 900; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+        .dbx-pstat small { font-size: 10px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: #6B7570; } .hot .dbx-pstat small { color: #B9C8C2; }
+        .dbx-pvalue { display: flex; flex-direction: column; gap: 5px; }
+        .dbx-pvalue-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 12px; color: #5E6B66; } .hot .dbx-pvalue-row { color: #C9D3CE; }
+        .dbx-psave { font-size: 10.5px; font-weight: 900; padding: 2px 8px; border-radius: 999px; background: #F3E8D2; color: #7A5A12; white-space: nowrap; } .hot .dbx-psave { background: #F0D392; color: #10241F; }
+        .dbx-pbar { height: 6px; border-radius: 99px; background: #EDE6D6; overflow: hidden; } .hot .dbx-pbar { background: rgba(255,255,255,.12); }
+        .dbx-pbar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #3E7D62, #12352D); } .hot .dbx-pbar i, .best .dbx-pbar i { background: linear-gradient(90deg, #F0D392, #C9A24A); }
+        .dbx-pgo { margin-top: auto; display: flex; align-items: center; justify-content: center; gap: 6px; height: 40px; border-radius: 12px; font-weight: 800; font-size: 13.5px; background: #12352D; color: #F7EFD9; transition: filter .15s; }
+        .dbx-plan-card:hover .dbx-pgo { filter: brightness(1.15); }
+        .hot .dbx-pgo { background: linear-gradient(160deg,#F0D392,#C9A24A); color: #10241F; }
+        .dbx-plans-foot { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: .9rem; font-size: 12.5px; color: #6B7570; }
+        .dbx-plans-foot b { color: #12352D; }
+        @media (max-width: 1180px) { .dbx-plans { grid-template-columns: repeat(6, minmax(0,1fr)); } .dbx-plan-card { grid-column: span 2; } .dbx-plan-card:nth-child(4) { grid-column: 2 / span 2; } }
+        @media (max-width: 760px) { .dbx-plans { grid-template-columns: repeat(4, minmax(0,1fr)); } .dbx-plan-card, .dbx-plan-card:nth-child(4) { grid-column: span 2; } .dbx-plan-card:nth-child(5) { grid-column: 2 / span 2; } }
+        @media (max-width: 520px) { .dbx-plans { grid-template-columns: 1fr; } .dbx-plan-card, .dbx-plan-card:nth-child(4), .dbx-plan-card:nth-child(5) { grid-column: auto; } }
         .dbx-adv { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: .9rem; }
         .dbx-adv-card { display: flex; flex-direction: column; gap: 8px; padding: 1.3rem 1.25rem 1.1rem; border-radius: 20px; background: linear-gradient(170deg,#FFFDF8,#FBF5E8); border: 1px solid #E6DFD0; text-decoration: none; color: #10241F; transition: transform .15s, border-color .15s; }
         .dbx-adv-card:hover { transform: translateY(-2px); border-color: #C9A24A; }
@@ -641,8 +662,8 @@ export default function DashboardPage() {
         .dbx-adv-d { font-size: 13.5px; color: #5E6B66; line-height: 1.55; flex: 1; }
         .dbx-adv-p { font-family: 'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif; font-size: 1.55rem; color: #12352D; } .dbx-adv-p small { font-family: system-ui,sans-serif; font-size: 12px; color: #9A6B22; margin: 0 4px; }
         .dbx-adv-go { font-weight: 800; font-size: 14px; color: #9A6B22; }
-        @media (max-width: 1000px) { .dbx-plans, .dbx-adv { grid-template-columns: repeat(2, minmax(0,1fr)); } }
-        @media (max-width: 560px) { .dbx-plans, .dbx-adv { grid-template-columns: 1fr; } }
+        @media (max-width: 1000px) { .dbx-adv { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+        @media (max-width: 560px) { .dbx-adv { grid-template-columns: 1fr; } }
         @media (prefers-reduced-motion: reduce) { .dbx-plan-card, .dbx-adv-card { transition: none; } }
       `}</style>
 
@@ -762,19 +783,39 @@ export default function DashboardPage() {
               <h2 className="dbx-h2">FreBook <i style={{ color: "#9A6B22" }}>plans</i></h2>
               <Link href="/finance/pricing" className="dbx-more">Compare plans →</Link>
             </div>
-            <p className="dbx-note">Every plan has every feature — they differ only in how many businesses and statement pages. Prices + 18% GST · yearly saves 2 months · {finActive ? "you're on FreBook" : "14 days free to start"}.</p>
+            <p className="dbx-note">Every plan has every feature. Bigger plans keep more businesses and get more AI credits per rupee · prices + 18% GST · yearly saves 2 months.</p>
             <div className="dbx-plans">
-              {FREBOOK_PLANS_LIST.map(p => (
-                <Link key={p.id} href={`/finance/pricing?plan=${p.id}`} className={"dbx-plan-card" + (p.badge ? " hot" : "")}>
-                  {p.badge && <span className="dbx-badge">{p.badge}</span>}
-                  <span className="dbx-pname">{p.name}</span>
-                  <span className="dbx-paud">{p.audience}</span>
-                  <span className="dbx-price">₹{p.price.toLocaleString("en-IN")}<small>/month</small></span>
-                  <span className="dbx-pyear">or ₹{p.yearly.toLocaleString("en-IN")} a year</span>
-                  <span className="dbx-pfeat">{p.businesses == null ? "Unlimited businesses" : `${p.businesses} business${p.businesses === 1 ? "" : "es"}`} · {p.credits.toLocaleString("en-IN")} AI credits / month</span>
-                  <span className="dbx-pgo">{finActive ? "Change plan" : "Start free trial"} →</span>
-                </Link>
-              ))}
+              {(() => {
+                const best = Math.max(...FREBOOK_PLANS_LIST.map(x => x.credits / x.price));
+                return FREBOOK_PLANS_LIST.map(p => {
+                  const save = creditSavingPct(p);
+                  const cls = "dbx-plan-card" + (p.badge === "Most popular" ? " hot" : p.badge === "Best value" ? " best" : "");
+                  return (
+                    <Link key={p.id} href={`/finance/pricing?plan=${p.id}`} className={cls} aria-label={`${p.name}: ₹${p.price} a month, ${p.businesses} businesses, ${p.credits} AI credits`}>
+                      <div className="dbx-ptop">
+                        <div><span className="dbx-pname">{p.name}</span><span className="dbx-paud">{p.audience}</span></div>
+                        {p.badge && <span className="dbx-badge">{p.badge}</span>}
+                      </div>
+                      <span className="dbx-price">₹{p.price.toLocaleString("en-IN")}<small>/month</small></span>
+                      <span className="dbx-pyear">₹{Math.round(p.yearly / 12).toLocaleString("en-IN")}/month billed yearly</span>
+                      <div className="dbx-pstats">
+                        <div className="dbx-pstat"><b>{p.businesses ?? "∞"}</b><small>{p.businesses === 1 ? "Business" : "Businesses"}</small></div>
+                        <div className="dbx-pstat"><b>{p.credits.toLocaleString("en-IN")}</b><small>AI credits/mo</small></div>
+                      </div>
+                      <div className="dbx-pvalue">
+                        <div className="dbx-pvalue-row"><span>₹{rupeesPer100Credits(p)} per 100 credits</span>{save > 0 && <span className="dbx-psave">{save}% cheaper</span>}</div>
+                        <div className="dbx-pbar" aria-hidden="true"><i style={{ width: `${Math.round((p.credits / p.price) / best * 100)}%` }} /></div>
+                      </div>
+                      <span className="dbx-pgo">{finActive ? "Change plan" : "Start free trial"} →</span>
+                    </Link>
+                  );
+                });
+              })()}
+            </div>
+            <div className="dbx-plans-foot">
+              <span><b>{TRIAL_CREDITS}</b> AI credits on the {finActive ? "free trial" : "14-day free trial"}</span>
+              <span>Chat, WhatsApp, bill reads and questions: <b>1 credit</b> · AI statement page: <b>2</b></span>
+              <span>Invoices, manual entries, Excel/CSV statements and reports: <b>free</b></span>
             </div>
           </section>
 

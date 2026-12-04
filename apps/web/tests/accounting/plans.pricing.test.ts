@@ -32,5 +32,5 @@ test("AI credits per month", () => {
   assert.equal(creditAllowance("fb_starter", "active"), 400);
   assert.equal(creditAllowance("fb_business", "active"), 1000);
   assert.equal(creditAllowance("fb_ca", "active"), 6500);
-  assert.equal(creditAllowance("frebook", "trial"), 2000);
+  assert.equal(creditAllowance("frebook", "trial"), 300);
 });

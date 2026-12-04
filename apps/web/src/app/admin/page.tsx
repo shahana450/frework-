@@ -9,7 +9,7 @@ import { supabase } from "@/lib/supabase";
 import { planLabel } from "@/lib/plans";
 import { BarChart3, Activity, Palette } from "lucide-react";
 import { BRANDS } from "@/lib/brand";
-import { UsageTab, HealthTab, BrandsTab } from "./AdminSystem";
+import { UsageTab, HealthTab, BrandsTab, CreditsTab } from "./AdminSystem";
 
 interface FwUser {
   id: string;
@@ -104,7 +104,7 @@ export default function AdminPage() {
   const [listings, setListings] = useState<Listing[]>([]);
   const [subscriptions, setSubscriptions] = useState<FwSubscription[]>([]);
   const [leads, setLeads] = useState<FwLead[]>([]);
-  const [tab, setTab] = useState<"leads" | "users" | "enquiries" | "approvals" | "subscriptions" | "services" | "usage" | "health" | "brands">("leads");
+  const [tab, setTab] = useState<"leads" | "users" | "enquiries" | "approvals" | "subscriptions" | "services" | "usage" | "credits" | "health" | "brands">("leads");
   const [serviceRequests, setServiceRequests] = useState<ServiceRequest[]>([]);
   const [srEdits, setSrEdits] = useState<Record<string, { status: string; admin_notes: string; package_granted: string }>>({});
   const [srSaving, setSrSaving] = useState<string | null>(null);
@@ -297,6 +297,7 @@ export default function AdminPage() {
             ["subscriptions", "Subscriptions", subscriptions.length, Crown],
             ["services", "Services", serviceRequests.length, Briefcase],
             ["usage", "Usage & costs", "", BarChart3],
+            ["credits", "AI credits", "", Crown],
             ["health", "System health", "", Activity],
             ["brands", "Brands & domains", Object.keys(BRANDS).length, Palette],
           ] as const).map(([t, label, count, Icon]) => (
@@ -307,7 +308,7 @@ export default function AdminPage() {
           ))}
         </div>
 
-        {tab === "usage" ? <UsageTab /> : tab === "health" ? <HealthTab /> : tab === "brands" ? <BrandsTab /> : (
+        {tab === "usage" ? <UsageTab /> : tab === "credits" ? <CreditsTab /> : tab === "health" ? <HealthTab /> : tab === "brands" ? <BrandsTab /> : (
         /* Table panel */
         <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm overflow-hidden">
           {/* Search + filter bar */}

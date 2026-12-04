@@ -80,7 +80,7 @@ async function handleChatBookInner(req: NextRequest, deps: { readAttachment?: (f
     const charge = () => {
       if (charged || splitOnly) return;
       charged = true;
-      meter.note = creditNote(credit.used, credit.allowance);
+      meter.note = creditNote(credit.used, credit.allowance, credit.trial);
       after(() => addCredits(supabase, credit.ownerId, CREDIT_COST.chat));
     };
 

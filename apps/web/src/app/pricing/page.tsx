@@ -14,6 +14,7 @@ import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { FREBOOK_PLANS_LIST, FREBOOK_PRICE_LABEL, REFERRAL_DISCOUNT_PCT, type Billing, type FreBookPlan } from "@/lib/plans";
 import { FreBookPlans } from "@/components/pricing/FreBookPlans";
+import { TRIAL_CREDITS } from "@/lib/plans";
 import { TRIAL_DAYS } from "@/lib/claimTrial";
 
 const INCLUDED = [
@@ -31,7 +32,7 @@ const MANAGED_PRICE = 3999;   // FreBook Managed — done-for-you service, price
 
 const FAQS = [
   { q: "What's the difference between the plans?", a: `How many businesses one login can keep and how many AI credits come each month: ${FREBOOK_PLANS_LIST.map(p => `${p.name} ${p.businesses} business${p.businesses === 1 ? "" : "es"} and ${p.credits.toLocaleString("en-IN")} credits`).join("; ")}. Bigger plans get more credits per rupee. A chat or WhatsApp entry, a question, a bill read or a voice note uses 1 credit; an AI-read statement page uses 2; Excel/CSV statements, sales & purchase templates, manual entries and reports are free. Every plan has every FreBook feature — chat bookkeeping, invoicing, ledgers, bank import, GST returns preparation, TDS tracker, Tally push and import, and reports.` },
-  { q: "Is there a free trial?", a: `Yes — ${TRIAL_DAYS} days with every feature and any number of businesses. No card needed.` },
+  { q: "Is there a free trial?", a: `Yes — ${TRIAL_DAYS} days with every feature, any number of businesses and ${TRIAL_CREDITS} AI credits. No card needed. Need more credits during the trial? Ask us on WhatsApp.` },
   { q: "Is there a referral discount?", a: `Yes. Share your link from the Plans page: your friend gets ${REFERRAL_DISCOUNT_PCT}% off their first month, and when they pay, your next month is ${REFERRAL_DISCOUNT_PCT}% off too.` },
   { q: "Are professional services included?", a: "No. GST registration, ITR filing, ROC filings and audits are ordered separately, at the price shown on each service. Audits are performed by an independent Chartered Accountant." },
   { q: "Is GST extra?", a: "Yes. Plan prices are plus 18% GST. Pay monthly, or yearly and get 2 months free." },

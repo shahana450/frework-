@@ -1,7 +1,7 @@
 // AI credits per plan, the 80% note, cache-aware cost logging, JSON mode and shorter history sent to the AI.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { creditNote, allowanceFor, CREDIT_COST } from "../../src/lib/credits";
+import { creditNote, allowanceFor, usedFrom, CREDIT_COST, BONUS_MONTH } from "../../src/lib/credits";
 import { creditAllowance, FREBOOK_PLANS_LIST, rupeesPer100Credits, creditSavingPct, recommendPlan, TRIAL_CREDITS } from "../../src/lib/plans";
 import { billedInputTokens, asJson } from "../../src/lib/ai";
 import { compactHistory, summariseAnswer } from "../../src/lib/aiHistory";
@@ -26,9 +26,20 @@ test("every plan on sale has more credits per rupee than the one below; even ful
   assert.equal(creditAllowance("nonsense", "active"), 0);
 });
 
-test("before payments go live everyone gets the trial allowance", () => {
-  assert.equal(allowanceFor(null).allowance, creditAllowance("fb_ca", "trial"));
-  assert.equal(TRIAL_CREDITS, 2000);
+test("free trial: 300 credits for the whole trial, plus staff grants; before payments go live everyone is on it", () => {
+  assert.equal(TRIAL_CREDITS, 300);
+  assert.deepEqual(allowanceFor(null), { allowance: 300, live: false, trial: true });
+  assert.equal(allowanceFor({ plan: "fb_ca", status: "active" }).trial, true);           // payments not live yet
+  assert.equal(allowanceFor(null, new Date(), 300).allowance, 600);
+  const rows = [{ month: "2026-11", pages: 900 }, { month: "2026-12", pages: 120 }, { month: "2027-01", pages: 100 }, { month: BONUS_MONTH, pages: 300 }];
+  assert.deepEqual(usedFrom(rows, true, "2027-01"), { used: 220, granted: 300 });          // pages before credits don't count
+  assert.deepEqual(usedFrom(rows, false, "2027-01"), { used: 100, granted: 300 });         // paid: this month only
+  assert.equal(creditAllowance("fb_ca", "trial"), 300);
+});
+
+test("trial note speaks of the trial, not the month", () => {
+  assert.match(creditNote(250, 300, true) ?? "", /50 of your 300 free-trial AI credits left/);
+  assert.equal(creditNote(100, 300, true), null);
 });
 
 test("80% note appears only from 80% on", () => {

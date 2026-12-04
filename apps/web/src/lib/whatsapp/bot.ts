@@ -278,7 +278,7 @@ Works once and expires soon. Don't forward this link — it signs in as you. Sha
   // AI credits: 1 per entry, bill, question or voice note (a voice note arrives here as its transcript)
   const credit = await checkCredits(sb, link.business_id, au?.user?.email, CREDIT_COST.chat, m.media ? "reading this bill" : "this message");
   if (!credit.ok) return `⏸️ ${credit.error}`;
-  const charge = async (n: number) => { await addCredits(sb, credit.ownerId, n); meter.note = creditNote(credit.used - CREDIT_COST.chat + n, credit.allowance); };
+  const charge = async (n: number) => { await addCredits(sb, credit.ownerId, n); meter.note = creditNote(credit.used - CREDIT_COST.chat + n, credit.allowance, credit.trial); };
   const today = new Date().toLocaleDateString("en-CA");
   const [{ data: accounts }, { data: fy }, biz] = await Promise.all([
     sb.from("fw_fin_chart_of_accounts").select("name,type,sub_type").eq("business_id", link.business_id).eq("is_group", false).limit(200),

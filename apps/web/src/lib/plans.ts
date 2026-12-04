@@ -40,8 +40,9 @@ export const LOWEST_PLAN = FREBOOK_PLANS_LIST[0];
 export const PLAN_PRICES: Record<string, number> = Object.fromEntries(ALL_PLANS.map(p => [p.id, p.price]));
 export const planById = (id: string | null | undefined) => ALL_PLANS.find(p => p.id === (id ?? "").trim().toLowerCase());
 
-/** AI credits a free trial gets each month (also everyone's allowance until payments go live). */
-export const TRIAL_CREDITS = 2000;
+/** AI credits for the whole free trial (also everyone's until payments go live). Staff can grant more, 300 at a time. */
+export const TRIAL_CREDITS = 300;
+export const TRIAL_GRANT = 300;
 
 /** ₹ per 100 credits on this plan — falls as plans grow. */
 export const rupeesPer100Credits = (p: FreBookPlan) => Math.round((p.price / p.credits) * 100);
