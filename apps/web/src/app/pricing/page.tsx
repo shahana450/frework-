@@ -4,24 +4,18 @@ import React, { useState, useEffect } from "react";
 import { Navbar } from "@/components/layout/navbar";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  Building2, Rocket, Crown, Users, ArrowRight,
+  Users, ArrowRight,
   ShieldCheck, Clock, BadgeCheck, Headphones,
-  BookOpen, ChevronDown,
-  MessageCircle, Landmark, Receipt, Calculator, RefreshCw, BarChart3, FileSpreadsheet, Store,
+  ChevronDown,
+  MessageCircle, Landmark, Receipt, Calculator, RefreshCw, BarChart3, FileSpreadsheet,
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { FREBOOK_PLANS_LIST, FREBOOK_PRICE_LABEL, REFERRAL_DISCOUNT_PCT, type Billing, type FreBookPlan } from "@/lib/plans";
+import { FreBookPlans } from "@/components/pricing/FreBookPlans";
 import { TRIAL_DAYS } from "@/lib/claimTrial";
 
-// One icon and line per plan; the features are the same on every plan, so they're shown once below the cards
-const PLAN_LOOK: Record<string, { icon: React.ElementType; line: string }> = {
-  fb_starter: { icon: Store, line: "Run one shop or practice from your phone." },
-  fb_basic: { icon: Building2, line: "Books, GST and Tally for a small business." },
-  fb_pro: { icon: Rocket, line: "Room to grow — or keep a few clients' books." },
-  fb_ca: { icon: Crown, line: "For accountants keeping many clients' books." },
-};
 const INCLUDED = [
   { icon: MessageCircle, title: "Bookkeeping by chat & WhatsApp", text: "Type or send a bill — the AI drafts the entry, you confirm." },
   { icon: Receipt, title: "GST invoices & bills", text: "Sales invoices, purchase bills, e-invoice and e-way bill files." },
@@ -36,7 +30,7 @@ const MANAGED_PRICE = 3999;   // FreBook Managed — done-for-you service, price
 
 
 const FAQS = [
-  { q: "What's the difference between the plans?", a: "How many businesses one login can keep (Starter 1, Basic 2, Pro 5, CA Practice 15) and how many AI credits come each month (300, 550, 800 and 2,000; a chat or WhatsApp entry, a question, a bill read or a voice note uses 1 credit; an AI-read statement page uses 2; Excel/CSV statements, sales & purchase templates, manual entries and reports are free). Every plan has every FreBook feature — chat bookkeeping, invoicing, ledgers, bank import, GST returns preparation, TDS tracker, Tally push and import, and reports." },
+  { q: "What's the difference between the plans?", a: `How many businesses one login can keep and how many AI credits come each month: ${FREBOOK_PLANS_LIST.map(p => `${p.name} ${p.businesses} business${p.businesses === 1 ? "" : "es"} and ${p.credits.toLocaleString("en-IN")} credits`).join("; ")}. Bigger plans get more credits per rupee. A chat or WhatsApp entry, a question, a bill read or a voice note uses 1 credit; an AI-read statement page uses 2; Excel/CSV statements, sales & purchase templates, manual entries and reports are free. Every plan has every FreBook feature — chat bookkeeping, invoicing, ledgers, bank import, GST returns preparation, TDS tracker, Tally push and import, and reports.` },
   { q: "Is there a free trial?", a: `Yes — ${TRIAL_DAYS} days with every feature and any number of businesses. No card needed.` },
   { q: "Is there a referral discount?", a: `Yes. Share your link from the Plans page: your friend gets ${REFERRAL_DISCOUNT_PCT}% off their first month, and when they pay, your next month is ${REFERRAL_DISCOUNT_PCT}% off too.` },
   { q: "Are professional services included?", a: "No. GST registration, ITR filing, ROC filings and audits are ordered separately, at the price shown on each service. Audits are performed by an independent Chartered Accountant." },
@@ -101,36 +95,27 @@ export default function PricingPage() {
   };
 
   // Site palette (same as the homepage): soft grey ground, navy, ink, orange highlight, green for savings
-  const NAVY = "#232A63", INK = "#141A3A", MUTED = "#5A6080", LINE = "#E1E4EE", ORANGE = "#F0662B", GREEN = "#0B7A55";
+  // FreBook palette: deep forest, ink, gold highlight, green for savings
+  const NAVY = "#0F2B25", INK = "#10201B", MUTED = "#5B6B64", LINE = "#E1E6E2", ORANGE = "#946A1A", GREEN = "#0B7A55";
 
   return (
-    <div className="min-h-screen" style={{ background: "#F4F5FA", color: INK, fontFamily: "var(--font-plus-jakarta),var(--font-inter),system-ui,sans-serif" }}>
+    <div className="min-h-screen" style={{ background: "#F5F7F4", color: INK, fontFamily: "var(--font-plus-jakarta),var(--font-inter),system-ui,sans-serif" }}>
       <Navbar />
 
       {/* ── Hero ── */}
       <section className="pt-32 pb-12 px-4 text-center relative overflow-hidden">
-        <div className="absolute inset-0 pointer-events-none" style={{ background: "radial-gradient(ellipse 60% 45% at 50% 0%, rgba(35,42,99,0.08), transparent 70%)" }} />
+        <div className="absolute inset-0 pointer-events-none" style={{ background: "radial-gradient(ellipse 60% 45% at 50% 0%, rgba(201,162,74,0.16), transparent 70%)" }} />
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="relative max-w-3xl mx-auto">
           <span className="inline-flex items-center gap-2 pl-1.5 pr-3.5 py-1.5 text-[12px] font-bold rounded-full mb-6" style={{ background: "#FFFFFF", border: `1px solid ${LINE}`, color: NAVY }}>
             <span className="px-2 py-0.5 rounded-full text-[10.5px] font-extrabold tracking-wide" style={{ background: ORANGE, color: "#FFFFFF" }}>{TRIAL_DAYS} DAYS FREE</span>
             Simple pricing · no hidden fees
           </span>
           <h1 className="text-4xl sm:text-6xl font-extrabold leading-[1.08] mb-5" style={{ color: INK, letterSpacing: "-0.03em", textWrap: "balance" }}>
-            Bookkeeping that runs itself, <span style={{ color: NAVY }}>priced for Indian businesses</span>
+            Bookkeeping that runs itself, <span style={{ color: GREEN }}>priced to grow with you</span>
           </h1>
           <p className="text-lg mb-8 leading-relaxed" style={{ color: MUTED }}>
-            Every FreBook feature on every plan — choose by how many businesses you keep. From {FREBOOK_PRICE_LABEL}/month + GST, and yearly plans get 2 months free.
+            Every FreBook feature on every plan. Choose by businesses and AI credits — bigger plans get up to {Math.max(...FREBOOK_PLANS_LIST.map(p => Math.round((1 - (p.price / p.credits) / (FREBOOK_PLANS_LIST[0].price / FREBOOK_PLANS_LIST[0].credits)) * 100)))}% more AI work per rupee. From {FREBOOK_PRICE_LABEL}/month + GST.
           </p>
-
-          <div role="radiogroup" aria-label="Billing" className="inline-flex p-1 rounded-full mb-8" style={{ background: "#FFFFFF", border: `1px solid ${LINE}`, boxShadow: "0 6px 20px -12px rgba(20,26,58,0.25)" }}>
-            {(["monthly", "yearly"] as const).map(b => (
-              <button key={b} role="radio" aria-checked={billing === b} onClick={() => setBilling(b)}
-                className="px-5 py-2 rounded-full text-sm font-bold transition-all"
-                style={billing === b ? { background: NAVY, color: "#FFFFFF" } : { color: MUTED }}>
-                {b === "monthly" ? "Monthly" : <>Yearly <span className="ml-1.5 text-[10.5px] px-2 py-0.5 rounded-full font-extrabold" style={billing === b ? { background: ORANGE, color: "#FFFFFF" } : { background: "#E3F6EE", color: GREEN }}>2 months free</span></>}
-              </button>
-            ))}
-          </div>
 
           <div className="flex flex-wrap justify-center gap-2.5">
             {TRUST.map(({ icon: Icon, label }) => (
@@ -148,68 +133,13 @@ export default function PricingPage() {
           <div role="status" className="max-w-xl mx-auto mb-6 rounded-xl px-4 py-3 text-sm font-semibold text-center"
             style={claimMsg.startsWith("✓") ? { background: "#E3F6EE", color: GREEN } : { background: "#FDECEA", color: "#C2321F" }}>{claimMsg}</div>
         )}
-        <div className="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 items-stretch">
-          {FREBOOK_PLANS_LIST.map((plan, i) => {
-            const look = PLAN_LOOK[plan.id] ?? { icon: BookOpen, line: plan.audience };
-            const Icon = look.icon;
-            const isPopular = !!plan.badge;
-            const shown = billing === "yearly" ? plan.yearly : plan.price;
-            const perMonth = Math.round(plan.yearly / 12);
-            const saving = plan.price * 12 - plan.yearly;
-            return (
-              <motion.div key={plan.id}
-                initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * 0.07, duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-                className={`relative flex flex-col rounded-3xl p-6 transition-all duration-300 hover:-translate-y-1 ${isPopular ? "xl:-mt-3 xl:mb-3" : ""}`}
-                style={{
-                  background: isPopular ? NAVY : "#FFFFFF",
-                  color: isPopular ? "#FFFFFF" : INK,
-                  border: isPopular ? `1px solid ${NAVY}` : `1px solid ${LINE}`,
-                  boxShadow: isPopular ? "0 30px 70px -30px rgba(35,42,99,0.6)" : "0 18px 50px -34px rgba(20,26,58,0.35)",
-                }}>
-                {isPopular && (
-                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3.5 py-1 rounded-full text-[10.5px] font-extrabold tracking-[0.12em] uppercase whitespace-nowrap" style={{ background: ORANGE, color: "#FFFFFF" }}>{plan.badge}</div>
-                )}
-                <div className="flex items-center gap-3 mb-4">
-                  <div className="w-11 h-11 rounded-2xl flex items-center justify-center" style={{ background: isPopular ? "rgba(255,255,255,0.12)" : "#EEF0FA" }}>
-                    <Icon className="w-5 h-5" style={{ color: isPopular ? "#FFFFFF" : NAVY }} />
-                  </div>
-                  <div>
-                    <h3 className="text-xl font-extrabold leading-none" style={{ letterSpacing: "-0.01em" }}>{plan.name}</h3>
-                    <p className="text-[12px] mt-1" style={{ color: isPopular ? "rgba(255,255,255,0.65)" : MUTED }}>{plan.audience}</p>
-                  </div>
-                </div>
-                <p className="text-sm leading-relaxed mb-5 min-h-[40px]" style={{ color: isPopular ? "rgba(255,255,255,0.8)" : MUTED }}>{look.line}</p>
-
-                <div className="mb-1 flex items-end gap-1.5">
-                  <span className="text-[42px] leading-none font-extrabold tabular-nums" style={{ letterSpacing: "-0.03em" }}>₹{shown.toLocaleString("en-IN")}</span>
-                  <span className="pb-1.5 text-xs" style={{ color: isPopular ? "rgba(255,255,255,0.6)" : MUTED }}>/{billing === "yearly" ? "year" : "month"} + GST</span>
-                </div>
-                <p className="text-xs font-semibold mb-5 min-h-[16px]" style={{ color: billing === "yearly" ? (isPopular ? "#9FE3C4" : GREEN) : (isPopular ? "rgba(255,255,255,0.6)" : MUTED) }}>
-                  {billing === "yearly" ? `₹${perMonth.toLocaleString("en-IN")}/month · you save ₹${saving.toLocaleString("en-IN")}` : `or ₹${plan.yearly.toLocaleString("en-IN")} a year — 2 months free`}
-                </p>
-
-                <div className="grid grid-cols-2 gap-2 mb-6">
-                  {[[plan.businesses ?? "∞", plan.businesses === 1 ? "business" : "businesses"], [plan.credits.toLocaleString("en-IN"), "AI credits / month"]].map(([v, l]) => (
-                    <div key={String(l)} className="rounded-2xl px-3 py-2.5" style={{ background: isPopular ? "rgba(255,255,255,0.08)" : "#F4F5FA" }}>
-                      <p className="text-lg font-extrabold leading-none tabular-nums">{v}</p>
-                      <p className="text-[10px] uppercase tracking-wider mt-1 font-semibold" style={{ color: isPopular ? "rgba(255,255,255,0.6)" : MUTED }}>{l}</p>
-                    </div>
-                  ))}
-                </div>
-
-                <button onClick={() => handlePlanClick(plan)} disabled={claiming}
-                  className="mt-auto w-full py-3.5 px-4 rounded-2xl text-sm font-bold flex items-center justify-center gap-2 group cursor-pointer transition-all hover:-translate-y-0.5 active:scale-[0.98]"
-                  style={isPopular ? { background: ORANGE, color: "#FFFFFF", boxShadow: "0 8px 22px -10px rgba(240,102,43,0.7)" } : { background: NAVY, color: "#FFFFFF" }}>
-                  {ctaLabel()}
-                  <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
-                </button>
-                {!trialUsed && <p className="text-center text-[11px] mt-2.5" style={{ color: isPopular ? "rgba(255,255,255,0.6)" : MUTED }}>No card needed · ₹0 for {TRIAL_DAYS} days</p>}
-              </motion.div>
-            );
-          })}
+        <div className="max-w-7xl mx-auto">
+          <FreBookPlans billing={billing} onBilling={setBilling} cta={(plan: FreBookPlan) => ({
+            label: ctaLabel(), onClick: () => handlePlanClick(plan), disabled: claiming,
+            note: trialUsed ? undefined : `No card needed · ₹0 for ${TRIAL_DAYS} days`,
+          })} />
         </div>
-        <p className="text-center text-xs mt-6" style={{ color: MUTED }}>Excel/CSV statements, sales & purchase templates, manual entries and reports don&apos;t use AI credits. Prices are in ₹, plus 18% GST.</p>
+        <p className="text-center text-xs mt-6" style={{ color: MUTED }}>Prices are in ₹, plus 18% GST. Pay yearly and get 2 months free.</p>
       </section>
 
       {/* ── Every plan includes ── */}
@@ -229,39 +159,6 @@ export default function PricingPage() {
                 <p className="text-xs leading-relaxed" style={{ color: MUTED }}>{text}</p>
               </div>
             ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── Compare ── */}
-      <section className="px-4 py-16">
-        <div className="max-w-4xl mx-auto">
-          <h2 className="text-2xl font-extrabold text-center mb-6" style={{ color: INK }}>Compare plans</h2>
-          <div className="rounded-3xl overflow-hidden" style={{ background: "#FFFFFF", border: `1px solid ${LINE}` }}>
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm min-w-[560px]">
-                <thead>
-                  <tr className="text-left text-[11px] uppercase tracking-wider" style={{ color: MUTED, background: "#F7F8FC", borderBottom: `1px solid ${LINE}` }}>
-                    <th className="px-5 py-4 font-bold">Plan</th>
-                    <th className="px-5 py-4 font-bold text-right">Businesses</th>
-                    <th className="px-5 py-4 font-bold text-right">AI credits / month</th>
-                    <th className="px-5 py-4 font-bold text-right">Monthly</th>
-                    <th className="px-5 py-4 font-bold text-right">Yearly</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {FREBOOK_PLANS_LIST.map(p => (
-                    <tr key={p.id} style={{ borderBottom: `1px solid ${LINE}`, background: p.badge ? "#EEF0FA" : undefined }}>
-                      <td className="px-5 py-3.5 font-bold" style={{ color: INK }}>{p.name}{p.badge && <span className="ml-2 text-[10px] font-extrabold px-1.5 py-0.5 rounded" style={{ background: ORANGE, color: "#FFFFFF" }}>POPULAR</span>}</td>
-                      <td className="px-5 py-3.5 text-right tabular-nums" style={{ color: MUTED }}>{p.businesses ?? "Any"}</td>
-                      <td className="px-5 py-3.5 text-right tabular-nums" style={{ color: MUTED }}>{p.credits.toLocaleString("en-IN")}</td>
-                      <td className="px-5 py-3.5 text-right tabular-nums" style={{ color: INK }}>₹{p.price.toLocaleString("en-IN")}</td>
-                      <td className="px-5 py-3.5 text-right tabular-nums font-bold" style={{ color: NAVY }}>₹{p.yearly.toLocaleString("en-IN")}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
           </div>
         </div>
       </section>
@@ -287,7 +184,7 @@ export default function PricingPage() {
       <section className="px-4 pb-16">
         <div className="max-w-4xl mx-auto rounded-3xl overflow-hidden grid grid-cols-2 md:grid-cols-4" style={{ background: "#FFFFFF", border: `1px solid ${LINE}` }}>
           {[
-            { val: FREBOOK_PRICE_LABEL, label: "From, per month + GST", sub: "Starter · Basic · Pro · CA Practice" },
+            { val: FREBOOK_PRICE_LABEL, label: "From, per month + GST", sub: FREBOOK_PLANS_LIST.map(p => p.name).join(" · ") },
             { val: "7 days", label: "Refund window", sub: "See Refund Policy" },
             { val: "< 4 hrs", label: "Avg. support response", sub: "For paid plans" },
             { val: "Zero", label: "Lock-in or exit fees", sub: "Cancel anytime" },

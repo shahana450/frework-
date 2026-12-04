@@ -40,7 +40,7 @@ export default function TermsPage() {
 
       <Section n="3" title="Plans, trial and payment">
         <List items={[
-          "FreBook is billed per login, monthly or yearly, plus GST: Starter ₹399 a month or ₹3,999 a year (1 business), Basic ₹699 or ₹6,999 (up to 2 businesses), Pro ₹999 or ₹9,999 (up to 5 businesses) and CA Practice ₹2,499 or ₹24,999 (up to 15 businesses), unless the pricing page shows otherwise at the time you subscribe. Each plan includes a monthly allowance of PDF bank-statement pages read by AI, shown on the pricing page. Subscribers on the earlier Unlimited plan keep it on the same terms. A new account gets one free 14-day trial.",
+          "FreBook is billed per login, monthly or yearly, plus GST: Starter ₹499 a month or ₹4,990 a year (1 business), Basic ₹699 or ₹6,990 (up to 2 businesses), Business ₹999 or ₹9,990 (up to 3 businesses), Pro ₹1,999 or ₹19,990 (up to 8 businesses) and CA Practice ₹4,999 or ₹49,990 (up to 25 businesses), unless the pricing page shows otherwise at the time you subscribe. Each plan includes a monthly allowance of AI credits, shown on the pricing page; when it is used up the AI features pause until the next month while the rest of FreBook keeps working. Subscribers on the earlier Unlimited plan keep it on the same terms. A new account gets one free 14-day trial.",
           "The first month is free when claimed on the pricing page. No charge is made for the trial; the plan continues only if you pay for it.",
           "Fees are billed in advance through our payment partners and are exclusive of GST unless stated.",
           "Professional services are priced separately on each service and paid when ordered.",

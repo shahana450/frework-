@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { creditNote, allowanceFor, CREDIT_COST } from "../../src/lib/credits";
-import { creditAllowance, FREBOOK_PLANS_LIST } from "../../src/lib/plans";
+import { creditAllowance, FREBOOK_PLANS_LIST, rupeesPer100Credits, creditSavingPct, recommendPlan, TRIAL_CREDITS } from "../../src/lib/plans";
 import { billedInputTokens, asJson } from "../../src/lib/ai";
 import { compactHistory, summariseAnswer } from "../../src/lib/aiHistory";
 
@@ -10,17 +10,25 @@ test("credit costs: entries, questions, bills, voice 1; statement page 2", () =>
   assert.deepEqual([CREDIT_COST.chat, CREDIT_COST.question, CREDIT_COST.bill, CREDIT_COST.voice, CREDIT_COST.statementPage], [1, 1, 1, 1, 2]);
 });
 
-test("every plan on sale has credits, more for dearer plans, and bad-month AI cost under ~40% of price", () => {
-  let last = 0;
+test("every plan on sale has more credits per rupee than the one below; even full use in a bad month stays under 70% of price", () => {
+  let lastPer = 0;
   for (const p of FREBOOK_PLANS_LIST) {
-    assert.ok(p.credits > last); last = p.credits;
-    assert.ok(p.credits * 0.5 <= p.price * 0.41, `${p.name}: ${p.credits} credits at ₹0.50 vs ₹${p.price}`);
+    const per = p.credits / p.price;
+    assert.ok(per > lastPer, `${p.name} gives fewer credits per rupee`); lastPer = per;
+    assert.ok(p.credits * 0.5 <= p.price * 0.7, `${p.name}: ${p.credits} credits at ₹0.50 vs ₹${p.price}`);
   }
+  assert.equal(rupeesPer100Credits(FREBOOK_PLANS_LIST[0]), 125);
+  assert.equal(creditSavingPct(FREBOOK_PLANS_LIST[FREBOOK_PLANS_LIST.length - 1]), 38);
+  assert.equal(recommendPlan(1, 300).id, "fb_starter");
+  assert.equal(recommendPlan(3, 300).id, "fb_business");
+  assert.equal(recommendPlan(1, 2000).id, "fb_pro");
+  assert.equal(recommendPlan(30, 50).id, "fb_ca");
   assert.equal(creditAllowance("nonsense", "active"), 0);
 });
 
 test("before payments go live everyone gets the trial allowance", () => {
   assert.equal(allowanceFor(null).allowance, creditAllowance("fb_ca", "trial"));
+  assert.equal(TRIAL_CREDITS, 2000);
 });
 
 test("80% note appears only from 80% on", () => {

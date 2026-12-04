@@ -116,7 +116,7 @@ export default function BusinessSetup() {
 
   async function handleSubmit() {
     if (!userId) { setError("Your session has expired. Please sign in again, then press Create Business."); return; }
-    // Plan limit: Starter keeps 1 business, Basic 2, Pro 5, CA Practice 15 — over it, offer the plan that fits
+    // Plan limit: Starter keeps 1 business, Basic 2, Business 3, Pro 8, CA Practice 25 — over it, offer the plan that fits
     const lim = await fetch("/api/finance/plan-limit").then(r => r.ok ? r.json() : null).catch(() => null) as { can_add: boolean; limit: number | null; used: number; plan_label: string; upgrade_to: { id: string; name: string; price: number; yearly: number; businesses: number | null } | null } | null;
     if (lim && !lim.can_add) {
       const up = lim.upgrade_to;

@@ -10,7 +10,7 @@ import { discountFor } from "@/lib/referrals";
 //  • RAZORPAY_PLAN_ID_<BASIC|PRO|UNLIMITED> set (or RAZORPAY_PLAN_ID for Unlimited) → a Razorpay Subscription (autopay).
 //  • Otherwise → a one-time order for one month (price + GST).
 const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false } });
-const RZP_PLAN_ENV: Record<string, string> = { fb_starter: "RAZORPAY_PLAN_ID_STARTER", fb_basic: "RAZORPAY_PLAN_ID_BASIC", fb_pro: "RAZORPAY_PLAN_ID_PRO", fb_ca: "RAZORPAY_PLAN_ID_CA", frebook: "RAZORPAY_PLAN_ID_UNLIMITED" };
+const RZP_PLAN_ENV: Record<string, string> = { fb_starter: "RAZORPAY_PLAN_ID_STARTER", fb_basic: "RAZORPAY_PLAN_ID_BASIC", fb_business: "RAZORPAY_PLAN_ID_BUSINESS", fb_pro: "RAZORPAY_PLAN_ID_PRO", fb_ca: "RAZORPAY_PLAN_ID_CA", frebook: "RAZORPAY_PLAN_ID_UNLIMITED" };
 
 export async function POST(req: NextRequest) {
   try {

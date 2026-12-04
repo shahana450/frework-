@@ -47,7 +47,7 @@ const FAQS = [
   { q: "Does it work with Tally?",
     a: "Yes. FreBook can push entries into Tally Prime and import your Tally ledgers and vouchers." },
   { q: "How much does it cost?",
-    a: `FreBook plans: Starter ₹399 (1 business), Basic ₹699 (2), Pro ₹999 (5) and CA Practice ₹2,499 (15) per month plus GST — or pay yearly and get 2 months free. Every plan starts with a 14-day free trial.` },
+    a: `FreBook plans: Starter ₹499 (1 business), Basic ₹699 (2), Business ₹999 (3), Pro ₹1,999 (8) and CA Practice ₹4,999 (25) per month plus GST, with more AI credits per rupee on bigger plans — or pay yearly and get 2 months free. Every plan starts with a 14-day free trial.` },
 ];
 
 const JSON_LD = {

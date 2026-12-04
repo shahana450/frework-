@@ -49,7 +49,7 @@ const FAQS: { q: string; a: string }[] = [
   { q: "Is FreBook built for GST and TDS?",
     a: "Yes. FreBook handles GST invoicing, purchase bills, GSTR-1 and GSTR-3B preparation, and section-wise TDS tracking." },
   { q: "How much does FreBook cost?",
-    a: `FreBook plans: Starter ₹399 (1 business), Basic ₹699 (2), Pro ₹999 (5) and CA Practice ₹2,499 (15) per month plus GST — or pay yearly and get 2 months free. Every plan starts with a 14-day free trial.` },
+    a: `FreBook plans: Starter ₹499 (1 business), Basic ₹699 (2), Business ₹999 (3), Pro ₹1,999 (8) and CA Practice ₹4,999 (25) per month plus GST, with more AI credits per rupee on bigger plans — or pay yearly and get 2 months free. Every plan starts with a 14-day free trial.` },
   { q: "Will FreBook replace my CA or accountant?",
     a: "No. FreBook removes day-to-day data entry so your CA can spend time on review, tax planning and filing. Every AI-drafted entry is confirmed before it posts." },
   { q: "What is FreBook AI?",

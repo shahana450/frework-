@@ -81,7 +81,7 @@ test("pricing pages: the free-week button calls claim-trial and goes to /finance
     assert.ok(/\$\{TRIAL_DAYS\} days? free|free \$\{TRIAL_DAYS\}-day trial|\{TRIAL_DAYS\} days free/.test(s), `${f}: free-week button`);
     assert.ok(s.includes('"/api/finance/subscription/claim-trial"'), f);
     assert.ok(s.includes('"/finance/start"'), f);
-    assert.ok(s.includes("FREBOOK_PLANS_LIST"), `${f}: plans from the list`);
+    assert.ok(s.includes("FREBOOK_PLANS_LIST") || s.includes("<FreBookPlans"), `${f}: plans from the list`);
     // old tiers by id or as a plan name ("Professional services" is fine — that's the services line)
     assert.ok(!/["'](starter|professional|enterprise)["']|\b(Starter|Professional|Enterprise)\s+(plan|tier)\b|name:\s*["'](Starter|Professional|Enterprise)/i.test(s), `${f} shows an old plan`);
   }

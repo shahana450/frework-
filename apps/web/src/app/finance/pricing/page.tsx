@@ -1,11 +1,12 @@
 "use client";
-// Choose a FreBook plan: free trial, then Starter ₹399 (1 business) · Basic ₹699 (2) · Pro ₹999 (5) · CA Practice ₹2,499 (15),
+// Choose a FreBook plan: free trial, then the plans in lib/plans.ts (shown by the shared FreBookPlans component),
 // monthly or yearly (2 months free). Referral link below.
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import Link from "next/link";
-import { FREBOOK_PLANS_LIST, type Billing, isLegacyPlan, planLabel, planById, REFERRAL_DISCOUNT_PCT, SUBSCRIPTION_GST_RATE, type FreBookPlan } from "@/lib/plans";
+import { FreBookPlans } from "@/components/pricing/FreBookPlans";
+import { type Billing, isLegacyPlan, planLabel, planById, REFERRAL_DISCOUNT_PCT, SUBSCRIPTION_GST_RATE, type FreBookPlan } from "@/lib/plans";
 import { TRIAL_DAYS } from "@/lib/claimTrial";
 
 declare global {
@@ -15,7 +16,7 @@ declare global {
 }
 
 type Referral = { code: string; link: string; pct: number; joined: number; paid: number; credits: number; next_payment_discount: number; next_payment_reason: "referred" | "referrer" | null; setup_needed?: string };
-const C = { bg: "#F5F6FA", ink: "#141A3A", muted: "#5A6080", line: "#E1E4EE", navy: "#232A63", gold: "#C9A24A", pos: "#0B7A55", posSoft: "#E3F6EE" };
+const C = { bg: "#F5F7F4", ink: "#10201B", muted: "#5B6B64", line: "#E1E6E2", navy: "#0F2B25", gold: "#C9A24A", pos: "#0B7A55", posSoft: "#E2F4EC" };
 const fmt = (n: number) => n.toLocaleString("en-IN");
 
 export default function PricingPage() {
@@ -103,14 +104,6 @@ export default function PricingPage() {
 
   return (
     <div style={{ minHeight: "100vh", background: C.bg, color: C.ink, fontFamily: "'Manrope',system-ui,sans-serif" }}>
-      <style>{`
-        .pr-grid { display: grid; gap: 16px; grid-template-columns: repeat(4, minmax(0,1fr)); align-items: stretch; }
-        @media (max-width: 1100px) { .pr-grid { grid-template-columns: repeat(2, minmax(0,1fr)); } }
-        @media (max-width: 620px) { .pr-grid { grid-template-columns: minmax(0,1fr); max-width: 440px; margin: 0 auto; } }
-        .pr-card { transition: transform .15s, box-shadow .15s; }
-        .pr-card:hover { transform: translateY(-3px); box-shadow: 0 18px 40px -24px rgba(35,42,99,.45); }
-        @media (prefers-reduced-motion: reduce) { .pr-card { transition: none } }
-      `}</style>
       <nav style={{ borderBottom: `1px solid ${C.line}`, padding: "0 1.5rem", display: "flex", alignItems: "center", gap: "1rem", height: 56, background: "#FFFFFF" }}>
         <Link href="/finance" style={{ color: C.navy, fontWeight: 900, textDecoration: "none" }}>FreWork</Link>
         <span style={{ color: C.muted }}>›</span>
@@ -122,16 +115,9 @@ export default function PricingPage() {
       <div style={{ maxWidth: 1240, margin: "0 auto", padding: "2.5rem 1.25rem 4rem", display: "flex", flexDirection: "column", gap: 22 }}>
         <header style={{ textAlign: "center" }}>
           <h1 style={{ fontSize: "clamp(1.7rem,3.4vw,2.4rem)", fontWeight: 900, margin: "0 0 0.4rem", letterSpacing: "-0.03em" }}>
-            Every feature on every plan. <span style={{ color: C.pos }}>Pick by number of businesses.</span>
+            Every feature on every plan. <span style={{ color: C.pos }}>Bigger plans, more AI per rupee.</span>
           </h1>
           <p style={{ color: C.muted, margin: 0 }}>Prices + {SUBSCRIPTION_GST_RATE}% GST. Pay monthly, or yearly and get 2 months free.</p>
-          <div role="radiogroup" aria-label="Billing" style={{ display: "inline-flex", marginTop: 16, padding: 4, borderRadius: 999, background: "#FFFFFF", border: `1px solid ${C.line}` }}>
-            {(["monthly", "yearly"] as const).map(b => (
-              <button key={b} role="radio" aria-checked={billing === b} onClick={() => setBilling(b)} style={{ height: 38, padding: "0 18px", borderRadius: 999, border: "none", cursor: "pointer", fontWeight: 800, fontSize: 14, background: billing === b ? C.navy : "transparent", color: billing === b ? "#FFFFFF" : C.muted }}>
-                {b === "monthly" ? "Monthly" : <>Yearly <span style={{ marginLeft: 6, fontSize: 11, padding: "2px 7px", borderRadius: 999, background: billing === b ? C.gold : C.posSoft, color: billing === b ? "#1B2A22" : C.pos }}>2 months free</span></>}
-              </button>
-            ))}
-          </div>
         </header>
 
         {currentSub && (
@@ -164,49 +150,12 @@ export default function PricingPage() {
         )}
 
         {/* Plans */}
-        <div className="pr-grid">
-          {FREBOOK_PLANS_LIST.map(plan => {
-            const isCurrent = paidCurrent === plan.id;
-            const popular = !!plan.badge;
-            const base = billing === "yearly" ? plan.yearly : plan.price;
-            // A referral takes half of one month's price off (on a yearly plan too)
-            const now = disc ? Math.round(base - plan.price * disc / 100) : null;
-            const perMonth = Math.round(plan.yearly / 12);
-            return (
-              <div key={plan.id} className="pr-card" style={{ position: "relative", display: "flex", flexDirection: "column", gap: 14, padding: 22, borderRadius: 20,
-                background: popular ? "linear-gradient(170deg,#FFFFFF 0%,#F3F5FF 100%)" : "#FFFFFF", border: `${popular ? 2 : 1}px solid ${popular ? C.navy : C.line}` }}>
-                {plan.badge && <span style={{ position: "absolute", top: -12, left: "50%", transform: "translateX(-50%)", background: C.navy, color: "#FFFFFF", fontSize: 11, fontWeight: 800, padding: "3px 12px", borderRadius: 999, whiteSpace: "nowrap" }}>{plan.badge}</span>}
-                <div>
-                  <div style={{ fontSize: 13, fontWeight: 900, letterSpacing: "0.12em", textTransform: "uppercase", color: C.navy }}>{plan.name}</div>
-                  <div style={{ marginTop: 6, display: "flex", alignItems: "baseline", gap: 6 }}>
-                    {now !== null && <span style={{ fontSize: 16, color: C.muted, textDecoration: "line-through" }}>₹{fmt(base)}</span>}
-                    <span style={{ fontSize: 36, fontWeight: 900, letterSpacing: "-0.04em", fontVariantNumeric: "tabular-nums" }}>₹{fmt(now ?? base)}</span>
-                    <span style={{ fontSize: 13, color: C.muted }}>/{billing === "yearly" ? "year" : "month"} + GST</span>
-                  </div>
-                  {billing === "yearly" && <div style={{ fontSize: 12, fontWeight: 700, color: C.pos }}>₹{fmt(perMonth)}/month · save ₹{fmt(plan.price * 12 - plan.yearly)}</div>}
-                  {now !== null && <div style={{ fontSize: 12, fontWeight: 700, color: "#8A5A00" }}>with your referral discount · then ₹{fmt(base)}</div>}
-                  <div style={{ fontSize: 13, color: C.muted, marginTop: 4 }}>{plan.audience}</div>
-                </div>
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, flex: 1, alignContent: "start" }}>
-                  {[
-                    { v: plan.businesses === null ? "∞" : String(plan.businesses), l: plan.businesses === 1 ? "business" : "businesses" },
-                    { v: fmt(plan.credits), l: "AI credits / month" },
-                  ].map(x => (
-                    <div key={x.l} style={{ padding: "12px 12px 10px", borderRadius: 12, background: popular ? "#FFFFFF" : C.bg, border: popular ? `1px solid ${C.line}` : "none" }}>
-                      <div style={{ fontSize: 24, fontWeight: 900, letterSpacing: "-0.03em", fontVariantNumeric: "tabular-nums", color: C.navy }}>{x.v}</div>
-                      <div style={{ fontSize: 12, color: C.muted, fontWeight: 600 }}>{x.l}</div>
-                    </div>
-                  ))}
-                </div>
-                <button onClick={() => handleBuy(plan)} disabled={paying !== null || isCurrent}
-                  style={{ height: 46, borderRadius: 12, border: isCurrent ? `1px solid ${C.pos}` : "none", fontWeight: 800, fontSize: 15, cursor: isCurrent ? "default" : "pointer",
-                    background: isCurrent ? C.posSoft : popular ? C.navy : "#141A3A", color: isCurrent ? C.pos : "#FFFFFF", opacity: paying && paying !== plan.id ? 0.5 : 1 }}>
-                  {isCurrent ? "✓ Your plan" : paying === plan.id ? "Opening payment…" : paidCurrent ? `Switch to ${plan.name}` : `Choose ${plan.name}`}
-                </button>
-              </div>
-            );
-          })}
-        </div>
+        <FreBookPlans billing={billing} onBilling={setBilling} discountPct={disc} cta={(plan: FreBookPlan) => ({
+          current: paidCurrent === plan.id,
+          disabled: paying !== null,
+          label: paying === plan.id ? "Opening payment…" : paidCurrent ? `Switch to ${plan.name}` : `Choose ${plan.name}`,
+          onClick: () => handleBuy(plan),
+        })} />
 
         {/* What every plan includes — listed once */}
         <section aria-labelledby="pr-incl" style={{ background: "#FFFFFF", border: `1px solid ${C.line}`, borderRadius: 20, padding: "22px 22px 18px", display: "flex", flexDirection: "column", gap: 16 }}>
@@ -253,7 +202,7 @@ export default function PricingPage() {
         </section>
 
         <div style={{ textAlign: "center", fontSize: "0.78rem", color: C.muted, lineHeight: 1.8 }}>
-          AI credits: a chat or WhatsApp entry, a question, a bill read or a voice note uses 1; an AI-read statement page uses 2. Excel / CSV statements, sales & purchase templates, manual entries and reports are free. Need more than 15 businesses? Write to us for a CA plan sized to your practice.<br />
+          AI credits: a chat or WhatsApp entry, a question, a bill read or a voice note uses 1; an AI-read statement page uses 2. Excel / CSV statements, sales & purchase templates, manual entries and reports are free. Need more than 25 businesses? Write to us for a CA plan sized to your practice.<br />
           Payments secured by Razorpay · GST invoice for every payment · Cancel anytime · Data stored in India
         </div>
       </div>
