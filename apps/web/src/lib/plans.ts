@@ -1,5 +1,7 @@
 // FreBook plans: the same features on every plan; they differ in how many businesses one login can keep and how many
-// bank-statement pages the AI reads each month (spreadsheets are read without AI and don't count).
+// AI credits they get each month (chat/WhatsApp entry, question, bill read, voice note = 1; AI-read statement page = 2).
+// Excel/CSV statements, sales & purchase templates, manual entries and reports use no credits. Credits are set so that even in a bad
+// month (Gemini busy, Claude answering) the AI costs stay under about 40% of the price.
 // The server charges and verifies against PLAN_PRICES; pages only display them.
 const FEATURES = [
   "FreBook chat bookkeeping — AI drafts, you confirm",
@@ -13,19 +15,19 @@ const FEATURES = [
 ] as const;
 
 export type FreBookPlan = {
-  id: string; name: string; price: number; yearly: number; businesses: number | null; pages: number;
+  id: string; name: string; price: number; yearly: number; businesses: number | null; credits: number;
   audience: string; features: readonly string[]; badge?: string; sold: boolean;
 };
 export type Billing = "monthly" | "yearly";
 
 /** ₹ per month / per year (2 months free), + GST. Starter 1 business · Basic 2 · Pro 5 · CA Practice 15. */
 export const ALL_PLANS: readonly FreBookPlan[] = [
-  { id: "fb_starter", name: "Starter", price: 399, yearly: 3999, businesses: 1, pages: 100, audience: "One shop or freelancer", features: FEATURES, sold: true },
-  { id: "fb_basic", name: "Basic", price: 699, yearly: 6999, businesses: 2, pages: 500, audience: "Small business", features: FEATURES, sold: true },
-  { id: "fb_pro", name: "Pro", price: 999, yearly: 9999, businesses: 5, pages: 2000, audience: "Growing business or small CA", features: FEATURES, badge: "Most popular", sold: true },
-  { id: "fb_ca", name: "CA Practice", price: 2499, yearly: 24999, businesses: 15, pages: 6000, audience: "Accountants with many clients", features: FEATURES, sold: true },
+  { id: "fb_starter", name: "Starter", price: 399, yearly: 3999, businesses: 1, credits: 300, audience: "One shop or freelancer", features: FEATURES, sold: true },
+  { id: "fb_basic", name: "Basic", price: 699, yearly: 6999, businesses: 2, credits: 550, audience: "Small business", features: FEATURES, sold: true },
+  { id: "fb_pro", name: "Pro", price: 999, yearly: 9999, businesses: 5, credits: 800, audience: "Growing business or small CA", features: FEATURES, badge: "Most popular", sold: true },
+  { id: "fb_ca", name: "CA Practice", price: 2499, yearly: 24999, businesses: 15, credits: 2000, audience: "Accountants with many clients", features: FEATURES, sold: true },
   // Earlier "Unlimited ₹1,499": no longer sold; everyone already on it keeps unlimited businesses
-  { id: "frebook", name: "Unlimited", price: 1499, yearly: 14990, businesses: null, pages: 6000, audience: "Earlier plan", features: FEATURES, sold: false },
+  { id: "frebook", name: "Unlimited", price: 1499, yearly: 14990, businesses: null, credits: 1200, audience: "Earlier plan", features: FEATURES, sold: false },
 ];
 /** Plans on sale, cheapest first. */
 export const FREBOOK_PLANS_LIST: readonly FreBookPlan[] = ALL_PLANS.filter(p => p.sold);
@@ -37,10 +39,10 @@ export const LOWEST_PLAN = FREBOOK_PLANS_LIST[0];
 export const PLAN_PRICES: Record<string, number> = Object.fromEntries(ALL_PLANS.map(p => [p.id, p.price]));
 export const planById = (id: string | null | undefined) => ALL_PLANS.find(p => p.id === (id ?? "").trim().toLowerCase());
 
-/** Statement pages the AI may read per month on this plan. Trials get the top plan's allowance. */
-export function pageAllowance(plan: string | null | undefined, status?: string | null): number {
-  if (status === "trial") return FREBOOK_PLAN.pages;
-  return planById(plan)?.pages ?? (isLegacyPlan(plan) ? FREBOOK_PLAN.pages : 0);
+/** AI credits per month on this plan. Trials get the top plan's allowance. */
+export function creditAllowance(plan: string | null | undefined, status?: string | null): number {
+  if (status === "trial") return FREBOOK_PLAN.credits;
+  return planById(plan)?.credits ?? (isLegacyPlan(plan) ? FREBOOK_PLAN.credits : 0);
 }
 
 /** The cheapest plan on sale that fits this many businesses and is above the current plan. */

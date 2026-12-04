@@ -1,0 +1,59 @@
+// AI credits per plan, the 80% note, cache-aware cost logging, JSON mode and shorter history sent to the AI.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { creditNote, allowanceFor, CREDIT_COST } from "../../src/lib/credits";
+import { creditAllowance, FREBOOK_PLANS_LIST } from "../../src/lib/plans";
+import { billedInputTokens, asJson } from "../../src/lib/ai";
+import { compactHistory, summariseAnswer } from "../../src/lib/aiHistory";
+
+test("credit costs: entries, questions, bills, voice 1; statement page 2", () => {
+  assert.deepEqual([CREDIT_COST.chat, CREDIT_COST.question, CREDIT_COST.bill, CREDIT_COST.voice, CREDIT_COST.statementPage], [1, 1, 1, 1, 2]);
+});
+
+test("every plan on sale has credits, more for dearer plans, and bad-month AI cost under ~40% of price", () => {
+  let last = 0;
+  for (const p of FREBOOK_PLANS_LIST) {
+    assert.ok(p.credits > last); last = p.credits;
+    assert.ok(p.credits * 0.5 <= p.price * 0.41, `${p.name}: ${p.credits} credits at ₹0.50 vs ₹${p.price}`);
+  }
+  assert.equal(creditAllowance("nonsense", "active"), 0);
+});
+
+test("before payments go live everyone gets the trial allowance", () => {
+  assert.equal(allowanceFor(null).allowance, creditAllowance("fb_ca", "trial"));
+});
+
+test("80% note appears only from 80% on", () => {
+  assert.equal(creditNote(100, 300), null);
+  assert.match(creditNote(240, 300) ?? "", /60 of this month's 300 AI credits left/);
+  assert.match(creditNote(300, 300) ?? "", /^0 of/);
+});
+
+test("cached tokens are logged at their discounted price", () => {
+  assert.equal(billedInputTokens("gemini", 4000, 0), 4000);
+  assert.equal(billedInputTokens("gemini", 4000, 3200), 800 + 800);
+  assert.equal(billedInputTokens("anthropic", 500, 3000, 0), 800);
+  assert.equal(billedInputTokens("anthropic", 500, 0, 3000), 4250);
+});
+
+test("asJson marks the request without changing it", () => {
+  const p = asJson({ model: "x", messages: [] as never[] });
+  assert.equal((p as { json?: boolean }).json, true);
+  assert.equal(p.model, "x");
+});
+
+test("past answers are summarised; questions and user lines kept", () => {
+  const draft = JSON.stringify({ kind: "record", action: "expense", transaction_date: "2026-12-01", amount: 25000, narrative: "Paid office rent", payment_mode: "bank", items: null, manual_lines: null, seller_name: null, buyer_name: null, notes: "x".repeat(1500) });
+  const s = summariseAnswer(draft);
+  assert.ok(s.startsWith("{") && s.length < 200 && /Paid office rent/.test(s) && /25000/.test(s), s);
+  assert.equal(summariseAnswer("Which bank did you pay from?"), "Which bank did you pay from?");
+  const h = compactHistory([
+    { role: "user" as const, content: "old" }, { role: "assistant" as const, content: draft },
+    { role: "user" as const, content: "a" }, { role: "assistant" as const, content: draft },
+    { role: "user" as const, content: "b" }, { role: "assistant" as const, content: "Which bank?" },
+    { role: "user" as const, content: "y".repeat(2000) }, { role: "assistant" as const, content: draft },
+  ], 6);
+  assert.equal(h.length, 6);
+  assert.ok(h.every(t => t.content.length <= 801));
+  assert.ok(JSON.stringify(h).length < draft.length * 2);
+});

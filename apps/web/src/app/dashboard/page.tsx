@@ -771,7 +771,7 @@ export default function DashboardPage() {
                   <span className="dbx-paud">{p.audience}</span>
                   <span className="dbx-price">₹{p.price.toLocaleString("en-IN")}<small>/month</small></span>
                   <span className="dbx-pyear">or ₹{p.yearly.toLocaleString("en-IN")} a year</span>
-                  <span className="dbx-pfeat">{p.businesses == null ? "Unlimited businesses" : `${p.businesses} business${p.businesses === 1 ? "" : "es"}`} · {p.pages.toLocaleString("en-IN")} PDF pages / month</span>
+                  <span className="dbx-pfeat">{p.businesses == null ? "Unlimited businesses" : `${p.businesses} business${p.businesses === 1 ? "" : "es"}`} · {p.credits.toLocaleString("en-IN")} AI credits / month</span>
                   <span className="dbx-pgo">{finActive ? "Change plan" : "Start free trial"} →</span>
                 </Link>
               ))}

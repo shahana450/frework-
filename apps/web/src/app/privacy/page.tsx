@@ -25,7 +25,7 @@ export default function PrivacyPage() {
           "Accounting data: entries, ledgers, invoices, bank statements, bills, Form 168 / 130 PDFs and the like.",
           "Payments: order amounts and transaction IDs. Card and UPI details are handled by the payment gateway; we never see them.",
           "Messages: WhatsApp messages and emails you send us or send through FreWork, alerts you switch on (such as overdue-payment reminders sent to your own linked number), and one-time sign-in links we send to that number at your request.",
-          "Usage: pages visited, device and browser, error logs, and counts we need to run your plan (such as how many bank-statement pages the AI has read this month).",
+          "Usage: pages visited, device and browser, error logs, and counts we need to run your plan (such as how many AI credits have been used this month).",
         ]} />
         <p>We do <b className="text-white">not</b> store passwords for the GST portal or your bank. For the Income-tax portal, the PAN, password and OTP you type are passed to FreWork&apos;s own portal service to log in and fetch your documents. The password is saved <b className="text-white">only if you tick &ldquo;Remember password&rdquo;</b>: it is then encrypted (AES-256) with a key kept only on our servers, used only to log in when you ask for a fetch, and deleted when you press &ldquo;Forget saved password&rdquo; or close your account. OTPs are never stored.</p>
       </Section>

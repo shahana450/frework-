@@ -1,7 +1,7 @@
 // New pricing: monthly / yearly charge, referral on yearly, upgrade path, page allowances
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { chargePaise, upgradeFor, pageAllowance, businessLimit, FREBOOK_PLANS_LIST, planById } from "../../src/lib/plans";
+import { chargePaise, upgradeFor, creditAllowance, businessLimit, FREBOOK_PLANS_LIST, planById } from "../../src/lib/plans";
 
 test("plans on sale, cheapest first; Unlimited kept for existing subscribers only", () => {
   assert.deepEqual(FREBOOK_PLANS_LIST.map(p => p.id), ["fb_starter", "fb_basic", "fb_pro", "fb_ca"]);
@@ -27,8 +27,8 @@ test("upgrade: cheapest plan above the current one that fits", () => {
   assert.equal(upgradeFor(2, null)?.id, "fb_basic");
 });
 
-test("statement pages per month", () => {
-  assert.equal(pageAllowance("fb_starter", "active"), 100);
-  assert.equal(pageAllowance("fb_pro", "active"), 2000);
-  assert.equal(pageAllowance("frebook", "trial"), 6000);
+test("AI credits per month", () => {
+  assert.equal(creditAllowance("fb_starter", "active"), 300);
+  assert.equal(creditAllowance("fb_pro", "active"), 800);
+  assert.equal(creditAllowance("frebook", "trial"), 2000);
 });

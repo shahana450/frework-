@@ -190,7 +190,7 @@ export default function PricingPage() {
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, flex: 1, alignContent: "start" }}>
                   {[
                     { v: plan.businesses === null ? "∞" : String(plan.businesses), l: plan.businesses === 1 ? "business" : "businesses" },
-                    { v: fmt(plan.pages), l: "PDF pages / month" },
+                    { v: fmt(plan.credits), l: "AI credits / month" },
                   ].map(x => (
                     <div key={x.l} style={{ padding: "12px 12px 10px", borderRadius: 12, background: popular ? "#FFFFFF" : C.bg, border: popular ? `1px solid ${C.line}` : "none" }}>
                       <div style={{ fontSize: 24, fontWeight: 900, letterSpacing: "-0.03em", fontVariantNumeric: "tabular-nums", color: C.navy }}>{x.v}</div>
@@ -212,7 +212,7 @@ export default function PricingPage() {
         <section aria-labelledby="pr-incl" style={{ background: "#FFFFFF", border: `1px solid ${C.line}`, borderRadius: 20, padding: "22px 22px 18px", display: "flex", flexDirection: "column", gap: 16 }}>
           <div style={{ display: "flex", alignItems: "baseline", gap: 10, flexWrap: "wrap" }}>
             <h2 id="pr-incl" style={{ margin: 0, fontSize: 20, fontWeight: 900 }}>Every plan includes everything</h2>
-            <span style={{ fontSize: 13.5, color: C.muted }}>One login · all features · plans differ only in businesses and PDF pages</span>
+            <span style={{ fontSize: 13.5, color: C.muted }}>One login · all features · plans differ only in businesses and AI credits</span>
           </div>
           <div style={{ display: "grid", gap: 18, gridTemplateColumns: "repeat(auto-fit, minmax(230px, 1fr))" }}>
             {[
@@ -253,7 +253,7 @@ export default function PricingPage() {
         </section>
 
         <div style={{ textAlign: "center", fontSize: "0.78rem", color: C.muted, lineHeight: 1.8 }}>
-          Excel / CSV bank statements are read free, without using your page allowance. Need more than 15 businesses? Write to us for a CA plan sized to your practice.<br />
+          AI credits: a chat or WhatsApp entry, a question, a bill read or a voice note uses 1; an AI-read statement page uses 2. Excel / CSV statements, sales & purchase templates, manual entries and reports are free. Need more than 15 businesses? Write to us for a CA plan sized to your practice.<br />
           Payments secured by Razorpay · GST invoice for every payment · Cancel anytime · Data stored in India
         </div>
       </div>

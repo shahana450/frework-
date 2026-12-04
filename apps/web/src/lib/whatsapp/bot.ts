@@ -5,7 +5,9 @@ import { relevantAccounts } from "@/lib/aiLedgers";
 import { helpAnswer, isAppQuestion, isTopicWord, HELP_FALLBACK } from "@/lib/helpSearch";
 import { splitDated } from "@/lib/splitDated";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { getAI } from "../ai";
+import { getAI, asJson } from "../ai";
+import { compactHistory } from "../aiHistory";
+import { checkCredits, addCredits, creditNote, CREDIT_COST } from "../credits";
 import { roleOf } from "../apiAuth";
 import { can } from "../permissions";
 import { mergeSameLedgerLines } from "../frebook/mergeLines";
@@ -38,7 +40,14 @@ const DASH_HINT = "\n\nSay *YES* if you need the dashboard view.";
 
 const NOT_LINKED = "👋 This number isn't linked to FreWork yet.\n\nIn the FreWork app open *Settings → WhatsApp*, add this number and send the code shown there, e.g. *LINK 123456*.";
 
+// The 80% AI-credits note is added under whichever reply the message got
 export async function handleWhatsApp(sb: SupabaseClient, m: Incoming): Promise<string> {
+  const meter: { note: string | null } = { note: null };
+  const reply = await handleWhatsAppInner(sb, m, meter);
+  return meter.note && reply ? `${reply}\n\nℹ️ ${meter.note}` : reply;
+}
+
+async function handleWhatsAppInner(sb: SupabaseClient, m: Incoming, meter: { note: string | null }): Promise<string> {
   const cmd = parseCommand(m.text);
 
   // Linking: the code proves the person holding this phone is the FreWork user who asked for it
@@ -266,6 +275,10 @@ Works once and expires soon. Don't forward this link — it signs in as you. Sha
 
   // A new message: question or transaction — the same AI instructions as FreBook in the app
   const message = cmd.type === "text" ? cmd.text : m.text;
+  // AI credits: 1 per entry, bill, question or voice note (a voice note arrives here as its transcript)
+  const credit = await checkCredits(sb, link.business_id, au?.user?.email, CREDIT_COST.chat, m.media ? "reading this bill" : "this message");
+  if (!credit.ok) return `⏸️ ${credit.error}`;
+  const charge = async (n: number) => { await addCredits(sb, credit.ownerId, n); meter.note = creditNote(credit.used - CREDIT_COST.chat + n, credit.allowance); };
   const today = new Date().toLocaleDateString("en-CA");
   const [{ data: accounts }, { data: fy }, biz] = await Promise.all([
     sb.from("fw_fin_chart_of_accounts").select("name,type,sub_type").eq("business_id", link.business_id).eq("is_group", false).limit(200),
@@ -294,13 +307,13 @@ Works once and expires soon. Don't forward this link — it signs in as you. Sha
     "If the new message changes or adds to this draft (a different date, amount, ledger, party, payment mode or narration), return the WHOLE corrected transaction as a record intent — every line, with the change applied — not a new partial one. Only treat it as a new transaction if it clearly describes a separate one.",
   ].join("\n") : "";
   const userTurn = `${header}${draftNote}\n\nUser message: ${message || "Book this transaction from the attached document."}`;
-  const msgs = [...sess.history.slice(-6).map(h => ({ role: h.role, content: h.content })), { role: "user" as const, content: attachment ? [...attachment.blocks, { type: "text" as const, text: userTurn }] : userTurn }];
+  const msgs = [...compactHistory(sess.history ?? [], 6), { role: "user" as const, content: attachment ? [...attachment.blocks, { type: "text" as const, text: userTurn }] : userTurn }];
   // "Sales / 30-04-2025 25000 / 31-05-2025 35000": one entry per date, read one line at a time, one YES for all
   const dateParts = !attachment && !waiting && can(role, "post") ? splitDated(message) : null;
   if (dateParts && dateParts.length <= 12) {
     const drafts = await Promise.all(dateParts.map(async part => {
       try {
-        const r = await getAI().messages.create({ model: "claude-sonnet-4-6", max_tokens: 1500, system: intentSystemFor(biz), messages: [{ role: "user", content: `${header}\n\nUser message: ${part}` }] as never }, { timeout: 45000 });
+        const r = await getAI().messages.create(asJson({ model: "claude-sonnet-4-6", max_tokens: 1500, system: intentSystemFor(biz), messages: [{ role: "user", content: `${header}\n\nUser message: ${part}` }] as never }), { timeout: 45000 });
         const txt = r.content[0]?.type === "text" ? r.content[0].text.trim() : "";
         const one = JSON.parse(txt.match(/\{[\s\S]*\}/)?.[0] ?? "") as AiIntent;
         if (one.kind === "query") return { part, parsed: null };
@@ -309,6 +322,7 @@ Works once and expires soon. Don't forward this link — it signs in as you. Sha
         return { part, parsed: p };
       } catch { return { part, parsed: null }; }
     }));
+    await charge(dateParts.length * CREDIT_COST.chat);
     const stuck = drafts.find(d => !d.parsed || d.parsed.status === "needs_clarification");
     if (stuck) return stuck.parsed?.needs_clarification?.length ? `❓ For "${stuck.part}": ${stuck.parsed.needs_clarification[0]}\n\nSend that line again with the detail.` : `🤔 I couldn't read "${stuck.part}". Send it again with a little more detail, e.g. *Sales to ABC 25000 on 30-04-2025*.`;
     const all = drafts.map(d => ({ ...d.parsed!, more: undefined })).sort((a, b) => a.transaction_date.localeCompare(b.transaction_date));
@@ -321,7 +335,8 @@ Works once and expires soon. Don't forward this link — it signs in as you. Sha
   // A long list (dozens of expenses) needs room for every line in the reply, or it is cut off and unreadable
   const lineCount = (message.match(/\n/g) ?? []).length + 1;
   const big = lineCount > 12 || message.length > 700 || !!attachment;
-  const res = await getAI().messages.create({ model: "claude-sonnet-4-6", max_tokens: big ? 16000 : 1500, system: intentSystemFor(biz), messages: msgs as never }, { timeout: big ? 100000 : 45000 });
+  const res = await getAI().messages.create(asJson({ model: "claude-sonnet-4-6", max_tokens: big ? 16000 : 1500, system: intentSystemFor(biz), messages: msgs as never }), { timeout: big ? 100000 : 45000 });
+  await charge(CREDIT_COST.chat);
   const raw = res.content[0]?.type === "text" ? res.content[0].text.trim() : "";
   let ai: AiIntent;
   try { ai = JSON.parse(raw.match(/\{[\s\S]*\}/)?.[0] ?? ""); } catch {
@@ -398,6 +413,9 @@ async function draftDocumentPages(sb: SupabaseClient, link: Link, ask: DocAsk, s
       pieces.push(Buffer.from(await one.save()));
     }
   }
+  // Each page read is a bill read: 1 credit
+  const credit = await checkCredits(sb, link.business_id, null, pieces.length * CREDIT_COST.bill, `this ${pieces.length}-page file`);
+  if (!credit.ok) { await save({ pending: null }); return `⏸️ ${credit.error}`; }
   const today = new Date().toLocaleDateString("en-CA");
   const [{ data: accounts }, biz] = await Promise.all([
     sb.from("fw_fin_chart_of_accounts").select("name,type,sub_type").eq("business_id", link.business_id).eq("is_group", false).limit(200),
@@ -407,8 +425,8 @@ async function draftDocumentPages(sb: SupabaseClient, link: Link, ask: DocAsk, s
   const readOne = async (buf: Buffer, n: number): Promise<ParsedTransaction | null> => {
     try {
       const att = readAttachmentBuffer(buf, isPdf ? `${ask.name.replace(/\.pdf$/i, "")}-page${n}.pdf` : ask.name, isPdf ? "application/pdf" : ask.mime);
-      const res = await getAI().messages.create({ model: "claude-sonnet-4-6", max_tokens: 4000, system: intentSystemFor(biz),
-        messages: [{ role: "user", content: [...att.blocks, { type: "text", text: `${header}\n\nUser message: Book this one bill (page ${n} of ${pieces.length}). If no payment mode is written, it is a cash memo: paid in cash.` }] }] as never }, { timeout: 60000 });
+      const res = await getAI().messages.create(asJson({ model: "claude-sonnet-4-6", max_tokens: 4000, system: intentSystemFor(biz),
+        messages: [{ role: "user", content: [...att.blocks, { type: "text", text: `${header}\n\nUser message: Book this one bill (page ${n} of ${pieces.length}). If no payment mode is written, it is a cash memo: paid in cash.` }] }] as never }), { timeout: 60000 });
       const raw = res.content[0]?.type === "text" ? res.content[0].text : "";
       const ai = JSON.parse(raw.match(/\{[\s\S]*\}/)?.[0] ?? "") as AiIntent;
       if (ai.kind === "query") return null;
@@ -419,6 +437,7 @@ async function draftDocumentPages(sb: SupabaseClient, link: Link, ask: DocAsk, s
   const results: (ParsedTransaction | null)[] = new Array(pieces.length).fill(null);
   let next = 0;
   await Promise.all(Array.from({ length: Math.min(3, pieces.length) }, async () => { while (next < pieces.length) { const i = next++; results[i] = await readOne(pieces[i], i + 1); } }));
+  await addCredits(sb, credit.ownerId, pieces.length * CREDIT_COST.bill);
   const drafts = results.flatMap((r, i) => (r ? [{ r, page: i + 1 }] : []));
   const missed = results.flatMap((r, i) => (r ? [] : [i + 1]));
   if (!drafts.length) { await save({ pending: null }); return `❓ I couldn't read a bill from *${ask.name}*. It's on the Shelf — book it from FreBook → Smart Inbox, or send a clearer photo.`; }

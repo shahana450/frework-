@@ -76,7 +76,7 @@ function Plans() {
         <div key={p.id} className="hc-plan">
           <div className="hc-plan-top"><b>{p.name}</b><span>₹{p.price.toLocaleString("en-IN")}<small>/mo</small></span></div>
           <div className="hc-bar"><span style={{ width: `${Math.max(8, ((p.businesses ?? max) / max) * 100)}%` }} /></div>
-          <small>{p.businesses === 1 ? "1 business" : `${p.businesses} businesses`} · {p.pages.toLocaleString("en-IN")} PDF pages</small>
+          <small>{p.businesses === 1 ? "1 business" : `${p.businesses} businesses`} · {p.credits.toLocaleString("en-IN")} AI credits</small>
         </div>
       ))}
     </div>

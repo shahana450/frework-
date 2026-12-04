@@ -5,7 +5,8 @@ type Block =
   | { type: "text"; text: string }
   | { type: "image" | "document"; source: { type: "base64"; media_type: string; data: string } };
 type Msg = { role: "user" | "assistant"; content: string | Block[] };
-type CreateParams = { model?: string; max_tokens?: number; temperature?: number; system?: string | { text: string }[]; messages: Msg[] };
+// json: true asks Gemini for a JSON-only reply (no "reply in JSON please" second call). Claude never sees the flag.
+type CreateParams = { model?: string; max_tokens?: number; temperature?: number; system?: string | { text: string }[]; messages: Msg[]; json?: boolean };
 
 const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-flash-lite-latest";
 const GEMINI_FALLBACK = "gemini-flash-latest";
@@ -22,6 +23,7 @@ async function geminiCreate(params: CreateParams) {
   const generationConfig: Record<string, unknown> = {
     maxOutputTokens: Math.max(params.max_tokens ?? 2048, 2048),
     ...(params.temperature !== undefined ? { temperature: params.temperature } : {}),
+    ...(params.json ? { responseMimeType: "application/json" } : {}),
     // Thinking adds several seconds; journal-entry parsing doesn't need it
     ...(thinkingPref ? { thinkingConfig: thinkingPref } : {}),
   };
@@ -72,7 +74,7 @@ async function geminiCreate(params: CreateParams) {
   }
   if (!res!.ok) throw new Error(`Gemini ${res!.status}: ${data?.error?.message ?? JSON.stringify(data).slice(0, 300)}`);
   const text: string = (data.candidates?.[0]?.content?.parts ?? []).map((p: { text?: string }) => p.text ?? "").join("");
-  logUsage({ kind: "ai", provider: "gemini", model: data.modelVersion ?? GEMINI_MODEL, input_tokens: data.usageMetadata?.promptTokenCount ?? 0, output_tokens: (data.usageMetadata?.candidatesTokenCount ?? 0) + (data.usageMetadata?.thoughtsTokenCount ?? 0) });
+  logUsage({ kind: "ai", provider: "gemini", model: data.modelVersion ?? GEMINI_MODEL, input_tokens: billedInputTokens("gemini", data.usageMetadata?.promptTokenCount ?? 0, data.usageMetadata?.cachedContentTokenCount ?? 0), output_tokens: (data.usageMetadata?.candidatesTokenCount ?? 0) + (data.usageMetadata?.thoughtsTokenCount ?? 0) });
   return {
     id: data.responseId ?? "gemini",
     type: "message",
@@ -128,9 +130,17 @@ export function withPromptCache(system: unknown): unknown {
   return system;
 }
 
+/** Input tokens as billed, for the costs panel: tokens read from a prompt cache cost a quarter (Gemini) or a tenth
+ *  (Claude) of the normal price; writing Claude's cache costs 1.25×. `total` includes `cached` for Gemini. */
+export function billedInputTokens(provider: "gemini" | "anthropic", total: number, cached: number, cacheWrite = 0): number {
+  if (provider === "gemini") return Math.round(Math.max(0, total - cached) + cached * 0.25);
+  return Math.round(total + cached * 0.1 + cacheWrite * 1.25);
+}
+
 // Plain request to the Messages API (the SDK reads files at load time, which the edge runtime can't)
 async function anthropicCreate(params: Record<string, unknown>) {
   {
+    const { json: _json, ...rest } = params; void _json; params = rest;
     const res = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: { "content-type": "application/json", "x-api-key": process.env.ANTHROPIC_API_KEY ?? "", "anthropic-version": "2023-06-01" },
@@ -138,9 +148,12 @@ async function anthropicCreate(params: Record<string, unknown>) {
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(`Anthropic ${res.status}: ${data?.error?.message ?? "request failed"}`);
-    logUsage({ kind: "ai", provider: "anthropic", model: String(data.model ?? params.model ?? ""), input_tokens: (data.usage?.input_tokens ?? 0) + (data.usage?.cache_read_input_tokens ?? 0) + (data.usage?.cache_creation_input_tokens ?? 0), output_tokens: data.usage?.output_tokens ?? 0 });
+    logUsage({ kind: "ai", provider: "anthropic", model: String(data.model ?? params.model ?? ""), input_tokens: billedInputTokens("anthropic", data.usage?.input_tokens ?? 0, data.usage?.cache_read_input_tokens ?? 0, data.usage?.cache_creation_input_tokens ?? 0), output_tokens: data.usage?.output_tokens ?? 0 });
     return data;
   }
 }
+
+/** Marks a request as wanting a JSON-only reply (Gemini enforces it; Claude ignores it). */
+export const asJson = <T extends object>(params: T): T => ({ ...params, json: true }) as T;
 
 export const aiConfigured = () => Boolean(process.env.GEMINI_API_KEY || process.env.ANTHROPIC_API_KEY);

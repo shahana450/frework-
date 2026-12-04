@@ -36,7 +36,7 @@ const MANAGED_PRICE = 3999;   // FreBook Managed — done-for-you service, price
 
 
 const FAQS = [
-  { q: "What's the difference between the plans?", a: "How many businesses one login can keep (Starter 1, Basic 2, Pro 5, CA Practice 15) and how many PDF bank-statement pages the AI reads each month (100, 500, 2,000 and 6,000; Excel/CSV statements are free). Every plan has every FreBook feature — chat bookkeeping, invoicing, ledgers, bank import, GST returns preparation, TDS tracker, Tally push and import, and reports." },
+  { q: "What's the difference between the plans?", a: "How many businesses one login can keep (Starter 1, Basic 2, Pro 5, CA Practice 15) and how many AI credits come each month (300, 550, 800 and 2,000; a chat or WhatsApp entry, a question, a bill read or a voice note uses 1 credit; an AI-read statement page uses 2; Excel/CSV statements, sales & purchase templates, manual entries and reports are free). Every plan has every FreBook feature — chat bookkeeping, invoicing, ledgers, bank import, GST returns preparation, TDS tracker, Tally push and import, and reports." },
   { q: "Is there a free trial?", a: `Yes — ${TRIAL_DAYS} days with every feature and any number of businesses. No card needed.` },
   { q: "Is there a referral discount?", a: `Yes. Share your link from the Plans page: your friend gets ${REFERRAL_DISCOUNT_PCT}% off their first month, and when they pay, your next month is ${REFERRAL_DISCOUNT_PCT}% off too.` },
   { q: "Are professional services included?", a: "No. GST registration, ITR filing, ROC filings and audits are ordered separately, at the price shown on each service. Audits are performed by an independent Chartered Accountant." },
@@ -190,7 +190,7 @@ export default function PricingPage() {
                 </p>
 
                 <div className="grid grid-cols-2 gap-2 mb-6">
-                  {[[plan.businesses ?? "∞", plan.businesses === 1 ? "business" : "businesses"], [plan.pages.toLocaleString("en-IN"), "PDF pages / month"]].map(([v, l]) => (
+                  {[[plan.businesses ?? "∞", plan.businesses === 1 ? "business" : "businesses"], [plan.credits.toLocaleString("en-IN"), "AI credits / month"]].map(([v, l]) => (
                     <div key={String(l)} className="rounded-2xl px-3 py-2.5" style={{ background: isPopular ? "rgba(255,255,255,0.08)" : "#F4F5FA" }}>
                       <p className="text-lg font-extrabold leading-none tabular-nums">{v}</p>
                       <p className="text-[10px] uppercase tracking-wider mt-1 font-semibold" style={{ color: isPopular ? "rgba(255,255,255,0.6)" : MUTED }}>{l}</p>
@@ -209,7 +209,7 @@ export default function PricingPage() {
             );
           })}
         </div>
-        <p className="text-center text-xs mt-6" style={{ color: MUTED }}>Excel and CSV bank statements are read free — they don&apos;t use your PDF pages. Prices are in ₹, plus 18% GST.</p>
+        <p className="text-center text-xs mt-6" style={{ color: MUTED }}>Excel/CSV statements, sales & purchase templates, manual entries and reports don&apos;t use AI credits. Prices are in ₹, plus 18% GST.</p>
       </section>
 
       {/* ── Every plan includes ── */}
@@ -244,7 +244,7 @@ export default function PricingPage() {
                   <tr className="text-left text-[11px] uppercase tracking-wider" style={{ color: MUTED, background: "#F7F8FC", borderBottom: `1px solid ${LINE}` }}>
                     <th className="px-5 py-4 font-bold">Plan</th>
                     <th className="px-5 py-4 font-bold text-right">Businesses</th>
-                    <th className="px-5 py-4 font-bold text-right">PDF pages / month</th>
+                    <th className="px-5 py-4 font-bold text-right">AI credits / month</th>
                     <th className="px-5 py-4 font-bold text-right">Monthly</th>
                     <th className="px-5 py-4 font-bold text-right">Yearly</th>
                   </tr>
@@ -254,7 +254,7 @@ export default function PricingPage() {
                     <tr key={p.id} style={{ borderBottom: `1px solid ${LINE}`, background: p.badge ? "#EEF0FA" : undefined }}>
                       <td className="px-5 py-3.5 font-bold" style={{ color: INK }}>{p.name}{p.badge && <span className="ml-2 text-[10px] font-extrabold px-1.5 py-0.5 rounded" style={{ background: ORANGE, color: "#FFFFFF" }}>POPULAR</span>}</td>
                       <td className="px-5 py-3.5 text-right tabular-nums" style={{ color: MUTED }}>{p.businesses ?? "Any"}</td>
-                      <td className="px-5 py-3.5 text-right tabular-nums" style={{ color: MUTED }}>{p.pages.toLocaleString("en-IN")}</td>
+                      <td className="px-5 py-3.5 text-right tabular-nums" style={{ color: MUTED }}>{p.credits.toLocaleString("en-IN")}</td>
                       <td className="px-5 py-3.5 text-right tabular-nums" style={{ color: INK }}>₹{p.price.toLocaleString("en-IN")}</td>
                       <td className="px-5 py-3.5 text-right tabular-nums font-bold" style={{ color: NAVY }}>₹{p.yearly.toLocaleString("en-IN")}</td>
                     </tr>

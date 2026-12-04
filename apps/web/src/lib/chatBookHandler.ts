@@ -4,7 +4,9 @@ import { NextRequest, NextResponse, after } from "next/server";
 import { relevantAccounts } from "@/lib/aiLedgers";
 import { createClient } from "@supabase/supabase-js";
 import type Anthropic from "@anthropic-ai/sdk";
-import { getAI } from "@/lib/ai";
+import { getAI, asJson } from "@/lib/ai";
+import { compactHistory } from "@/lib/aiHistory";
+import { checkCredits, addCredits, creditNote, CREDIT_COST } from "@/lib/credits";
 import { requireBusiness, serverError } from "@/lib/apiAuth";
 import { intentSystemFor, loadBusinessContext, interpret as interpretWith, loadQueryBooks as loadBooksWith, accountListForAI, type AiIntent } from "@/lib/intentEngine";
 import { TOOLS, runTool, resolvePeriod, monthPeriod, type Tool, type Period } from "@/lib/bookQueries";
@@ -22,7 +24,15 @@ import { fileToShelf, fyOfDate } from "@/lib/shelf";
 import { validateDraft, looksLikeInjection, INJECTION_REPLY } from "@/lib/frebook/validateDraft";
 
 // ── POST ───────────────────────────────────────────────────────────────────────
+// The 80% credits note rides on a header, so every reply below can stay as it is
 export async function handleChatBook(req: NextRequest, deps: { readAttachment?: (f: File) => Promise<Attachment> } = {}) {
+  const meter: { note: string | null } = { note: null };
+  const res = await handleChatBookInner(req, deps, meter);
+  if (meter.note) res.headers.set("x-credit-note", encodeURIComponent(meter.note));
+  return res;
+}
+
+async function handleChatBookInner(req: NextRequest, deps: { readAttachment?: (f: File) => Promise<Attachment> }, meter: { note: string | null }) {
   try {
     let message = "", business_id = "", user_id = "", session_id: string | null = null;
     let bulk = false, fromShelf = false; // template bulk review: read the row only, don't save a chat session
@@ -63,6 +73,16 @@ export async function handleChatBook(req: NextRequest, deps: { readAttachment?: 
     user_id = gate.user.id;
     if (!message) message = "Book this transaction from the attached document.";
     if (looksLikeInjection(message)) return NextResponse.json({ error: INJECTION_REPLY, code: "INSTRUCTION_REFUSED" }, { status: 422 });
+    // AI credits: 1 per entry, bill or question. Listing the vouchers in a PDF is free — each is charged when drafted.
+    const credit = await checkCredits(supabase, business_id, gate.user.email, CREDIT_COST.chat, attachment ? "reading this bill" : "this message");
+    if (!credit.ok) return NextResponse.json({ error: credit.error, code: "credit_limit", upgrade: credit.upgrade, used: credit.used, allowance: credit.allowance }, { status: 402 });
+    let charged = false;
+    const charge = () => {
+      if (charged || splitOnly) return;
+      charged = true;
+      meter.note = creditNote(credit.used, credit.allowance);
+      after(() => addCredits(supabase, credit.ownerId, CREDIT_COST.chat));
+    };
 
     // Every document given to FreBook is also kept on the Shelf (Bills & Invoices rack) — saved after the reply is sent
     if (uploaded && !fromShelf) {
@@ -135,7 +155,7 @@ export async function handleChatBook(req: NextRequest, deps: { readAttachment?: 
       userTurn = `${contextHeader}\n\nUser message: ${message}`;
       claudeMessages = [
         // Only the last 3 exchanges: enough for follow-ups, far less for the model to read
-        ...history.slice(-6).map(h => ({ role: h.role, content: h.content } as Anthropic.MessageParam)),
+        ...compactHistory(history, 6).map(h => ({ role: h.role, content: h.content } as Anthropic.MessageParam)),
         { role: "user", content: userTurn },
       ];
     }
@@ -149,7 +169,7 @@ export async function handleChatBook(req: NextRequest, deps: { readAttachment?: 
     // more than one → the page opens bulk review, where each voucher is drafted and posted separately.
     if (attachment && !pendingQ) {
       try {
-        const split = await anthropic.messages.create({
+        const split = await anthropic.messages.create(asJson({
           model: "claude-sonnet-4-6", max_tokens: 8000,
           system: `You list the separate accounting vouchers inside a document for an Indian business (${biz.name || "the business"}, state ${biz.state ?? "unknown"}, GSTIN ${biz.gstin ?? "none"}).
 A voucher = one invoice, bill, receipt, payment voucher, journal voucher, credit/debit note or expense slip. Read EVERY page. Pages that continue the same voucher are ONE voucher.
@@ -157,7 +177,7 @@ If the document is a bank statement or passbook, reply {"kind":"bank_statement"}
 Otherwise reply JSON only: {"kind":"vouchers","vouchers":["..."]} — one plain sentence per voucher with every fact shown: type (sale/purchase/expense/receipt/payment/journal/credit note/debit note), date (YYYY-MM-DD), party name, voucher/invoice number, description, taxable value, GST rate and amounts (CGST/SGST/IGST), total, TDS if shown, and how it was paid (cash/bank name/credit) if shown. Example: "Purchase bill B-552 dated 2026-09-03 from XYZ Suppliers for raw material, taxable 50000 plus 12% GST (CGST 3000, SGST 3000), total 56000, on credit".
 Never invent facts; leave out what is not shown.`,
           messages: [{ role: "user", content: [...attachment.blocks, { type: "text", text: `File: ${attachment.name}.${attachment.text ? `\nContents:\n${attachment.text.slice(0, 60000)}` : ""}\nUser note: ${message}\nList the vouchers.` }] }],
-        });
+        }));
         const sraw = split.content[0].type === "text" ? split.content[0].text : "";
         const sj = JSON.parse(sraw.match(/\{[\s\S]*\}/)?.[0] ?? "{}") as { kind?: string; vouchers?: unknown[] };
         const list = (sj.vouchers ?? []).filter((v): v is string => typeof v === "string" && v.trim().length > 8).map(v => v.trim().slice(0, 600));
@@ -172,20 +192,21 @@ Never invent facts; leave out what is not shown.`,
     // A long list (dozens of expenses) needs room for every line in the reply, or it is cut off and unreadable
     const lastText = JSON.stringify(claudeMessages[claudeMessages.length - 1]?.content ?? "");
     const big = lastText.length > 900 || (lastText.match(/\\n/g) ?? []).length > 12;
-    const response = await anthropic.messages.create({
+    const response = await anthropic.messages.create(asJson({
       model: "claude-sonnet-4-6", max_tokens: big ? 16000 : 1500,
       system: intentSystemFor(biz), messages: claudeMessages,
-    }, { timeout: big ? 110000 : 45000, maxRetries: 1 }).catch(e => { console.error("chat-book intent", e); return null; });
+    }), { timeout: big ? 110000 : 45000, maxRetries: 1 }).catch(e => { console.error("chat-book intent", e); return null; });
     if (!response) return NextResponse.json({ error: "FreBook’s AI is slow right now — please send that again." }, { status: 503 });
+    charge();
 
     let raw = response.content[0].type === "text" ? response.content[0].text.trim() : "";
     // Sometimes the model answers in words (e.g. a bill line with no payment mode). Ask once more for the JSON,
     // putting whatever is unknown into "missing" so the draft asks the user instead of failing.
     if (!/\{[\s\S]*\}/.test(raw) && response.stop_reason !== "max_tokens") {
-      const again = await anthropic.messages.create({
+      const again = await anthropic.messages.create(asJson({
         model: "claude-sonnet-4-6", max_tokens: 1500, system: intentSystemFor(biz),
         messages: [...claudeMessages, { role: "assistant", content: raw || "…" }, { role: "user", content: "Reply with the JSON object only, in the required format. Book it as a transaction; list anything unknown (such as how it was paid) in \"missing\" instead of asking in words." }],
-      }, { timeout: 45000, maxRetries: 1 }).catch(() => null);
+      }), { timeout: 45000, maxRetries: 1 }).catch(() => null);
       const t = again?.content[0]?.type === "text" ? again.content[0].text.trim() : "";
       if (/\{[\s\S]*\}/.test(t)) raw = t;
     }

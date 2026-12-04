@@ -65,6 +65,7 @@ const BORDER = "#E1E4EE", GOLD = "#232A63", GREEN = "#0B7A55";
 const RED = "#C2321F", BLUE = "#1F5EFF", PURPLE = "#5B4BC4", AMBER = "#8A5A00";
 const TEXT = "#141A3A", MUTED = "rgba(20,26,58,0.70)";
 const MONO = "'IBM Plex Mono', 'Fira Code', monospace";
+let creditNoteShown = false;   // the "AI credits left" note appears once per visit
 
 // The business's own currency (set once the business loads); examples below are written in rupees and converted
 let CUR = { code: "INR", locale: "en-IN" };
@@ -632,6 +633,12 @@ export default function FreBookPage() {
       // A server timeout replies with a plain-text page, not JSON
       const data = await res.json().catch(() => ({ error: res.status === 504 || res.status >= 500 ? "FreBook took too long to answer — please send that again." : "Something went wrong — please send that again." }));
       if (!res.ok) throw new Error(data.error ?? "Error");
+      // 80% of the month's AI credits used: say so once per visit
+      const creditNote = res.headers.get("x-credit-note");
+      if (creditNote && !creditNoteShown) {
+        creditNoteShown = true;
+        setMessages(prev => [...prev, { id: `c-${Date.now()}`, role: "system", text: `ℹ️ ${decodeURIComponent(creditNote)}`, timestamp: Date.now() }]);
+      }
 
       // A document with several vouchers → review them all in the bulk table
       if (data.multi?.sentences?.length) {
