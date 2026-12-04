@@ -9,6 +9,7 @@ import WindowDock, { openInWindow } from "@/components/finance/WindowDock";
 import { useTallyAutoSync, AUTOSYNC_EVENT } from "@/lib/tallyAutoSync";
 import InstallApp from "@/components/finance/InstallApp";
 import FreBookBuddy from "@/components/finance/FreBookBuddy";
+import FreBookGuide from "@/components/finance/FreBookGuide";
 import BizSwitcher from "@/components/finance/BizSwitcher";
 import SideNav from "@/components/finance/SideNav";
 import NavProgress from "@/components/finance/NavProgress";
@@ -766,6 +767,7 @@ export default function FinanceLayout({ children }: { children: React.ReactNode 
         <WindowDock />
         <InstallApp />
         <FreBookBuddy />
+        <FreBookGuide />
       </main>
 
       {/* Phone tab bar */}
