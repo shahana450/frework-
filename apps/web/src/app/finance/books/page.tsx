@@ -17,6 +17,7 @@ type Line = { dr_amount: number; cr_amount: number; fw_fin_chart_of_accounts: { 
 type Journal = {
   id: string; entry_no: string; date: string; narration: string; type: string; status: string;
   total_debit: number | null; total_credit: number | null; reference_no: string | null; ai_generated: boolean | null;
+  reversed_by?: string | null; reversal_of?: string | null;   // deleted = cancelled by a reversing entry
   fw_fin_journal_lines: Line[];
 };
 type Source = "chat" | "tally" | "manual";
@@ -59,6 +60,12 @@ export default function BooksPage() {
   const [loading, setLoading] = useState(true);
   const [loadErr, setLoadErr] = useState("");
   const [filter, setFilter] = useState<"all" | "chat" | "pending" | "pushed">("all");
+  // Delete (cancel by reversal, with a reason for the audit trail); deleted pairs are hidden unless asked for
+  const [showDeleted, setShowDeleted] = useState(false);
+  const [delOpen, setDelOpen] = useState(false);
+  const [delReason, setDelReason] = useState("");
+  const [deleting, setDeleting] = useState(false);
+  const [delMsg, setDelMsg] = useState("");
   const [search, setSearch] = useState("");
   const [month, setMonth] = useState("");          // "YYYY-MM", or "" for every month in the year
   const [shown, setShown] = useState(50);          // entries drawn; "Load more" adds 50
@@ -184,6 +191,7 @@ export default function BooksPage() {
   const visible = useMemo(() => {
     const q = search.trim().toLowerCase();
     return journals.filter(j => {
+      if (!showDeleted && (j.reversed_by || j.reversal_of)) return false;
       if (month && String(j.date).slice(0, 7) !== month) return false;
       if (filter === "chat" && sourceOf(j) !== "chat") return false;
       if (filter === "pending" && (isPushed(j.id) || sourceOf(j) === "tally" || j.status !== "posted")) return false;
@@ -192,7 +200,7 @@ export default function BooksPage() {
       return [j.entry_no, j.narration, j.reference_no, ...(j.fw_fin_journal_lines ?? []).map(l => l.fw_fin_chart_of_accounts?.name)]
         .some(v => (v ?? "").toLowerCase().includes(q));
     });
-  }, [journals, filter, search, pushed, inTally, month]);
+  }, [journals, filter, search, pushed, inTally, month, showDeleted]);
 
   const counts = useMemo(() => ({
     all: journals.length,
@@ -266,10 +274,25 @@ export default function BooksPage() {
     if (results.length) fetch("/api/finance/integrations/sync", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ business_id: bizId, provider: "tally", target: company, results }) }).catch(() => { /* kept locally */ });
   }
 
-  const selectable = visible.filter(j => j.status === "posted");
+  const selectable = visible.filter(j => j.status === "posted" && !j.reversed_by);
   const allChecked = selectable.length > 0 && selectable.every(j => selected.has(j.id));
   const selectedTallyOrigin = [...selected].filter(id => sourceOf(journals.find(j => j.id === id)!) === "tally").length;
-  const pendingIds = journals.filter(j => !isPushed(j.id) && sourceOf(j) !== "tally" && j.status === "posted").map(j => j.id);
+  // A deleted entry never in Tally (and its cancellation) has nothing to send; a cancellation of an entry already in Tally is sent, to cancel it there too
+  const pendingIds = journals.filter(j => !isPushed(j.id) && sourceOf(j) !== "tally" && j.status === "posted" && !(j.reversed_by && !isPushed(j.id)) && !(j.reversal_of && !isPushed(j.reversal_of))).map(j => j.id);
+  const deletedCount = journals.filter(j => j.reversed_by).length;
+  async function deleteSelected() {
+    if (!bizId || delReason.trim().length < 4) { setDelMsg("Type why these entries are being deleted (at least a few words)."); return; }
+    setDeleting(true); setDelMsg("");
+    const ids = [...selected];
+    const r = await fetch("/api/finance/journals/delete-bulk", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ business_id: bizId, journal_ids: ids, reason: delReason.trim() }) }).catch(() => null);
+    const d = await r?.json().catch(() => ({})) ?? {};
+    setDeleting(false);
+    if (!r?.ok) { setDelMsg(d.error ?? "Couldn't delete. Nothing was changed."); return; }
+    const fails = ((d.results ?? []) as { entry_no: string; ok: boolean; error?: string }[]).filter(x => !x.ok);
+    setDelOpen(false); setDelReason(""); setSelected(new Set());
+    setPushMsg(`✓ ${d.deleted} entr${d.deleted === 1 ? "y" : "ies"} deleted (cancelled, kept in the audit log).${fails.length ? ` Not deleted: ${fails.slice(0, 3).map(f => `${f.entry_no} — ${f.error}`).join("; ")}${fails.length > 3 ? ` +${fails.length - 3} more` : ""}.` : ""}`);
+    load();
+  }
 
   const chip = (active: boolean, color = GOLD): React.CSSProperties => ({
     background: active ? `${color}22` : "#FFFFFF", border: `1px solid ${active ? color + "66" : BORDER}`,
@@ -395,6 +418,12 @@ export default function BooksPage() {
               </button>
             ))}
           </div>
+          {deletedCount > 0 && (
+            <label style={{ display: "inline-flex", alignItems: "center", gap: 7, fontSize: "0.86rem", fontWeight: 700, color: T.ink, cursor: "pointer" }}>
+              <input type="checkbox" checked={showDeleted} onChange={e => setShowDeleted(e.target.checked)} style={{ width: 16, height: 16, accentColor: T.green }} />
+              Show deleted ({deletedCount})
+            </label>
+          )}
           <div style={{ flex: 1 }} />
           <label style={{ position: "relative", flex: "1 1 300px", maxWidth: 440 }}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={T.muted} strokeWidth="2" strokeLinecap="round" aria-hidden="true" style={{ position: "absolute", left: 14, top: "50%", transform: "translateY(-50%)" }}><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
@@ -416,9 +445,37 @@ export default function BooksPage() {
             {selectedTallyOrigin > 0 && <span style={{ color: "#F2D58A", fontSize: "0.88rem" }}>{selectedTallyOrigin} came from Tally — pushing them back will duplicate them.</span>}
             <div style={{ flex: 1 }} />
             <button onClick={() => setSelected(new Set())} style={ghost()}>Clear</button>
+            <button onClick={() => { setDelOpen(true); setDelMsg(""); }} style={{ ...ghost(), border: "1px solid #F3B4A8", color: "#FFD7CF" }}>Delete {selected.size}</button>
             <button onClick={() => push([...selected])} disabled={!on || pushing} title={on ? "" : "Connect to Tally first"} style={{ ...goldBtn, opacity: !on || pushing ? 0.5 : 1 }}>{pushing ? "Pushing…" : `Push ${selected.size} to Tally`}</button>
           </div>
         )}
+
+        {delOpen && (() => {
+          const chosen = journals.filter(j => selected.has(j.id));
+          const inTallyNow = chosen.filter(j => isPushed(j.id)).length;
+          const total = chosen.reduce((s0, j) => s0 + Number(j.total_debit ?? 0), 0);
+          return (
+            <div role="dialog" aria-modal="true" aria-label="Delete entries" style={{ position: "fixed", inset: 0, zIndex: 9000, background: "rgba(15,43,37,0.45)", display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }} onClick={() => !deleting && setDelOpen(false)}>
+              <div onClick={e => e.stopPropagation()} style={{ background: T.paper, color: T.ink, borderRadius: 18, width: "100%", maxWidth: 520, padding: 22, display: "flex", flexDirection: "column", gap: 12, boxShadow: "0 30px 80px -30px rgba(0,0,0,0.6)" }}>
+                <div style={{ fontFamily: SERIF, fontSize: "1.35rem", fontWeight: 700 }}>Delete {chosen.length} entr{chosen.length === 1 ? "y" : "ies"}?</div>
+                <div style={{ fontSize: "0.9rem", color: T.muted, lineHeight: 1.55 }}>
+                  Total {fmt(total)}: {chosen.slice(0, 4).map(j => j.entry_no).join(", ")}{chosen.length > 4 ? ` +${chosen.length - 4} more` : ""}.<br />
+                  Each entry is cancelled by a reversing entry on the same date, so your books, reports and GST no longer count it. Both stay on record, and the audit log keeps who deleted it, when and why.
+                </div>
+                {inTallyNow > 0 && <div style={{ fontSize: "0.86rem", background: "#FFF4DB", border: "1px solid #F2D29B", color: "#5C3E00", borderRadius: 10, padding: "9px 11px", lineHeight: 1.5 }}>⚠ {inTallyNow} of these {inTallyNow === 1 ? "is" : "are"} already in Tally. After deleting, push the cancellation entries (under “Not in Tally”) to cancel {inTallyNow === 1 ? "it" : "them"} in Tally too — or delete {inTallyNow === 1 ? "it" : "them"} in Tally yourself.</div>}
+                <label style={{ display: "flex", flexDirection: "column", gap: 5, fontSize: "0.82rem", fontWeight: 700 }}>
+                  Why are you deleting {chosen.length === 1 ? "it" : "them"}? <span style={{ fontWeight: 500, color: T.muted }}>Saved in the audit log.</span>
+                  <input autoFocus value={delReason} onChange={e => setDelReason(e.target.value)} placeholder="e.g. Posted twice — wrong GST from first upload" maxLength={300} style={{ height: 42, borderRadius: 10, border: `1px solid ${T.line}`, padding: "0 12px", fontSize: "0.95rem", fontFamily: SANS, color: T.ink }} />
+                </label>
+                {delMsg && <div role="alert" style={{ fontSize: "0.86rem", fontWeight: 700, color: T.neg }}>{delMsg}</div>}
+                <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", flexWrap: "wrap" }}>
+                  <button onClick={() => setDelOpen(false)} disabled={deleting} style={{ height: 42, padding: "0 16px", borderRadius: 10, border: `1px solid ${T.line}`, background: "#FFFFFF", color: T.ink, fontWeight: 700, fontFamily: SANS, cursor: "pointer" }}>Cancel</button>
+                  <button onClick={deleteSelected} disabled={deleting || delReason.trim().length < 4} style={{ height: 42, padding: "0 18px", borderRadius: 10, border: "none", background: T.neg, color: "#FFFFFF", fontWeight: 800, fontFamily: SANS, cursor: deleting ? "wait" : "pointer", opacity: deleting || delReason.trim().length < 4 ? 0.55 : 1 }}>{deleting ? "Deleting…" : `Delete ${chosen.length}`}</button>
+                </div>
+              </div>
+            </div>
+          );
+        })()}
 
         {/* Day book */}
         <div style={{ background: T.paper, border: `1px solid ${T.line}`, borderRadius: 16, overflow: "hidden", boxShadow: "0 14px 34px -30px rgba(15,43,37,0.6)" }}>
@@ -477,7 +534,7 @@ export default function BooksPage() {
                             <span style={{ fontSize: "0.8rem", color: T.muted, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: "100%" }}>{j.entry_no}{j.status !== "posted" ? ` · ${j.status}` : ""}</span>
                           </span>
                           <span style={{ minWidth: 0, display: "flex", flexDirection: "column", gap: 4 }}>
-                            <span style={{ fontFamily: SERIF, fontSize: "1.06rem", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={j.narration}>{j.narration || j.entry_no}</span>
+                            <span style={{ fontFamily: SERIF, fontSize: "1.06rem", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={j.narration} >{j.reversed_by && <span style={{ fontFamily: SANS, fontSize: "0.7rem", fontWeight: 800, padding: "1px 7px", borderRadius: 5, background: "#FDECEA", color: T.neg, marginRight: 7, verticalAlign: "middle" }}>DELETED</span>}{j.reversal_of && <span style={{ fontFamily: SANS, fontSize: "0.7rem", fontWeight: 800, padding: "1px 7px", borderRadius: 5, background: "#EEF0EF", color: "#4A5651", marginRight: 7, verticalAlign: "middle" }}>CANCELS {journals.find(x => x.id === j.reversal_of)?.entry_no ?? "AN ENTRY"}</span>}<span style={j.reversed_by ? { textDecoration: "line-through", opacity: 0.7 } : undefined}>{j.narration || j.entry_no}</span></span>
                             <span style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "0.84rem", color: "#4A5651", minWidth: 0 }} title={`Dr ${drNames.join(", ")} / Cr ${crNames.join(", ")}`}>
                               {nameChip("Dr", drNames)}<span aria-hidden="true" style={{ color: T.muted, flexShrink: 0 }}>→</span>{nameChip("Cr", crNames)}
                             </span>
