@@ -245,7 +245,7 @@ export default function BooksPage() {
           try {
             const text = await (await tallyFetch(tallyUrl, v.xml, 15000)).text();
             const reply = parseImportReply(text);
-            if (!reply.ok) { next[v.id] = { error: explainTallyError(reply.error ?? "Tally rejected the voucher", eduMode, port), target: company || null }; failed++; }
+            if (!reply.ok) { next[v.id] = { error: explainTallyError(reply.error ?? "Tally rejected the voucher", eduMode, port, v.date), target: company || null }; failed++; }
             else { next[v.id] = { at: new Date().toISOString(), target: company || null }; ok++; }
           } catch (e) {
             next[v.id] = { error: explainTallyError(e instanceof Error ? e.message : "Network error", eduMode, port), target: company || null }; failed++;
@@ -481,7 +481,7 @@ export default function BooksPage() {
                             <span style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "0.84rem", color: "#4A5651", minWidth: 0 }} title={`Dr ${drNames.join(", ")} / Cr ${crNames.join(", ")}`}>
                               {nameChip("Dr", drNames)}<span aria-hidden="true" style={{ color: T.muted, flexShrink: 0 }}>→</span>{nameChip("Cr", crNames)}
                             </span>
-                            {failed && <span style={{ fontSize: "0.78rem", color: T.neg }}>✗ {explainTallyError((p as { error: string }).error, eduMode)}</span>}
+                            {failed && <span style={{ fontSize: "0.78rem", color: T.neg }}>✗ {explainTallyError((p as { error: string }).error, eduMode, undefined, j.date)}</span>}
                             {pv.kind === "elsewhere" && <span style={{ fontSize: "0.78rem", color: T.goldInk }}>Pushed to {pv.company}, not the company open now</span>}
                           </span>
                           <span style={{ fontFamily: SERIF, fontSize: "1.12rem", fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap", textAlign: "right" }}>{fmt(amountOf(j))}</span>
@@ -493,7 +493,7 @@ export default function BooksPage() {
                         </div>
                         {open && (
                           <div style={{ padding: "6px 20px 16px 214px", background: "#FBF6EC", borderBottom: `1px solid ${T.line}`, overflowX: "auto" }}>
-                            {failed && <div style={{ color: T.neg, fontSize: "0.84rem", marginBottom: 8 }}>Tally said: {(p as { error: string }).error}</div>}
+                            {failed && <div style={{ color: T.neg, fontSize: "0.84rem", marginBottom: 8 }}>Tally said: {explainTallyError((p as { error: string }).error, eduMode, undefined, j.date)}</div>}
                             <table style={{ borderCollapse: "collapse", fontSize: "0.88rem", minWidth: 420 }}>
                               <thead><tr>{["Account", "Debit", "Credit"].map((h, i) => <th key={h} style={{ textAlign: i ? "right" : "left", padding: "4px 18px 4px 0", color: T.muted, fontWeight: 700, fontSize: "0.7rem", letterSpacing: "0.14em", textTransform: "uppercase" }}>{h}</th>)}</tr></thead>
                               <tbody>

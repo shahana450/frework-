@@ -513,7 +513,7 @@ export default function JournalsPage() {
                           <td style={{ padding: "0.8rem 1rem", whiteSpace: "nowrap" }}>
                             {j.entry_no?.startsWith("TLY-") ? <span className="jr-pill" style={{ color: "#5E6B66", background: "#EEF1EF" }}><i />From Tally</span>
                               : isPushed(j.id) ? <span className="jr-pill" style={{ color: "#0B7A55", background: "#E3F6EE" }}>✓ Pushed</span>
-                              : pushed[j.id] && "error" in pushed[j.id] ? <span className="jr-pill" style={{ color: "#C2321F", background: "#FDECEA" }} title={explainTallyError((pushed[j.id] as { error: string }).error, tally.educational)}>✗ Failed</span>
+                              : pushed[j.id] && "error" in pushed[j.id] ? <span className="jr-pill" style={{ color: "#C2321F", background: "#FDECEA" }} title={explainTallyError((pushed[j.id] as { error: string }).error, tally.educational, undefined, j.date)}>✗ Failed</span>
                               : j.status === "posted" ? <span className="jr-pill" style={{ color: "#8A5A00", background: "#FFF4DB" }}><i />Not pushed</span> : null}
                           </td>
                           <td style={{ padding: "0.65rem 0.75rem", whiteSpace: "nowrap" }}>

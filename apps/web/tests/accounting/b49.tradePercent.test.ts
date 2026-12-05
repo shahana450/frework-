@@ -60,3 +60,12 @@ test("an invoice value far from taxable + tax is flagged; editing and rebuilding
   assert.equal(e.warning, null);
   assert.equal(e.debit, 50000);
 });
+
+import { explainTallyError, parseImportReply } from "../../src/lib/integrations/tally";
+test("Tally refusing without a reason: plain causes, and the date named in Educational mode", () => {
+  assert.equal(parseImportReply("<RESPONSE><CREATED>0</CREATED><ERRORS>1</ERRORS></RESPONSE>").error, "Tally rejected the voucher");
+  assert.equal(parseImportReply("<RESPONSE><ERRORS>1</ERRORS><ERRORMSG>Period is closed</ERRORMSG></RESPONSE>").error, "Period is closed");
+  assert.match(explainTallyError("Tally rejected the voucher", true, null, "2026-09-08"), /Educational mode.*08-09-2026/);
+  assert.match(explainTallyError("Tally rejected the voucher", false, null, "2026-09-08"), /Books beginning from/);
+  assert.equal(explainTallyError("Ledger X does not exist", false).includes("couldn't be created"), true);
+});

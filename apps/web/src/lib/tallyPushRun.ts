@@ -86,7 +86,7 @@ export async function pushToTally(opts: {
         onProgress?.(`Pushing ${v.entry_no} (${ok + failed + 1}/${ids.length})…`);
         try {
           const reply = parseImportReply(await (await tallyFetch(tallyUrl, v.xml, 15000)).text());
-          if (!reply.ok) { results[v.id] = { error: explainTallyError(reply.error ?? "Tally rejected the voucher", educational) }; failed++; }
+          if (!reply.ok) { results[v.id] = { error: explainTallyError(reply.error ?? "Tally rejected the voucher", educational, undefined, v.date) }; failed++; }
           else { results[v.id] = { at: new Date().toISOString(), guid: tallyGuidFor(v.id) } as PushState; ok++; }
         } catch (e) { results[v.id] = { error: e instanceof Error ? e.message : "Network error" }; failed++; }
         await new Promise(r => setTimeout(r, 50));

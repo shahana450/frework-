@@ -76,9 +76,12 @@ export function openingBalancesXml(lines: PushLine[], company?: string | null): 
 // ── Reading Tally's replies ─────────────────────────────────────────────────
 export function parseImportReply(text: string): { ok: boolean; created: number; error: string | null } {
   const created = parseInt(text.match(/<CREATED>\s*(\d+)/i)?.[1] ?? "0", 10) + parseInt(text.match(/<ALTERED>\s*(\d+)/i)?.[1] ?? "0", 10);
-  const lineErr = text.match(/<LINEERROR[^>]*>([^<]+)<\/LINEERROR>/i)?.[1];
-  const failed = !!lineErr || (!created && (/<ERRORS>\s*[1-9]/i.test(text) || /<EXCEPTIONS>\s*[1-9]/i.test(text)));
-  return { ok: !failed, created, error: failed ? xmlDec(lineErr ?? "Tally rejected the voucher") : null };
+  // Tally names the problem in LINEERROR; some versions use other tags, or only count ERRORS / EXCEPTIONS
+  const lineErr = text.match(/<LINEERROR[^>]*>([^<]+)<\/LINEERROR>/i)?.[1]
+    ?? text.match(/<(?:ERRORMSG|ERRORMESSAGE|EXCEPTIONMSG|STATUSMSG)[^>]*>([^<]+)</i)?.[1];
+  const exceptions = /<EXCEPTIONS>\s*[1-9]/i.test(text);
+  const failed = !!lineErr || (!created && (/<ERRORS>\s*[1-9]/i.test(text) || exceptions));
+  return { ok: !failed, created, error: failed ? xmlDec(lineErr ?? (exceptions ? "Tally rejected the voucher (exception)" : "Tally rejected the voucher")) : null };
 }
 
 export const isEducational = (licenseReply: string) => /<FPEDU[^>]*>\s*Yes/i.test(licenseReply);
@@ -109,7 +112,12 @@ export function tallyProblem(port: string | number | null | undefined, kind: "un
   return `Can't reach Tally on port ${p}. Check: Tally is open with a company loaded; ${settings}; the FreWork Tally Bridge window is open (it uses port 7002).`;
 }
 
-export function explainTallyError(raw: string, educational: boolean, port?: string | number | null): string {
+export function explainTallyError(raw: string, educational: boolean, port?: string | number | null, date?: string | null): string {
+  // Tally refused without saying why: name the usual causes in plain words, most likely first
+  if (/^tally rejected the voucher/i.test(raw.trim())) {
+    if (educational && date && !eduDateOk(date)) return `Tally is in Educational mode, which only accepts entries dated the 1st, 2nd or 31st — this one is dated ${date.slice(8, 10)}-${date.slice(5, 7)}-${date.slice(0, 4)}. Activate your TallyPrime licence and push again.`;
+    return `Tally refused this entry without saying why. Check in Tally: (1) is TallyPrime licensed? Educational mode only accepts dates on the 1st, 2nd or 31st${date ? ` (this entry is dated ${date.slice(8, 10)}-${date.slice(5, 7)}-${date.slice(0, 4)})` : ""}; (2) is the date after the company's "Books beginning from" date and inside an open period?; (3) are the ledgers in this entry set up the same way in Tally (no GST or inventory details required on them)? Then press Retry push.`;
+  }
   if (/voucher date is missing/i.test(raw)) return educational
     ? "Tally is in Educational mode — it only accepts dates on the 1st, 2nd or 31st. Activate your TallyPrime licence and push again."
     : "Tally rejected the date — check the company's books-beginning date and current period in Tally.";
