@@ -7,6 +7,7 @@ import { resolveLedgers } from "@/lib/ledgerResolve";
 import { postJournal, validateEntry, voucherTypeFor, postingErrorMessage } from "@/lib/posting";
 import { isCashBankAccount } from "@/lib/journalRules";
 import { extractBankRef, findDuplicates, loadBankAccount, importedOnAccount, createBatch } from "@/lib/bankImport";
+import { partyDuplicates } from "@/lib/partyDuplicate";
 
 // Runs at the edge nearest the user (Mumbai for India) — next to the database, not across the world
 export const runtime = "edge";
@@ -78,6 +79,19 @@ export async function POST(req: NextRequest) {
       batchId = await createBatch(supabase, { businessId: business_id, bankAccountId: bank.id, fileName: file_name ?? null, rows: live.length, actorId: gate.user.id });
     }
 
+    // Same party, same day, same amount — as an entry already in the books or an earlier row here — is held back
+    if (!bank) {
+      const rows = items.filter(it => !(it as Item & { skip?: boolean }).skip).map(it => ({ key: it.ref, date: it.transaction.transaction_date, party: it.transaction.party_name ?? it.party_name ?? null, amount: it.transaction.lines.reduce((s, l) => s + (l.debit ?? 0), 0) }))
+        .filter(r => r.party && r.date);
+      if (rows.length) {
+        const dates = [...new Set(rows.map(r => r.date))];
+        const { data: ex } = await supabase.from("fw_fin_journals").select("entry_no,date,party_name,total_debit,metadata").eq("business_id", business_id).eq("status", "posted").is("reversed_by", null).in("date", dates.slice(0, 300)).not("party_name", "is", null).limit(5000);
+        // The same row posted before (a re-sent file) is "already posted", not a duplicate of itself
+        const ownKeys = new Set(items.map(it => it.client_key).filter(Boolean));
+        const found = partyDuplicates(rows, ((ex ?? []) as { entry_no: string; date: string; party_name: string; total_debit: number; metadata: { client_key?: string } | null }[]).filter(e => !ownKeys.has(e.metadata?.client_key)).map(e => ({ date: e.date, party: e.party_name, amount: Number(e.total_debit) || 0, entry_no: e.entry_no })));
+        for (const [k, why] of found) dupes.set(k, why);
+      }
+    }
     const valid = items.filter(it => {
       if ((it as Item & { skip?: boolean }).skip) return false;
       // Possible duplicates are held back unless the user confirmed this row

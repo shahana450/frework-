@@ -123,3 +123,17 @@ test("a refused Journal: no party-group advice, just its ledgers, short", () => 
   assert.match(m, /Office Expenses, Input Cgst, CORPORATE SOLUTIONS WORLD AHEAD/);
   assert.ok(!/Sundry Debtors/.test(m) && m.length < 260);
 });
+
+import { partyDuplicates } from "../../src/lib/partyDuplicate";
+test("same party, same day, same amount is a likely duplicate — in the books or twice in one upload", () => {
+  const d = partyDuplicates([
+    { key: "10", date: "2026-08-01", party: "HiLITE Interiors LLP", amount: 34116 },
+    { key: "11", date: "2026-08-01", party: "HILITE INTERIORS LLP.", amount: 34116 },
+    { key: "12", date: "2026-08-02", party: "HiLITE Interiors LLP", amount: 34116 },
+    { key: "13", date: "2026-10-23", party: "Teju Associates", amount: 92295 },
+  ], [{ date: "2026-10-23", party: "TEJU ASSOCIATES", amount: 92295, entry_no: "INV/2026-27/0023" }]);
+  assert.equal(d.has("10"), false);
+  assert.match(d.get("11") ?? "", /row 10 in this upload/);
+  assert.equal(d.has("12"), false);                      // another day
+  assert.match(d.get("13") ?? "", /INV\/2026-27\/0023 already in your books/);
+});

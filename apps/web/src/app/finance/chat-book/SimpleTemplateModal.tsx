@@ -22,6 +22,7 @@ function bestMatch(name: string, ledgers: string[]): string | null {
 }
 import { voucherOf, type SimpleEntry } from "@/lib/simpleTemplate";
 import { tradeInvoiceMeta, rebuildTrade, normRate, type TradeEntry, type TradeItem } from "@/lib/tradeTemplate";
+import { partyDuplicates } from "@/lib/partyDuplicate";
 
 const C = { ink: "#10241F", muted: "#5E6B66", line: "#E6DFD0", soft: "#FBF8F1", forest: "#0F2B25", gold: "#C99A4E", pos: "#0B7A55", posSoft: "#E3F6EE", neg: "#C2321F", negSoft: "#FDECEA" };
 const MONO = "'IBM Plex Mono',ui-monospace,monospace";
@@ -31,7 +32,20 @@ export type SimpleDraft = { fileName: string; fileKey: string; entries: SimpleEn
 
 export default function SimpleTemplateModal({ fileName, fileKey, entries: initialEntries, bizId, onClose, onPosted, initialDone }: { fileName: string; fileKey: string; entries: SimpleEntry[]; bizId: string; onClose: () => void; onPosted: (count: number, total: number, journals?: { id: string; date: string; entryNo: string }[]) => void; initialDone?: Record<number, string> }) {
   // Rows can be corrected here (Edit) before posting — no need to fix the file and upload again
-  const [entries, setEntries] = useState<SimpleEntry[]>(initialEntries);
+  // A draft saved before Excel % cells were read right (0.18 kept as 0.18%) is recalculated at the real rate when reopened
+  const [entries, setEntries] = useState<SimpleEntry[]>(() => initialEntries.map(e => {
+    if (!("kind" in e)) return e;
+    const t = e as TradeEntry;
+    if (!t.items?.some(i => normRate(i.gst_rate) !== i.gst_rate)) return e;
+    const items = t.items.map(i => {
+      const rate = normRate(i.gst_rate);
+      if (rate === i.gst_rate) return i;
+      const tax = Math.round(i.taxable * rate) / 100, inter = i.igst > 0 && !i.cgst && !i.sgst;
+      const cg = inter ? 0 : Math.round(tax * 50) / 100;
+      return { ...i, gst_rate: rate, igst: inter ? tax : 0, cgst: cg, sgst: inter ? 0 : Math.round((tax - cg) * 100) / 100 };
+    });
+    return rebuildTrade({ ...t, items });
+  }));
   const [editing, setEditing] = useState<number | null>(null);
   const saveEdit = (next: SimpleEntry) => {
     setEntries(list => list.map(x => (x.row === next.row ? next : x)));
@@ -45,6 +59,9 @@ export default function SimpleTemplateModal({ fileName, fileKey, entries: initia
     return { title: `${fileName} · ${entries.length} template entries`, pending: open, posted: Object.keys(done).length, data: { fileName, fileKey, entries, done } };
   }, [done, entries]);
   const [failed, setFailed] = useState<Record<number, string>>({});
+  // Same party, date and amount twice in this file — flagged before posting; the server also checks the books
+  const fileDupes = useMemo(() => partyDuplicates(entries.filter(e => !e.error && "kind" in e).map(e => ({ key: String(e.row), date: e.date, party: (e as TradeEntry).party, amount: e.debit })), []), [entries]);
+  const [allowDup, setAllowDup] = useState<Set<number>>(new Set());   // rows the user confirmed are not duplicates
   const [heads, setHeads] = useState<Record<string, string>>({});
   const [need, setNeed] = useState<{ account: string; suggested: string }[]>([]);
   const [busy, setBusy] = useState(false);
@@ -84,7 +101,7 @@ export default function SimpleTemplateModal({ fileName, fileKey, entries: initia
         // Sales / Purchase template rows post as Sales / Purchase vouchers with their invoice details (GSTR-1, ITC, the invoice)
         const tr = "kind" in e ? e as TradeEntry : null;
         return {
-        ref: String(e.row), client_key: `tpl:${fileKey}:${e.row}`, original_message: `${fileName} row ${e.row}: ${e.narration}`,
+        ref: String(e.row), client_key: `tpl:${fileKey}:${e.row}`, original_message: `${fileName} row ${e.row}: ${e.narration}`, confirm_duplicate: allowDup.has(e.row),
         party_name: tr?.party ?? null, gst_invoice: tr ? tradeInvoiceMeta(tr) : undefined,
         transaction: { status: "complete", transaction_date: e.date, transaction_type: tr?.kind ?? voucherOf(e.lines), narrative: e.narration.slice(0, 200), amount: e.debit,
           party_name: tr?.party ?? null, party_type: tr ? (tr.kind === "sales" ? "customer" : "supplier") : null, invoice_number: tr?.invoiceNo || null, payment_mode: null, bank_account_name: null,
@@ -186,6 +203,12 @@ export default function SimpleTemplateModal({ fileName, fileKey, entries: initia
                   ))}</tbody>
                 </table>
                 {(e.error || fail) && <div style={{ marginTop: 6, fontSize: 12.5, fontWeight: 600, color: C.neg }}>⚠ {e.error ?? fail} {!posted && editing !== e.row && <button onClick={() => setEditing(e.row)} style={{ marginLeft: 6, border: "none", background: "none", color: C.forest, fontWeight: 800, textDecoration: "underline", cursor: "pointer", fontFamily: "inherit" }}>Fix it here</button>}</div>}
+                {!posted && (fileDupes.get(String(e.row)) || /duplicate/i.test(fail ?? "")) && !allowDup.has(e.row) && (
+                  <div style={{ marginTop: 6, fontSize: 12.5, fontWeight: 600, color: "#8A5A00", background: "#FFF4DB", borderRadius: 8, padding: "6px 9px", display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+                    <span style={{ flex: 1, minWidth: 200 }}>⚠ Possible duplicate: {fileDupes.get(String(e.row)) ?? (fail ?? "").replace(/^Possible duplicate\s*[—-]\s*not posted\.\s*/i, "")}{fileDupes.get(String(e.row)) ? " It won't be posted unless you confirm." : ""}</span>
+                    <button onClick={() => { setAllowDup(s0 => new Set(s0).add(e.row)); setSel(s0 => new Set(s0).add(e.row)); setFailed(f => { const n = { ...f }; delete n[e.row]; return n; }); }} style={{ height: 28, padding: "0 10px", borderRadius: 8, border: "1px solid #8A5A00", background: "#FFFFFF", color: "#8A5A00", fontWeight: 800, fontSize: 12.5, cursor: "pointer", fontFamily: "inherit" }}>Not a duplicate — post anyway</button>
+                  </div>
+                )}
                 {!e.error && "kind" in e && (e as TradeEntry).warning && <div style={{ marginTop: 6, fontSize: 12.5, fontWeight: 600, color: "#8A5A00", background: "#FFF4DB", borderRadius: 8, padding: "6px 9px" }}>⚠ {(e as TradeEntry).warning}</div>}
               </div>
             );
