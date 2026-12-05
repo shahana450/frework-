@@ -104,6 +104,32 @@ export default function SimpleTemplateModal({ fileName, fileKey, entries: initia
   const [msg, setMsg] = useState("");
   const ok = entries.filter(e => !e.error), bad = entries.length - ok.length;
   const chosen = useMemo(() => ok.filter(e => sel.has(e.row) && !done[e.row]), [ok, sel, done]);
+  // Change many ticked rows at once: voucher type and / or one ledger replaced by another
+  const [bulkOpen, setBulkOpen] = useState(false);
+  const [bulkType, setBulkType] = useState("");
+  const [bulkFrom, setBulkFrom] = useState("");
+  const [bulkTo, setBulkTo] = useState("");
+  const usedLedgers = useMemo(() => [...new Set(chosen.flatMap(e => e.lines.map(l => e.lineNames?.[l.ledger] || l.ledger)))].sort(), [chosen]);
+  function applyBulk() {
+    const to = bulkTo.trim();
+    if (!bulkType && !(bulkFrom && to)) { setMsg("Choose a voucher type, or a ledger and the ledger to use instead."); return; }
+    const rows = new Set(chosen.map(e => e.row));
+    let changed = 0;
+    setEntries(list => list.map(e => {
+      if (!rows.has(e.row)) return e;
+      let next = e;
+      if (bulkType) next = { ...next, voucherType: bulkType };
+      if (bulkFrom && to) {
+        // The line may already carry a per-entry name; match on what is shown
+        const hit = e.lines.find(l => (e.lineNames?.[l.ledger] || l.ledger) === bulkFrom);
+        if (hit) next = { ...next, lineNames: { ...(next.lineNames ?? {}), [hit.ledger]: to } };
+      }
+      if (next !== e) changed++;
+      return next;
+    }));
+    setBulkOpen(false); setBulkType(""); setBulkFrom(""); setBulkTo("");
+    setMsg(`✓ Changed ${changed || rows.size} selected entr${(changed || rows.size) === 1 ? "y" : "ies"}. Check them, then post.`);
+  }
 
   async function post() {
     if (!chosen.length) return;
@@ -232,7 +258,31 @@ export default function SimpleTemplateModal({ fileName, fileKey, entries: initia
           })}
         </div>
 
+        {bulkOpen && chosen.length > 0 && (
+          <div style={{ borderTop: `1px solid ${C.line}`, background: "#FBF8F1", padding: "12px 20px", flexShrink: 0, display: "grid", gap: 10, gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", alignItems: "end" }}>
+            <label style={lab}>Voucher type for {chosen.length} selected
+              <select value={bulkType} onChange={e => setBulkType(e.target.value)} style={field}>
+                <option value="">Keep as they are</option>
+                {VTYPES.filter(([k]) => k).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+              </select>
+            </label>
+            <label style={lab}>Replace ledger
+              <select value={bulkFrom} onChange={e => setBulkFrom(e.target.value)} style={field}>
+                <option value="">No ledger change</option>
+                {usedLedgers.map(n => <option key={n} value={n}>{n}</option>)}
+              </select>
+            </label>
+            <label style={lab}>With
+              <input list="tally-ledgers" value={bulkTo} onChange={e => setBulkTo(e.target.value)} disabled={!bulkFrom} placeholder={bulkFrom ? "Ledger to use instead" : "Choose a ledger first"} style={field} />
+            </label>
+            <div style={{ display: "flex", gap: 8 }}>
+              <button onClick={() => setBulkOpen(false)} style={edBtn(false)}>Cancel</button>
+              <button onClick={applyBulk} style={edBtn(true)}>Apply to {chosen.length}</button>
+            </div>
+          </div>
+        )}
         <div style={{ borderTop: `1px solid ${C.line}`, background: "#FFFFFF", padding: "12px 20px", flexShrink: 0, display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+          <button onClick={() => { setBulkOpen(o => !o); setMsg(""); }} disabled={!chosen.length} style={{ ...btn(false), opacity: chosen.length ? 1 : 0.5 }}>Change selected ({chosen.length})</button>
           <button onClick={() => setSel(new Set(chosen.length === ok.filter(e => !done[e.row]).length ? [] : ok.map(e => e.row)))} style={btn(false)}>{chosen.length === ok.filter(e => !done[e.row]).length ? "Clear" : "Select all"}</button>
           <span role="status" style={{ flex: 1, fontSize: 13.5, fontWeight: 600, color: msg.startsWith("✓") ? C.pos : C.muted }}>{msg || `${chosen.length} selected · ${cur()}${inr(chosen.reduce((s, e) => s + e.debit, 0)) || "0.00"}`}</span>
           <button onClick={onClose} style={btn(false)}>Close</button>
