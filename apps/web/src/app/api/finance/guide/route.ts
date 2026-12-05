@@ -6,7 +6,7 @@ import { checkCredits, addCredits, CREDIT_COST } from "@/lib/credits";
 import { helpAnswer } from "@/lib/helpSearch";
 import { loadQueryBooks } from "@/lib/intentEngine";
 import { runAudit360 } from "@/lib/audit360";
-import { glossaryFor, topicFor, guideSystemPrompt, plainFindings, type GuideStatus, type PlainFinding } from "@/lib/guide";
+import { glossaryFor, topicFor, guideSystemPrompt, plainFindings, misgroupedParties, type GuideStatus, type PlainFinding } from "@/lib/guide";
 
 // FreBook Guide: GET → this business's setup status (free). POST → answers a question in plain words (Help Centre,
 // glossary and guide topics first — free; the AI only when none fits — 1 credit), or explains the health check (audit)
@@ -29,6 +29,12 @@ async function loadStatus(bizId: string): Promise<GuideStatus> {
     count(sb.from("fw_fin_team_members").select("id", { count: "exact", head: true }).eq("business_id", bizId)),
     sb.from("fw_fin_chart_of_accounts").select("id").eq("business_id", bizId).eq("is_group", false).ilike("name", "%suspense%").limit(1),
   ]);
+  // Customers / suppliers named on posted sales and purchases, against their ledgers' groups
+  const [{ data: partyRows }, { data: accs }] = await Promise.all([
+    sb.from("fw_fin_journals").select("party_name,type").eq("business_id", bizId).eq("status", "posted").in("type", ["sales", "purchase", "credit_note", "debit_note"]).not("party_name", "is", null).limit(5000),
+    sb.from("fw_fin_chart_of_accounts").select("id,name,type,sub_type").eq("business_id", bizId).eq("is_group", false).limit(5000),
+  ]);
+  const misgrouped = misgroupedParties(((partyRows ?? []) as { party_name: string; type: string }[]).map(r => ({ name: r.party_name, type: r.type })), (accs ?? []) as { id: string; name: string; type: string; sub_type: string | null }[]);
   const b = (biz ?? {}) as Record<string, unknown>;
   let suspense = { count: 0, amount: 0, accountId: null as string | null };
   const suspId = (susp.data?.[0]?.id as string | undefined) ?? null;
@@ -44,7 +50,7 @@ async function loadStatus(bizId: string): Promise<GuideStatus> {
     statements: { count: stmts, last: (lastStmt.data?.[0]?.created_at as string | undefined) ?? null },
     whatsapp: { linked: links.some(l => l.verified), pending: links.some(l => !l.verified) },
     tally: { company: (b.tally_company as string) || null },
-    team, suspense,
+    team, suspense, misgrouped,
   };
 }
 

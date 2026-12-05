@@ -109,6 +109,18 @@ export default function FreBookGuide() {
   const [welcome, setWelcome] = useState(false);
   const [wordQ, setWordQ] = useState("");
   const [inFrame, setInFrame] = useState(false);
+  const [fixing, setFixing] = useState<string | null>(null);
+  const [fixMsg, setFixMsg] = useState("");
+  // One tap: move a customer / supplier ledger to its proper group (the change is kept in the audit log)
+  async function fixGroup(fix: { accountId: string; head: string; label: string }) {
+    if (!businessId) return;
+    setFixing(fix.accountId); setFixMsg("");
+    const r = await fetch("/api/finance/ledger-edit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ business_id: businessId, account_id: fix.accountId, head: fix.head }) }).catch(() => null);
+    const d = await r?.json().catch(() => ({})) ?? {};
+    setFixing(null);
+    setFixMsg(r?.ok ? `✓ Done — ${fix.label.replace(/^Move/, "moved")}. Change its group in Tally too (Alter → Ledger), then push again.` : (d.error ?? "Couldn't change the group."));
+    if (r?.ok) load();
+  }
   const endRef = useRef<HTMLDivElement>(null);
 
   const load = useCallback(async () => {
@@ -225,8 +237,11 @@ export default function FreBookGuide() {
                         {prog.next && <p className="fbg-muted" style={{ margin: "8px 0 0" }}>Next: <b style={{ color: "#12352D" }}>{prog.next.title}</b></p>}
                         {!prog.next && <p className="fbg-muted" style={{ margin: "8px 0 0" }}>All set! 🎉 Now just tell FreBook what happens each day.</p>}
                       </div>
+                      {fixMsg && <div className={`fbg-alert ${fixMsg.startsWith("✓") ? "info" : "warn"}`} role="status">{fixMsg}</div>}
                       {alerts.map((a, i) => (
-                        <div key={i} className={`fbg-alert ${a.level}`}><span>{a.level === "warn" ? "⚠️ " : "ℹ️ "}{a.text}</span><Link href={a.href} onClick={go} className="fbg-btn" style={{ alignSelf: "flex-start" }}>{a.cta} →</Link></div>
+                        <div key={i} className={`fbg-alert ${a.level}`}><span>{a.level === "warn" ? "⚠️ " : "ℹ️ "}{a.text}</span>{a.fix
+                          ? <button className="fbg-btn" style={{ alignSelf: "flex-start" }} disabled={fixing === a.fix.accountId} onClick={() => fixGroup(a.fix!)}>{fixing === a.fix.accountId ? "Moving…" : a.fix.label}</button>
+                          : <Link href={a.href} onClick={go} className="fbg-btn" style={{ alignSelf: "flex-start" }}>{a.cta} →</Link>}</div>
                       ))}
                       {steps.map(s => {
                         const isNext = prog.next?.id === s.id;

@@ -12,7 +12,25 @@ export type GuideStatus = {
   tally: { company: string | null };
   team: number;
   suspense: { count: number; amount: number; accountId: string | null };
+  /** Customers / suppliers (named on sales and purchases) whose ledger is in another group, e.g. Fixed Assets */
+  misgrouped?: Misgrouped[];
 };
+
+export type Misgrouped = { accountId: string; name: string; group: string; should: "debtors" | "creditors" };
+const PARTY_OK = new Set(["trade_receivables", "trade_payables", "bank", "cash"]);
+const GROUP_WORD: Record<string, string> = { fixed_asset: "Fixed Assets", current_asset: "Current Assets", stock: "Stock", sales: "Sales", purchase: "Purchase", indirect_income: "Income", indirect_expense: "Expenses", direct_expense: "Direct Expenses", capital: "Capital", loan: "Loans", duties: "Duties & Taxes", advances: "Loans & Advances", current_liability: "Current Liabilities" };
+
+/** Parties on posted sales / purchases whose ledger isn't under Sundry Debtors / Creditors (or bank / cash). */
+export function misgroupedParties(parties: { name: string; type: string }[], accounts: { id: string; name: string; type: string; sub_type: string | null }[]): Misgrouped[] {
+  const byName = new Map(accounts.map(a => [a.name.trim().toLowerCase(), a]));
+  const out = new Map<string, Misgrouped>();
+  for (const p of parties) {
+    const a = byName.get(p.name.trim().toLowerCase());
+    if (!a || PARTY_OK.has(a.sub_type ?? "") || PARTY_OK.has(a.type) || out.has(a.id)) continue;
+    out.set(a.id, { accountId: a.id, name: a.name, group: GROUP_WORD[a.sub_type ?? ""] ?? GROUP_WORD[a.type] ?? (a.sub_type || a.type), should: /purchase|debit_note/.test(p.type) ? "creditors" : "debtors" });
+  }
+  return [...out.values()];
+}
 
 export type SetupStep = { id: string; title: string; why: string; done: boolean; optional?: boolean; href: string; cta: string };
 
@@ -39,9 +57,15 @@ export function setupProgress(steps: SetupStep[]): { done: number; total: number
   return { done, total: steps.length, pct: Math.round((done / steps.length) * 100), next };
 }
 
-/** Things that need attention now, in plain words. */
-export function attention(s: GuideStatus): { text: string; href: string; cta: string; level: "warn" | "info" }[] {
-  const out: { text: string; href: string; cta: string; level: "warn" | "info" }[] = [];
+/** Things that need attention now, in plain words. A "fix" can be done from the Guide in one tap. */
+export type Attention = { text: string; href: string; cta: string; level: "warn" | "info"; fix?: { accountId: string; head: "debtors" | "creditors"; label: string } };
+export function attention(s: GuideStatus): Attention[] {
+  const out: Attention[] = [];
+  for (const m of (s.misgrouped ?? []).slice(0, 5)) {
+    const who = m.should === "debtors" ? "a customer" : "a supplier", to = m.should === "debtors" ? "Sundry Debtors" : "Sundry Creditors";
+    out.push({ level: "warn", text: `“${m.name}” is ${who}, but its ledger is filed under ${m.group}. Your balance sheet shows what they ${m.should === "debtors" ? "owe you" : "are owed"} in the wrong place, and Tally refuses entries for them. Move it to ${to} (and change its group in Tally too: Alter → Ledger).`,
+      href: `/finance/chart-of-accounts`, cta: "Open chart of accounts", fix: { accountId: m.accountId, head: m.should, label: `Move to ${to}` } });
+  }
   if (s.suspense.count > 0) out.push({ level: "warn", text: `${s.suspense.count} bank ${s.suspense.count === 1 ? "entry is" : "entries are"} parked in “Suspense” — FreBook didn't know what ${s.suspense.count === 1 ? "it was" : "they were"}. Tell it, and your profit and tax will be right.`, href: s.suspense.accountId ? `/finance/ledger?account=${s.suspense.accountId}` : "/finance/ledger", cta: "Sort them out" });
   if (s.drafts > 0) out.push({ level: "warn", text: `${s.drafts} draft ${s.drafts === 1 ? "entry is" : "entries are"} waiting for your OK. Drafts don't count in your reports until you post them.`, href: "/finance/review", cta: "Review drafts" });
   if (s.statements.last) {

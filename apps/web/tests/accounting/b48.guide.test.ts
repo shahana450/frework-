@@ -68,3 +68,27 @@ test("AI instructions are for a non-accountant and carry this business's facts",
   assert.match(p, /WhatsApp linked/);
   assert.match(p, /\/finance\/banking/);
 });
+
+import { guessGroup, isFirmName } from "../../src/lib/groupGuess";
+import { misgroupedParties } from "../../src/lib/guide";
+test("a firm's name is a customer / supplier, never land, a building or sales", () => {
+  assert.equal(guessGroup("CALICUT LAND MARK BUILDERS AND DEVELOPERS PVT LTD", "in"), "debtors");
+  assert.equal(guessGroup("CALICUT LAND MARK BUILDERS AND DEVELOPERS PVT LTD"), "creditors");
+  assert.equal(guessGroup("Kerala Sales Agencies"), "creditors");
+  assert.equal(guessGroup("Land"), "fixed_asset");                       // plain asset names still go to assets
+  assert.equal(guessGroup("Building"), "fixed_asset");
+  assert.equal(guessGroup("Export Sales"), "sales");
+  assert.equal(isFirmName("Office Rent"), false);
+});
+
+test("customers / suppliers whose ledger is in another group are found", () => {
+  const m = misgroupedParties(
+    [{ name: "CALICUT LAND MARK BUILDERS AND DEVELOPERS PVT LTD", type: "sales" }, { name: "Teju Associates", type: "sales" }, { name: "ABC Suppliers", type: "purchase" }],
+    [{ id: "a1", name: "CALICUT LAND MARK BUILDERS AND DEVELOPERS PVT LTD", type: "asset", sub_type: "fixed_asset" },
+     { id: "a2", name: "Teju Associates", type: "asset", sub_type: "trade_receivables" },
+     { id: "a3", name: "ABC Suppliers", type: "expense", sub_type: null }]);
+  assert.deepEqual(m.map(x => [x.accountId, x.group, x.should]), [["a1", "Fixed Assets", "debtors"], ["a3", "expense", "creditors"]]);
+  const a = attention({ ...fresh, misgrouped: m });
+  assert.match(a[0].text, /filed under Fixed Assets/);
+  assert.deepEqual(a[0].fix, { accountId: "a1", head: "debtors", label: "Move to Sundry Debtors" });
+});

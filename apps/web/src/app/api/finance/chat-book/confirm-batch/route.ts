@@ -88,7 +88,15 @@ export async function POST(req: NextRequest) {
       } catch (e) { failures.push({ ref: it.ref, error: postingErrorMessage(e).message }); return false; }
     });
 
-    const resolved = await resolveLedgers(supabase, business_id, valid.flatMap(it => it.transaction.lines.map(l => ({ name: l.account, suggestedType: l.suggested_type }))), account_heads ?? {}, source === "template" ? "template import" : "statement import");
+    const heads: Record<string, string> = { ...(account_heads ?? {}) };
+    for (const it of valid) {
+      const t = it.transaction, party = (t.party_name ?? it.party_name ?? "").trim();
+      const head = t.party_type === "customer" ? "debtors" : t.party_type === "supplier" ? "creditors" : null;
+      if (!party || !head) continue;
+      const onEntry = t.lines.find(l => l.account.trim().toLowerCase() === party.toLowerCase());
+      if (onEntry && !heads[onEntry.account]) heads[onEntry.account] = head;
+    }
+    const resolved = await resolveLedgers(supabase, business_id, valid.flatMap(it => it.transaction.lines.map(l => ({ name: l.account, suggestedType: l.suggested_type }))), heads, source === "template" ? "template import" : "statement import");
     if (!resolved.ok) return NextResponse.json({ needs_heads: resolved.needHeads, will_create: resolved.willCreate });
 
     const results: { ref: string; entry_no: string; journal_id: string; already?: boolean }[] = [];
