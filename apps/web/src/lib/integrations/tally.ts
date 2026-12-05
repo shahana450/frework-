@@ -104,11 +104,12 @@ export function parseImportReply(text: string): { ok: boolean; created: number; 
  * which one doesn't match — missing, spelled differently, or the customer / supplier under another group. Null when
  * every ledger is there as expected (then the message points to the party ledger's own settings).
  */
-export function diagnoseTallyLedgers(voucherXmlText: string, tallyLedgers: Record<string, string>): { problem: string | null; party: string | null } {
+export function diagnoseTallyLedgers(voucherXmlText: string, tallyLedgers: Record<string, string>): { problem: string | null; party: string | null; ledgers?: string[] } {
   const key = (s: string) => s.toLowerCase().replace(/\b(private|pvt)\b\.?/g, "pvt").replace(/\b(limited|ltd)\b\.?/g, "ltd").replace(/[^a-z0-9]/g, "");
   const names = [...new Set([...voucherXmlText.matchAll(/<LEDGERNAME>([^<]+)<\/LEDGERNAME>/g)].map(m => xmlDec(m[1])))];
   const partyM = voucherXmlText.match(/<LEDGERNAME>([^<]+)<\/LEDGERNAME><ISDEEMEDPOSITIVE>\w+<\/ISDEEMEDPOSITIVE><ISPARTYLEDGER>Yes/);
-  const party = partyM ? xmlDec(partyM[1]) : null;
+  // Only a Sales / Purchase / note voucher has a party ledger whose group matters; Journal, Payment and Receipt don't
+  const party = partyM && /VCHTYPE="(Sales|Purchase|Credit Note|Debit Note)"/.test(voucherXmlText) ? xmlDec(partyM[1]) : null;
   const exact = new Map(Object.keys(tallyLedgers).map(n => [n.toLowerCase().trim(), n]));
   const loose = new Map(Object.keys(tallyLedgers).map(n => [key(n), n]));
   const issues: string[] = [];
@@ -124,13 +125,14 @@ export function diagnoseTallyLedgers(voucherXmlText: string, tallyLedgers: Recor
     const near = loose.get(key(n)) ?? Object.keys(tallyLedgers).find(t => { const a = key(t), b = key(n); return a.length > 6 && b.length > 6 && (a.startsWith(b.slice(0, 14)) || b.startsWith(a.slice(0, 14))); });
     issues.push(near ? `Tally has this ledger as “${near}”, but FreBook sent “${n}”` : `the ledger “${n}” isn't in this Tally company and Tally wouldn't create it`);
   }
-  return { problem: issues.length ? issues.join("; ") : null, party };
+  return { problem: issues.length ? issues.join("; ") : null, party, ledgers: names };
 }
 
 /** The message for a refused voucher once Tally's ledgers have been checked. */
-export function ledgerDiagnosisMessage(d: { problem: string | null; party: string | null }): string {
-  if (d.problem) return `Tally couldn't save this entry: ${d.problem}. Fix: in FreBook, rename the ledger to match Tally exactly (Chart of accounts → edit), or in Tally alter the ledger (Gateway → Alter → Ledger), then press Retry push.`;
-  return `Tally couldn't save this entry, though every ledger in it exists in Tally. Check the customer / supplier ledger${d.party ? ` “${d.party}”` : ""} in Tally (Gateway → Alter → Ledger): it should be under Sundry Debtors (customers) or Sundry Creditors (suppliers), and if it has GST details, its State and Registration type must be filled. Then press Retry push.`;
+export function ledgerDiagnosisMessage(d: { problem: string | null; party: string | null; ledgers?: string[] }): string {
+  if (d.problem) return `Tally refused it: ${d.problem}. Rename it in FreBook (Chart of accounts) or in Tally to match, then Retry push.`;
+  const list = (d.ledgers ?? []).join(", ");
+  return `Tally refused it without a reason. One of its ledgers is set up differently in Tally${list ? `: ${list}` : ""}${d.party ? ` (${d.party} should be under Sundry Debtors / Creditors)` : ""}. Tip: enter one such bill by hand in Tally — it will name the ledger.`;
 }
 
 /** Tally's reply in short: its counters that aren't 0 and any words it sent. */
@@ -174,7 +176,7 @@ export function explainTallyError(raw: string, educational: boolean, port?: stri
     const replied = raw.split(" | Tally replied: ")[1];
     const tail = replied ? ` Tally's reply: ${replied}` : "";
     if (educational && date && !eduDateOk(date)) return `Tally is in Educational mode, which only accepts entries dated the 1st, 2nd or 31st — this one is dated ${date.slice(8, 10)}-${date.slice(5, 7)}-${date.slice(0, 4)}. Activate your TallyPrime licence and push again.${tail}`;
-    return `Tally refused this entry without saying why. Check in Tally: (1) is TallyPrime licensed? Educational mode only accepts dates on the 1st, 2nd or 31st${date ? ` (this entry is dated ${date.slice(8, 10)}-${date.slice(5, 7)}-${date.slice(0, 4)})` : ""}; (2) is the date after the company's "Books beginning from" date and inside an open period?; (3) are the ledgers in this entry set up the same way in Tally (no GST or inventory details required on them)? Then press Retry push.${tail}`;
+    return `Tally refused it without a reason${date ? ` (dated ${date.slice(8, 10)}-${date.slice(5, 7)}-${date.slice(0, 4)})` : ""}. Check Tally is licensed and the date is in an open period, then Retry push.${tail}`;
   }
   if (/voucher date is missing/i.test(raw)) return educational
     ? "Tally is in Educational mode — it only accepts dates on the 1st, 2nd or 31st. Activate your TallyPrime licence and push again."

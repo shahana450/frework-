@@ -66,7 +66,7 @@ test("Tally refusing without a reason: plain causes, and the date named in Educa
   assert.match(parseImportReply("<RESPONSE><CREATED>0</CREATED><ERRORS>1</ERRORS></RESPONSE>").error ?? "", /^Tally rejected the voucher \| Tally replied: errors 1$/);
   assert.equal(parseImportReply("<RESPONSE><ERRORS>1</ERRORS><ERRORMSG>Period is closed</ERRORMSG></RESPONSE>").error, "Period is closed");
   assert.match(explainTallyError("Tally rejected the voucher", true, null, "2026-09-08"), /Educational mode.*08-09-2026/);
-  assert.match(explainTallyError("Tally rejected the voucher", false, null, "2026-09-08"), /Books beginning from/);
+  assert.match(explainTallyError("Tally rejected the voucher", false, null, "2026-09-08"), /refused it without a reason \(dated 08-09-2026\)/);
   assert.equal(explainTallyError("Ledger X does not exist", false).includes("couldn't be created"), true);
 });
 
@@ -107,6 +107,19 @@ test("a refused voucher: the ledger that doesn't match Tally is named in plain w
   const fine = diagnoseTallyLedgers(x, { ...base, "CALICUT LAND MARK BUILDERS AND DEVELOPERS PVT LTD": "Sundry Debtors" });
   assert.equal(fine.problem, null);
   assert.equal(fine.party, "CALICUT LAND MARK BUILDERS AND DEVELOPERS PVT LTD");
-  assert.match(ledgerDiagnosisMessage(fine), /every ledger in it exists in Tally/);
+  assert.match(ledgerDiagnosisMessage(fine), /refused it without a reason. One of its ledgers/);
   assert.match(diagnoseTallyLedgers(x, base).problem ?? "", /isn't in this Tally company/);
+});
+
+test("a refused Journal: no party-group advice, just its ledgers, short", () => {
+  const x = voucherXml({ id: "j", entry_no: "JV/1", date: "2026-10-27", narration: "Purchase from X", type: "journal", lines: [
+    { dr: 1200, cr: 0, account: { name: "Office Expenses", type: "expense", sub_type: null } },
+    { dr: 216, cr: 0, account: { name: "Input Cgst", type: "asset", sub_type: null } },
+    { dr: 0, cr: 1416, account: { name: "CORPORATE SOLUTIONS WORLD AHEAD", type: "liability", sub_type: "trade_payables" } },
+  ] });
+  const d = diagnoseTallyLedgers(x, { "Office Expenses": "Indirect Expenses", "Input Cgst": "Duties & Taxes", "CORPORATE SOLUTIONS WORLD AHEAD": "Sundry Creditors" });
+  assert.equal(d.party, null);
+  const m = ledgerDiagnosisMessage(d);
+  assert.match(m, /Office Expenses, Input Cgst, CORPORATE SOLUTIONS WORLD AHEAD/);
+  assert.ok(!/Sundry Debtors/.test(m) && m.length < 260);
 });
