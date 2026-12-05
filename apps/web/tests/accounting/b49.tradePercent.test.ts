@@ -63,9 +63,29 @@ test("an invoice value far from taxable + tax is flagged; editing and rebuilding
 
 import { explainTallyError, parseImportReply } from "../../src/lib/integrations/tally";
 test("Tally refusing without a reason: plain causes, and the date named in Educational mode", () => {
-  assert.equal(parseImportReply("<RESPONSE><CREATED>0</CREATED><ERRORS>1</ERRORS></RESPONSE>").error, "Tally rejected the voucher");
+  assert.match(parseImportReply("<RESPONSE><CREATED>0</CREATED><ERRORS>1</ERRORS></RESPONSE>").error ?? "", /^Tally rejected the voucher \| Tally replied: errors 1$/);
   assert.equal(parseImportReply("<RESPONSE><ERRORS>1</ERRORS><ERRORMSG>Period is closed</ERRORMSG></RESPONSE>").error, "Period is closed");
   assert.match(explainTallyError("Tally rejected the voucher", true, null, "2026-09-08"), /Educational mode.*08-09-2026/);
   assert.match(explainTallyError("Tally rejected the voucher", false, null, "2026-09-08"), /Books beginning from/);
   assert.equal(explainTallyError("Ledger X does not exist", false).includes("couldn't be created"), true);
+});
+
+import { voucherXml, billRefOf } from "../../src/lib/integrations/tally";
+test("Tally sales voucher: the customer line carries the invoice as a bill reference (bill-wise ledgers need it)", () => {
+  const x = voucherXml({ id: "j1", entry_no: "INV/2026-27/0022", date: "2026-09-08", narration: "Sale to CALICUT LAND MARK · Inv MSC/26-27/15", type: "sales", billRef: billRefOf("Sale to CALICUT LAND MARK · Inv MSC/26-27/15"), lines: [
+    { dr: 226049.4, cr: 0, account: { name: "CALICUT LAND MARK", type: "asset", sub_type: "trade_receivables" } },
+    { dr: 0, cr: 193330, account: { name: "Sales", type: "income", sub_type: null } },
+    { dr: 0, cr: 32719.4, account: { name: "Output CGST", type: "liability", sub_type: null } },
+  ] });
+  assert.equal((x.match(/<BILLALLOCATIONS\.LIST>/g) ?? []).length, 1);
+  assert.match(x, /<LEDGERNAME>CALICUT LAND MARK<\/LEDGERNAME>[\s\S]*?<BILLALLOCATIONS\.LIST><NAME>MSC\/26-27\/15<\/NAME><BILLTYPE>New Ref<\/BILLTYPE><AMOUNT>-226049\.40<\/AMOUNT>/);
+  assert.match(x, /<REFERENCE>MSC\/26-27\/15<\/REFERENCE>/);
+  assert.equal(billRefOf("Paid rent"), null);
+  assert.equal(billRefOf("x", { gst_invoice: { invoice_no: "B-9" } }), "B-9");
+});
+
+test("an unexplained refusal keeps Tally's own reply", () => {
+  const r = parseImportReply("<RESPONSE><CREATED>0</CREATED><ERRORS>1</ERRORS><IGNORED>0</IGNORED></RESPONSE>");
+  assert.match(r.error ?? "", /Tally replied: errors 1/);
+  assert.match(explainTallyError(r.error!, false, null, "2026-09-08"), /Tally's reply: errors 1/);
 });

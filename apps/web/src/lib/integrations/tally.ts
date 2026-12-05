@@ -27,7 +27,16 @@ export function ledgerMastersXml(ledgers: { name: string; group: string }[], com
 
 // ── Pushing FreWork entries ─────────────────────────────────────────────────
 export type PushLine = { dr: number; cr: number; account: { name: string; type: string; sub_type: string | null } | null };
-export type PushEntry = { id?: string; entry_no: string; date: string; narration: string; type: string; lines: PushLine[] };
+/** billRef: the invoice / bill number — sent as the party's bill reference (bill-wise ledgers in Tally need one) and the voucher reference */
+export type PushEntry = { id?: string; entry_no: string; date: string; narration: string; type: string; lines: PushLine[]; billRef?: string | null };
+
+/** The invoice number of an entry: from its saved invoice details, else from the narration ("… · Inv MSC/26-27/15"). */
+export function billRefOf(narration: string | null | undefined, meta?: { gst_invoice?: { invoice_no?: string | null } | null; invoice_no?: string | null } | null): string | null {
+  const fromMeta = meta?.gst_invoice?.invoice_no ?? meta?.invoice_no;
+  if (fromMeta && String(fromMeta).trim()) return String(fromMeta).trim().slice(0, 50);
+  const m = String(narration ?? "").match(/\b(?:Inv(?:oice)?|Bill)\s*(?:No\.?|#)?\s*([A-Za-z0-9][A-Za-z0-9/\-_.]{0,40})/i);
+  return m ? m[1].replace(/[.,]$/, "") : null;
+}
 
 // Sales / Purchase / Credit Note / Debit Note go in as accounting-mode vouchers (no stock items), with the party marked
 const VOUCHER_TYPE: Record<string, string> = {
@@ -49,17 +58,22 @@ export function voucherXml(e: PushEntry, company?: string | null): string {
   const parties = side ? e.lines.filter(l => (side === "dr" ? l.dr : l.cr) > 0 && isParty(l.account)) : [];
   if (side && parties.length !== 1) vtype = "Journal";
   const party = partySide[vtype] ? parties[0] : null;
+  // The customer / supplier line carries the invoice as a bill reference: Tally refuses a sale or purchase on a ledger kept
+  // "bill-by-bill" without one, and ignores it on other ledgers. Cash and bank never get one.
+  const ref = (e.billRef ?? "").trim() || e.entry_no;
+  const billFor = (l: PushLine, amount: string) => l === party && (vtype === "Sales" || vtype === "Purchase") && !isCashBank(l.account)
+    ? `<BILLALLOCATIONS.LIST><NAME>${xmlEsc(ref)}</NAME><BILLTYPE>New Ref</BILLTYPE><AMOUNT>${amount}</AMOUNT></BILLALLOCATIONS.LIST>` : "";
   const entries = e.lines.flatMap(l => {
     const name = xmlEsc(l.account?.name ?? "Suspense A/c");
     const isP = l === party ? "Yes" : "No";
     const out: string[] = [];
-    if (l.dr > 0) out.push(`<ALLLEDGERENTRIES.LIST><LEDGERNAME>${name}</LEDGERNAME><ISDEEMEDPOSITIVE>Yes</ISDEEMEDPOSITIVE><ISPARTYLEDGER>${isP}</ISPARTYLEDGER><AMOUNT>-${Number(l.dr).toFixed(2)}</AMOUNT></ALLLEDGERENTRIES.LIST>`);
-    if (l.cr > 0) out.push(`<ALLLEDGERENTRIES.LIST><LEDGERNAME>${name}</LEDGERNAME><ISDEEMEDPOSITIVE>No</ISDEEMEDPOSITIVE><ISPARTYLEDGER>${isP}</ISPARTYLEDGER><AMOUNT>${Number(l.cr).toFixed(2)}</AMOUNT></ALLLEDGERENTRIES.LIST>`);
+    if (l.dr > 0) { const a = `-${Number(l.dr).toFixed(2)}`; out.push(`<ALLLEDGERENTRIES.LIST><LEDGERNAME>${name}</LEDGERNAME><ISDEEMEDPOSITIVE>Yes</ISDEEMEDPOSITIVE><ISPARTYLEDGER>${isP}</ISPARTYLEDGER><AMOUNT>${a}</AMOUNT>${billFor(l, a)}</ALLLEDGERENTRIES.LIST>`); }
+    if (l.cr > 0) { const a = Number(l.cr).toFixed(2); out.push(`<ALLLEDGERENTRIES.LIST><LEDGERNAME>${name}</LEDGERNAME><ISDEEMEDPOSITIVE>No</ISDEEMEDPOSITIVE><ISPARTYLEDGER>${isP}</ISPARTYLEDGER><AMOUNT>${a}</AMOUNT>${billFor(l, a)}</ALLLEDGERENTRIES.LIST>`); }
     return out;
   }).join("");
   const partyXml = party?.account?.name ? `<PARTYLEDGERNAME>${xmlEsc(party.account.name)}</PARTYLEDGERNAME>` : "";
   const narration = xmlEsc(`${(e.narration ?? "").replace(/[₹—]/g, "").slice(0, 80)} [FW ${e.entry_no}]`);
-  return `<?xml version="1.0" encoding="utf-8"?><ENVELOPE><HEADER><TALLYREQUEST>Import Data</TALLYREQUEST></HEADER><BODY><IMPORTDATA><REQUESTDESC><REPORTNAME>Vouchers</REPORTNAME>${company ? `<STATICVARIABLES>${companyVar(company)}</STATICVARIABLES>` : ""}</REQUESTDESC><REQUESTDATA><TALLYMESSAGE xmlns:UDF="TallyUDF"><VOUCHER${e.id ? ` REMOTEID="frework-${e.id}"` : ""} VCHTYPE="${vtype}" ACTION="Create" OBJVIEW="Accounting Voucher View"><DATE>${tallyDate(e.date)}</DATE><EFFECTIVEDATE>${tallyDate(e.date)}</EFFECTIVEDATE><ISINVOICE>No</ISINVOICE><VOUCHERTYPENAME>${vtype}</VOUCHERTYPENAME>${partyXml}<NARRATION>${narration}</NARRATION>${entries}</VOUCHER></TALLYMESSAGE></REQUESTDATA></IMPORTDATA></BODY></ENVELOPE>`;
+  return `<?xml version="1.0" encoding="utf-8"?><ENVELOPE><HEADER><TALLYREQUEST>Import Data</TALLYREQUEST></HEADER><BODY><IMPORTDATA><REQUESTDESC><REPORTNAME>Vouchers</REPORTNAME>${company ? `<STATICVARIABLES>${companyVar(company)}</STATICVARIABLES>` : ""}</REQUESTDESC><REQUESTDATA><TALLYMESSAGE xmlns:UDF="TallyUDF"><VOUCHER${e.id ? ` REMOTEID="frework-${e.id}"` : ""} VCHTYPE="${vtype}" ACTION="Create" OBJVIEW="Accounting Voucher View"><DATE>${tallyDate(e.date)}</DATE><EFFECTIVEDATE>${tallyDate(e.date)}</EFFECTIVEDATE><ISINVOICE>No</ISINVOICE><VOUCHERTYPENAME>${vtype}</VOUCHERTYPENAME>${e.billRef && party ? `<REFERENCE>${xmlEsc(e.billRef.slice(0, 50))}</REFERENCE>` : ""}${partyXml}<NARRATION>${narration}</NARRATION>${entries}</VOUCHER></TALLYMESSAGE></REQUESTDATA></IMPORTDATA></BODY></ENVELOPE>`;
 }
 
 /**
@@ -81,7 +95,15 @@ export function parseImportReply(text: string): { ok: boolean; created: number; 
     ?? text.match(/<(?:ERRORMSG|ERRORMESSAGE|EXCEPTIONMSG|STATUSMSG)[^>]*>([^<]+)</i)?.[1];
   const exceptions = /<EXCEPTIONS>\s*[1-9]/i.test(text);
   const failed = !!lineErr || (!created && (/<ERRORS>\s*[1-9]/i.test(text) || exceptions));
-  return { ok: !failed, created, error: failed ? xmlDec(lineErr ?? (exceptions ? "Tally rejected the voucher (exception)" : "Tally rejected the voucher")) : null };
+  const said = failed && !lineErr ? tallySaid(text) : "";
+  return { ok: !failed, created, error: failed ? xmlDec(lineErr ?? `${exceptions ? "Tally rejected the voucher (exception)" : "Tally rejected the voucher"}${said ? ` | Tally replied: ${said}` : ""}`) : null };
+}
+
+/** Tally's reply in short: its counters that aren't 0 and any words it sent. */
+export function tallySaid(text: string): string {
+  const nums = [...text.matchAll(/<([A-Z]+)>\s*(\d+)\s*<\/\1>/g)].filter(m => m[2] !== "0").map(m => `${m[1].toLowerCase()} ${m[2]}`);
+  const words = [...text.matchAll(/>([^<>]*[A-Za-z]{3,}[^<>]*)</g)].map(m => m[1].trim()).filter(Boolean);
+  return [...nums, ...words].join(", ").slice(0, 300);
 }
 
 export const isEducational = (licenseReply: string) => /<FPEDU[^>]*>\s*Yes/i.test(licenseReply);
@@ -115,8 +137,10 @@ export function tallyProblem(port: string | number | null | undefined, kind: "un
 export function explainTallyError(raw: string, educational: boolean, port?: string | number | null, date?: string | null): string {
   // Tally refused without saying why: name the usual causes in plain words, most likely first
   if (/^tally rejected the voucher/i.test(raw.trim())) {
-    if (educational && date && !eduDateOk(date)) return `Tally is in Educational mode, which only accepts entries dated the 1st, 2nd or 31st — this one is dated ${date.slice(8, 10)}-${date.slice(5, 7)}-${date.slice(0, 4)}. Activate your TallyPrime licence and push again.`;
-    return `Tally refused this entry without saying why. Check in Tally: (1) is TallyPrime licensed? Educational mode only accepts dates on the 1st, 2nd or 31st${date ? ` (this entry is dated ${date.slice(8, 10)}-${date.slice(5, 7)}-${date.slice(0, 4)})` : ""}; (2) is the date after the company's "Books beginning from" date and inside an open period?; (3) are the ledgers in this entry set up the same way in Tally (no GST or inventory details required on them)? Then press Retry push.`;
+    const replied = raw.split(" | Tally replied: ")[1];
+    const tail = replied ? ` Tally's reply: ${replied}` : "";
+    if (educational && date && !eduDateOk(date)) return `Tally is in Educational mode, which only accepts entries dated the 1st, 2nd or 31st — this one is dated ${date.slice(8, 10)}-${date.slice(5, 7)}-${date.slice(0, 4)}. Activate your TallyPrime licence and push again.${tail}`;
+    return `Tally refused this entry without saying why. Check in Tally: (1) is TallyPrime licensed? Educational mode only accepts dates on the 1st, 2nd or 31st${date ? ` (this entry is dated ${date.slice(8, 10)}-${date.slice(5, 7)}-${date.slice(0, 4)})` : ""}; (2) is the date after the company's "Books beginning from" date and inside an open period?; (3) are the ledgers in this entry set up the same way in Tally (no GST or inventory details required on them)? Then press Retry push.${tail}`;
   }
   if (/voucher date is missing/i.test(raw)) return educational
     ? "Tally is in Educational mode — it only accepts dates on the 1st, 2nd or 31st. Activate your TallyPrime licence and push again."

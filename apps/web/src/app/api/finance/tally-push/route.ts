@@ -2,13 +2,13 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { requireBusiness, serverError } from "@/lib/apiAuth";
 import { tallyGroupFor } from "@/lib/ledgerHeads";
-import { voucherXml, ledgerMastersXml, openingBalancesXml } from "@/lib/integrations/tally";
+import { voucherXml, ledgerMastersXml, openingBalancesXml, billRefOf } from "@/lib/integrations/tally";
 import { checkTallyTarget } from "@/lib/tallyTarget";
 
 const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!);
 
 type JRow = {
-  id: string; entry_no: string; date: string; narration: string | null; type: string;
+  id: string; entry_no: string; date: string; narration: string | null; type: string; metadata?: Record<string, unknown> | null;
   fw_fin_journal_lines: { dr_amount: number; cr_amount: number; fw_fin_chart_of_accounts: { name: string; type: string; sub_type: string | null } | null }[];
 };
 
@@ -22,7 +22,7 @@ export async function POST(req: NextRequest) {
     if (!Array.isArray(journal_ids) || !journal_ids.length) return NextResponse.json({ error: "Choose entries to push." }, { status: 400 });
 
     const { data, error } = await supabase.from("fw_fin_journals")
-      .select("id,entry_no,date,narration,type,fw_fin_journal_lines(dr_amount,cr_amount,fw_fin_chart_of_accounts(name,type,sub_type))")
+      .select("id,entry_no,date,narration,type,metadata,fw_fin_journal_lines(dr_amount,cr_amount,fw_fin_chart_of_accounts(name,type,sub_type))")
       .in("id", journal_ids.slice(0, 200)).eq("business_id", business_id).eq("status", "posted").not("entry_no", "like", "TLY-%").order("date");   // imported from Tally: never sent back
     if (error) return serverError("tally-push", error, "We couldn't prepare these entries for Tally.");
     if (!data?.length) return NextResponse.json({ error: "None of these entries can be pushed (only posted entries can)." }, { status: 404 });
@@ -50,6 +50,7 @@ export async function POST(req: NextRequest) {
       line_count: (j.fw_fin_journal_lines ?? []).length,
       xml: voucherXml({
         id: j.id, entry_no: j.entry_no, date: j.date, narration: j.narration ?? "", type: j.type,
+        billRef: billRefOf(j.narration, j.metadata as Parameters<typeof billRefOf>[1]),
         lines: (j.fw_fin_journal_lines ?? []).map(l => ({ dr: Number(l.dr_amount) || 0, cr: Number(l.cr_amount) || 0, account: l.fw_fin_chart_of_accounts })),
       }, company),
     }));
