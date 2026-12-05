@@ -120,9 +120,9 @@ export default function SimpleTemplateModal({ fileName, fileKey, entries: initia
         return {
         ref: String(e.row), client_key: `tpl:${fileKey}:${e.row}`, original_message: `${fileName} row ${e.row}: ${e.narration}`, confirm_duplicate: allowDup.has(e.row),
         party_name: tr?.party ?? null, gst_invoice: tr ? tradeInvoiceMeta(tr) : undefined,
-        transaction: { status: "complete", transaction_date: e.date, transaction_type: tr?.kind ?? voucherOf(e.lines), narrative: e.narration.slice(0, 200), amount: e.debit,
+        transaction: { status: "complete", transaction_date: e.date, transaction_type: e.voucherType || tr?.kind || voucherOf(e.lines), narrative: e.narration.slice(0, 200), amount: e.debit,
           party_name: tr?.party ?? null, party_type: tr ? (tr.kind === "sales" ? "customer" : "supplier") : null, invoice_number: tr?.invoiceNo || null, payment_mode: null, bank_account_name: null,
-          lines: e.lines.map(l => ({ account: nameFor(l.ledger), debit: l.debit, credit: l.credit, confidence: 1, is_new_account: false, suggested_type: null })),
+          lines: e.lines.map(l => ({ account: nameFor(e.lineNames?.[l.ledger] || l.ledger), debit: l.debit, credit: l.credit, confidence: 1, is_new_account: false, suggested_type: null })),
           needs_clarification: [], warnings: [], confidence: 1 },
       }; });
       const r = await fetch("/api/finance/chat-book/confirm-batch", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ items, business_id: bizId, account_heads: Object.fromEntries(Object.entries(heads).map(([k, v]) => [nameFor(k), v])), source: "template" }) });
@@ -200,7 +200,7 @@ export default function SimpleTemplateModal({ fileName, fileKey, entries: initia
                 <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", fontSize: 13.5 }}>
                   <input type="checkbox" aria-label={`Select row ${e.row}`} disabled={!!e.error || !!posted} checked={sel.has(e.row) && !e.error} onChange={() => setSel(s => { const n = new Set(s); if (n.has(e.row)) n.delete(e.row); else n.add(e.row); return n; })} />
                   <span style={{ fontFamily: MONO, color: C.muted }}>{e.date}</span>
-                  <span style={{ fontSize: 11, fontWeight: 800, padding: "2px 7px", borderRadius: 6, background: "#EFE8D9", color: C.ink, textTransform: "capitalize" }}>{"kind" in e ? (e as TradeEntry).kind : voucherOf(e.lines)}</span>
+                  <span style={{ fontSize: 11, fontWeight: 800, padding: "2px 7px", borderRadius: 6, background: "#EFE8D9", color: C.ink, textTransform: "capitalize" }}>{e.voucherType ? VTYPES.find(v => v[0] === e.voucherType)?.[1] ?? e.voucherType : "kind" in e ? (e as TradeEntry).kind : voucherOf(e.lines)}</span>
                   <b style={{ flex: 1, minWidth: 160 }}>{e.narration}</b>
                   <span style={{ fontFamily: MONO, fontWeight: 600 }}>{cur()}{inr(e.debit)}</span>
                   <span style={{ fontSize: 12, color: C.muted }}>row {e.row}</span>
@@ -213,7 +213,7 @@ export default function SimpleTemplateModal({ fileName, fileKey, entries: initia
                 <table style={{ width: "100%", marginTop: 6, fontSize: 13, borderCollapse: "collapse" }}>
                   <tbody>{e.lines.map((l, k) => (
                     <tr key={k} style={{ borderTop: `1px solid ${C.soft}` }}>
-                      <td style={{ padding: "3px 0", paddingLeft: l.credit ? 22 : 0 }}>{l.debit ? "Dr" : "Cr"} {nameFor(l.ledger)}{nameFor(l.ledger) !== l.ledger && <span style={{ color: C.muted, fontSize: 12 }}> (was {l.ledger})</span>}</td>
+                      <td style={{ padding: "3px 0", paddingLeft: l.credit ? 22 : 0 }}>{l.debit ? "Dr" : "Cr"} {nameFor(e.lineNames?.[l.ledger] || l.ledger)}{nameFor(e.lineNames?.[l.ledger] || l.ledger) !== l.ledger && <span style={{ color: C.muted, fontSize: 12 }}> (was {l.ledger})</span>}</td>
                       <td style={{ textAlign: "right", fontFamily: MONO, width: 140 }}>{inr(l.debit)}</td>
                       <td style={{ textAlign: "right", fontFamily: MONO, width: 140 }}>{inr(l.credit)}</td>
                     </tr>
@@ -243,6 +243,8 @@ export default function SimpleTemplateModal({ fileName, fileKey, entries: initia
   );
 }
 
+export const VTYPES: [string, string][] = [["", "As read from the file"], ["sales", "Sales"], ["purchase", "Purchase"], ["journal", "Journal"], ["payment", "Payment"], ["receipt", "Receipt"], ["contra", "Contra"], ["debit_note", "Debit note"], ["credit_note", "Credit note"]];
+
 const field: React.CSSProperties = { height: 36, borderRadius: 8, border: "1px solid #D8CDB4", padding: "0 9px", fontSize: 13.5, fontFamily: "inherit", color: "#10241F", background: "#FFFFFF", width: "100%", minWidth: 0 };
 const lab: React.CSSProperties = { display: "flex", flexDirection: "column", gap: 3, fontSize: 11, fontWeight: 700, color: "#5E6B66", minWidth: 0 };
 const num = (v: string) => { const n = Number(String(v).replace(/[,\s₹%]/g, "")); return isFinite(n) ? n : 0; };
@@ -255,6 +257,8 @@ const edBtn = (primary: boolean): React.CSSProperties => ({ height: 34, padding:
 function TradeEditor({ entry, onSave, onCancel }: { entry: TradeEntry; onSave: (e: SimpleEntry) => void; onCancel: () => void }) {
   const [d, setD] = useState({ date: entry.date, invoiceNo: entry.invoiceNo, party: entry.party, partyGstin: entry.partyGstin, ledger: entry.ledger ?? (entry.kind === "sales" ? "Sales" : "Purchase"), invoiceValue: entry.invoiceValue ? String(entry.invoiceValue) : "" });
   const [items, setItems] = useState<TradeItem[]>(entry.items.map(i => ({ ...i })));
+  const [vtype, setVtype] = useState(entry.voucherType ?? "");
+  const [names, setNames] = useState<Record<string, string>>({ ...(entry.lineNames ?? {}) });
   const [err, setErr] = useState("");
   const india = entry.india !== false;
   // A new taxable value or rate works the tax out again, keeping the same split (CGST + SGST, or IGST)
@@ -273,7 +277,8 @@ function TradeEditor({ entry, onSave, onCancel }: { entry: TradeEntry; onSave: (
     if (!ISO.test(d.date)) return setErr("Choose a date.");
     if (!d.party.trim()) return setErr(`Type the ${entry.kind === "sales" ? "customer" : "supplier"} name.`);
     if (!items.some(i => i.taxable > 0)) return setErr("Enter the taxable value.");
-    const next: TradeEntry = { ...entry, date: d.date, invoiceNo: d.invoiceNo.trim(), party: d.party.trim(), partyGstin: d.partyGstin.trim().toUpperCase(), ledger: d.ledger.trim() || entry.ledger, invoiceValue: num(d.invoiceValue) || null, items, error: null };
+    const cleanNames = Object.fromEntries(Object.entries(names).map(([k, v]) => [k, v.trim()]).filter(([k, v]) => v && v !== k));
+    const next: TradeEntry = { ...entry, date: d.date, invoiceNo: d.invoiceNo.trim(), party: d.party.trim(), partyGstin: d.partyGstin.trim().toUpperCase(), ledger: d.ledger.trim() || entry.ledger, invoiceValue: num(d.invoiceValue) || null, items, error: null, voucherType: vtype || null, lineNames: cleanNames };
     const sale = entry.kind === "sales";
     next.narration = `${sale ? "Sale to" : "Purchase from"} ${next.party}${next.invoiceNo ? ` · ${sale ? "Inv" : "Bill"} ${next.invoiceNo}` : ""}`;
     onSave(rebuildTrade(next));
@@ -288,6 +293,16 @@ function TradeEditor({ entry, onSave, onCancel }: { entry: TradeEntry; onSave: (
         <label style={lab}>GSTIN<input value={d.partyGstin} onChange={x => setD({ ...d, partyGstin: x.target.value })} style={field} maxLength={15} /></label>
         <label style={lab}>{entry.kind === "sales" ? "Sales ledger" : "Purchase ledger"}<input value={d.ledger} onChange={x => setD({ ...d, ledger: x.target.value })} style={field} /></label>
         <label style={lab}>Invoice value (optional)<input inputMode="decimal" value={d.invoiceValue} onChange={x => setD({ ...d, invoiceValue: x.target.value })} style={field} placeholder={total.toFixed(2)} /></label>
+        <label style={lab}>Voucher type<select value={vtype} onChange={x => setVtype(x.target.value)} style={field}>{VTYPES.map(([k, l]) => <option key={k} value={k}>{k ? l : `${l} (${entry.kind === "sales" ? "Sales" : "Purchase"})`}</option>)}</select></label>
+      </div>
+      <div style={{ display: "flex", flexDirection: "column", gap: 6, padding: 8, borderRadius: 10, background: "#FFFFFF" }}>
+        <div style={{ fontSize: 11, fontWeight: 800, color: "#5E6B66" }}>LEDGERS ON THIS ENTRY — type another name to use a different ledger (a new name is created)</div>
+        {entry.lines.filter(l => l.ledger !== entry.party && l.ledger !== entry.settledIn && l.ledger !== (entry.ledger ?? "")).map(l => (
+          <label key={l.ledger} style={{ ...lab, flexDirection: "row", alignItems: "center", gap: 8 }}>
+            <span style={{ minWidth: 120, fontSize: 12.5, color: "#10241F" }}>{l.debit ? "Dr" : "Cr"} {l.ledger}</span>
+            <input value={names[l.ledger] ?? ""} onChange={x => setNames(n => ({ ...n, [l.ledger]: x.target.value }))} placeholder={`Keep “${l.ledger}”`} style={{ ...field, height: 32 }} />
+          </label>
+        ))}
       </div>
       {items.map((it, k) => (
         <div key={k} style={{ display: "grid", gap: 8, gridTemplateColumns: "repeat(auto-fit, minmax(110px, 1fr))", padding: 8, borderRadius: 10, background: "#FFFFFF" }}>
@@ -312,7 +327,8 @@ function TradeEditor({ entry, onSave, onCancel }: { entry: TradeEntry; onSave: (
 function LinesEditor({ entry, onSave, onCancel }: { entry: SimpleEntry; onSave: (e: SimpleEntry) => void; onCancel: () => void }) {
   const [date, setDate] = useState(entry.date);
   const [narration, setNarration] = useState(entry.narration);
-  const [lines, setLines] = useState(entry.lines.map(l => ({ ledger: l.ledger, debit: l.debit ? String(l.debit) : "", credit: l.credit ? String(l.credit) : "" })));
+  const [lines, setLines] = useState(entry.lines.map(l => ({ ledger: entry.lineNames?.[l.ledger] || l.ledger, debit: l.debit ? String(l.debit) : "", credit: l.credit ? String(l.credit) : "" })));
+  const [vtype, setVtype] = useState(entry.voucherType ?? "");
   const [err, setErr] = useState("");
   const dr = r2(lines.reduce((s0, l) => s0 + num(l.debit), 0)), cr = r2(lines.reduce((s0, l) => s0 + num(l.credit), 0));
   const set = (k: number, key: "ledger" | "debit" | "credit", v: string) => setLines(ls => ls.map((l, j) => (j === k ? { ...l, [key]: v, ...(key === "debit" && v ? { credit: "" } : key === "credit" && v ? { debit: "" } : {}) } : l)));
@@ -321,12 +337,13 @@ function LinesEditor({ entry, onSave, onCancel }: { entry: SimpleEntry; onSave: 
     const clean = lines.filter(l => l.ledger.trim() && (num(l.debit) || num(l.credit))).map(l => ({ ledger: l.ledger.trim(), debit: r2(num(l.debit)), credit: r2(num(l.credit)) }));
     if (clean.length < 2) return setErr("An entry needs at least two ledgers with amounts.");
     if (Math.abs(dr - cr) > 0.005 || !dr) return setErr(`Debit (${dr.toFixed(2)}) and credit (${cr.toFixed(2)}) must be equal.`);
-    onSave({ ...entry, date, narration: narration.trim() || entry.narration, lines: clean, debit: dr, credit: cr, error: null });
+    onSave({ ...entry, date, narration: narration.trim() || entry.narration, lines: clean, debit: dr, credit: cr, error: null, voucherType: vtype || null, lineNames: {} });
   };
   return (
     <div style={edBox}>
-      <div style={{ display: "grid", gap: 8, gridTemplateColumns: "minmax(140px, 180px) 1fr" }}>
+      <div style={{ display: "grid", gap: 8, gridTemplateColumns: "minmax(140px, 170px) minmax(140px, 170px) 1fr" }}>
         <label style={lab}>Date<input type="date" value={date} onChange={x => setDate(x.target.value)} style={field} /></label>
+        <label style={lab}>Voucher type<select value={vtype} onChange={x => setVtype(x.target.value)} style={field}>{VTYPES.map(([k, l]) => <option key={k} value={k}>{k ? l : `${l} (${voucherOf(entry.lines)})`}</option>)}</select></label>
         <label style={lab}>Narration<input value={narration} onChange={x => setNarration(x.target.value)} style={field} /></label>
       </div>
       {lines.map((l, k) => (

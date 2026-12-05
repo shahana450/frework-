@@ -5,7 +5,8 @@ import { cellDate, cellNum } from "./bankExcel";
 
 export const SIMPLE_HEADERS = ["Date", "Particulars", "Debit", "Credit", "Narration"];
 export type SimpleLine = { ledger: string; debit: number; credit: number };
-export type SimpleEntry = { row: number; date: string; narration: string; lines: SimpleLine[]; debit: number; credit: number; error: string | null };
+/** voucherType: chosen on the review screen (otherwise worked out from the lines). lineNames: a ledger renamed on this entry only. */
+export type SimpleEntry = { row: number; date: string; narration: string; lines: SimpleLine[]; debit: number; credit: number; error: string | null; voucherType?: string | null; lineNames?: Record<string, string> };
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
 const norm = (s: unknown) => String(s ?? "").toLowerCase().replace(/[^a-z]/g, "");
