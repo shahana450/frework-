@@ -10,6 +10,7 @@ import { useTally, connectTally } from "@/lib/tallyConnection";
 import { tallyFetch, parseTallyVouchers, monthsInRange, VOUCHER_FETCH_XML } from "@/lib/tallyUtils";
 import { explainTallyError, eduDateOk, parseImportReply, licenseXml, isEducational, diagnoseTallyLedgers, ledgerDiagnosisMessage } from "@/lib/integrations/tally";
 import { readTallyLedgerGroups } from "@/lib/integrations/tallyClient";
+import { cancelledSkip, cancelsInTally } from "@/lib/pushRules";
 import { type PushState, pushView, isPushedHere, fromSyncRows } from "@/lib/integrations/pushStatus";
 import { readActiveBusiness } from "@/lib/activeBusiness";
 
@@ -201,10 +202,10 @@ export default function BooksPage() {
   const visible = useMemo(() => {
     const q = search.trim().toLowerCase();
     return journals.filter(j => {
-      if (!showDeleted && (j.reversed_by || j.reversal_of)) return false;
+      if (!showDeleted && (j.reversed_by || j.reversal_of) && !cancelsInTally(j, isPushed)) return false;
       if (month && String(j.date).slice(0, 7) !== month) return false;
       if (filter === "chat" && sourceOf(j) !== "chat") return false;
-      if (filter === "pending" && (isPushed(j.id) || sourceOf(j) === "tally" || j.status !== "posted")) return false;
+      if (filter === "pending" && (isPushed(j.id) || sourceOf(j) === "tally" || j.status !== "posted" || cancelledSkip(j, isPushed))) return false;
       if (filter === "pushed" && !isPushed(j.id)) return false;
       if (!q) return true;
       return [j.entry_no, j.narration, j.reference_no, ...(j.fw_fin_journal_lines ?? []).map(l => l.fw_fin_chart_of_accounts?.name)]
@@ -213,11 +214,11 @@ export default function BooksPage() {
   }, [journals, filter, search, pushed, inTally, month, showDeleted]);
 
   const counts = useMemo(() => ({
-    all: journals.length,
+    all: journals.filter(j => showDeleted || !(j.reversed_by || j.reversal_of) || cancelsInTally(j, isPushed)).length,
     chat: journals.filter(j => sourceOf(j) === "chat").length,
-    pending: journals.filter(j => !isPushed(j.id) && sourceOf(j) !== "tally" && j.status === "posted").length,
+    pending: journals.filter(j => !isPushed(j.id) && sourceOf(j) !== "tally" && j.status === "posted" && !cancelledSkip(j, isPushed)).length,
     pushed: journals.filter(j => isPushed(j.id)).length,
-  }), [journals, pushed, inTally]);
+  }), [journals, pushed, inTally, showDeleted]);
 
   // ── Tally ─────────────────────────────────────────────────────────────────
   async function push(requested: string[]) {

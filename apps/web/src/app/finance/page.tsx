@@ -610,6 +610,8 @@ export default function FinanceDashboard() {
         .we-mod:hover { background:${WE.surfaceAlt}; }
         select option { background:${WE.surface}; color:${WE.ink}; }
         @media (max-width: 760px) { .we-desk { grid-template-columns: 1fr !important; } main { padding: 20px 16px !important; } }
+        /* Laptop and desktop screens: Home at 100% reads like it did at 90% — less oversized, more on screen */
+        @media (min-width: 1024px) and (max-width: 1680px) { .we-home { zoom: 0.9; } }
         @keyframes tp-pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
         @keyframes pulse { 0%,100%{transform:scale(1);opacity:1} 50%{transform:scale(1.3);opacity:0.7} }
         ::-webkit-scrollbar { width: 5px; } ::-webkit-scrollbar-track { background: transparent; } ::-webkit-scrollbar-thumb { background:${WE.rule}; border-radius: 4px; }
@@ -618,7 +620,7 @@ export default function FinanceDashboard() {
       <div style={{ display: "flex", minHeight: "100vh" }}>
 
         {/* ── Main ────────────────────────────────────────────────────── */}
-        <main style={{ flex: 1, minWidth: 0, padding: "36px 48px", display: "flex", flexDirection: "column", gap: 26, overflowY: "auto" }}>
+        <main className="we-home" style={{ flex: 1, minWidth: 0, padding: "36px 48px", display: "flex", flexDirection: "column", gap: 26, overflowY: "auto" }}>
           {activeBiz && (
             <>
               {/* The year on screen isn't today's year (it isn't set up yet): say so plainly, with a one-click fix */}

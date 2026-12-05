@@ -1,5 +1,6 @@
 "use client";
 import { useFinancialYear } from "@/lib/selectedFy";
+import { cancelledSkip, type PushRow } from "@/lib/pushRules";
 import { cur, activeMoney } from "@/lib/money";
 import { useState, useEffect, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -241,8 +242,9 @@ export default function JournalsPage() {
 
   const referer = searchParams.get("from") ?? "";
 
-  const pushable = (j: Journal) => j.status === "posted" && !j.entry_no?.startsWith("TLY-");
   const isPushed = (id: string) => { const p = pushed[id]; return !!p && "at" in p; };
+  // Cancelled entries that never reached Tally (and their cancellations) aren't offered for pushing
+  const pushable = (j: Journal) => j.status === "posted" && !j.entry_no?.startsWith("TLY-") && !cancelledSkip(j as Journal & PushRow, isPushed);
   const selectableHere = filtered.filter(pushable);
   const allSelected = selectableHere.length > 0 && selectableHere.every(j => selected.has(j.id));
   const toggle = (id: string) => setSelected(s => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
@@ -295,7 +297,7 @@ export default function JournalsPage() {
         @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
       `}</style>
 
-      <nav style={{ borderBottom: "1px solid rgba(35,42,99,0.2)", padding: "0 2rem", display: "flex", alignItems: "center", gap: "1rem", height: 56, position: "sticky", top: 104, background: "rgba(255,255,255,0.97)", zIndex: 20 }}>
+      <nav style={{ borderBottom: "1px solid rgba(35,42,99,0.2)", padding: "0 2rem", display: "flex", alignItems: "center", gap: "1rem", height: 56, position: "sticky", top: 0, background: "#FFFFFF", zIndex: 30 }}>
         {referer === "audit" || referer === "ledger" ? (
           <button onClick={() => router.back()} style={{ background: "rgba(35,42,99,0.08)", border: "1px solid rgba(35,42,99,0.2)", color: "#232A63", fontWeight: 700, cursor: "pointer", fontFamily: "inherit", fontSize: "0.85rem", padding: "5px 12px", borderRadius: 8 }}>← Back to {referer === "ledger" ? "Ledger" : "Audit"}</button>
         ) : (
@@ -415,10 +417,10 @@ export default function JournalsPage() {
             const selSum = journals.filter(j => selected.has(j.id)).reduce((s, j) => s + (Number(j.total_debit) || 0), 0);
             const gatewayN = visible.filter(j => j.type === "receipt" && /\b(razorpay|paytm|phonepe|payu|cashfree|stripe|gateway|settlement)\b/i.test(j.narration ?? "") && (linesById[j.id] ?? []).some(l => l.cr > 0 && /^sales/i.test(l.account))).length;
             return (
-              <div className="jr-tl" style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) 300px", gap: 18, alignItems: "start" }}>
+              <div className="jr-tl" style={{ display: "grid", gridTemplateColumns: selectedJournal ? "minmax(0,1fr)" : "minmax(0,1fr) 300px", gap: 18, alignItems: "start" }}>
                 <div style={{ display: "flex", flexDirection: "column", gap: 10, minWidth: 0 }}>
                   {selected.size > 0 && (
-                    <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", padding: "10px 16px", borderRadius: 12, background: "#12352D", color: "#FFFFFF", fontFamily: "'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif", position: "sticky", top: 170, zIndex: 5 }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", padding: "10px 16px", borderRadius: 12, background: "#12352D", color: "#FFFFFF", fontFamily: "'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif", position: "sticky", top: 66, zIndex: 5 }}>
                       <b>{selected.size} selected</b><span style={{ color: "#C9D3CE" }}>· {cur()}{selSum.toLocaleString(activeMoney().locale, { minimumFractionDigits: 2 })}</span>
                       <span style={{ flex: 1 }} />
                       <button onClick={() => setSelected(new Set())} style={{ height: 34, padding: "0 14px", borderRadius: 999, border: "1px solid rgba(255,255,255,0.3)", background: "transparent", color: "#FFFFFF", cursor: "pointer", fontFamily: "inherit" }}>Clear</button>
@@ -432,8 +434,8 @@ export default function JournalsPage() {
                     <button onClick={() => setShown(n => n + 100)} style={{ alignSelf: "center", height: 42, padding: "0 22px", borderRadius: 999, border: "1px solid #E6DFD0", background: "#FFFDF8", fontStyle: "italic", fontFamily: "'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif", cursor: "pointer" }}>Load earlier entries · {filtered.length - visible.length} more</button>
                   )}
                 </div>
-                <TimelineSide journals={filtered} all={byTypeParam} dupNos={dupNos} readyN={notPushed.length} inTallyN={filtered.filter(j => isPushed(j.id)).length}
-                  failedN={filtered.filter(j => pushed[j.id] && "error" in pushed[j.id]).length} tallyOnline={tally.status === "connected"} tallyCompany={tally.company} labelOf={t => TYPE_LABEL[t] ?? t} gatewayN={gatewayN} />
+                {!selectedJournal && <TimelineSide journals={filtered} all={byTypeParam} dupNos={dupNos} readyN={notPushed.length} inTallyN={filtered.filter(j => isPushed(j.id)).length}
+                  failedN={filtered.filter(j => pushed[j.id] && "error" in pushed[j.id]).length} tallyOnline={tally.status === "connected"} tallyCompany={tally.company} labelOf={t => TYPE_LABEL[t] ?? t} gatewayN={gatewayN} />}
               </div>
             );
           })()}
@@ -542,7 +544,7 @@ export default function JournalsPage() {
 
         {/* Detail drawer panel */}
         {selectedJournal && (
-          <div style={{ width: 380, flexShrink: 0, position: "sticky", top: 172, maxHeight: "calc(100vh - 188px)", overflowY: "auto", animation: "slideIn 0.2s ease-out" }}>
+          <div style={{ width: 380, flexShrink: 0, position: "sticky", top: 68, maxHeight: "calc(100vh - 84px)", overflowY: "auto", animation: "slideIn 0.2s ease-out" }}>
             <div style={{ background: "#FFFFFF", border: "1px solid rgba(35,42,99,0.2)", borderRadius: 14, overflow: "hidden" }}>
 
               {/* Drawer header */}

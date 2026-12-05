@@ -62,6 +62,23 @@ export default function SimpleTemplateModal({ fileName, fileKey, entries: initia
   // Same party, date and amount twice in this file — flagged before posting; the server also checks the books
   const fileDupes = useMemo(() => partyDuplicates(entries.filter(e => !e.error && "kind" in e).map(e => ({ key: String(e.row), date: e.date, party: (e as TradeEntry).party, amount: e.debit })), []), [entries]);
   const [allowDup, setAllowDup] = useState<Set<number>>(new Set());   // rows the user confirmed are not duplicates
+  // When the review opens: rows already in the books (posted from this file before, or same party / date / amount) are
+  // marked and unticked, so posting again never doubles them
+  const [bookDupes, setBookDupes] = useState<Record<string, string>>({});
+  const [checking, setChecking] = useState(true);
+  useEffect(() => {
+    const rows = entries.filter(e => !e.error).map(e => ({ key: String(e.row), date: e.date, party: "kind" in e ? (e as TradeEntry).party : null, amount: e.debit, client_key: `tpl:${fileKey}:${e.row}` }));
+    fetch("/api/finance/chat-book/dup-check", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ business_id: bizId, rows }) })
+      .then(r => r.ok ? r.json() : null).then((d: { already?: Record<string, string>; dupes?: Record<string, string> } | null) => {
+        if (!d) return;
+        const already = Object.fromEntries(Object.entries(d.already ?? {}).map(([k, v]) => [Number(k), v]));
+        if (Object.keys(already).length) setDone(prev => ({ ...already, ...prev }));
+        setBookDupes(d.dupes ?? {});
+        const drop = new Set([...Object.keys(d.dupes ?? {}), ...Object.keys(d.already ?? {})].map(Number));
+        if (drop.size) setSel(s0 => new Set([...s0].filter(r => !drop.has(r))));
+      }).catch(() => null).finally(() => setChecking(false));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [heads, setHeads] = useState<Record<string, string>>({});
   const [need, setNeed] = useState<{ account: string; suggested: string }[]>([]);
   const [busy, setBusy] = useState(false);
@@ -143,7 +160,7 @@ export default function SimpleTemplateModal({ fileName, fileKey, entries: initia
         <div style={{ background: C.forest, color: "#FFFFFF", padding: "16px 20px", display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ fontFamily: "'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif", fontSize: "1.3rem", fontWeight: 700 }}>Bulk entries</div>
-            <div style={{ fontSize: 13, color: "#C9D3CE", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{fileName} · {entries.length} entries{bad ? ` · ${bad} need fixing in the file` : ""}</div>
+            <div style={{ fontSize: 13, color: "#C9D3CE", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{fileName} · {entries.length} entries{bad ? ` · ${bad} need fixing in the file` : ""}{checking ? " · checking for duplicates…" : Object.keys(bookDupes).length || Object.keys(done).length ? ` · ${Object.keys(done).length} already posted · ${Object.keys(bookDupes).length} possible duplicate${Object.keys(bookDupes).length === 1 ? "" : "s"} unticked` : " · no duplicates found in your books"}</div>
           </div>
           <button onClick={onClose} aria-label="Close" style={{ background: "none", border: "none", color: "#D9B56F", fontSize: 22, cursor: "pointer" }}>×</button>
         </div>
@@ -203,9 +220,9 @@ export default function SimpleTemplateModal({ fileName, fileKey, entries: initia
                   ))}</tbody>
                 </table>
                 {(e.error || fail) && <div style={{ marginTop: 6, fontSize: 12.5, fontWeight: 600, color: C.neg }}>⚠ {e.error ?? fail} {!posted && editing !== e.row && <button onClick={() => setEditing(e.row)} style={{ marginLeft: 6, border: "none", background: "none", color: C.forest, fontWeight: 800, textDecoration: "underline", cursor: "pointer", fontFamily: "inherit" }}>Fix it here</button>}</div>}
-                {!posted && (fileDupes.get(String(e.row)) || /duplicate/i.test(fail ?? "")) && !allowDup.has(e.row) && (
+                {!posted && (fileDupes.get(String(e.row)) || bookDupes[String(e.row)] || /duplicate/i.test(fail ?? "")) && !allowDup.has(e.row) && (
                   <div style={{ marginTop: 6, fontSize: 12.5, fontWeight: 600, color: "#8A5A00", background: "#FFF4DB", borderRadius: 8, padding: "6px 9px", display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-                    <span style={{ flex: 1, minWidth: 200 }}>⚠ Possible duplicate: {fileDupes.get(String(e.row)) ?? (fail ?? "").replace(/^Possible duplicate\s*[—-]\s*not posted\.\s*/i, "")}{fileDupes.get(String(e.row)) ? " It won't be posted unless you confirm." : ""}</span>
+                    <span style={{ flex: 1, minWidth: 200 }}>⚠ Possible duplicate: {bookDupes[String(e.row)] ?? fileDupes.get(String(e.row)) ?? (fail ?? "").replace(/^Possible duplicate\s*[—-]\s*not posted\.\s*/i, "")}{bookDupes[String(e.row)] || fileDupes.get(String(e.row)) ? " Unticked — it won't be posted unless you confirm." : ""}</span>
                     <button onClick={() => { setAllowDup(s0 => new Set(s0).add(e.row)); setSel(s0 => new Set(s0).add(e.row)); setFailed(f => { const n = { ...f }; delete n[e.row]; return n; }); }} style={{ height: 28, padding: "0 10px", borderRadius: 8, border: "1px solid #8A5A00", background: "#FFFFFF", color: "#8A5A00", fontWeight: 800, fontSize: 12.5, cursor: "pointer", fontFamily: "inherit" }}>Not a duplicate — post anyway</button>
                   </div>
                 )}

@@ -53,9 +53,9 @@ export function JournalTimeline<J extends TJournal>({ journals, lines, labelOf, 
                   <span aria-hidden="true" style={{ position: "absolute", top: 18, right: -4, bottom: -14, width: 1, background: "#E2D5B8" }} />
                 </div>
                 <article style={{ background: T.paper, border: `1px solid ${dup ? "#EBC3BB" : T.line}`, borderRadius: 12, padding: "14px 18px", display: "flex", flexDirection: "column", gap: 10, boxShadow: "0 8px 22px -20px rgba(16,36,31,0.6)" }}>
-                  <div style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
+                  <div style={{ display: "flex", gap: 12, alignItems: "flex-start", flexWrap: "wrap" }}>
                     {selectable(j) && <input type="checkbox" aria-label={`Select ${j.entry_no}`} checked={selected.has(j.id)} onChange={() => toggle(j.id)} style={{ marginTop: 4 }} />}
-                    <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ flex: "1 1 220px", minWidth: 0 }}>
                       <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", fontSize: "0.72rem", letterSpacing: "0.12em" }}>
                         <span style={{ color: typeColor }}>{labelOf(j.type).toUpperCase()}</span>
                         <span style={{ color: T.muted, letterSpacing: 0, fontFamily: "'IBM Plex Mono',ui-monospace,monospace" }}>{j.entry_no}</span>
@@ -63,15 +63,15 @@ export function JournalTimeline<J extends TJournal>({ journals, lines, labelOf, 
                       </div>
                       <div style={{ fontSize: "1.15rem", marginTop: 2, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{j.narration || "—"}{j.party_name ? <span style={{ color: T.muted }}> — {j.party_name}</span> : null}</div>
                     </div>
-                    <div style={{ textAlign: "right" }}>
-                      <div style={{ fontSize: "1.3rem", fontVariantNumeric: "tabular-nums" }}>₹{money(Number(j.total_debit))}</div>
+                    <div style={{ textAlign: "right", flexShrink: 0, marginLeft: "auto" }}>
+                      <div style={{ fontSize: "1.3rem", fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>₹{money(Number(j.total_debit))}</div>
                       {dir && <div style={{ fontSize: "0.72rem", fontStyle: "italic", color: typeColor }}>{dir === "out" ? "↑ money out" : "↓ money in"}</div>}
                     </div>
                   </div>
                   <div style={{ borderTop: `1px solid ${T.line}`, borderBottom: `1px solid ${T.line}`, padding: "8px 0", display: "flex", flexDirection: "column", gap: 4, fontSize: "0.92rem" }}>
                     {!ls ? <span style={{ fontStyle: "italic", color: T.muted, fontSize: "0.82rem" }}>Loading lines…</span>
                       : ls.map((l, k) => (
-                        <div key={k} style={{ display: "grid", gridTemplateColumns: "36px minmax(0,1fr) 110px 110px", gap: 8, alignItems: "baseline" }}>
+                        <div key={k} style={{ display: "grid", gridTemplateColumns: "30px minmax(90px,1fr) minmax(0,auto) minmax(0,auto)", columnGap: 12, alignItems: "baseline" }}>
                           <span style={{ fontSize: "0.68rem", letterSpacing: "0.12em", color: T.muted }}>{l.dr > 0 ? "DR" : "CR"}</span>
                           <span style={{ paddingLeft: l.cr > 0 ? 22 : 0, fontStyle: l.cr > 0 ? "italic" : "normal", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{l.cr > 0 ? "To " : ""}{l.account}</span>
                           <span style={{ textAlign: "right", fontVariantNumeric: "tabular-nums" }}>{l.dr > 0 ? money(l.dr) : ""}</span>
