@@ -99,6 +99,40 @@ export function parseImportReply(text: string): { ok: boolean; created: number; 
   return { ok: !failed, created, error: failed ? xmlDec(lineErr ?? `${exceptions ? "Tally rejected the voucher (exception)" : "Tally rejected the voucher"}${said ? ` | Tally replied: ${said}` : ""}`) : null };
 }
 
+/**
+ * After Tally refuses a voucher: compares its ledgers with the ledgers Tally has (name → group) and says, in plain words,
+ * which one doesn't match — missing, spelled differently, or the customer / supplier under another group. Null when
+ * every ledger is there as expected (then the message points to the party ledger's own settings).
+ */
+export function diagnoseTallyLedgers(voucherXmlText: string, tallyLedgers: Record<string, string>): { problem: string | null; party: string | null } {
+  const key = (s: string) => s.toLowerCase().replace(/\b(private|pvt)\b\.?/g, "pvt").replace(/\b(limited|ltd)\b\.?/g, "ltd").replace(/[^a-z0-9]/g, "");
+  const names = [...new Set([...voucherXmlText.matchAll(/<LEDGERNAME>([^<]+)<\/LEDGERNAME>/g)].map(m => xmlDec(m[1])))];
+  const partyM = voucherXmlText.match(/<LEDGERNAME>([^<]+)<\/LEDGERNAME><ISDEEMEDPOSITIVE>\w+<\/ISDEEMEDPOSITIVE><ISPARTYLEDGER>Yes/);
+  const party = partyM ? xmlDec(partyM[1]) : null;
+  const exact = new Map(Object.keys(tallyLedgers).map(n => [n.toLowerCase().trim(), n]));
+  const loose = new Map(Object.keys(tallyLedgers).map(n => [key(n), n]));
+  const issues: string[] = [];
+  for (const n of names) {
+    const hit = exact.get(n.toLowerCase().trim());
+    if (hit) {
+      if (n === party) {
+        const g = tallyLedgers[hit] ?? "";
+        if (g && !/sundry debtors?|sundry creditors?|bank|cash/i.test(g)) issues.push(`in Tally “${hit}” is under “${g}”, but a customer / supplier must be under Sundry Debtors or Sundry Creditors`);
+      }
+      continue;
+    }
+    const near = loose.get(key(n)) ?? Object.keys(tallyLedgers).find(t => { const a = key(t), b = key(n); return a.length > 6 && b.length > 6 && (a.startsWith(b.slice(0, 14)) || b.startsWith(a.slice(0, 14))); });
+    issues.push(near ? `Tally has this ledger as “${near}”, but FreBook sent “${n}”` : `the ledger “${n}” isn't in this Tally company and Tally wouldn't create it`);
+  }
+  return { problem: issues.length ? issues.join("; ") : null, party };
+}
+
+/** The message for a refused voucher once Tally's ledgers have been checked. */
+export function ledgerDiagnosisMessage(d: { problem: string | null; party: string | null }): string {
+  if (d.problem) return `Tally couldn't save this entry: ${d.problem}. Fix: in FreBook, rename the ledger to match Tally exactly (Chart of accounts → edit), or in Tally alter the ledger (Gateway → Alter → Ledger), then press Retry push.`;
+  return `Tally couldn't save this entry, though every ledger in it exists in Tally. Check the customer / supplier ledger${d.party ? ` “${d.party}”` : ""} in Tally (Gateway → Alter → Ledger): it should be under Sundry Debtors (customers) or Sundry Creditors (suppliers), and if it has GST details, its State and Registration type must be filled. Then press Retry push.`;
+}
+
 /** Tally's reply in short: its counters that aren't 0 and any words it sent. */
 export function tallySaid(text: string): string {
   const nums = [...text.matchAll(/<([A-Z]+)>\s*(\d+)\s*<\/\1>/g)].filter(m => m[2] !== "0").map(m => `${m[1].toLowerCase()} ${m[2]}`);

@@ -8,7 +8,8 @@ import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { useTally, connectTally } from "@/lib/tallyConnection";
 import { tallyFetch, parseTallyVouchers, monthsInRange, VOUCHER_FETCH_XML } from "@/lib/tallyUtils";
-import { explainTallyError, eduDateOk, parseImportReply, licenseXml, isEducational } from "@/lib/integrations/tally";
+import { explainTallyError, eduDateOk, parseImportReply, licenseXml, isEducational, diagnoseTallyLedgers, ledgerDiagnosisMessage } from "@/lib/integrations/tally";
+import { readTallyLedgerGroups } from "@/lib/integrations/tallyClient";
 import { type PushState, pushView, isPushedHere, fromSyncRows } from "@/lib/integrations/pushStatus";
 import { readActiveBusiness } from "@/lib/activeBusiness";
 
@@ -246,6 +247,7 @@ export default function BooksPage() {
           } catch { /* vouchers will report missing ledgers */ }
         }
 
+        let tallyLeds: Record<string, string> | null = null;   // Tally's ledgers, read once if a voucher is refused
         for (const v of data.vouchers as { id: string; entry_no: string; xml: string; date: string; opening?: boolean }[]) {
           // Opening balances replace the ones already on Tally's ledgers — make sure that's intended
           if (v.opening && !window.confirm(`${v.entry_no} is your opening balances entry. It will SET the opening balance of each ledger in Tally${company ? ` company "${company}"` : ""} (replacing any opening balance already there), not create a voucher.\n\nDo this only if the Tally company's "Books beginning from" date is ${v.date} — e.g. a new company for this year.\n\nContinue?`)) { failed++; next[v.id] = { error: "Skipped — opening balances not sent to Tally." }; continue; }
@@ -253,7 +255,14 @@ export default function BooksPage() {
           try {
             const text = await (await tallyFetch(tallyUrl, v.xml, 15000)).text();
             const reply = parseImportReply(text);
-            if (!reply.ok) { next[v.id] = { error: explainTallyError(reply.error ?? "Tally rejected the voucher", eduMode, port, v.date), target: company || null }; failed++; }
+            if (!reply.ok) {
+              let msg = explainTallyError(reply.error ?? "Tally rejected the voucher", eduMode, port, v.date);
+              // Refused without a named reason (usually "exceptions"): find the ledger that doesn't match Tally
+              if (/^tally rejected the voucher/i.test(reply.error ?? "") && !(eduMode && !eduDateOk(v.date))) {
+                try { tallyLeds = tallyLeds ?? await readTallyLedgerGroups(tallyUrl, company || null); msg = ledgerDiagnosisMessage(diagnoseTallyLedgers(v.xml, tallyLeds)); } catch { /* keep the general message */ }
+              }
+              next[v.id] = { error: msg, target: company || null }; failed++;
+            }
             else { next[v.id] = { at: new Date().toISOString(), target: company || null }; ok++; }
           } catch (e) {
             next[v.id] = { error: explainTallyError(e instanceof Error ? e.message : "Network error", eduMode, port), target: company || null }; failed++;

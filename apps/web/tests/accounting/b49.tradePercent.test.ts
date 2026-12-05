@@ -89,3 +89,24 @@ test("an unexplained refusal keeps Tally's own reply", () => {
   assert.match(r.error ?? "", /Tally replied: errors 1/);
   assert.match(explainTallyError(r.error!, false, null, "2026-09-08"), /Tally's reply: errors 1/);
 });
+
+import { diagnoseTallyLedgers, ledgerDiagnosisMessage } from "../../src/lib/integrations/tally";
+test("a refused voucher: the ledger that doesn't match Tally is named in plain words", () => {
+  const x = voucherXml({ id: "j", entry_no: "INV/47", date: "2026-09-08", narration: "Goods sold on credit", type: "sales", lines: [
+    { dr: 209249.4, cr: 0, account: { name: "CALICUT LAND MARK BUILDERS AND DEVELOPERS PVT LTD", type: "asset", sub_type: "trade_receivables" } },
+    { dr: 0, cr: 177330, account: { name: "Sales", type: "income", sub_type: null } },
+    { dr: 0, cr: 31919.4, account: { name: "Output CGST", type: "liability", sub_type: null } },
+  ] });
+  const base = { "Sales": "Sales Accounts", "Output CGST": "Duties & Taxes" };
+  const spelled = diagnoseTallyLedgers(x, { ...base, "Calicut Land Mark Builders and Developers Private Limited": "Sundry Debtors" });
+  assert.match(spelled.problem ?? "", /Tally has this ledger as “Calicut Land Mark Builders and Developers Private Limited”/);
+  const wrongGroup = diagnoseTallyLedgers(x, { ...base, "CALICUT LAND MARK BUILDERS AND DEVELOPERS PVT LTD": "Sundry Creditors" });
+  assert.equal(wrongGroup.problem, null);                                // creditor group is allowed (a party)
+  const asIncome = diagnoseTallyLedgers(x, { ...base, "CALICUT LAND MARK BUILDERS AND DEVELOPERS PVT LTD": "Indirect Incomes" });
+  assert.match(asIncome.problem ?? "", /is under “Indirect Incomes”/);
+  const fine = diagnoseTallyLedgers(x, { ...base, "CALICUT LAND MARK BUILDERS AND DEVELOPERS PVT LTD": "Sundry Debtors" });
+  assert.equal(fine.problem, null);
+  assert.equal(fine.party, "CALICUT LAND MARK BUILDERS AND DEVELOPERS PVT LTD");
+  assert.match(ledgerDiagnosisMessage(fine), /every ledger in it exists in Tally/);
+  assert.match(diagnoseTallyLedgers(x, base).problem ?? "", /isn't in this Tally company/);
+});
