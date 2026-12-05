@@ -132,7 +132,7 @@ export function diagnoseTallyLedgers(voucherXmlText: string, tallyLedgers: Recor
 export function ledgerDiagnosisMessage(d: { problem: string | null; party: string | null; ledgers?: string[] }): string {
   if (d.problem) return `Tally refused it: ${d.problem}. Rename it in FreBook (Chart of accounts) or in Tally to match, then Retry push.`;
   const list = (d.ledgers ?? []).join(", ");
-  return `Tally refused it without a reason. One of its ledgers is set up differently in Tally${list ? `: ${list}` : ""}${d.party ? ` (${d.party} should be under Sundry Debtors / Creditors)` : ""}. Tip: enter one such bill by hand in Tally — it will name the ledger.`;
+  return `Tally refused it without a reason. One of its ledgers is set up differently in Tally${list ? `: ${list}` : ""}${d.party ? ` (${d.party} should be under Sundry Debtors / Creditors)` : ""}. Tally writes the exact reason in the file tally.imp (in the TallyPrime folder, e.g. C:\\Program Files\\TallyPrime) — open it in Notepad and look at the last lines.`;
 }
 
 /** Tally's reply in short: its counters that aren't 0 and any words it sent. */

@@ -121,7 +121,7 @@ test("a refused Journal: no party-group advice, just its ledgers, short", () => 
   assert.equal(d.party, null);
   const m = ledgerDiagnosisMessage(d);
   assert.match(m, /Office Expenses, Input Cgst, CORPORATE SOLUTIONS WORLD AHEAD/);
-  assert.ok(!/Sundry Debtors/.test(m) && m.length < 260);
+  assert.ok(!/Sundry Debtors/.test(m) && m.length < 400 && /tally\.imp/.test(m));
 });
 
 import { partyDuplicates } from "../../src/lib/partyDuplicate";
