@@ -314,11 +314,11 @@ export function BusinessOSHomepage() {
                 <button onClick={handleFreBookClick}
                   className="group flex items-center gap-2 px-6 py-3.5 rounded-2xl text-[15px] font-bold transition-all hover:-translate-y-0.5"
                   style={{ background:"linear-gradient(180deg,#2C3478,#1E2459)", color:"#fff", boxShadow:"0 12px 28px rgba(35,42,99,0.32), inset 0 1px 0 rgba(255,255,255,0.15)", border:"none", cursor:"pointer" }}>
-                  {loggedIn ? "Open FreBook" : "Start 14 days free"} <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+                  {loggedIn ? "Open FreBook" : "Start free · 300 AI credits"} <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
                 </button>
               </div>
               <p className="mt-4 text-[13.5px] font-medium" style={{ color:"#5A6080" }}>
-                <b style={{ color:"#0B7A55" }}>14 days free</b> · then from ₹499/month + GST · cancel anytime · no card to start
+                <b style={{ color:"#0B7A55" }}>14 days free with 300 AI credits</b> · then from ₹499/month + GST · cancel anytime · no card to start
               </p>
               <div className="mt-9">
                 <p className="text-[11px] font-bold tracking-[0.18em] uppercase mb-3" style={{ color:"#8A90AE" }}>Works with what you already use</p>

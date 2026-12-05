@@ -731,7 +731,7 @@ export default function DashboardPage() {
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
                 <span style={{ display: "inline-flex", alignItems: "center", gap: 10, fontSize: 12, fontWeight: 800, letterSpacing: "0.16em", textTransform: "uppercase", color: "#F0D392" }}><FreBookMark size={30} />FreBook · AI accountant</span>
                 <span className="dbx-plan" style={{ background: finActive ? "rgba(74,222,128,0.18)" : "rgba(255,255,255,0.14)", color: finActive ? "#86EFAC" : "#FFFFFF" }}>
-                  {finActive ? `Active · till ${new Date(finSub!.subscription_ends_at!).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}` : "14 days free"}
+                  {finActive ? `Active · till ${new Date(finSub!.subscription_ends_at!).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}` : `🎁 ${TRIAL_CREDITS} free AI credits`}
                 </span>
               </div>
               <h2 style={{ margin: "16px 0 6px", fontSize: "clamp(1.7rem,2.8vw,2.3rem)", fontWeight: 400, fontFamily: "'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif", color: "#FFFFFF", letterSpacing: "0", lineHeight: 1.1 }}>Chat in. Books out.</h2>
@@ -739,7 +739,7 @@ export default function DashboardPage() {
                 Entries drafted for you · GST-ready invoices · bank &amp; bill import · live P&amp;L · two-way Tally sync.
               </p>
               <div style={{ display: "flex", gap: 10, marginTop: 20, flexWrap: "wrap" }}>
-                <span className="dbx-cta">{finActive ? "Open FreBook" : "Start your free trial"} <ArrowRight className="w-4 h-4" /></span>
+                <span className="dbx-cta">{finActive ? "Open FreBook" : `Start free · get ${TRIAL_CREDITS} AI credits`} <ArrowRight className="w-4 h-4" /></span>
               </div>
             </Link>
           </section>
