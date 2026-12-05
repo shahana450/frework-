@@ -21,7 +21,7 @@ function bestMatch(name: string, ledgers: string[]): string | null {
   return close.length === 1 ? close[0] : null;
 }
 import { voucherOf, type SimpleEntry } from "@/lib/simpleTemplate";
-import { tradeInvoiceMeta, type TradeEntry } from "@/lib/tradeTemplate";
+import { tradeInvoiceMeta, rebuildTrade, normRate, type TradeEntry, type TradeItem } from "@/lib/tradeTemplate";
 
 const C = { ink: "#10241F", muted: "#5E6B66", line: "#E6DFD0", soft: "#FBF8F1", forest: "#0F2B25", gold: "#C99A4E", pos: "#0B7A55", posSoft: "#E3F6EE", neg: "#C2321F", negSoft: "#FDECEA" };
 const MONO = "'IBM Plex Mono',ui-monospace,monospace";
@@ -29,13 +29,21 @@ const inr = (n: number) => n ? n.toLocaleString(activeMoney().locale, { minimumF
 
 export type SimpleDraft = { fileName: string; fileKey: string; entries: SimpleEntry[]; done: Record<number, string> };
 
-export default function SimpleTemplateModal({ fileName, fileKey, entries, bizId, onClose, onPosted, initialDone }: { fileName: string; fileKey: string; entries: SimpleEntry[]; bizId: string; onClose: () => void; onPosted: (count: number, total: number, journals?: { id: string; date: string; entryNo: string }[]) => void; initialDone?: Record<number, string> }) {
+export default function SimpleTemplateModal({ fileName, fileKey, entries: initialEntries, bizId, onClose, onPosted, initialDone }: { fileName: string; fileKey: string; entries: SimpleEntry[]; bizId: string; onClose: () => void; onPosted: (count: number, total: number, journals?: { id: string; date: string; entryNo: string }[]) => void; initialDone?: Record<number, string> }) {
+  // Rows can be corrected here (Edit) before posting — no need to fix the file and upload again
+  const [entries, setEntries] = useState<SimpleEntry[]>(initialEntries);
+  const [editing, setEditing] = useState<number | null>(null);
+  const saveEdit = (next: SimpleEntry) => {
+    setEntries(list => list.map(x => (x.row === next.row ? next : x)));
+    setEditing(null);
+    if (!next.error) setSel(s0 => new Set(s0).add(next.row));
+  };
   const [done, setDone] = useState<Record<number, string>>(initialDone ?? {});      // row → entry no (resuming: rows posted earlier)
   const [sel, setSel] = useState<Set<number>>(() => new Set(entries.filter(e => !e.error && !(initialDone ?? {})[e.row]).map(e => e.row)));
   useAutoDraft<SimpleDraft>("simple-template", bizId, true, () => {
     const open = entries.filter(e => !e.error && !done[e.row]).length;
     return { title: `${fileName} · ${entries.length} template entries`, pending: open, posted: Object.keys(done).length, data: { fileName, fileKey, entries, done } };
-  }, [done]);
+  }, [done, entries]);
   const [failed, setFailed] = useState<Record<number, string>>({});
   const [heads, setHeads] = useState<Record<string, string>>({});
   const [need, setNeed] = useState<{ account: string; suggested: string }[]>([]);
@@ -163,7 +171,11 @@ export default function SimpleTemplateModal({ fileName, fileKey, entries, bizId,
                   <span style={{ fontFamily: MONO, fontWeight: 600 }}>{cur()}{inr(e.debit)}</span>
                   <span style={{ fontSize: 12, color: C.muted }}>row {e.row}</span>
                   {posted && <span style={{ fontSize: 12, fontWeight: 800, color: C.pos, background: C.posSoft, padding: "2px 8px", borderRadius: 6 }}>✓ {posted}</span>}
+                  {!posted && editing !== e.row && <button onClick={() => setEditing(e.row)} style={{ height: 28, padding: "0 11px", borderRadius: 8, border: `1px solid ${C.forest}`, background: "#FFFFFF", color: C.forest, fontWeight: 800, fontSize: 12.5, cursor: "pointer", fontFamily: "inherit" }}>✎ Edit</button>}
                 </div>
+                {editing === e.row && ("kind" in e
+                  ? <TradeEditor entry={e as TradeEntry} onSave={saveEdit} onCancel={() => setEditing(null)} />
+                  : <LinesEditor entry={e} onSave={saveEdit} onCancel={() => setEditing(null)} />)}
                 <table style={{ width: "100%", marginTop: 6, fontSize: 13, borderCollapse: "collapse" }}>
                   <tbody>{e.lines.map((l, k) => (
                     <tr key={k} style={{ borderTop: `1px solid ${C.soft}` }}>
@@ -173,7 +185,8 @@ export default function SimpleTemplateModal({ fileName, fileKey, entries, bizId,
                     </tr>
                   ))}</tbody>
                 </table>
-                {(e.error || fail) && <div style={{ marginTop: 6, fontSize: 12.5, fontWeight: 600, color: C.neg }}>⚠ {e.error ?? fail}</div>}
+                {(e.error || fail) && <div style={{ marginTop: 6, fontSize: 12.5, fontWeight: 600, color: C.neg }}>⚠ {e.error ?? fail} {!posted && editing !== e.row && <button onClick={() => setEditing(e.row)} style={{ marginLeft: 6, border: "none", background: "none", color: C.forest, fontWeight: 800, textDecoration: "underline", cursor: "pointer", fontFamily: "inherit" }}>Fix it here</button>}</div>}
+                {!e.error && "kind" in e && (e as TradeEntry).warning && <div style={{ marginTop: 6, fontSize: 12.5, fontWeight: 600, color: "#8A5A00", background: "#FFF4DB", borderRadius: 8, padding: "6px 9px" }}>⚠ {(e as TradeEntry).warning}</div>}
               </div>
             );
           })}
@@ -185,6 +198,110 @@ export default function SimpleTemplateModal({ fileName, fileKey, entries, bizId,
           <button onClick={onClose} style={btn(false)}>Close</button>
           <button onClick={post} disabled={busy || !chosen.length} style={{ ...btn(true), opacity: busy || !chosen.length ? 0.55 : 1 }}>{busy ? "Posting…" : `Post ${chosen.length} entr${chosen.length === 1 ? "y" : "ies"}`}</button>
         </div>
+      </div>
+    </div>
+  );
+}
+
+const field: React.CSSProperties = { height: 36, borderRadius: 8, border: "1px solid #D8CDB4", padding: "0 9px", fontSize: 13.5, fontFamily: "inherit", color: "#10241F", background: "#FFFFFF", width: "100%", minWidth: 0 };
+const lab: React.CSSProperties = { display: "flex", flexDirection: "column", gap: 3, fontSize: 11, fontWeight: 700, color: "#5E6B66", minWidth: 0 };
+const num = (v: string) => { const n = Number(String(v).replace(/[,\s₹%]/g, "")); return isFinite(n) ? n : 0; };
+const r2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
+const ISO = /^\d{4}-\d{2}-\d{2}$/;
+const edBox: React.CSSProperties = { marginTop: 10, padding: 12, borderRadius: 12, background: "#FBF8F1", border: "1px dashed #C99A4E", display: "flex", flexDirection: "column", gap: 10 };
+const edBtn = (primary: boolean): React.CSSProperties => ({ height: 34, padding: "0 14px", borderRadius: 9, border: primary ? "none" : "1px solid #D8CDB4", background: primary ? "#0F2B25" : "#FFFFFF", color: primary ? "#FFFFFF" : "#10241F", fontWeight: 800, fontSize: 13, cursor: "pointer", fontFamily: "inherit" });
+
+/** Sales / Purchase row: invoice details and each line's taxable value, GST % and tax amounts. */
+function TradeEditor({ entry, onSave, onCancel }: { entry: TradeEntry; onSave: (e: SimpleEntry) => void; onCancel: () => void }) {
+  const [d, setD] = useState({ date: entry.date, invoiceNo: entry.invoiceNo, party: entry.party, partyGstin: entry.partyGstin, ledger: entry.ledger ?? (entry.kind === "sales" ? "Sales" : "Purchase"), invoiceValue: entry.invoiceValue ? String(entry.invoiceValue) : "" });
+  const [items, setItems] = useState<TradeItem[]>(entry.items.map(i => ({ ...i })));
+  const [err, setErr] = useState("");
+  const india = entry.india !== false;
+  // A new taxable value or rate works the tax out again, keeping the same split (CGST + SGST, or IGST)
+  const setItem = (k: number, key: "taxable" | "gst_rate" | "cgst" | "sgst" | "igst", raw: string) => setItems(list => list.map((it, j) => {
+    if (j !== k) return it;
+    const v = key === "gst_rate" ? normRate(num(raw)) : num(raw);
+    const n = { ...it, [key]: v } as TradeItem;
+    if (key === "taxable" || key === "gst_rate") {
+      const tax = r2(n.taxable * n.gst_rate / 100), inter = !india || (it.igst > 0 && !it.cgst && !it.sgst);
+      n.igst = inter ? tax : 0; n.cgst = inter ? 0 : r2(tax / 2); n.sgst = inter ? 0 : r2(tax - n.cgst);
+      if (!entry.itemWise) n.rate = n.taxable;
+    }
+    return n;
+  }));
+  const save = () => {
+    if (!ISO.test(d.date)) return setErr("Choose a date.");
+    if (!d.party.trim()) return setErr(`Type the ${entry.kind === "sales" ? "customer" : "supplier"} name.`);
+    if (!items.some(i => i.taxable > 0)) return setErr("Enter the taxable value.");
+    const next: TradeEntry = { ...entry, date: d.date, invoiceNo: d.invoiceNo.trim(), party: d.party.trim(), partyGstin: d.partyGstin.trim().toUpperCase(), ledger: d.ledger.trim() || entry.ledger, invoiceValue: num(d.invoiceValue) || null, items, error: null };
+    const sale = entry.kind === "sales";
+    next.narration = `${sale ? "Sale to" : "Purchase from"} ${next.party}${next.invoiceNo ? ` · ${sale ? "Inv" : "Bill"} ${next.invoiceNo}` : ""}`;
+    onSave(rebuildTrade(next));
+  };
+  const total = r2(items.reduce((s0, i) => s0 + i.taxable + i.cgst + i.sgst + i.igst, 0));
+  return (
+    <div style={edBox}>
+      <div style={{ display: "grid", gap: 8, gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))" }}>
+        <label style={lab}>Date<input type="date" value={d.date} onChange={x => setD({ ...d, date: x.target.value })} style={field} /></label>
+        <label style={lab}>{entry.kind === "sales" ? "Invoice no" : "Bill no"}<input value={d.invoiceNo} onChange={x => setD({ ...d, invoiceNo: x.target.value })} style={field} /></label>
+        <label style={lab}>{entry.kind === "sales" ? "Customer" : "Supplier"}<input value={d.party} onChange={x => setD({ ...d, party: x.target.value })} style={field} /></label>
+        <label style={lab}>GSTIN<input value={d.partyGstin} onChange={x => setD({ ...d, partyGstin: x.target.value })} style={field} maxLength={15} /></label>
+        <label style={lab}>{entry.kind === "sales" ? "Sales ledger" : "Purchase ledger"}<input value={d.ledger} onChange={x => setD({ ...d, ledger: x.target.value })} style={field} /></label>
+        <label style={lab}>Invoice value (optional)<input inputMode="decimal" value={d.invoiceValue} onChange={x => setD({ ...d, invoiceValue: x.target.value })} style={field} placeholder={total.toFixed(2)} /></label>
+      </div>
+      {items.map((it, k) => (
+        <div key={k} style={{ display: "grid", gap: 8, gridTemplateColumns: "repeat(auto-fit, minmax(110px, 1fr))", padding: 8, borderRadius: 10, background: "#FFFFFF" }}>
+          {items.length > 1 && <div style={{ gridColumn: "1 / -1", fontSize: 12, fontWeight: 800 }}>{it.desc || `Line ${k + 1}`}</div>}
+          <label style={lab}>Taxable value<input inputMode="decimal" value={it.taxable} onChange={x => setItem(k, "taxable", x.target.value)} style={field} /></label>
+          <label style={lab}>{india ? "GST %" : "VAT %"}<input inputMode="decimal" value={it.gst_rate} onChange={x => setItem(k, "gst_rate", x.target.value)} style={field} /></label>
+          {india && <label style={lab}>CGST<input inputMode="decimal" value={it.cgst} onChange={x => setItem(k, "cgst", x.target.value)} style={field} /></label>}
+          {india && <label style={lab}>SGST<input inputMode="decimal" value={it.sgst} onChange={x => setItem(k, "sgst", x.target.value)} style={field} /></label>}
+          <label style={lab}>{india ? "IGST" : "VAT"}<input inputMode="decimal" value={it.igst} onChange={x => setItem(k, "igst", x.target.value)} style={field} /></label>
+        </div>
+      ))}
+      <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+        <span style={{ flex: 1, fontSize: 13, color: err ? "#C2321F" : "#5E6B66", fontWeight: err ? 700 : 500 }}>{err || `Taxable + tax = ${total.toLocaleString("en-IN", { minimumFractionDigits: 2 })}. A difference up to 1 from the invoice value goes to Round Off.`}</span>
+        <button onClick={onCancel} style={edBtn(false)}>Cancel</button>
+        <button onClick={save} style={edBtn(true)}>Save changes</button>
+      </div>
+    </div>
+  );
+}
+
+/** Journal template row: date, narration and each ledger's debit / credit — saved only when both sides are equal. */
+function LinesEditor({ entry, onSave, onCancel }: { entry: SimpleEntry; onSave: (e: SimpleEntry) => void; onCancel: () => void }) {
+  const [date, setDate] = useState(entry.date);
+  const [narration, setNarration] = useState(entry.narration);
+  const [lines, setLines] = useState(entry.lines.map(l => ({ ledger: l.ledger, debit: l.debit ? String(l.debit) : "", credit: l.credit ? String(l.credit) : "" })));
+  const [err, setErr] = useState("");
+  const dr = r2(lines.reduce((s0, l) => s0 + num(l.debit), 0)), cr = r2(lines.reduce((s0, l) => s0 + num(l.credit), 0));
+  const set = (k: number, key: "ledger" | "debit" | "credit", v: string) => setLines(ls => ls.map((l, j) => (j === k ? { ...l, [key]: v, ...(key === "debit" && v ? { credit: "" } : key === "credit" && v ? { debit: "" } : {}) } : l)));
+  const save = () => {
+    if (!ISO.test(date)) return setErr("Choose a date.");
+    const clean = lines.filter(l => l.ledger.trim() && (num(l.debit) || num(l.credit))).map(l => ({ ledger: l.ledger.trim(), debit: r2(num(l.debit)), credit: r2(num(l.credit)) }));
+    if (clean.length < 2) return setErr("An entry needs at least two ledgers with amounts.");
+    if (Math.abs(dr - cr) > 0.005 || !dr) return setErr(`Debit (${dr.toFixed(2)}) and credit (${cr.toFixed(2)}) must be equal.`);
+    onSave({ ...entry, date, narration: narration.trim() || entry.narration, lines: clean, debit: dr, credit: cr, error: null });
+  };
+  return (
+    <div style={edBox}>
+      <div style={{ display: "grid", gap: 8, gridTemplateColumns: "minmax(140px, 180px) 1fr" }}>
+        <label style={lab}>Date<input type="date" value={date} onChange={x => setDate(x.target.value)} style={field} /></label>
+        <label style={lab}>Narration<input value={narration} onChange={x => setNarration(x.target.value)} style={field} /></label>
+      </div>
+      {lines.map((l, k) => (
+        <div key={k} style={{ display: "grid", gap: 8, gridTemplateColumns: "minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) 30px", alignItems: "end" }}>
+          <label style={lab}>Ledger<input value={l.ledger} onChange={x => set(k, "ledger", x.target.value)} style={field} /></label>
+          <label style={lab}>Debit<input inputMode="decimal" value={l.debit} onChange={x => set(k, "debit", x.target.value)} style={field} /></label>
+          <label style={lab}>Credit<input inputMode="decimal" value={l.credit} onChange={x => set(k, "credit", x.target.value)} style={field} /></label>
+          <button aria-label={`Remove ${l.ledger || "line"}`} onClick={() => setLines(ls => ls.filter((_, j) => j !== k))} style={{ height: 36, border: "none", background: "none", color: "#C2321F", fontSize: 18, cursor: "pointer" }}>×</button>
+        </div>
+      ))}
+      <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+        <button onClick={() => setLines(ls => [...ls, { ledger: "", debit: "", credit: "" }])} style={edBtn(false)}>+ Add line</button>
+        <span style={{ flex: 1, fontSize: 13, fontWeight: 700, color: err || Math.abs(dr - cr) > 0.005 ? "#C2321F" : "#0B7A55" }}>{err || `Debit ${dr.toFixed(2)} · Credit ${cr.toFixed(2)}${Math.abs(dr - cr) > 0.005 ? ` · difference ${(dr - cr).toFixed(2)}` : " ✓"}`}</span>
+        <button onClick={onCancel} style={edBtn(false)}>Cancel</button>
+        <button onClick={save} style={edBtn(true)}>Save changes</button>
       </div>
     </div>
   );

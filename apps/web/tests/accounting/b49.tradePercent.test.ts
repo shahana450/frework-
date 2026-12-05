@@ -1,0 +1,62 @@
+// Sales sheet with Excel percentage cells (18% kept as 0.18), its own CGST / SGST amounts and invoice value, and an
+// invoice split over two rows (18% and 5%) — the case where tax came out as 0.18% instead of 18%.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { parseTradeGrid, normRate, rebuildTrade } from "../../src/lib/tradeTemplate";
+
+const H = ["Date", "Invoice No", "Customer", "Customer GSTIN", "HSN Code", "Invoice Value", "Tax Rate", "Taxable Value", "CGST", "SGST"];
+const ctx = { homeGstin: "32AAAAA0000A1Z5", country: "IN" };
+
+test("Excel percentage cells: 0.18 is 18%, 0.05 is 5%; 0.25% and 0.1% stay as they are", () => {
+  assert.equal(normRate(0.18), 18);
+  assert.equal(normRate(0.05), 5);
+  assert.equal(normRate(0.28), 28);
+  assert.equal(normRate(0.015), 1.5);
+  assert.equal(normRate(18), 18);
+  assert.equal(normRate(0.25), 0.25);
+  assert.equal(normRate(0.1), 0.1);
+});
+
+test("row with 0.18 rate and its own CGST/SGST: tax ₹2,602.08 each, party pays the invoice value, 16 paise to Round Off", () => {
+  const out = parseTradeGrid([H, ["01-08-2026", "MSC/26-27/11", "HiLITE INTERIORS LLP", "32AAGFH8358G1ZB", "6810", 34116, 0.18, 28912, 2602.08, 2602.08]], ctx)!;
+  const e = out[0];
+  assert.equal(e.error, null);
+  assert.equal(e.items[0].gst_rate, 18);
+  const line = (l: string) => e.lines.find(x => x.ledger === l)!;
+  assert.equal(line("HiLITE INTERIORS LLP").debit, 34116);
+  assert.equal(line("Sales").credit, 28912);
+  assert.equal(line("Output CGST").credit, 2602.08);
+  assert.equal(line("Output SGST").credit, 2602.08);
+  assert.equal(line("Round Off").debit, 0.16);
+  const dr = e.lines.reduce((s, l) => s + l.debit, 0), cr = e.lines.reduce((s, l) => s + l.credit, 0);
+  assert.ok(Math.abs(dr - cr) < 0.001);
+  assert.equal(e.warning, null);
+});
+
+test("without tax columns, 0.18 in the rate cell still works out 18%", () => {
+  const e = parseTradeGrid([["Date", "Invoice No", "Customer", "Taxable Value", "GST %"], ["05-08-2026", "12", "Faheem Palazhi", 10524.6, 0.18]], ctx)![0];
+  const tax = e.lines.filter(l => /Output [CS]GST/.test(l.ledger)).reduce((s, l) => s + l.credit, 0);
+  assert.equal(Math.round(tax * 100) / 100, 1894.43);           // 18% of 10,524.60 (CGST 947.22 + SGST 947.21)
+  assert.equal(e.debit, 12419.03);
+});
+
+test("one invoice split over two rows (18% and 5%) is one entry matching the invoice value", () => {
+  const rows = [H,
+    ["08-09-2026", "MSC/26-27/15", "Calicut Landmark", "32AACCC9277C1ZU", "9985", 226049.4, 0.18, 177330, 15959.7, 15959.7],
+    ["08-09-2026", "MSC/26-27/15", "Calicut Landmark", "32AACCC9277C1ZU", "9985", 226049.4, 0.05, 16000, 400, 400]];
+  const out = parseTradeGrid(rows, ctx)!;
+  assert.equal(out.length, 1);
+  assert.equal(out[0].items.length, 2);
+  assert.equal(out[0].debit, 226049.4);
+  assert.equal(out[0].warning, null);
+  assert.ok(!out[0].lines.some(l => l.ledger === "Round Off"));
+});
+
+test("an invoice value far from taxable + tax is flagged; editing and rebuilding clears it", () => {
+  const e = parseTradeGrid([H, ["05-05-2026", "7", "ABC", "", "", 50000, 0.18, 30000, 2700, 2700]], ctx)![0];
+  assert.match(e.warning ?? "", /Invoice value in the sheet is 50000.00/);
+  e.items[0].taxable = 42372.88; e.items[0].cgst = 3813.56; e.items[0].sgst = 3813.56;
+  rebuildTrade(e);
+  assert.equal(e.warning, null);
+  assert.equal(e.debit, 50000);
+});
