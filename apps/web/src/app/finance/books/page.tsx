@@ -67,6 +67,15 @@ export default function BooksPage() {
   const [delReason, setDelReason] = useState("");
   const [deleting, setDeleting] = useState(false);
   const [delMsg, setDelMsg] = useState("");
+  // Change voucher type / replace a ledger on the selected entries (corrected by reversal, with a reason)
+  const [chgOpen, setChgOpen] = useState(false);
+  const [chgType, setChgType] = useState("");
+  const [chgFrom, setChgFrom] = useState("");
+  const [chgTo, setChgTo] = useState("");
+  const [chgReason, setChgReason] = useState("");
+  const [chgBusy, setChgBusy] = useState(false);
+  const [chgMsg, setChgMsg] = useState("");
+  const [ledgers, setLedgers] = useState<{ id: string; name: string }[]>([]);
   const [search, setSearch] = useState("");
   const [month, setMonth] = useState("");          // "YYYY-MM", or "" for every month in the year
   const [shown, setShown] = useState(50);          // entries drawn; "Load more" adds 50
@@ -289,6 +298,28 @@ export default function BooksPage() {
   // A deleted entry never in Tally (and its cancellation) has nothing to send; a cancellation of an entry already in Tally is sent, to cancel it there too
   const pendingIds = journals.filter(j => !isPushed(j.id) && sourceOf(j) !== "tally" && j.status === "posted" && !(j.reversed_by && !isPushed(j.id)) && !(j.reversal_of && !isPushed(j.reversal_of))).map(j => j.id);
   const deletedCount = journals.filter(j => j.reversed_by).length;
+  async function openChange() {
+    setChgOpen(true); setChgMsg(""); setChgType(""); setChgFrom(""); setChgTo("");
+    if (!ledgers.length && bizId) {
+      const { data } = await supabase.from("fw_fin_chart_of_accounts").select("id,name").eq("business_id", bizId).eq("is_group", false).order("name").limit(3000);
+      setLedgers((data ?? []) as { id: string; name: string }[]);
+    }
+  }
+  async function changeSelected() {
+    const fromId = ledgers.find(l => l.name === chgFrom)?.id ?? "", toId = ledgers.find(l => l.name.toLowerCase() === chgTo.trim().toLowerCase())?.id ?? "";
+    if (!chgType && !(chgFrom && chgTo)) { setChgMsg("Choose a new voucher type, or a ledger to replace and the ledger to use instead."); return; }
+    if (chgFrom && !toId) { setChgMsg(`“${chgTo}” isn't one of your ledgers — pick one from the list (create it first in Chart of accounts if needed).`); return; }
+    if (chgReason.trim().length < 4) { setChgMsg("Type why you are changing these entries (for the audit trail)."); return; }
+    setChgBusy(true); setChgMsg("");
+    const r = await fetch("/api/finance/journals/bulk-edit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ business_id: bizId, journal_ids: [...selected], reason: chgReason.trim(), type: chgType || null, from_account_id: chgFrom ? fromId : null, to_account_id: chgFrom ? toId : null }) }).catch(() => null);
+    const d = await r?.json().catch(() => ({})) ?? {};
+    setChgBusy(false);
+    if (!r?.ok) { setChgMsg(d.error ?? "Couldn't change these entries. Nothing was changed."); return; }
+    const fails = ((d.results ?? []) as { entry_no: string; ok: boolean; error?: string }[]).filter(x => !x.ok);
+    setChgOpen(false); setChgReason(""); setSelected(new Set());
+    setPushMsg(`✓ ${d.changed} entr${d.changed === 1 ? "y" : "ies"} changed (new corrected entries posted; the originals are cancelled and kept in the audit log).${fails.length ? ` Not changed: ${fails.slice(0, 3).map(f => `${f.entry_no} — ${f.error}`).join("; ")}${fails.length > 3 ? ` +${fails.length - 3} more` : ""}.` : ""}`);
+    load();
+  }
   async function deleteSelected() {
     if (!bizId || delReason.trim().length < 4) { setDelMsg("Type why these entries are being deleted (at least a few words)."); return; }
     setDeleting(true); setDelMsg("");
@@ -430,7 +461,7 @@ export default function BooksPage() {
           {deletedCount > 0 && (
             <label style={{ display: "inline-flex", alignItems: "center", gap: 7, fontSize: "0.86rem", fontWeight: 700, color: T.ink, cursor: "pointer" }}>
               <input type="checkbox" checked={showDeleted} onChange={e => setShowDeleted(e.target.checked)} style={{ width: 16, height: 16, accentColor: T.green }} />
-              Show deleted ({deletedCount})
+              Show cancelled ({deletedCount})
             </label>
           )}
           <div style={{ flex: 1 }} />
@@ -454,10 +485,53 @@ export default function BooksPage() {
             {selectedTallyOrigin > 0 && <span style={{ color: "#F2D58A", fontSize: "0.88rem" }}>{selectedTallyOrigin} came from Tally — pushing them back will duplicate them.</span>}
             <div style={{ flex: 1 }} />
             <button onClick={() => setSelected(new Set())} style={ghost()}>Clear</button>
+            <button onClick={openChange} style={ghost()}>Change type / ledger</button>
             <button onClick={() => { setDelOpen(true); setDelMsg(""); }} style={{ ...ghost(), border: "1px solid #F3B4A8", color: "#FFD7CF" }}>Delete {selected.size}</button>
             <button onClick={() => push([...selected])} disabled={!on || pushing} title={on ? "" : "Connect to Tally first"} style={{ ...goldBtn, opacity: !on || pushing ? 0.5 : 1 }}>{pushing ? "Pushing…" : `Push ${selected.size} to Tally`}</button>
           </div>
         )}
+
+        {chgOpen && (() => {
+          const chosen = journals.filter(j => selected.has(j.id));
+          const inTallyNow = chosen.filter(j => isPushed(j.id)).length;
+          const used = [...new Set(chosen.flatMap(j => (j.fw_fin_journal_lines ?? []).map(l => l.fw_fin_chart_of_accounts?.name).filter((n): n is string => !!n)))].sort();
+          const sel: React.CSSProperties = { height: 42, borderRadius: 10, border: `1px solid ${T.line}`, padding: "0 10px", fontSize: "0.95rem", fontFamily: SANS, color: T.ink, background: "#FFFFFF", width: "100%" };
+          return (
+            <div role="dialog" aria-modal="true" aria-label="Change entries" style={{ position: "fixed", inset: 0, zIndex: 9000, background: "rgba(15,43,37,0.45)", display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }} onClick={() => !chgBusy && setChgOpen(false)}>
+              <div onClick={e => e.stopPropagation()} style={{ background: T.paper, color: T.ink, borderRadius: 18, width: "100%", maxWidth: 560, padding: 22, display: "flex", flexDirection: "column", gap: 12, boxShadow: "0 30px 80px -30px rgba(0,0,0,0.6)", maxHeight: "92vh", overflowY: "auto" }}>
+                <div style={{ fontFamily: SERIF, fontSize: "1.35rem", fontWeight: 700 }}>Change {chosen.length} entr{chosen.length === 1 ? "y" : "ies"}</div>
+                <div style={{ fontSize: "0.88rem", color: T.muted, lineHeight: 1.55 }}>Posted entries aren&apos;t rewritten: each is replaced by a corrected copy (same date, amounts and narration) and the original is cancelled. Both stay in the audit log with your reason.</div>
+                <label style={{ display: "flex", flexDirection: "column", gap: 5, fontSize: "0.82rem", fontWeight: 700 }}>Voucher type
+                  <select value={chgType} onChange={e => setChgType(e.target.value)} style={sel}>
+                    <option value="">Keep as it is</option>
+                    {[["journal", "Journal"], ["payment", "Payment"], ["receipt", "Receipt"], ["sales", "Sales"], ["purchase", "Purchase"], ["contra", "Contra"], ["debit_note", "Debit note"], ["credit_note", "Credit note"]].map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+                  </select>
+                </label>
+                <div style={{ display: "grid", gap: 10, gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))" }}>
+                  <label style={{ display: "flex", flexDirection: "column", gap: 5, fontSize: "0.82rem", fontWeight: 700 }}>Replace ledger
+                    <select value={chgFrom} onChange={e => setChgFrom(e.target.value)} style={sel}>
+                      <option value="">No ledger change</option>
+                      {used.map(n => <option key={n} value={n}>{n}</option>)}
+                    </select>
+                  </label>
+                  <label style={{ display: "flex", flexDirection: "column", gap: 5, fontSize: "0.82rem", fontWeight: 700 }}>With
+                    <input list="books-ledgers" value={chgTo} onChange={e => setChgTo(e.target.value)} disabled={!chgFrom} placeholder={chgFrom ? "Type to search your ledgers" : "Choose a ledger to replace first"} style={sel} />
+                    <datalist id="books-ledgers">{ledgers.map(l => <option key={l.id} value={l.name} />)}</datalist>
+                  </label>
+                </div>
+                {inTallyNow > 0 && <div style={{ fontSize: "0.86rem", background: "#FFF4DB", border: "1px solid #F2D29B", color: "#5C3E00", borderRadius: 10, padding: "9px 11px", lineHeight: 1.5 }}>⚠ {inTallyNow} of these {inTallyNow === 1 ? "is" : "are"} already in Tally. After changing, delete the old voucher{inTallyNow === 1 ? "" : "s"} in Tally (or push the cancellations) before pushing the corrected ones, so nothing is counted twice.</div>}
+                <label style={{ display: "flex", flexDirection: "column", gap: 5, fontSize: "0.82rem", fontWeight: 700 }}>Why? <span style={{ fontWeight: 500, color: T.muted }}>Saved in the audit log.</span>
+                  <input value={chgReason} onChange={e => setChgReason(e.target.value)} placeholder="e.g. Expense bills should be Journal so Tally accepts them" maxLength={300} style={sel} />
+                </label>
+                {chgMsg && <div role="alert" style={{ fontSize: "0.86rem", fontWeight: 700, color: T.neg }}>{chgMsg}</div>}
+                <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", flexWrap: "wrap" }}>
+                  <button onClick={() => setChgOpen(false)} disabled={chgBusy} style={{ height: 42, padding: "0 16px", borderRadius: 10, border: `1px solid ${T.line}`, background: "#FFFFFF", color: T.ink, fontWeight: 700, fontFamily: SANS, cursor: "pointer" }}>Cancel</button>
+                  <button onClick={changeSelected} disabled={chgBusy} style={{ height: 42, padding: "0 18px", borderRadius: 10, border: "none", background: T.green, color: "#FFFFFF", fontWeight: 800, fontFamily: SANS, cursor: chgBusy ? "wait" : "pointer", opacity: chgBusy ? 0.6 : 1 }}>{chgBusy ? "Changing…" : `Change ${chosen.length}`}</button>
+                </div>
+              </div>
+            </div>
+          );
+        })()}
 
         {delOpen && (() => {
           const chosen = journals.filter(j => selected.has(j.id));
@@ -543,7 +617,7 @@ export default function BooksPage() {
                             <span style={{ fontSize: "0.8rem", color: T.muted, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: "100%" }}>{j.entry_no}{j.status !== "posted" ? ` · ${j.status}` : ""}</span>
                           </span>
                           <span style={{ minWidth: 0, display: "flex", flexDirection: "column", gap: 4 }}>
-                            <span style={{ fontFamily: SERIF, fontSize: "1.06rem", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={j.narration} >{j.reversed_by && <span style={{ fontFamily: SANS, fontSize: "0.7rem", fontWeight: 800, padding: "1px 7px", borderRadius: 5, background: "#FDECEA", color: T.neg, marginRight: 7, verticalAlign: "middle" }}>DELETED</span>}{j.reversal_of && <span style={{ fontFamily: SANS, fontSize: "0.7rem", fontWeight: 800, padding: "1px 7px", borderRadius: 5, background: "#EEF0EF", color: "#4A5651", marginRight: 7, verticalAlign: "middle" }}>CANCELS {journals.find(x => x.id === j.reversal_of)?.entry_no ?? "AN ENTRY"}</span>}<span style={j.reversed_by ? { textDecoration: "line-through", opacity: 0.7 } : undefined}>{j.narration || j.entry_no}</span></span>
+                            <span style={{ fontFamily: SERIF, fontSize: "1.06rem", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={j.narration} >{j.reversed_by && <span style={{ fontFamily: SANS, fontSize: "0.7rem", fontWeight: 800, padding: "1px 7px", borderRadius: 5, background: "#FDECEA", color: T.neg, marginRight: 7, verticalAlign: "middle" }}>CANCELLED</span>}{j.reversal_of && <span style={{ fontFamily: SANS, fontSize: "0.7rem", fontWeight: 800, padding: "1px 7px", borderRadius: 5, background: "#EEF0EF", color: "#4A5651", marginRight: 7, verticalAlign: "middle" }}>CANCELS {journals.find(x => x.id === j.reversal_of)?.entry_no ?? "AN ENTRY"}</span>}<span style={j.reversed_by ? { textDecoration: "line-through", opacity: 0.7 } : undefined}>{j.narration || j.entry_no}</span></span>
                             <span style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "0.84rem", color: "#4A5651", minWidth: 0 }} title={`Dr ${drNames.join(", ")} / Cr ${crNames.join(", ")}`}>
                               {nameChip("Dr", drNames)}<span aria-hidden="true" style={{ color: T.muted, flexShrink: 0 }}>→</span>{nameChip("Cr", crNames)}
                             </span>
