@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useActiveBusiness } from "@/lib/activeBusiness";
+import { TOPUP_PACKS } from "@/lib/plans";
 
 type Bal = { used: number; allowance: number; left: number; trial: boolean; topupLeft: number; granted: number; planCredits: number };
 type Pack = { id: string; credits: number; price: number; label: string; badge?: string };
@@ -23,12 +24,16 @@ export default function CreditsCard() {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [msg, setMsg] = useState("");
+  const [loaded, setLoaded] = useState(false);
+  const [loadErr, setLoadErr] = useState("");
 
   const load = useCallback(async () => {
     if (!businessId) return;
     const r = await fetch(`/api/finance/credits?business_id=${encodeURIComponent(businessId)}`).catch(() => null);
     const d = await r?.json().catch(() => null);
-    if (!d) return;
+    setLoaded(true);
+    if (!r?.ok || !d) { setLoadErr(d?.error ?? "Couldn't load your balance just now."); return; }
+    setLoadErr(d.balance ? "" : "Credit counting isn't set up for this business yet.");
     setBal(d.balance ?? null); setPlan(d.plan ?? null); setResets(d.resets_on ?? null); setPacks(d.packs ?? []); setReady(!!d.payments_ready);
   }, [businessId]);
   useEffect(() => { void load(); }, [load]);
@@ -57,13 +62,16 @@ export default function CreditsCard() {
     finally { setBusy(null); }
   }
 
-  if (!businessId || !bal) return null;
-  const pct = bal.allowance ? Math.min(100, Math.round((bal.left / bal.allowance) * 100)) : 0;
+  if (!businessId) return null;
+  const known = !!bal;
+  const bl: Bal = bal ?? { used: 0, allowance: 0, left: 0, trial: true, topupLeft: 0, granted: 0, planCredits: 0 };
+  const pk: Pack[] = packs.length ? packs : (TOPUP_PACKS as unknown as Pack[]);
+  const pct = bl.allowance ? Math.min(100, Math.round((bl.left / bl.allowance) * 100)) : 0;
   const tone = pct > 40 ? "#5BD39B" : pct > 15 ? "#E9C27A" : "#F3A58F";
-  const label = bal.trial ? "Free trial credits" : `${plan ?? "Plan"} · this month`;
+  const label = bl.trial ? "Free trial credits" : `${plan ?? "Plan"} · this month`;
 
   return (
-    <section aria-label="AI credits" className="cc">
+    <section id="credits" aria-label="AI credits" className="cc" style={{ scrollMarginTop: 90 }}>
       <style>{`
         .cc{position:relative;display:flex;align-items:center;gap:22px;flex-wrap:wrap;padding:20px 24px;border-radius:24px;color:#FFFFFF;background:radial-gradient(120% 140% at 100% 0%,#24584A 0%,#12352D 55%,#0C2620 100%);box-shadow:0 22px 46px -30px rgba(12,38,32,.9);overflow:hidden}
         .cc::after{content:"";position:absolute;right:-40px;top:-40px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(233,199,126,.22),transparent 70%);pointer-events:none}
@@ -93,18 +101,19 @@ export default function CreditsCard() {
         @media (max-width:520px){.cc-packs{grid-template-columns:1fr}.cc{padding:18px}}
       `}</style>
       <div className="cc-ring" style={{ background: `conic-gradient(${tone} ${pct * 3.6}deg, rgba(255,255,255,.12) 0)` }} role="img" aria-label={`${pct}% of AI credits left`}>
-        <div><span><b>{pct}%</b><br /><small>left</small></span></div>
+        <div><span><b>{known ? `${pct}%` : "—"}</b><br /><small>left</small></span></div>
       </div>
       <div className="cc-main">
         <span className="cc-eye">✨ AI credits</span>
-        <span className="cc-big">{n(bal.left)}<span>left of {n(bal.allowance)}</span></span>
-        <span className="cc-sub">{label} · {n(bal.used)} used{bal.topupLeft ? ` · ${n(bal.topupLeft)} top-up credits included` : ""}{resets ? ` · resets ${new Date(resets).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}` : ""}</span>
+        <span className="cc-big">{known ? n(bl.left) : loaded ? "—" : "…"}{known && <span>left of {n(bl.allowance)}</span>}</span>
+        {!known && <span className="cc-sub">{loaded ? loadErr : "Loading your balance…"}</span>}
+        {known && <span className="cc-sub">{label} · {n(bl.used)} used{bl.topupLeft ? ` · ${n(bl.topupLeft)} top-up credits included` : ""}{resets ? ` · resets ${new Date(resets).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}` : ""}</span>}
         <div className="cc-bar" aria-hidden="true"><i style={{ width: `${pct}%`, background: `linear-gradient(90deg, ${tone}, #E9C27A)` }} /></div>
         {msg && <span role="status" style={{ fontSize: 13, fontWeight: 700, color: msg.startsWith("✓") ? "#9FE3C4" : "#F3B8A6" }}>{msg}</span>}
       </div>
       <div className="cc-act">
         <button className="cc-btn" onClick={() => { setOpen(true); setMsg(""); }}>＋ Add credits</button>
-        {bal.trial && <Link href="/finance/pricing" className="cc-ghost">See plans</Link>}
+        {bl.trial && <Link href="/finance/pricing" className="cc-ghost">See plans</Link>}
       </div>
 
       {open && (
@@ -114,9 +123,9 @@ export default function CreditsCard() {
               <h3 style={{ flex: 1 }}>Add AI credits</h3>
               <button onClick={() => setOpen(false)} aria-label="Close" style={{ border: "none", background: "none", fontSize: 22, cursor: "pointer", color: "#5E6B66" }}>×</button>
             </div>
-            <span style={{ fontSize: 14, color: "#5E6B66" }}>Top-up credits never expire — they're used after your {bal.trial ? "trial" : "monthly"} credits. Prices + 18% GST.</span>
+            <span style={{ fontSize: 14, color: "#5E6B66" }}>Top-up credits never expire — they're used after your {bl.trial ? "trial" : "monthly"} credits. Prices + 18% GST.</span>
             <div className="cc-packs">
-              {packs.map(p => (
+              {pk.map(p => (
                 <div key={p.id} className={"cc-pack" + (p.badge ? " best" : "")}>
                   {p.badge && <span className="tag">{p.badge}</span>}
                   <small>{p.label}</small>

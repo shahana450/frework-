@@ -31,6 +31,20 @@ function useZohoStatus(): "connected" | "error" | "off" | null {
   return st;
 }
 
+// AI credits left for the business on screen (same source as the dashboard card)
+function useCreditsLeft(): { left: number; allowance: number } | null {
+  const { businessId } = useActiveBusinessStore();
+  const [v, setV] = useState<{ left: number; allowance: number } | null>(null);
+  useEffect(() => {
+    if (!businessId) return;
+    let live = true;
+    fetch(`/api/finance/credits?business_id=${encodeURIComponent(businessId)}`).then(r => r.ok ? r.json() : null)
+      .then((d: { balance?: { left: number; allowance: number } | null } | null) => { if (live && d?.balance) setV({ left: d.balance.left, allowance: d.balance.allowance }); }).catch(() => null);
+    return () => { live = false; };
+  }, [businessId]);
+  return v;
+}
+
 export default function SideNav({ pathname, search, accountant, onToggleMode, india, hide, bizName, tally, reviewCount, onCollapse, onPrefetch, logo }: {
   pathname: string | null; search: string; accountant: boolean; onToggleMode: () => void; india: boolean;
   hide: (i: NavItem) => boolean;   // view-only and similar filters from the layout
@@ -38,6 +52,7 @@ export default function SideNav({ pathname, search, accountant, onToggleMode, in
   reviewCount: number; onCollapse: () => void; onPrefetch: (href: string) => void; logo?: { src: string; name: string; tagline: string } | null;
 }) {
   const zoho = useZohoStatus();
+  const credits = useCreditsLeft();
   const [plus, setPlus] = useState(false);
   const plusRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
@@ -104,6 +119,10 @@ export default function SideNav({ pathname, search, accountant, onToggleMode, in
         <Link href="/finance/integrations" className="sn-crow" title="Zoho Books">
           <span className="dot" style={{ background: zoho === "connected" ? "#5BD39B" : zoho === "error" ? "#F3A58F" : "#8FA39B" }} />
           <b>Zoho Books</b><span className="st">{zoho === "connected" ? "connected" : zoho === "error" ? "needs attention" : zoho === "off" ? "not connected" : "…"}</span>
+        </Link>
+        <Link href="/finance#credits" className="sn-crow" title="AI credits — add more on the dashboard">
+          <span className="dot" style={{ background: !credits ? "#8FA39B" : credits.left > credits.allowance * 0.4 ? "#5BD39B" : credits.left > credits.allowance * 0.15 ? "#E5B85C" : "#F3A58F" }} />
+          <b>AI credits</b><span className="st">{credits ? `${credits.left.toLocaleString("en-IN")} left` : "…"}</span>
         </Link>
       </div>
 
