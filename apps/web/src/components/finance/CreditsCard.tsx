@@ -33,7 +33,7 @@ export default function CreditsCard() {
     const d = await r?.json().catch(() => null);
     setLoaded(true);
     if (!r?.ok || !d) { setLoadErr(d?.error ?? "Couldn't load your balance just now."); return; }
-    setLoadErr(d.balance ? "" : "Credit counting isn't set up for this business yet.");
+    setLoadErr(d.balance ? "" : "Credit counting starts once the database update 2026-12-06_ai_credits.sql is run in Supabase — until then AI use isn't counted.");
     setBal(d.balance ?? null); setPlan(d.plan ?? null); setResets(d.resets_on ?? null); setPacks(d.packs ?? []); setReady(!!d.payments_ready);
   }, [businessId]);
   useEffect(() => { void load(); }, [load]);

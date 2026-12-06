@@ -65,7 +65,7 @@ export async function loadBalance(sb: SupabaseClient, ownerId: string): Promise<
     sb.from("fw_fin_subscriptions").select("plan,status,subscription_ends_at").eq("user_id", ownerId).maybeSingle(),
     sb.from("fw_fin_statement_usage").select("month,pages").eq("owner_id", ownerId).gte("month", CREDITS_START),
   ]);
-  if (usage.error) return null;
+  if (usage.error) { console.error("AI credits: usage table unavailable —", usage.error.message); return null; }
   return balanceFrom(sub, (usage.data ?? []) as { month: string; pages: number | null }[]);
 }
 
@@ -96,7 +96,7 @@ export async function checkCredits(sb: SupabaseClient, businessId: string | null
     sb.from("fw_fin_subscriptions").select("plan,status,subscription_ends_at").eq("user_id", ownerId).maybeSingle(),
     sb.from("fw_fin_statement_usage").select("month,pages").eq("owner_id", ownerId).gte("month", CREDITS_START),
   ]);
-  if (usage.error) return { ok: true, ownerId: null, used: 0, allowance: 0 };          // table not created yet → don't block
+  if (usage.error) { console.error("AI credits: usage table unavailable (not enforced) —", usage.error.message); return { ok: true, ownerId: null, used: 0, allowance: 0 }; }   // table not created yet → don't block
   const rows = (usage.data ?? []) as { month: string; pages: number | null }[];
   const { used, allowance, live, trial } = balanceFrom(sub, rows);
   if (used + cost <= allowance) return { ok: true, ownerId, used: used + cost, allowance, trial };
