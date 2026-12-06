@@ -17,6 +17,8 @@ const monthKey = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/
 export const CREDITS_START = "2026-12";
 /** The usage row that holds credits granted by staff. */
 export const BONUS_MONTH = "bonus";
+/** The usage row that holds credits bought as top-ups (never expire). */
+export const TOPUP_MONTH = "topup";
 const n = (x: number) => x.toLocaleString("en-IN");
 
 export type CreditCheck =
@@ -25,21 +27,53 @@ export type CreditCheck =
 
 /** Allowance for a subscription row (or none). A paid plan gets its credits each month; everyone else — the free
  *  trial, no plan, and everyone before payments go live — gets TRIAL_CREDITS for the whole trial, plus staff grants. */
-export function allowanceFor(sub: { plan?: string | null; status?: string | null; subscription_ends_at?: string | null } | null, now = new Date(), granted = 0): { allowance: number; live: boolean; trial: boolean } {
+export function allowanceFor(sub: { plan?: string | null; status?: string | null; subscription_ends_at?: string | null } | null, now = new Date(), granted = 0, topupLeft = 0): { allowance: number; live: boolean; trial: boolean } {
   const live = !!sub && (sub.status === "active" || sub.status === "trial") && (!sub.subscription_ends_at || sub.subscription_ends_at > now.toISOString());
   const paid = PAYMENTS_LIVE && live && sub!.status === "active";
-  if (!paid) return { allowance: TRIAL_CREDITS + Math.max(0, granted), live, trial: true };
-  return { allowance: creditAllowance(sub!.plan, sub!.status) || LOWEST_PLAN.credits, live, trial: false };
+  if (!paid) return { allowance: TRIAL_CREDITS + Math.max(0, granted) + Math.max(0, topupLeft), live, trial: true };
+  return { allowance: (creditAllowance(sub!.plan, sub!.status) || LOWEST_PLAN.credits) + Math.max(0, topupLeft), live, trial: false };
 }
 
-/** Credits used: the whole trial (from CREDITS_START) for a trial, this month for a paid plan. Also the staff grant. */
-export function usedFrom(rows: { month: string; pages: number | null }[], trial: boolean, month = monthKey()): { used: number; granted: number } {
-  let used = 0, granted = 0;
+/** Credits used: the whole trial (from CREDITS_START) for a trial, this month for a paid plan. Also the staff grant,
+ *  the top-ups bought, and (paid plans) how much of the top-ups earlier months already spent beyond the plan. */
+export function usedFrom(rows: { month: string; pages: number | null }[], trial: boolean, month = monthKey(), planCredits = 0): { used: number; granted: number; topup: number; topupSpent: number } {
+  let used = 0, granted = 0, topup = 0, topupSpent = 0;
   for (const r of rows) {
-    if (r.month === BONUS_MONTH) granted += Number(r.pages ?? 0);
-    else if (r.month >= CREDITS_START && (trial || r.month === month)) used += Number(r.pages ?? 0);
+    const v = Number(r.pages ?? 0);
+    if (r.month === BONUS_MONTH) granted += v;
+    else if (r.month === TOPUP_MONTH) topup += v;
+    else if (r.month >= CREDITS_START && (trial || r.month === month)) used += v;
+    else if (!trial && r.month >= CREDITS_START && r.month < month) topupSpent += Math.max(0, v - planCredits);
   }
-  return { used, granted };
+  return { used, granted, topup, topupSpent };
+}
+
+export type CreditBalance = { used: number; allowance: number; left: number; trial: boolean; live: boolean; granted: number; topup: number; topupLeft: number; planCredits: number };
+/** The full picture for one owner: what is used, the allowance (plan or trial + grants + top-ups left), what's left. */
+export function balanceFrom(sub: { plan?: string | null; status?: string | null; subscription_ends_at?: string | null } | null, rows: { month: string; pages: number | null }[], now = new Date()): CreditBalance {
+  const { trial } = allowanceFor(sub, now);
+  const planCredits = trial ? 0 : creditAllowance(sub?.plan, sub?.status) || LOWEST_PLAN.credits;
+  const { used, granted, topup, topupSpent } = usedFrom(rows, trial, monthKey(), planCredits);
+  const topupLeft = Math.max(0, topup - topupSpent);
+  const { allowance, live } = allowanceFor(sub, now, granted, topupLeft);
+  return { used, allowance, left: Math.max(0, allowance - used), trial, live, granted, topup, topupLeft, planCredits };
+}
+
+/** An owner's balance from the database (null when the usage table isn't set up). */
+export async function loadBalance(sb: SupabaseClient, ownerId: string): Promise<CreditBalance | null> {
+  const [{ data: sub }, usage] = await Promise.all([
+    sb.from("fw_fin_subscriptions").select("plan,status,subscription_ends_at").eq("user_id", ownerId).maybeSingle(),
+    sb.from("fw_fin_statement_usage").select("month,pages").eq("owner_id", ownerId).gte("month", CREDITS_START),
+  ]);
+  if (usage.error) return null;
+  return balanceFrom(sub, (usage.data ?? []) as { month: string; pages: number | null }[]);
+}
+
+/** Add bought credits (never expire). Returns the new top-up total. */
+export async function addTopup(sb: SupabaseClient, ownerId: string, credits: number): Promise<number | null> {
+  if (!ownerId || credits <= 0) return null;
+  const { data, error } = await sb.rpc("fw_fin_add_statement_pages", { p_owner: ownerId, p_month: TOPUP_MONTH, p_pages: Math.round(credits) });
+  return error ? null : Number(data ?? 0);
 }
 
 /** The line shown once 80% is used; null below that. */
@@ -64,9 +98,7 @@ export async function checkCredits(sb: SupabaseClient, businessId: string | null
   ]);
   if (usage.error) return { ok: true, ownerId: null, used: 0, allowance: 0 };          // table not created yet → don't block
   const rows = (usage.data ?? []) as { month: string; pages: number | null }[];
-  const { trial: isTrial } = allowanceFor(sub);
-  const { used, granted } = usedFrom(rows, isTrial);
-  const { allowance, live, trial } = allowanceFor(sub, new Date(), granted);
+  const { used, allowance, live, trial } = balanceFrom(sub, rows);
   if (used + cost <= allowance) return { ok: true, ownerId, used: used + cost, allowance, trial };
   const cur = live ? sub!.plan : null;
   const next = upgradeFor(0, cur && planById(cur)?.sold ? cur : null);
@@ -75,14 +107,15 @@ export async function checkCredits(sb: SupabaseClient, businessId: string | null
     ok: false, used, allowance, trial,
     upgrade: { id: LOWEST_PLAN.id, name: LOWEST_PLAN.name, price: LOWEST_PLAN.price, credits: LOWEST_PLAN.credits },
     error: `${used >= allowance ? "Your free-trial AI credits are used up" : `Not enough free-trial AI credits left for ${what} (needs ${n(cost)})`} — ${n(used)} of ${n(allowance)} used. `
-      + `Choose a plan (from ₹${n(LOWEST_PLAN.price)}/month for ${n(LOWEST_PLAN.credits)} credits) or ask FreWork support for more trial credits. `
+      + `Add credits from the dashboard (from ₹399 for 500), choose a plan (from ₹${n(LOWEST_PLAN.price)}/month), or ask FreWork support for more trial credits. `
       + "Everything else keeps working: manual entries, sales & purchase templates, Excel/CSV statements and reports don't use credits.",
   };
   return {
     ok: false, used, allowance,
     upgrade: nextUp ? { id: nextUp.id, name: nextUp.name, price: nextUp.price, credits: nextUp.credits } : null,
     error: `${used >= allowance ? "This month's AI credits are used up" : `Not enough AI credits left for ${what} (needs ${n(cost)})`} — ${n(used)} of ${n(allowance)} used on ${live ? planLabel(sub!.plan) : "the free start"}. AI is paused until next month.`
-      + (nextUp ? ` Upgrade to ${nextUp.name} (₹${n(nextUp.price)}/month) for ${n(nextUp.credits)} credits a month.` : "")
+      + " Add credits from the dashboard (from ₹399 for 500, they never expire)."
+      + (nextUp ? ` Or upgrade to ${nextUp.name} (₹${n(nextUp.price)}/month) for ${n(nextUp.credits)} credits a month.` : "")
       + " Everything else keeps working: manual entries, sales & purchase templates, Excel/CSV statements and reports don't use credits.",
   };
 }

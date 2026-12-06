@@ -44,6 +44,14 @@ export const planById = (id: string | null | undefined) => ALL_PLANS.find(p => p
 export const TRIAL_CREDITS = 300;
 export const TRIAL_GRANT = 300;
 
+/** AI credit top-ups (never expire; used after the month's / trial's own credits), + GST. */
+export const TOPUP_PACKS = [
+  { id: "cr500", credits: 500, price: 399, label: "Starter pack" },
+  { id: "cr2000", credits: 2000, price: 1499, label: "Value pack", badge: "Best value" },
+] as const;
+export const topupById = (id: string | null | undefined) => TOPUP_PACKS.find(p => p.id === id) ?? null;
+export const topupPaise = (id: string) => { const p = topupById(id); return p ? Math.round(p.price * 100 * (1 + SUBSCRIPTION_GST_RATE / 100)) : null; };
+
 /** ₹ per 100 credits on this plan — falls as plans grow. */
 export const rupeesPer100Credits = (p: FreBookPlan) => Math.round((p.price / p.credits) * 100);
 /** How much cheaper a credit is than on the entry plan, in %. */

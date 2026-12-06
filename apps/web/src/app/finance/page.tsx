@@ -14,6 +14,7 @@ import { xmlDec } from "@/lib/integrations/tally";
 import { formatMoney , cur, activeMoney } from "@/lib/money";
 import Link from "next/link";
 import HomeDesk from "./HomeDesk";
+import CreditsCard from "@/components/finance/CreditsCard";
 import { readActiveBusiness, setActiveBusiness, confirmBusinessSwitch } from "@/lib/activeBusiness";
 
 // Dashboard period presets; "fy" uses the financial-year picker
@@ -630,6 +631,7 @@ export default function FinanceDashboard() {
                   <button onClick={createCurrentFy} style={{ height: 34, padding: "0 16px", borderRadius: 999, border: "none", background: "#12352D", color: "#FFFFFF", fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>Start FY {missingFy.label}</button>
                 </div>
               )}
+              <CreditsCard />
               <HomeDesk dash={dash} bizName={activeBiz.name} greeting={greeting} dashErr={dashErr} onRetry={() => setDashTick(t => t + 1)}
                 controls={<>
                   <label style={{ display: "inline-flex", alignItems: "center", gap: 8, height: 40, padding: "0 6px 0 14px", borderRadius: 999, background: "linear-gradient(135deg,#F3D9A2,#E9C27A)", color: "#10241F", fontSize: 12, fontWeight: 800, letterSpacing: "0.08em" }}>

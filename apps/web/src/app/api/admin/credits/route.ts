@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { requireUser, isAdminEmail, serverError } from "@/lib/apiAuth";
-import { allowanceFor, usedFrom, grantTrialCredits, CREDITS_START } from "@/lib/credits";
+import { balanceFrom, grantTrialCredits, CREDITS_START } from "@/lib/credits";
 import { TRIAL_GRANT } from "@/lib/plans";
 
 // Staff only: AI credits per account — who is on the free-trial allowance, how much is used — and granting more
@@ -35,9 +35,7 @@ export async function GET(req: NextRequest) {
     const userOf = new Map((users ?? []).map(x => [x.id as string, x]));
     const accounts = ids.map(id => {
       const sub = subOf.get(id) ?? null;
-      const { trial } = allowanceFor(sub);
-      const { used, granted } = usedFrom(byOwner.get(id)!, trial);
-      const { allowance } = allowanceFor(sub, new Date(), granted);
+      const { trial, used, granted, allowance } = balanceFrom(sub, byOwner.get(id)!);
       const who = userOf.get(id) as { name?: string; email?: string } | undefined;
       return { owner_id: id, name: who?.name ?? "", email: who?.email ?? "", plan: sub?.plan ?? null, status: sub?.status ?? null, trial, used, granted, allowance };
     }).sort((a, b) => (b.used / (b.allowance || 1)) - (a.used / (a.allowance || 1)));

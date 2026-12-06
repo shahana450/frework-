@@ -32,8 +32,9 @@ test("free trial: 300 credits for the whole trial, plus staff grants; before pay
   assert.equal(allowanceFor({ plan: "fb_ca", status: "active" }).trial, true);           // payments not live yet
   assert.equal(allowanceFor(null, new Date(), 300).allowance, 600);
   const rows = [{ month: "2026-11", pages: 900 }, { month: "2026-12", pages: 120 }, { month: "2027-01", pages: 100 }, { month: BONUS_MONTH, pages: 300 }];
-  assert.deepEqual(usedFrom(rows, true, "2027-01"), { used: 220, granted: 300 });          // pages before credits don't count
-  assert.deepEqual(usedFrom(rows, false, "2027-01"), { used: 100, granted: 300 });         // paid: this month only
+  assert.deepEqual(usedFrom(rows, true, "2027-01"), { used: 220, granted: 300, topup: 0, topupSpent: 0 });          // pages before credits don't count
+  assert.deepEqual(usedFrom(rows, false, "2027-01", 400), { used: 100, granted: 300, topup: 0, topupSpent: 0 });   // paid: this month only
+  assert.equal(usedFrom(rows, false, "2027-01", 50).topupSpent, 70);                     // last month went 70 over the plan         // paid: this month only
   assert.equal(creditAllowance("fb_ca", "trial"), 300);
 });
 
@@ -75,4 +76,14 @@ test("past answers are summarised; questions and user lines kept", () => {
   assert.equal(h.length, 6);
   assert.ok(h.every(t => t.content.length <= 801));
   assert.ok(JSON.stringify(h).length < draft.length * 2);
+});
+
+import { balanceFrom, TOPUP_MONTH } from "../../src/lib/credits";
+import { topupPaise } from "../../src/lib/plans";
+test("top-up credits never expire: added to the trial, and on a plan only spent beyond the month's credits", () => {
+  const trial = balanceFrom(null, [{ month: "2026-12", pages: 280 }, { month: TOPUP_MONTH, pages: 500 }]);
+  assert.equal(trial.allowance, 800);
+  assert.equal(trial.left, 520);
+  assert.equal(topupPaise("cr500"), 47082);              // ₹399 + 18% GST
+  assert.equal(topupPaise("nope"), null);
 });
