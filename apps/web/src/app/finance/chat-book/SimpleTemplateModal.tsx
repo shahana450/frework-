@@ -67,7 +67,7 @@ export default function SimpleTemplateModal({ fileName, fileKey, entries: initia
   const [bookDupes, setBookDupes] = useState<Record<string, string>>({});
   const [checking, setChecking] = useState(true);
   useEffect(() => {
-    const rows = entries.filter(e => !e.error).map(e => ({ key: String(e.row), date: e.date, party: "kind" in e ? (e as TradeEntry).party : null, amount: e.debit, client_key: `tpl:${fileKey}:${e.row}` }));
+    const rows = entries.filter(e => !e.error).map(e => ({ key: String(e.row), date: e.date, party: "kind" in e ? (e as TradeEntry).party : null, amount: e.debit, client_key: `tpl:${fileKey}:${e.row}`, ref: "kind" in e ? (e as TradeEntry).invoiceNo || null : null }));
     fetch("/api/finance/chat-book/dup-check", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ business_id: bizId, rows }) })
       .then(r => r.ok ? r.json() : null).then((d: { already?: Record<string, string>; dupes?: Record<string, string> } | null) => {
         if (!d) return;

@@ -12,6 +12,7 @@ import { takePendingFiles, setPendingFiles } from "@/lib/pendingFile";
 import { readEntriesFile, tradeKindOf, downloadTradeTemplate } from "@/lib/tradeTemplateXlsx";
 import { rememberJustPosted } from "@/lib/justPosted";
 import { loadPushStatus } from "@/lib/tallyPushRun";
+import { read2BFile, twoBToTradeEntries, twoBPeriodOf } from "@/lib/twoBEntries";
 import type { SimpleEntry } from "@/lib/simpleTemplate";
 import type { TradeContext } from "@/lib/tradeTemplate";
 import SimpleTemplateModal from "../chat-book/SimpleTemplateModal";
@@ -66,6 +67,18 @@ function TradeInner() {
     if (/\.(pdf|jpe?g|png|webp|heic)$/i.test(file.name) || /^image\//.test(file.type) || file.type === "application/pdf") {
       setPendingFiles([file]); router.push("/finance/inbox"); return;
     }
+    // GSTR-2B from the portal (Excel or JSON): every supplier bill in it becomes a purchase to review
+    if (/gstr[-_ ]?2b/i.test(file.name) || /\.json$/i.test(file.name)) {
+      setBusy(true);
+      try {
+        const docs = await read2BFile(file);
+        if (!docs.length) { setMsg(`No bills found in ${file.name}. Download GSTR-2B as Excel or JSON from the GST portal and upload it again.`); return; }
+        if (sale) router.replace("/finance/trade?tab=purchases");
+        setReview({ fileName: file.name, fileKey: `2b:${file.name}-${file.size}`, entries: twoBToTradeEntries(docs, twoBPeriodOf(file.name)) });
+      } catch { setMsg(`Couldn't read ${file.name} as a GSTR-2B. Download it again from the portal (Excel or JSON).`); }
+      finally { setBusy(false); }
+      return;
+    }
     if (!/\.(xlsx|xls|csv)$/i.test(file.name)) { setMsg("Upload an Excel or CSV sheet here. Bills as PDF or photos go to Smart Inbox."); return; }
     setBusy(true);
     try {
@@ -113,9 +126,9 @@ function TradeInner() {
             style={{ border: `2px dashed ${drag ? C.gold : "rgba(255,255,255,0.35)"}`, background: drag ? "rgba(201,162,74,0.12)" : "rgba(255,255,255,0.05)", borderRadius: 16, padding: "26px 18px", textAlign: "center", cursor: "pointer" }}>
             <div style={{ fontSize: 30 }} aria-hidden="true">{busy ? "⏳" : "📊"}</div>
             <div style={{ fontWeight: 800, fontSize: 16, marginTop: 6 }}>{busy ? "Reading…" : "Drop the sheet here, or click to choose"}</div>
-            <div style={{ color: "#C9D3CE", fontSize: 13, marginTop: 4 }}>Excel or CSV · bills as PDF or photos open in Smart Inbox</div>
+            <div style={{ color: "#C9D3CE", fontSize: 13, marginTop: 4 }}>{sale ? "Excel or CSV" : "Excel or CSV · GSTR-2B (Excel or JSON) from the portal"} · bills as PDF or photos open in Smart Inbox</div>
           </div>
-          <input ref={inputRef} type="file" accept=".xlsx,.xls,.csv,.pdf,image/*" style={{ display: "none" }} onChange={e => { const f = e.target.files?.[0]; if (f) void handle(f); e.target.value = ""; }} />
+          <input ref={inputRef} type="file" accept=".xlsx,.xls,.csv,.json,.pdf,image/*" style={{ display: "none" }} onChange={e => { const f = e.target.files?.[0]; if (f) void handle(f); e.target.value = ""; }} />
           {msg && <div role="alert" style={{ background: "#FFF4DB", color: "#5C3E00", borderRadius: 10, padding: "9px 12px", fontSize: 13.5 }}>{msg}</div>}
         </section>
 

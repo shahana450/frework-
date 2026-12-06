@@ -150,3 +150,18 @@ test("purchases of goods are Purchase vouchers; expenses are Journal (or Payment
   assert.equal(isGoodsLedger("Advertisement & Marketing", null), false);
   assert.equal(isGoodsLedger("Anything", "indirect_expense"), false);
 });
+
+import { twoBToTradeEntries, twoBPeriodOf } from "../../src/lib/twoBEntries";
+test("GSTR-2B bills become purchase rows: supplier, bill no., tax as reported; credit notes as debit notes", () => {
+  const [bill, note] = twoBToTradeEntries([
+    { gstin: "32AAACC1234C1Z5", supplier: "CORPORATE SOLUTIONS WORLD AHEAD", docNo: "GST/825/26-27", date: "2026-02-20", taxable: 1500, value: 1770, igst: 0, cgst: 135, sgst: 135, cess: 0, note: false, rcm: false, itcAvailable: true },
+    { gstin: "29BBBBB2222B1Z5", supplier: "TN Mills", docNo: "CN-4", date: "2026-02-21", taxable: -1000, value: -1180, igst: -180, cgst: 0, sgst: 0, cess: 0, note: true, rcm: false, itcAvailable: true },
+  ], "Feb 2026");
+  assert.equal(bill.party, "CORPORATE SOLUTIONS WORLD AHEAD");
+  assert.equal(bill.invoiceNo, "GST/825/26-27");
+  assert.deepEqual(bill.lines.map(l => [l.ledger, l.debit, l.credit]), [["Purchase", 1500, 0], ["Input CGST", 135, 0], ["Input SGST", 135, 0], ["CORPORATE SOLUTIONS WORLD AHEAD", 0, 1770]]);
+  assert.match(bill.narration, /from GSTR-2B Feb 2026/);
+  assert.equal(note.voucherType, "debit_note");
+  assert.equal(note.lines.find(l => l.ledger === "TN Mills")?.debit, 1180);
+  assert.equal(twoBPeriodOf("022026_32AAKCP2489H1Z7_GSTR2B_23092026.xlsx"), "Feb 2026");
+});

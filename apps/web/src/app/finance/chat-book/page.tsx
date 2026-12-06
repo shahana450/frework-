@@ -666,6 +666,11 @@ export default function FreBookPage() {
         text: r?.ok
           ? `📚 ${kind}${label ? ` for ${label}` : ""} saved on the Shelf (GST rack) — it isn't a voucher, so nothing was booked. Open ITC vs 2B (/finance/gst/itc) and press “2B from the Shelf” to match it with your purchase bills.`
           : `⚠ Couldn't save ${file.name} to the Shelf. Upload it in ITC vs 2B (/finance/gst/itc) instead.` }]);
+      if (ret[1].toLowerCase() === "2b") {
+        setMessages(prev => [...prev, { id: `s2-${Date.now()}`, role: "system", timestamp: Date.now(), text: "🧾 Opening its bills in Purchases & Expenses — review and post the ones not in your books yet." }]);
+        setPendingFiles([file]);
+        router.push("/finance/trade?tab=purchases");
+      }
       return;
     }
     if (/statement|stmt|passbook|e-?statement|loan/i.test(file.name)) {
