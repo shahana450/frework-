@@ -2,6 +2,7 @@
 import { isLoanAccount, looksLikeLoanStatement, normaliseLoanRows, suggestLoanLedger } from "@/lib/bankImport";
 import { readBankStatement } from "@/lib/readStatement";
 import { takePendingFiles } from "@/lib/pendingFile";
+import UploadProgress from "@/components/finance/UploadProgress";
 import { PdfPasswordError } from "@/lib/pdfUnlock";
 import { loadDraft, saveDraft, clearDraft as clearIdb } from "@/lib/importDraft";
 import { cur, activeMoney } from "@/lib/money";
@@ -60,6 +61,7 @@ export default function BankingPage() {
   const [parsing, setParsing] = useState(false);
   const [parseStep, setParseStep] = useState("");
   const [parseProgress, setParseProgress] = useState(0);
+  const [pushProg, setPushProg] = useState<{ done: number; total: number } | null>(null);
   const [parseError, setParseError] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -534,30 +536,43 @@ export default function BankingPage() {
     if (!toPush.length) return;
     setPushing(true);
     try {
-      const res = await fetch("/api/finance/bank-to-journals", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          business_id: bizId,
-          bank_account_id: bankAccountId,
-          transactions: toPush.map(r => ({
-            id: r.id, date: r.date, description: r.description,
-            debit: r.debit, credit: r.credit, ledger_id: r.ledger_id, ...(confirmDup ? { confirm_duplicate: true } : {}),
-          })),
-        }),
-      });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.error);
-      setPushResult(prev => ({ created: (only && prev ? prev.created : 0) + json.created }));
-      // Only rows the server actually posted are marked; the rest stay so they can be fixed and posted again
-      const fails = new Map(((json.failures ?? []) as { id: string; error: string }[]).map(f => [f.id, f.error]));
-      const pushedIds = new Set(toPush.map(r => r.id).filter(id => !fails.has(id)));
-      setRows(r => r.map(x => pushedIds.has(x.id) ? { ...x, pushed: true } : x));
+      // In batches of 50, so the progress moves and a long statement never times out
+      let created = 0;
+      const allFails: { id: string; code?: string; error: string }[] = [];
+      const pushedIds = new Set<string>();
+      for (let i = 0; i < toPush.length; i += 50) {
+        const batch = toPush.slice(i, i + 50);
+        setPushProg({ done: i, total: toPush.length });
+        const res = await fetch("/api/finance/bank-to-journals", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            business_id: bizId,
+            bank_account_id: bankAccountId,
+            transactions: batch.map(r => ({
+              id: r.id, date: r.date, description: r.description,
+              debit: r.debit, credit: r.credit, ledger_id: r.ledger_id, ...(confirmDup ? { confirm_duplicate: true } : {}),
+            })),
+          }),
+        });
+        const json = await res.json();
+        if (!res.ok) throw new Error(json.error);
+        created += json.created ?? 0;
+        const fails = ((json.failures ?? []) as { id: string; code?: string; error: string }[]);
+        allFails.push(...fails);
+        const failIds = new Set(fails.map(f => f.id));
+        for (const r of batch) if (!failIds.has(r.id)) pushedIds.add(r.id);
+        // Only rows the server actually posted are marked; the rest stay so they can be fixed and posted again
+        setRows(rs => rs.map(x => pushedIds.has(x.id) ? { ...x, pushed: true } : x));
+      }
+      setPushProg({ done: toPush.length, total: toPush.length });
+      setPushResult(prev => ({ created: (only && prev ? prev.created : 0) + created }));
       const tried = new Set(toPush.map(r => r.id));
-      setFailed(prev => [...prev.filter(f => !tried.has(f.id)), ...((json.failures ?? []) as { id: string; code?: string; error: string }[])]);
+      setFailed(prev => [...prev.filter(f => !tried.has(f.id)), ...allFails]);
     } catch (e: unknown) {
       alert(e instanceof Error ? e.message : String(e));
     } finally {
+      setPushProg(null);
       setPushing(false);
     }
   }
@@ -748,27 +763,8 @@ export default function BankingPage() {
               onClick={() => fileRef.current?.click()}
             >
               {parsing ? (
-                <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "1rem", padding: "1rem 0" }}>
-                  {/* Progress bar */}
-                  <div style={{ width: "100%", maxWidth: 420, background: "#FFFDF8", borderRadius: 99, height: 8, overflow: "hidden" }}>
-                    <div style={{ height: "100%", borderRadius: 99, background: "linear-gradient(90deg,#12352D,#12352D)", width: `${parseProgress}%`, transition: "width 0.6s ease" }} />
-                  </div>
-                  {/* Step label */}
-                  <div style={{ color: "#12352D", fontWeight: 600, fontSize: "0.9rem" }}>{parseStep || "Processing…"}</div>
-                  {/* Sub-steps */}
-                  <div style={{ display: "flex", gap: "2rem", marginTop: "0.25rem" }}>
-                    {[["📂","Read file"], ["🤖","AI parse"], ["📊","Extract rows"]].map(([icon, label], i) => {
-                      const done = parseProgress >= [20, 60, 90][i];
-                      const active = !done && parseProgress >= [0, 20, 60][i];
-                      return (
-                        <div key={label} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "0.3rem", opacity: done || active ? 1 : 0.3 }}>
-                          <div style={{ fontSize: "1.4rem" }}>{done ? "✅" : active ? icon : icon}</div>
-                          <div style={{ fontSize: "0.68rem", color: done ? "#0B7A55" : active ? "#12352D" : "#E6DFD0", fontWeight: 600 }}>{label}</div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                  <div style={{ fontSize: "0.74rem", color: "#E6DFD0" }}>PDF parsing takes ~20–30 sec via AI · Excel is instant</div>
+                <div onClick={e => e.stopPropagation()} style={{ width: "100%", maxWidth: 560, margin: "0 auto", padding: "0.5rem 0" }}>
+                  <UploadProgress title={parseStep || "Reading the statement…"} pct={parseProgress} steps={["Read file", "Read pages", "Extract rows"]} step={parseProgress >= 90 ? 2 : parseProgress >= 20 ? 1 : 0} note="Excel and CSV are read instantly · PDFs and photos take 20–30 seconds (longer statements page by page)." />
                 </div>
               ) : (
                 <>
@@ -1297,7 +1293,12 @@ export default function BankingPage() {
               )}
             </div>
 
-            {/* ── Statement header: account · progress · totals · Push ── */}
+            {pushing && pushProg && (
+        <div style={{ position: "fixed", left: "50%", bottom: 22, transform: "translateX(-50%)", zIndex: 9500, width: "min(560px, calc(100vw - 32px))" }}>
+          <UploadProgress title={`Posting ${pushProg.total} bank entr${pushProg.total === 1 ? "y" : "ies"}`} done={pushProg.done} total={pushProg.total} steps={["Matched", "Posting", "Done"]} step={pushProg.done >= pushProg.total ? 2 : 1} note="Keep this page open until it finishes." />
+        </div>
+      )}
+      {/* ── Statement header: account · progress · totals · Push ── */}
             <div className="bi-side">
               <section className="bi-hero" aria-label="Statement">
                 <div className="bi-h-acct">

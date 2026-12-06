@@ -16,6 +16,7 @@ import { read2BFile, twoBToTradeEntries, twoBPeriodOf } from "@/lib/twoBEntries"
 import type { SimpleEntry } from "@/lib/simpleTemplate";
 import type { TradeContext } from "@/lib/tradeTemplate";
 import SimpleTemplateModal from "../chat-book/SimpleTemplateModal";
+import UploadProgress from "@/components/finance/UploadProgress";
 
 type Kind = "sales" | "purchases";
 type Recent = { id: string; entry_no: string; date: string; type: string; narration: string | null; party_name: string | null; total_debit: number | null; reference_no?: string | null };
@@ -215,6 +216,7 @@ function TradeInner() {
             <span className="td-or">or</span>
             <button className="td-choose" onClick={() => inputRef.current?.click()} disabled={busy}>Choose a file</button>
             <div className="td-chips">{chips.map(c => <span key={c} className="td-chip">{c}</span>)}</div>
+            {busy && <div style={{ width: "100%", maxWidth: 440 }} onClick={e => e.stopPropagation()}><UploadProgress dark title="Reading your sheet" steps={["Read file", "Check rows", "Review"]} step={1} /></div>}
             <div className="td-inbox">Bills as PDF or photos? <Link href="/finance/inbox">Open Smart Inbox</Link></div>
             <input ref={inputRef} type="file" accept=".xlsx,.xls,.csv,.json,.pdf,image/*" style={{ display: "none" }} onChange={e => { const f = e.target.files?.[0]; if (f) void handle(f); e.target.value = ""; }} />
           </div>

@@ -23,6 +23,7 @@ function bestMatch(name: string, ledgers: string[]): string | null {
 import { voucherOf, type SimpleEntry } from "@/lib/simpleTemplate";
 import { tradeInvoiceMeta, rebuildTrade, normRate, type TradeEntry, type TradeItem } from "@/lib/tradeTemplate";
 import { partyDuplicates } from "@/lib/partyDuplicate";
+import UploadProgress from "@/components/finance/UploadProgress";
 import { natureOf, mainLedgerOf, isCashBankName, VOUCHER_LABEL, VOUCHER_TONE } from "@/lib/voucherNature";
 
 const C = { ink: "#10241F", muted: "#5E6B66", line: "#E6DFD0", soft: "#FBF8F1", forest: "#0F2B25", gold: "#C99A4E", pos: "#0B7A55", posSoft: "#E3F6EE", neg: "#C2321F", negSoft: "#FDECEA" };
@@ -83,6 +84,7 @@ export default function SimpleTemplateModal({ fileName, fileKey, entries: initia
   const [heads, setHeads] = useState<Record<string, string>>({});
   const [need, setNeed] = useState<{ account: string; suggested: string }[]>([]);
   const [busy, setBusy] = useState(false);
+  const [postProg, setPostProg] = useState<{ done: number; total: number } | null>(null);
   // Template name → the ledger to use (a Tally ledger when one matches)
   const [rename, setRename] = useState<Record<string, string>>({});
   const tally = useTally();
@@ -187,8 +189,9 @@ export default function SimpleTemplateModal({ fileName, fileKey, entries: initia
     setBusy(true); setMsg("");
     let count = 0, total = 0;
     const journals: { id: string; date: string; entryNo: string }[] = [];
-    for (let i = 0; i < chosen.length; i += 100) {
-      const chunk = chosen.slice(i, i + 100);
+    for (let i = 0; i < chosen.length; i += 25) {
+      const chunk = chosen.slice(i, i + 25);
+      setPostProg({ done: i, total: chosen.length });
       setMsg(`Posting ${i + 1}–${i + chunk.length} of ${chosen.length}…`);
       const items = chunk.map(e => {
         // Sales / Purchase template rows post as Sales / Purchase vouchers with their invoice details (GSTR-1, ITC, the invoice)
@@ -290,6 +293,7 @@ export default function SimpleTemplateModal({ fileName, fileKey, entries: initia
         )}
 
         <div style={{ flex: 1, minHeight: 140, overflowY: "auto", padding: "14px 20px", display: "flex", flexDirection: "column", gap: 10 }}>
+          {checking && <UploadProgress title="Checking your books for duplicates" steps={["Read file", "Check", "Post"]} step={1} note="Rows already in your books are unticked for you." />}
           {!shown.length && <div style={{ padding: 30, textAlign: "center", color: C.muted }}>Nothing in this view.</div>}
           {shown.map(e => {
             const posted = done[e.row], fail = failed[e.row];
@@ -340,6 +344,11 @@ export default function SimpleTemplateModal({ fileName, fileKey, entries: initia
           })}
         </div>
 
+        {busy && postProg && (
+          <div style={{ padding: "10px 20px", background: "#FBF8F1", borderTop: `1px solid ${C.line}`, flexShrink: 0 }}>
+            <UploadProgress title={`Posting ${postProg.total} entr${postProg.total === 1 ? "y" : "ies"}`} done={postProg.done} total={postProg.total} steps={["Checked", "Posting", "Open Books"]} step={1} note="Keep this window open until it finishes — each entry is checked and numbered as it posts." />
+          </div>
+        )}
         {bulkOpen && chosen.length > 0 && (
           <div style={{ borderTop: `1px solid ${C.line}`, background: "#FBF8F1", padding: "12px 20px", flexShrink: 0, display: "grid", gap: 10, gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", alignItems: "end" }}>
             <label style={lab}>Voucher type for {chosen.length} selected
