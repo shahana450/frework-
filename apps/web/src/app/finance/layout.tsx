@@ -632,33 +632,27 @@ export default function FinanceLayout({ children }: { children: React.ReactNode 
                 <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: "0.22em", color: "#5E6B66" }}>DASHBOARD</div>
                 <h1 title={bizName} style={{ margin: "2px 0 0", fontFamily: "'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif", fontSize: "clamp(26px,3vw,38px)", fontWeight: 700, color: "#0B2C25", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{bizName || "Dashboard"}</h1>
               </div>
-              <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+              <div className="fw-hact">
                 <Link href="/finance/sales/new" className="fw-qbig" style={{ background: "#0B2C25", color: "#FFFFFF" }}><span aria-hidden="true" className="fw-qic" style={{ background: "#E9C27A", color: "#0B2C25" }}>＋</span>Create invoice</Link>
                 <Link href="/finance/chat-book" className="fw-qbig" style={{ background: "linear-gradient(135deg,#F3D9A2,#E9C27A)", color: "#0B2C25" }}><span aria-hidden="true" className="fw-qic" style={{ background: "#0B2C25", color: "#E9C27A" }}>✎</span>Book an entry</Link>
+                <div className="fw-setc" aria-label="Settings">
+                  <Link href="/finance/tally" className="fw-tpill" title={tallyConnected ? "Tally connected" : "Set up Tally"}><i style={{ background: tallyConnected ? "#5BD39B" : "#E5B85C" }} />Tally {tallyStatusWord(tallyState).toLowerCase()}</Link>
+                  {([["/finance/settings", "Settings"], ["/finance/help", "Help"], ["#signout", "Sign out"]] as const).map(([href, label]) => (
+                    <Link key={href} href={href === "#signout" ? "/login" : href} className="fw-ibtn" title={label} aria-label={label} onClick={href === "#signout" ? async e => { e.preventDefault(); if (!window.confirm("Sign out of FreBook on this device?")) return; await supabase.auth.signOut(); window.location.href = "/login"; } : undefined}>
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={navIconPath(href)} /></svg>
+                    </Link>
+                  ))}
+                </div>
               </div>
             </div>
             <div className="fw-hrow">
               <div className="fw-work">
-                <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", paddingRight: 8 }}>
-                  <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.2em", color: "#9A6B22" }}>START HERE</span>
-                  <span style={{ fontFamily: "'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif", fontSize: 22, fontWeight: 700, color: "#0B2C25" }}>Workspace</span>
-                </div>
-                {([["/finance", "Home", "Today at a glance"], ["/finance/portfolio", "All businesses", "Switch or compare"], ["/finance/chat-book", "FreBook AI", "Ask your books"], ["/finance/inbox", "Smart Inbox", "Drop bills, statements"], ["/finance/banking", "Banking", "Bank & loan statements"], ["/finance/trade?tab=sales", "Sales", "Invoices & sales sheets"], ["/finance/trade?tab=purchases", "Purchases & Expenses", "Bills & expense sheets"], ["/finance/books", "Books", "Every entry, Tally push"], ["/finance/journals", "Journal", "Vouchers & new entry"], ["/finance/reports?tab=balance_sheet", "Financial Statements", "P&L, Balance Sheet"]] as const).map(([href, label, sub]) => (
-                  <Link key={href} href={href} className={"fw-wtile" + (href === "/finance" ? " on" : "")}>
-                    <span className="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={navIconPath(href)} /></svg></span>
-                    <span style={{ minWidth: 0 }}><b>{label}</b><small>{sub}</small></span>
-                  </Link>
-                ))}
-              </div>
-              <div className="fw-sett">
-                <div style={{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }}>
-                  <span style={{ fontFamily: "'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif", fontSize: 20, fontWeight: 700 }}>Settings</span>
-                  <span style={{ fontSize: 12.5, color: tallyConnected ? "#7FE0B4" : "#E9C27A" }}>● Tally {tallyStatusWord(tallyState).toLowerCase()}</span>
-                </div>
-                <div style={{ display: "flex", gap: 8 }}>
-                  {([["/finance/tally", "Tally"], ["/finance/settings", "Settings"], ["/finance/help", "Help"], ["#signout", "Sign out"]] as const).map(([href, label]) => (
-                    <Link key={href} href={href === "#signout" ? "/login" : href} className="fw-sbtn" onClick={async e => { if (href !== "#signout") return; e.preventDefault(); if (!window.confirm("Sign out of FreBook on this device?")) return; await supabase.auth.signOut(); window.location.href = "/login"; }}>
-                      <span className="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={navIconPath(href)} /></svg></span>{label}
+                <div className="fw-whead"><span>Start here</span><b>Workspace</b></div>
+                <div className="fw-wgrid">
+                  {([["/finance", "Home", "Today at a glance"], ["/finance/portfolio", "All businesses", "Switch or compare"], ["/finance/chat-book", "FreBook AI", "Ask your books"], ["/finance/inbox", "Smart Inbox", "Drop bills, statements"], ["/finance/banking", "Banking", "Bank & loan statements"], ["/finance/trade?tab=sales", "Sales", "Invoices & sales sheets"], ["/finance/trade?tab=purchases", "Purchases & Expenses", "Bills & expense sheets"], ["/finance/books", "Books", "Every entry, Tally push"], ["/finance/journals", "Journal", "Vouchers & new entry"], ["/finance/reports?tab=balance_sheet", "Financial Statements", "P&L, Balance Sheet"]] as const).map(([href, label, sub]) => (
+                    <Link key={href} href={href} className={"fw-wtile" + (href === "/finance" ? " on" : "")} title={`${label} — ${sub}`}>
+                      <span className="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={navIconPath(href)} /></svg></span>
+                      <span className="tx"><b>{label}</b><small>{sub}</small></span>
                     </Link>
                   ))}
                 </div>
@@ -684,16 +678,25 @@ export default function FinanceLayout({ children }: { children: React.ReactNode 
               }
               .fw-hhead{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:18px 22px 0}
               .fw-hrow{display:flex;gap:14px;flex-wrap:wrap;margin:16px 22px 0}
-              .fw-work{flex:3 1 640px;display:grid;grid-template-columns:auto repeat(5,minmax(0,1fr));align-items:stretch;gap:10px;padding:14px 16px;border-radius:22px;background:linear-gradient(145deg,#FFFBF1,#F6EAD0);border:1px solid #EFE2C4;box-shadow:0 14px 30px -24px rgba(154,107,34,.6)}
-              .fw-wtile{display:flex;align-items:center;gap:10px;padding:10px 12px;transition:transform .15s,border-color .15s;border-radius:16px;background:#FFFFFF;border:1px solid #EFE2C4;text-decoration:none;color:#0B2C25;min-width:0}
-              .fw-wtile b{display:block;font-size:14.5px}.fw-wtile small{display:block;font-size:12px;color:#5E6B66;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-              .fw-wtile .ic{width:40px;height:40px;border-radius:12px;background:#0B2C25;color:#E9C27A;display:grid;place-items:center;flex:none}
-              .fw-wtile.on{background:#0B2C25;color:#FFFFFF;border-color:#0B2C25}.fw-wtile.on small{color:#B9D0C7}.fw-wtile.on .ic{background:#E9C27A;color:#0B2C25}
-              .fw-wtile:hover{border-color:#E9C27A}
-              .fw-sett{flex:1 1 300px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 18px;border-radius:22px;background:linear-gradient(160deg,#0A1F1B,#0F2E28);color:#FFFFFF;box-shadow:0 20px 40px -28px rgba(6,26,22,.8)}
-              .fw-sbtn{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11.5px;color:#DCE9E3;text-decoration:none}
-              .fw-sbtn .ic{width:36px;height:36px;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);display:grid;place-items:center;color:#E9C27A}
-              .fw-sbtn:hover .ic{background:rgba(233,194,122,.18)}
+              .fw-work{flex:1 1 100%;display:flex;flex-direction:column;gap:12px;padding:16px 18px 18px;border-radius:24px;background:linear-gradient(145deg,#FFFBF1,#F6EAD0);border:1px solid #EFE2C4;box-shadow:0 14px 30px -24px rgba(11,44,37,.35)}
+        .fw-whead{display:flex;align-items:baseline;gap:12px}
+        .fw-whead span{font-size:11px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:#9A6B22}
+        .fw-whead b{font-family:'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif;font-size:22px;color:#0B2C25}
+        .fw-wgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+        .fw-wtile{display:flex;align-items:center;gap:12px;padding:12px 14px;min-height:64px;transition:transform .15s,border-color .15s,box-shadow .15s;border-radius:16px;background:#FFFFFF;border:1px solid #EFE2C4;text-decoration:none;color:#0B2C25;min-width:0}
+        .fw-wtile .tx{min-width:0;flex:1}
+        .fw-wtile b{display:block;font-size:14.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .fw-wtile small{display:block;font-size:12px;color:#5E6B66;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+        .fw-wtile .ic{width:40px;height:40px;border-radius:12px;background:#0B2C25;color:#E9C27A;display:grid;place-items:center;flex:none}
+        .fw-wtile.on{background:#0B2C25;color:#FFFFFF;border-color:#0B2C25}.fw-wtile.on small{color:#B9D0C7}.fw-wtile.on .ic{background:#E9C27A;color:#0B2C25}
+        .fw-wtile:hover{border-color:#E9C27A;box-shadow:0 12px 22px -18px rgba(11,44,37,.6)}
+        .fw-hact{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+        .fw-setc{display:flex;align-items:center;gap:6px;padding:5px 6px 5px 6px;border-radius:999px;background:#0B2C25;box-shadow:0 12px 24px -18px rgba(6,26,22,.8)}
+        .fw-tpill{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 12px;border-radius:999px;color:#E9EEEC;font-size:12.5px;font-weight:700;text-decoration:none;white-space:nowrap}
+        .fw-tpill i{width:8px;height:8px;border-radius:50%}
+        .fw-tpill:hover,.fw-ibtn:hover{background:rgba(255,255,255,.1)}
+        .fw-ibtn{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#E9C27A;text-decoration:none}
+        .fw-wtile:focus-visible,.fw-ibtn:focus-visible,.fw-tpill:focus-visible{outline:3px solid #E9C27A;outline-offset:2px}
               .fw-quick{display:flex;gap:10px;flex-wrap:wrap;margin:16px 22px 0}
               .fw-qbig{display:inline-flex;align-items:center;gap:10px;height:46px;padding:0 20px 0 8px;border-radius:999px;font-weight:800;font-size:15px;text-decoration:none;box-shadow:0 10px 22px -16px rgba(15,43,37,.7);transition:transform .15s}
               .fw-qbig:hover{transform:translateY(-2px)}
@@ -701,10 +704,10 @@ export default function FinanceLayout({ children }: { children: React.ReactNode 
               .fw-qchip{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:999px;border:1px solid #E6DFD0;background:#FFFFFF;color:#0B2C25;font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap}
               .fw-qchip svg{color:#9A6B22}.fw-qchip:hover{border-color:#E9C27A;background:#FFFBF1}
               .fw-wtile:hover{transform:translateY(-2px)}
-              .fw-work>div:first-child{grid-row:span 2}
-              @media (max-width:1380px){.fw-work{grid-template-columns:repeat(5,minmax(0,1fr))}.fw-work>div:first-child{grid-row:auto;grid-column:1/-1;flex-direction:row!important;align-items:baseline;gap:12px}}
-              @media (max-width:1000px){.fw-work{grid-template-columns:repeat(3,minmax(0,1fr))}}
-              @media (max-width:760px){.fw-hhead,.fw-hrow,.fw-quick{margin-left:14px;margin-right:14px}.fw-work{padding:10px;grid-template-columns:repeat(2,minmax(0,1fr))}}
+              
+              @media (max-width:1180px){.fw-wtile{flex-direction:column;align-items:flex-start;gap:8px;padding:12px}.fw-wtile small{display:none}.fw-wtile b{white-space:normal;font-size:13.5px}}
+              @media (max-width:860px){.fw-wgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+              @media (max-width:760px){.fw-hhead,.fw-hrow,.fw-quick{margin-left:14px;margin-right:14px}.fw-work{padding:12px}.fw-wgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.fw-wtile{flex-direction:row;align-items:center}.fw-wtile small{display:block}.fw-hact{justify-content:flex-start}}
             `}</style>
 
             </>
