@@ -1,6 +1,7 @@
 "use client";
 // The open (wide) finance menu: brand + quick create, the business card, four big tiles for the main places,
 // each menu group in its own glass card, and Accountant view at the bottom. The narrow rail stays in layout.tsx.
+import { useActiveBusinessStore } from "@/lib/activeBusiness";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { FINANCE_NAV, isActive, type NavItem } from "@/lib/financeNav";
@@ -13,12 +14,30 @@ const TILES = ["/finance", "/finance/chat-book", "/finance/inbox", "/finance/por
 const HIDE_IN_GROUPS = ["/finance/sales/new", "/finance/purchases/new"];   // in the + menu instead
 const RENAME: Record<string, string> = { "Credit Note": "Credit Notes", "Debit Note": "Debit Notes", "New Bill": "Bills" };
 
+// Zoho Books connection for the business on screen (from Integrations); Tally's status comes live from the layout
+function useZohoStatus(): "connected" | "error" | "off" | null {
+  const { businessId } = useActiveBusinessStore();
+  const [st, setSt] = useState<"connected" | "error" | "off" | null>(null);
+  useEffect(() => {
+    if (!businessId) return;
+    let live = true;
+    fetch(`/api/finance/connectors?business_id=${encodeURIComponent(businessId)}`).then(r => r.ok ? r.json() : null).then((d: { connections?: { provider: string; status: string; last_error: string | null }[] } | null) => {
+      if (!live) return;
+      const z = d?.connections?.find(c => c.provider === "zoho_books");
+      setSt(!z ? "off" : z.last_error || /error|expired|failed/i.test(z.status) ? "error" : /disconnect|off|pending/i.test(z.status) ? "off" : "connected");
+    }).catch(() => live && setSt(null));
+    return () => { live = false; };
+  }, [businessId]);
+  return st;
+}
+
 export default function SideNav({ pathname, search, accountant, onToggleMode, india, hide, bizName, tally, reviewCount, onCollapse, onPrefetch, logo }: {
   pathname: string | null; search: string; accountant: boolean; onToggleMode: () => void; india: boolean;
   hide: (i: NavItem) => boolean;   // view-only and similar filters from the layout
   bizName: string; tally: { connected: boolean; word: string; company: string | null; error: boolean };
   reviewCount: number; onCollapse: () => void; onPrefetch: (href: string) => void; logo?: { src: string; name: string; tagline: string } | null;
 }) {
+  const zoho = useZohoStatus();
   const [plus, setPlus] = useState(false);
   const plusRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
@@ -77,6 +96,17 @@ export default function SideNav({ pathname, search, accountant, onToggleMode, in
         </button>
       )} />
 
+      <div className="sn-conn" aria-label="Connections">
+        <Link href="/finance/tally" className="sn-crow" title={tally.company ? `Tally company: ${tally.company}` : "Connect Tally"}>
+          <span className="dot" style={{ background: tally.connected ? "#5BD39B" : tally.error ? "#F3A58F" : "#E5B85C" }} />
+          <b>Tally</b><span className="st">{tally.connected ? (tally.company ? tally.company : "connected") : tally.word.toLowerCase()}</span>
+        </Link>
+        <Link href="/finance/integrations" className="sn-crow" title="Zoho Books">
+          <span className="dot" style={{ background: zoho === "connected" ? "#5BD39B" : zoho === "error" ? "#F3A58F" : "#8FA39B" }} />
+          <b>Zoho Books</b><span className="st">{zoho === "connected" ? "connected" : zoho === "error" ? "needs attention" : zoho === "off" ? "not connected" : "…"}</span>
+        </Link>
+      </div>
+
       <nav aria-label="Finance" style={{ display: "flex", flexDirection: "column", gap: 14 }}>
         <div className="sn-tiles">
           {tiles.map(i => link(i, "sn-tile", <><span className="sn-tic">{icon(i.href, 20)}</span><span>{i.label}</span></>))}
@@ -132,6 +162,12 @@ const CSS = `
 .sn-ini{width:46px;height:46px;flex-shrink:0;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.1);font-weight:800;font-size:15px}
 .sn-tally{display:flex;align-items:center;gap:6px;font-size:13.5px;color:#F3B8A6;margin-top:2px}
 .sn-tally span{width:8px;height:8px;border-radius:50%}
+        .sn-conn{display:flex;flex-direction:column;gap:2px;margin:-4px 0 2px;padding:6px;border-radius:14px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08)}
+        .sn-crow{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:10px;color:#E8EFEB;text-decoration:none;font-size:13px;min-width:0}
+        .sn-crow:hover{background:rgba(255,255,255,0.07)}
+        .sn-crow .dot{width:8px;height:8px;border-radius:50%;flex:none}
+        .sn-crow b{font-weight:800;flex:none}
+        .sn-crow .st{margin-left:auto;color:#B9C8C2;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;max-width:60%}
 .sn-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .sn-tile{display:flex;flex-direction:column;gap:14px;padding:14px;border-radius:20px;text-decoration:none;color:#FFFFFF;font-size:15px;font-weight:700;background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.10);transition:transform .15s,border-color .15s}
 .sn-tile:hover{transform:translateY(-1px);border-color:rgba(233,194,122,.45)}
