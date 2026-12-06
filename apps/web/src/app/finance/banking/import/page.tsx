@@ -540,24 +540,27 @@ export default function BankingPage() {
       let created = 0;
       const allFails: { id: string; code?: string; error: string }[] = [];
       const pushedIds = new Set<string>();
+      let batchId: string | null = null;     // one import record for the whole statement
       for (let i = 0; i < toPush.length; i += 50) {
         const batch = toPush.slice(i, i + 50);
         setPushProg({ done: i, total: toPush.length });
-        const res = await fetch("/api/finance/bank-to-journals", {
+        const res: Response = await fetch("/api/finance/bank-to-journals", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             business_id: bizId,
             bank_account_id: bankAccountId,
+            batch_id: batchId, total_rows: toPush.length,
             transactions: batch.map(r => ({
               id: r.id, date: r.date, description: r.description,
               debit: r.debit, credit: r.credit, ledger_id: r.ledger_id, ...(confirmDup ? { confirm_duplicate: true } : {}),
             })),
           }),
         });
-        const json = await res.json();
+        const json = await res.json().catch(() => ({ error: res.status === 504 || res.status >= 500 ? "The server took too long on this batch — press Post again to continue; posted rows are kept." : "Couldn't post this batch." })) as { error?: string; created?: number; batch_id?: string | null; failures?: { id: string; code?: string; error: string }[] };
         if (!res.ok) throw new Error(json.error);
         created += json.created ?? 0;
+        batchId = json.batch_id ?? batchId;
         const fails = ((json.failures ?? []) as { id: string; code?: string; error: string }[]);
         allFails.push(...fails);
         const failIds = new Set(fails.map(f => f.id));

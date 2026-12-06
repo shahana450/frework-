@@ -17,7 +17,7 @@ export function extractBankRef(description: string): string | null {
 }
 
 export type BankRow = { key: string; date: string; amount: number; ref: string | null };
-export type ImportedBankEntry = { id: string; entryNo: string; date: string; amount: number; ref: string | null };
+export type ImportedBankEntry = { id: string; entryNo: string; date: string; amount: number; ref: string | null; batch?: string | null };
 
 /**
  * Possible duplicates of rows about to be imported: same date + amount (+ same ref when both have one) as an entry
@@ -57,8 +57,8 @@ export async function loadBankAccount(sb: SupabaseClient, businessId: string, ac
 export async function importedOnAccount(sb: SupabaseClient, businessId: string, accountId: string, from: string, to: string, refs: string[]): Promise<ImportedBankEntry[]> {
   const rows: ImportedBankEntry[] = [];
   const add = (data: unknown) => {
-    for (const j of (data ?? []) as { id: string; entry_no: string; date: string; total_debit: number; metadata: { bank_ref?: string | null } | null }[])
-      if (!rows.some(x => x.id === j.id)) rows.push({ id: j.id, entryNo: j.entry_no, date: String(j.date).slice(0, 10), amount: Number(j.total_debit), ref: j.metadata?.bank_ref ?? null });
+    for (const j of (data ?? []) as { id: string; entry_no: string; date: string; total_debit: number; metadata: { bank_ref?: string | null; bank_batch_id?: string | null } | null }[])
+      if (!rows.some(x => x.id === j.id)) rows.push({ id: j.id, entryNo: j.entry_no, date: String(j.date).slice(0, 10), amount: Number(j.total_debit), ref: j.metadata?.bank_ref ?? null, batch: j.metadata?.bank_batch_id ?? null });
   };
   const base = () => sb.from("fw_fin_journals").select("id,entry_no,date,total_debit,metadata").eq("business_id", businessId).neq("status", "voided").is("reversed_by", null).eq("metadata->>bank_account_id", accountId);
   add((await base().gte("date", from).lte("date", to).limit(5000)).data);

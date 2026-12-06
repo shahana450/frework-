@@ -15,7 +15,8 @@ export const maxDuration = 60;
 
 export async function POST(req: NextRequest) {
   try {
-    const { business_id, bank_account_id, transactions, file_name } = await req.json() as { business_id: string; bank_account_id: string; transactions: TxIn[]; file_name?: string };
+    // A long statement arrives in batches: the first creates the import record, the rest add to it (batch_id)
+    const { business_id, bank_account_id, transactions, file_name, batch_id, total_rows } = await req.json() as { business_id: string; bank_account_id: string; transactions: TxIn[]; file_name?: string; batch_id?: string | null; total_rows?: number };
     const gate = await requireBusiness(req, business_id, { write: true });
     if (gate instanceof NextResponse) return gate;
     if (!bank_account_id || !transactions?.length) {
@@ -27,9 +28,16 @@ export async function POST(req: NextRequest) {
 
     const rows = transactions.map(t => ({ key: t.id, date: String(t.date).slice(0, 10), amount: (t.debit || 0) > 0 ? t.debit : t.credit, ref: extractBankRef(t.description) }));
     const dates = rows.map(r => r.date).sort();
-    const existing = await importedOnAccount(supabase, business_id, bank_account_id, dates[0], dates[dates.length - 1], rows.map(r => r.ref).filter((x): x is string => !!x));
+    let batchId: string | null = null;
+    if (batch_id) {
+      const { data: b } = await supabase.from("fw_fin_bank_import_batches").select("id").eq("id", batch_id).eq("business_id", business_id).maybeSingle();
+      batchId = (b?.id as string | undefined) ?? null;
+    }
+    // Entries from this same upload (earlier batches) are not duplicates of it — only earlier imports count
+    const existing = (await importedOnAccount(supabase, business_id, bank_account_id, dates[0], dates[dates.length - 1], rows.map(r => r.ref).filter((x): x is string => !!x)))
+      .filter(e => !batchId || e.batch !== batchId);
     const dupes = findDuplicates(rows, existing);
-    const batchId = await createBatch(supabase, { businessId: business_id, bankAccountId: bank_account_id, fileName: file_name ?? null, rows: transactions.length, actorId: gate.user.id });
+    if (!batchId) batchId = await createBatch(supabase, { businessId: business_id, bankAccountId: bank_account_id, fileName: file_name ?? null, rows: total_rows && total_rows > 0 ? total_rows : transactions.length, actorId: gate.user.id });
 
     const created: string[] = [];
     const failures: { id: string; error: string; code?: string }[] = [];
