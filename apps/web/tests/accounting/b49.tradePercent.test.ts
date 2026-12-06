@@ -137,3 +137,16 @@ test("same party, same day, same amount is a likely duplicate — in the books o
   assert.equal(d.has("12"), false);                      // another day
   assert.match(d.get("13") ?? "", /INV\/2026-27\/0023 already in your books/);
 });
+
+import { voucherKind, isGoodsLedger } from "../../src/lib/voucherSeries";
+test("purchases of goods are Purchase vouchers; expenses are Journal (or Payment when paid at once)", () => {
+  const line = (name: string, dr: number, cr: number, cashBank = false, group: string | null = null) => ({ cashBank, dr, cr, isGoodsPurchase: dr > 0 && isGoodsLedger(name, group) });
+  assert.equal(voucherKind("purchase", [line("Purchase", 48000, 0), line("Input Igst", 2400, 0), line("Mahato Stones Works", 0, 50400)]), "purchase");
+  assert.equal(voucherKind("purchase", [line("Professional Fees", 1200, 0), line("Input Cgst", 108, 0), line("Corporate Solutions", 0, 1416)]), "journal");
+  assert.equal(voucherKind("purchase", [line("Office Expenses", 7627.13, 0), line("Cash", 0, 7627.13, true)]), "payment");
+  assert.equal(voucherKind("purchase", [line("Granite Slabs", 10000, 0, false, "stock"), line("Supplier", 0, 10000)]), "purchase");
+  assert.equal(voucherKind("purchase", [line("Raw material", 5000, 0), line("Supplier", 0, 5000)]), "purchase");
+  assert.equal(isGoodsLedger("Purchase @18%", null), true);
+  assert.equal(isGoodsLedger("Advertisement & Marketing", null), false);
+  assert.equal(isGoodsLedger("Anything", "indirect_expense"), false);
+});

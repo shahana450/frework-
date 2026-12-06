@@ -1,6 +1,7 @@
 "use client";
 import { isLoanAccount, looksLikeLoanStatement, normaliseLoanRows, suggestLoanLedger } from "@/lib/bankImport";
 import { readBankStatement } from "@/lib/readStatement";
+import { takePendingFiles } from "@/lib/pendingFile";
 import { PdfPasswordError } from "@/lib/pdfUnlock";
 import { loadDraft, saveDraft, clearDraft as clearIdb } from "@/lib/importDraft";
 import { cur, activeMoney } from "@/lib/money";
@@ -204,6 +205,13 @@ export default function BankingPage() {
     const id = new URLSearchParams(window.location.search).get("shelf");
     if (!bizId || !id || fromShelf.current) return;
     void loadFromShelf(id);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bizId]);
+  // A statement attached in FreBook AI is handed over here and read at once
+  useEffect(() => {
+    if (!bizId) return;
+    const [f] = takePendingFiles();
+    if (f) void handleFile(f);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [bizId]);
   // Statements waiting on the Shelf (most recent first) — shown while nothing is loaded, each one a click to book

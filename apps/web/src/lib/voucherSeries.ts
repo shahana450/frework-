@@ -19,6 +19,10 @@ export const formatVoucherNo = (prefix: string, n: number) => `${prefix}/${Strin
  * What kind of voucher an entry is, from its lines: money out of cash/bank is a Payment, money in a Receipt,
  * cash↔bank a Contra. A fixed asset bought from the bank is a PAYMENT, never a "Purchase" (that register is for goods).
  */
+/** A ledger that is goods bought (Purchase Accounts / Stock), by its group or, failing that, its name. */
+export const isGoodsLedger = (name: string, groupKey?: string | null) =>
+  groupKey ? groupKey === "purchase" || groupKey === "stock" : /^purchases?\b|purchase a\/c|\bstock\b|raw material|\bgoods\b|trading goods/i.test(name);
+
 export function voucherKind(requested: string, lines: { cashBank: boolean; dr: number; cr: number; isGoodsPurchase?: boolean; isSale?: boolean }[]): string {
   const t = (requested || "").toLowerCase();
   const out = lines.some(l => l.cashBank && l.cr > 0), into = lines.some(l => l.cashBank && l.dr > 0);

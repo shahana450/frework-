@@ -8,6 +8,7 @@ import { postJournal, validateEntry, voucherTypeFor, postingErrorMessage } from 
 import { isCashBankAccount } from "@/lib/journalRules";
 import { extractBankRef, findDuplicates, loadBankAccount, importedOnAccount, createBatch } from "@/lib/bankImport";
 import { partyDuplicates } from "@/lib/partyDuplicate";
+import { voucherKind, isGoodsLedger } from "@/lib/voucherSeries";
 
 // Runs at the edge nearest the user (Mumbai for India) — next to the database, not across the world
 export const runtime = "edge";
@@ -15,7 +16,7 @@ export const runtime = "edge";
 
 const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!);
 
-type Item = { ref: string; transaction: ParsedTransaction; original_message?: string; client_key?: string; confirm_duplicate?: boolean; against_invoice_id?: string | null; party_name?: string | null; gst_invoice?: Record<string, unknown> };
+type Item = { type_locked?: boolean; ref: string; transaction: ParsedTransaction; original_message?: string; client_key?: string; confirm_duplicate?: boolean; against_invoice_id?: string | null; party_name?: string | null; gst_invoice?: Record<string, unknown> };
 
 // Invoice details from the Sales / Purchase templates (party GSTIN, items): kept on the entry for GSTR-1, ITC and the invoice
 const s = (v: unknown, n: number) => v == null || v === "" ? null : String(v).slice(0, n);
@@ -116,6 +117,13 @@ export async function POST(req: NextRequest) {
     const results: { ref: string; entry_no: string; journal_id: string; already?: boolean }[] = [];
 
     // Rows posted before with the same client key (double click, retry) are reported, not posted again
+    const usedIds = [...new Set([...resolved.ids.values()].map(v => v.id))];
+    const accInfo = new Map<string, { type: string | null; sub_type: string | null; group_key: string | null }>();
+    for (let i = 0; i < usedIds.length; i += 300) {
+      let r = await supabase.from("fw_fin_chart_of_accounts").select("id,type,sub_type,group_key").in("id", usedIds.slice(i, i + 300));
+      if (r.error) r = await supabase.from("fw_fin_chart_of_accounts").select("id,type,sub_type").in("id", usedIds.slice(i, i + 300)) as typeof r;
+      for (const x of (r.data ?? []) as { id: string; type: string | null; sub_type: string | null; group_key?: string | null }[]) accInfo.set(x.id, { type: x.type, sub_type: x.sub_type, group_key: x.group_key ?? null });
+    }
     const keys = valid.map(it => it.client_key).filter((k): k is string => typeof k === "string" && k.length <= 160);
     const done = new Map<string, { id: string; entry_no: string }>();
     for (let i = 0; i < keys.length; i += 100) {
@@ -130,7 +138,17 @@ export async function POST(req: NextRequest) {
         if (prior) { results.push({ ref: it.ref, entry_no: prior.entry_no, journal_id: prior.id, already: true }); return; }
         try {
           // A bill read as a "payment" with no cash/bank line is a credit purchase (and so on): post the type the lines describe
-          const vtype = fitVoucherType(voucherTypeFor(t.transaction_type), t.lines.map(l => ({ account: resolved.ids.get(l.account.trim()) as RuleAccount | undefined, dr: l.debit ?? 0, cr: l.credit ?? 0 })));
+          const fitted = fitVoucherType(voucherTypeFor(t.transaction_type), t.lines.map(l => ({ account: resolved.ids.get(l.account.trim()) as RuleAccount | undefined, dr: l.debit ?? 0, cr: l.credit ?? 0 })));
+          // Purchase voucher only for goods (Purchase Accounts / Stock); an expense is a Journal, or a Payment when paid at
+          // once. A type the user chose on the review screen is kept as chosen.
+          const vtype = it.type_locked ? voucherTypeFor(t.transaction_type) : voucherKind(fitted, t.lines.map(l => {
+            const info = accInfo.get(resolved.ids.get(l.account.trim())?.id ?? "");
+            return {
+              cashBank: info ? ["bank", "cash"].includes(info.sub_type ?? "") || ["bank", "cash"].includes(info.type ?? "") : /\b(cash in hand|petty cash)\b|^cash$|\bbank\b/i.test(l.account) && !/charges|interest|commission/i.test(l.account),
+              dr: l.debit ?? 0, cr: l.credit ?? 0,
+              isGoodsPurchase: fitted === "purchase" && (l.debit ?? 0) > 0 && isGoodsLedger(l.account, info?.group_key ?? null),
+            };
+          }));
           const posted = await postJournal(supabase, {
             businessId: business_id, actorId: user_id, date: t.transaction_date, type: vtype,
             narration: t.narrative || it.original_message?.slice(0, 200) || (source === "template" ? "Template entry" : "Bank statement entry"),

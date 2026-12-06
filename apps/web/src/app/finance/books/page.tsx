@@ -11,6 +11,8 @@ import { tallyFetch, parseTallyVouchers, monthsInRange, VOUCHER_FETCH_XML } from
 import { explainTallyError, eduDateOk, parseImportReply, licenseXml, isEducational, diagnoseTallyLedgers, ledgerDiagnosisMessage } from "@/lib/integrations/tally";
 import { readTallyLedgerGroups } from "@/lib/integrations/tallyClient";
 import { cancelledSkip, cancelsInTally } from "@/lib/pushRules";
+import { readJustPosted, clearJustPosted } from "@/lib/justPosted";
+import { tallyAutoPushOn } from "@/lib/tallyConnection";
 import { type PushState, pushView, isPushedHere, fromSyncRows } from "@/lib/integrations/pushStatus";
 import { readActiveBusiness } from "@/lib/activeBusiness";
 
@@ -64,6 +66,13 @@ export default function BooksPage() {
   const [filter, setFilter] = useState<"all" | "chat" | "pending" | "pushed">("all");
   // Delete (cancel by reversal, with a reason for the audit trail); deleted pairs are hidden unless asked for
   const [showDeleted, setShowDeleted] = useState(false);
+  // Opened after posting (?just=1): only the entries just posted, to push to Tally or see that auto-push sent them
+  const [just, setJust] = useState<Set<string>>(new Set());
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("just") !== "1") return;
+    const ids = readJustPosted();
+    if (ids.length) setJust(new Set(ids));
+  }, []);
   const [delOpen, setDelOpen] = useState(false);
   const [delReason, setDelReason] = useState("");
   const [deleting, setDeleting] = useState(false);
@@ -202,6 +211,7 @@ export default function BooksPage() {
   const visible = useMemo(() => {
     const q = search.trim().toLowerCase();
     return journals.filter(j => {
+      if (just.size) return just.has(j.id);
       if (!showDeleted && (j.reversed_by || j.reversal_of) && !cancelsInTally(j, isPushed)) return false;
       if (month && String(j.date).slice(0, 7) !== month) return false;
       if (filter === "chat" && sourceOf(j) !== "chat") return false;
@@ -211,7 +221,7 @@ export default function BooksPage() {
       return [j.entry_no, j.narration, j.reference_no, ...(j.fw_fin_journal_lines ?? []).map(l => l.fw_fin_chart_of_accounts?.name)]
         .some(v => (v ?? "").toLowerCase().includes(q));
     });
-  }, [journals, filter, search, pushed, inTally, month, showDeleted]);
+  }, [journals, filter, search, pushed, inTally, month, showDeleted, just]);
 
   const counts = useMemo(() => ({
     all: journals.filter(j => showDeleted || !(j.reversed_by || j.reversal_of) || cancelsInTally(j, isPushed)).length,
@@ -557,6 +567,25 @@ export default function BooksPage() {
                   <button onClick={deleteSelected} disabled={deleting || delReason.trim().length < 4} style={{ height: 42, padding: "0 18px", borderRadius: 10, border: "none", background: T.neg, color: "#FFFFFF", fontWeight: 800, fontFamily: SANS, cursor: deleting ? "wait" : "pointer", opacity: deleting || delReason.trim().length < 4 ? 0.55 : 1 }}>{deleting ? "Deleting…" : `Delete ${chosen.length}`}</button>
                 </div>
               </div>
+            </div>
+          );
+        })()}
+
+        {just.size > 0 && (() => {
+          const mine = journals.filter(j => just.has(j.id));
+          const inT = mine.filter(j => isPushed(j.id)).length;
+          const toPush = mine.filter(j => !isPushed(j.id) && j.status === "posted" && !j.reversed_by).map(j => j.id);
+          const auto = !!bizId && tallyAutoPushOn(bizId);
+          return (
+            <div role="status" style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap", background: "#E9F3EE", border: "1px solid #C8E2D5", color: T.ink, borderRadius: 14, padding: "12px 16px" }}>
+              <span style={{ flex: 1, minWidth: 240, fontSize: "0.95rem" }}>
+                <b>✓ {mine.length || just.size} entr{(mine.length || just.size) === 1 ? "y" : "ies"} just posted.</b>{" "}
+                {inT ? `${inT} already in Tally${auto ? " (auto-push)" : ""}. ` : ""}
+                {toPush.length ? (auto ? `Auto-push is on — the other ${toPush.length} will be sent shortly, or push them now.` : `${toPush.length} not in Tally yet.`) : inT ? "All of them are in Tally." : ""}
+                {!mine.length && " (They're in another financial year — choose it above.)"}
+              </span>
+              {toPush.length > 0 && <button onClick={() => push(toPush)} disabled={!on || pushing} title={on ? "" : "Connect to Tally first"} style={{ ...goldBtn, opacity: !on || pushing ? 0.5 : 1 }}>{pushing ? "Pushing…" : `Push ${toPush.length} to Tally`}</button>}
+              <button onClick={() => { setJust(new Set()); clearJustPosted(); window.history.replaceState(null, "", "/finance/books"); }} style={{ height: 42, padding: "0 16px", borderRadius: 10, border: `1px solid ${T.line}`, background: "#FFFFFF", color: T.ink, fontWeight: 700, cursor: "pointer" }}>Show all entries</button>
             </div>
           );
         })()}

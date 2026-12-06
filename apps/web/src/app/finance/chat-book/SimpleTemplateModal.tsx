@@ -144,7 +144,7 @@ export default function SimpleTemplateModal({ fileName, fileKey, entries: initia
         // Sales / Purchase template rows post as Sales / Purchase vouchers with their invoice details (GSTR-1, ITC, the invoice)
         const tr = "kind" in e ? e as TradeEntry : null;
         return {
-        ref: String(e.row), client_key: `tpl:${fileKey}:${e.row}`, original_message: `${fileName} row ${e.row}: ${e.narration}`, confirm_duplicate: allowDup.has(e.row),
+        ref: String(e.row), client_key: `tpl:${fileKey}:${e.row}`, original_message: `${fileName} row ${e.row}: ${e.narration}`, confirm_duplicate: allowDup.has(e.row), type_locked: !!e.voucherType,
         party_name: tr?.party ?? null, gst_invoice: tr ? tradeInvoiceMeta(tr) : undefined,
         transaction: { status: "complete", transaction_date: e.date, transaction_type: e.voucherType || tr?.kind || voucherOf(e.lines), narrative: e.narration.slice(0, 200), amount: e.debit,
           party_name: tr?.party ?? null, party_type: tr ? (tr.kind === "sales" ? "customer" : "supplier") : null, invoice_number: tr?.invoiceNo || null, payment_mode: null, bank_account_name: null,

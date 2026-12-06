@@ -26,7 +26,10 @@ import SimpleTemplateModal, { type SimpleDraft } from "./SimpleTemplateModal";
 import { loadDraft, clearDraft, type ImportDraft } from "@/lib/importDraft";
 import ResumeDraftBar from "@/components/finance/ResumeDraftBar";
 import { parseSimpleGrid, parseCashBankGrid, SIMPLE_HEADERS, CASHBANK_HEADERS, type SimpleEntry } from "@/lib/simpleTemplate";
-import { parseTradeGrid, SALES_SUMMARY_HEADERS, SALES_ITEM_HEADERS, PURCHASE_SUMMARY_HEADERS, PURCHASE_ITEM_HEADERS, type TradeContext } from "@/lib/tradeTemplate";
+import { type TradeContext } from "@/lib/tradeTemplate";
+import { downloadTradeTemplate, readEntriesFile, tradeKindOf } from "@/lib/tradeTemplateXlsx";
+import { setPendingFiles } from "@/lib/pendingFile";
+import { rememberJustPosted } from "@/lib/justPosted";
 import InstallApp from "./InstallApp";
 import AnswerCard from "./AnswerCard";
 import type { Answer } from "@/lib/bookQueries";
@@ -165,62 +168,13 @@ async function downloadCashBankTemplate() {
   XLSX.writeFile(wb, "FreBook-Receipts-Payments-Template.xlsx");
 }
 
-// Sales / Purchase, invoice-wise or item-wise: one workbook each, with sample rows and an instructions sheet
-async function downloadTradeTemplate(kind: "sales" | "purchase", itemWise: boolean) {
-  const XLSX = await import("xlsx");
-  const sale = kind === "sales";
-  const head = sale ? (itemWise ? SALES_ITEM_HEADERS : SALES_SUMMARY_HEADERS) : (itemWise ? PURCHASE_ITEM_HEADERS : PURCHASE_SUMMARY_HEADERS);
-  const rows = sale
-    ? (itemWise
-      ? [["01-04-2026", "INV-101", "Asha Traders", "32AAAAA1111A1Z5", "Basmati rice 25 kg", "1006", 10, "BAG", 1850, 5, "Sales", "", ""],
-         ["01-04-2026", "INV-101", "Asha Traders", "", "Sugar 1 kg", "1701", 20, "KG", 45, 5, "Sales", "", ""],
-         ["02-04-2026", "INV-102", "Walk-in customer", "", "Basmati rice 25 kg", "1006", 1, "BAG", 1900, 5, "Sales", "Cash", "Counter sale"]]
-      : [["01-04-2026", "INV-101", "Asha Traders", "32AAAAA1111A1Z5", 10000, 18, "Sales", "", "Goods sold on credit"],
-         ["02-04-2026", "INV-102", "Bengaluru Retail Pvt Ltd", "29BBBBB2222B1Z5", 25000, 18, "Sales", "HDFC Bank", "Paid by NEFT"],
-         ["03-04-2026", "INV-103", "Walk-in customer", "", 1500, 5, "Sales", "Cash", ""]])
-    : (itemWise
-      ? [["01-04-2026", "B-77", "Kerala Supplies", "32CCCCC3333C1Z5", "Basmati rice 25 kg", "1006", 40, "BAG", 1600, 5, "Purchase", "", ""],
-         ["01-04-2026", "B-77", "Kerala Supplies", "", "Sugar 1 kg", "1701", 100, "KG", 38, 5, "Purchase", "", ""],
-         ["03-04-2026", "B-78", "TN Mills", "33DDDDD4444D1Z5", "Packing bags", "6305", 500, "NOS", 6, 18, "Purchase", "Federal Bank", ""]]
-      : [["01-04-2026", "B-77", "Kerala Supplies", "32CCCCC3333C1Z5", 20000, 18, "Purchase", "", "Stock on credit"],
-         ["02-04-2026", "B-78", "TN Mills", "33DDDDD4444D1Z5", 12000, 12, "Purchase", "HDFC Bank", ""],
-         ["03-04-2026", "B-79", "Office Mart", "", 2500, 18, "Office Expenses", "Cash", "Stationery"]]);
-  const ws = XLSX.utils.aoa_to_sheet([head, ...rows]);
-  ws["!cols"] = head.map(h => ({ wch: /Narration/.test(h) ? 30 : /Customer|Supplier|Item|Ledger/.test(h) && !/GSTIN/.test(h) ? 24 : /GSTIN/.test(h) ? 18 : 12 }));
-  const who = sale ? "Customer" : "Supplier", no = sale ? "Invoice No" : "Bill No", led = sale ? "Sales Ledger" : "Purchase Ledger", set = sale ? "Received In" : "Paid From";
-  const help = XLSX.utils.aoa_to_sheet([
-    [`FreBook ${sale ? "sales" : "purchase"} template (${itemWise ? "item-wise" : "invoice-wise"}) — how to fill`], [""],
-    [itemWise ? `• One row = one item. Rows with the same ${no} and ${who} become ONE invoice with all its items.` : `• One row = one ${sale ? "invoice" : "bill"} (totals only, no items).`],
-    ["• Date: DD-MM-YYYY."],
-    [`• ${no}: the ${sale ? "invoice" : "supplier's bill"} number — it goes into the entry, GSTR-1 / ITC and the invoice.`],
-    [`• ${who}: the name as in your books. A new name becomes a new ledger after you confirm its group.`],
-    [`• ${who} GSTIN: optional. Same state as your GSTIN → CGST + SGST; another state → IGST. No GSTIN → treated as same state (B2C).`],
-    [itemWise ? "• Qty and Rate: rate per unit BEFORE GST. Taxable value = Qty × Rate. Unit: NOS, KG, BAG, BOX …" : "• Taxable Value: the amount BEFORE GST."],
-    ["• GST %: 0, 5, 12, 18 or 28 (VAT % outside India). The tax is worked out for you."],
-    [`• ${led}: optional — ${sale ? "Sales" : "Purchase"} if left blank (e.g. ${sale ? "Sales - Services" : "Purchase - Raw material, Office Expenses"}).`],
-    [`• ${set}: leave blank for a credit ${sale ? "sale (the customer owes you)" : "purchase (you owe the supplier)"}. Write Cash or your bank ledger name if it was ${sale ? "received" : "paid"} at once.`],
-    ["• Narration: optional."],
-    [sale ? "• Posts: Dr Customer (or Cash/Bank) · Cr Sales · Cr Output CGST/SGST or IGST." : "• Posts: Dr Purchase · Dr Input CGST/SGST or IGST · Cr Supplier (or Cash/Bank)."],
-    ["• Delete the sample rows, then attach the file in FreBook AI with the 📎 button. You review every entry before anything is posted."],
-  ]);
-  help["!cols"] = [{ wch: 120 }];
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, "Entries");
-  XLSX.utils.book_append_sheet(wb, help, "Instructions");
-  XLSX.writeFile(wb, `FreBook-${sale ? "Sales" : "Purchase"}-${itemWise ? "Itemwise" : "Invoicewise"}-Template.xlsx`);
-}
 
 // The business's GSTIN state and country, for the GST split in the Sales / Purchase templates
 let TRADE_CTX: TradeContext = {};
 
 // The simple template, read exactly (null when the file isn't laid out that way)
 async function parseSimpleTemplate(file: File): Promise<SimpleEntry[] | null> {
-  const XLSX = await import("xlsx");
-  const wb = XLSX.read(await file.arrayBuffer(), { type: "array", cellDates: true });
-  const ws = wb.Sheets["Entries"] ?? wb.Sheets[wb.SheetNames[0]];
-  const grid = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "", raw: true }) as unknown[][];
-  const entries = parseTradeGrid(grid, TRADE_CTX) ?? parseCashBankGrid(grid) ?? parseSimpleGrid(grid);
-  return entries && entries.length ? entries : null;
+  return readEntriesFile(file, TRADE_CTX);
 }
 
 // Returns one plain-language line per row, or null when the file isn't the FreWork template
@@ -269,6 +223,11 @@ async function looksLikeStatement(file: File): Promise<boolean> {
 
 export default function FreBookPage() {
   const router = useRouter();
+  // Each kind of file goes to its own page: statements → Banking, sales / purchase sheets → their tabs
+  const openStatementInBanking = (file: File) => { setPendingFiles([file]); router.push("/finance/banking/import"); };
+  // After a review window posts, closing it opens Books on just those entries (push to Tally, or see auto-push)
+  const justPostedRef = useRef(false);
+  const toBooksIfPosted = () => { if (justPostedRef.current) { justPostedRef.current = false; router.push("/finance/books?just=1"); } };
   const [userId, setUserId] = useState<string | null>(null);
   const [bizId, setBizId] = useState<string | null>(null);
   const [tplOpen, setTplOpen] = useState(false);
@@ -661,8 +620,8 @@ export default function FreBookPage() {
       }
 
       if (file && parsed.document_kind === "bank_statement") {
-        setStatementFile(file);
-        setMessages(prev => [...prev, { id: `s-${Date.now()}`, role: "system", text: "🏦 This is a bank statement — I've opened it so you can pick a ledger for each transaction and post them together.", timestamp: Date.now() }]);
+        setMessages(prev => [...prev, { id: `s-${Date.now()}`, role: "system", text: "🏦 This is a bank statement — opening it in Banking → Import.", timestamp: Date.now() }]);
+        openStatementInBanking(file);
         return;
       }
 
@@ -709,14 +668,22 @@ export default function FreBookPage() {
           : `⚠ Couldn't save ${file.name} to the Shelf. Upload it in ITC vs 2B (/finance/gst/itc) instead.` }]);
       return;
     }
-    if (/statement|stmt|passbook|e-?statement/i.test(file.name)) {
-      setMessages(prev => [...prev, { id: `u-${Date.now()}`, role: "user", text: `📎 ${file.name}`, timestamp: Date.now() }]);
-      setStatementFile(file);
+    if (/statement|stmt|passbook|e-?statement|loan/i.test(file.name)) {
+      setMessages(prev => [...prev, { id: `u-${Date.now()}`, role: "user", text: `📎 ${file.name}` , timestamp: Date.now() }, { id: `s-${Date.now()}`, role: "system", text: "🏦 Opening it in Banking → Import.", timestamp: Date.now() }]);
+      openStatementInBanking(file);
       return;
     }
     if (/\.(xlsx|xls|csv)$/i.test(file.name)) {
       try {
         const simple = await parseSimpleTemplate(file);
+        // A Sales or Purchase sheet is reviewed in its own tab
+        const tk = tradeKindOf(simple);
+        if (simple && tk) {
+          setMessages(prev => [...prev, { id: `s-${Date.now()}`, role: "system", text: `📊 ${file.name}: ${tk === "sales" ? "sales" : "purchases & expenses"} — opening the ${tk === "sales" ? "Sales" : "Purchases & Expenses"} tab.`, timestamp: Date.now() }]);
+          setPendingFiles([file]);
+          router.push(`/finance/trade?kind=${tk === "sales" ? "sales" : "purchases"}`);
+          return;
+        }
         if (simple) {
           setMessages(prev => [...prev, { id: `s-${Date.now()}`, role: "system", text: `📊 ${file.name}: ${simple.length} entr${simple.length === 1 ? "y" : "ies"} found — opening review.`, timestamp: Date.now() }]);
           setSimpleBulk({ fileName: file.name, fileKey: `${file.name}-${file.size}-${file.lastModified}`, entries: simple });
@@ -1485,8 +1452,8 @@ export default function FreBookPage() {
       )}
       {simpleBulk && bizId && (
         <SimpleTemplateModal fileName={simpleBulk.fileName} fileKey={simpleBulk.fileKey} entries={simpleBulk.entries} bizId={bizId} initialDone={simpleBulk.initialDone}
-          onClose={() => setSimpleBulk(null)}
-          onPosted={(count, total, journals) => { setMessages(prev => [...prev, { id: `s-${Date.now()}`, role: "system", text: `✓ Posted ${count} entr${count > 1 ? "ies" : "y"} (${fmt(total)}) from ${simpleBulk.fileName}. See them in 📚 Books.`, timestamp: Date.now() }]); void autoPushToTally(journals ?? []); }} />
+          onClose={() => { setSimpleBulk(null); toBooksIfPosted(); }}
+          onPosted={(count, total, journals) => { justPostedRef.current = true; rememberJustPosted((journals ?? []).map(j => j.id)); setMessages(prev => [...prev, { id: `s-${Date.now()}`, role: "system", text: `✓ Posted ${count} entr${count > 1 ? "ies" : "y"} (${fmt(total)}) from ${simpleBulk.fileName}. See them in 📚 Books.`, timestamp: Date.now() }]); void autoPushToTally(journals ?? []); }} />
       )}
       {leaveTo && (
         <div role="dialog" aria-modal="true" aria-label="Unposted drafts" onClick={() => setLeaveTo(null)} style={{ position: "fixed", inset: 0, background: "rgba(11,31,26,0.45)", display: "grid", placeItems: "center", padding: 16, zIndex: 300 }}>
@@ -1503,16 +1470,16 @@ export default function FreBookPage() {
       )}
       {bulk && bizId && userId && (
         <BulkTemplateModal fileName={bulk.fileName} fileKey={bulk.fileKey} sentences={bulk.sentences} bizId={bizId} userId={userId} initialRows={bulk.initialRows}
-          onClose={() => { setLastBulk(bulk); setBulk(null); }}
-          onPosted={(count, total, journals) => { setMessages(prev => [...prev, { id: `s-${Date.now()}`, role: "system", text: `✓ Posted ${count} template entr${count > 1 ? "ies" : "y"} (${fmt(total)}) from ${bulk.fileName}. See them in 📚 Books.`, timestamp: Date.now() }]); void autoPushToTally(journals ?? []); }}
+          onClose={() => { setLastBulk(bulk); setBulk(null); toBooksIfPosted(); }}
+          onPosted={(count, total, journals) => { justPostedRef.current = true; rememberJustPosted((journals ?? []).map(j => j.id)); setMessages(prev => [...prev, { id: `s-${Date.now()}`, role: "system", text: `✓ Posted ${count} template entr${count > 1 ? "ies" : "y"} (${fmt(total)}) from ${bulk.fileName}. See them in 📚 Books.`, timestamp: Date.now() }]); void autoPushToTally(journals ?? []); }}
           onSendToChat={list => { setBatchTotal(list.length); setRowQueue(list); setMessages(prev => [...prev, { id: `s-${Date.now()}`, role: "system", text: `📊 ${list.length} rows need more detail — answering them here one by one.`, timestamp: Date.now() }]); }} />
       )}
 
       {statementFile && bizId && userId && (
         <StatementModal
           file={statementFile} bizId={bizId} userId={userId} resume={statementResume ?? undefined}
-          onClose={() => { setStatementFile(null); setStatementResume(null); }}
-          onPosted={(count, total, journals) => { setMessages(prev => [...prev, { id: `s-${Date.now()}`, role: "system", text: `✓ Posted ${count} bank transaction${count > 1 ? "s" : ""} (${fmt(total)}) from ${statementFile.name}. See them in 📚 Books.`, timestamp: Date.now() }]); void autoPushToTally(journals ?? []); }}
+          onClose={() => { setStatementFile(null); setStatementResume(null); toBooksIfPosted(); }}
+          onPosted={(count, total, journals) => { justPostedRef.current = true; rememberJustPosted((journals ?? []).map(j => j.id)); setMessages(prev => [...prev, { id: `s-${Date.now()}`, role: "system", text: `✓ Posted ${count} bank transaction${count > 1 ? "s" : ""} (${fmt(total)}) from ${statementFile.name}. See them in 📚 Books.`, timestamp: Date.now() }]); void autoPushToTally(journals ?? []); }}
         />
       )}
 

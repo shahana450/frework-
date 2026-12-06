@@ -13,6 +13,7 @@ export const FINANCE_NAV: NavGroup[] = [
   { label: "Sales", items: [
     { icon: "🧾", label: "New Invoice", href: "/finance/sales/new" },
     { icon: "📄", label: "Invoices", href: "/finance/sales" },
+    { icon: "📊", label: "Sales Entries (Excel)", href: "/finance/trade?tab=sales" },
     { icon: "📥", label: "Receivables", href: "/finance/receivables" },
     { icon: "📲", label: "Collect Payments", href: "/finance/collect" },
     { icon: "⏰", label: "Reminders", href: "/finance/reminders" },
@@ -21,6 +22,7 @@ export const FINANCE_NAV: NavGroup[] = [
   { label: "Purchases", items: [
     { icon: "📦", label: "New Bill", href: "/finance/purchases/new" },
     { icon: "📤", label: "Payables", href: "/finance/payables" },
+    { icon: "📊", label: "Purchases & Expenses (Excel)", href: "/finance/trade?tab=purchases" },
     { icon: "🟢", label: "Debit Note", href: "/finance/debit-note", accountant: true },
     { icon: "👥", label: "Customers & Suppliers", href: "/finance/contacts" },
   ] },
