@@ -23,6 +23,7 @@ function bestMatch(name: string, ledgers: string[]): string | null {
 import { voucherOf, type SimpleEntry } from "@/lib/simpleTemplate";
 import { tradeInvoiceMeta, rebuildTrade, normRate, type TradeEntry, type TradeItem } from "@/lib/tradeTemplate";
 import { partyDuplicates } from "@/lib/partyDuplicate";
+import { natureOf, mainLedgerOf, isCashBankName, VOUCHER_LABEL, VOUCHER_TONE } from "@/lib/voucherNature";
 
 const C = { ink: "#10241F", muted: "#5E6B66", line: "#E6DFD0", soft: "#FBF8F1", forest: "#0F2B25", gold: "#C99A4E", pos: "#0B7A55", posSoft: "#E3F6EE", neg: "#C2321F", negSoft: "#FDECEA" };
 const MONO = "'IBM Plex Mono',ui-monospace,monospace";
@@ -109,6 +110,55 @@ export default function SimpleTemplateModal({ fileName, fileKey, entries: initia
   const [bulkType, setBulkType] = useState("");
   const [bulkFrom, setBulkFrom] = useState("");
   const [bulkTo, setBulkTo] = useState("");
+  // The voucher type each row will post as: the user's choice, else the nature of the transaction
+  const vtOf = (e: SimpleEntry) => e.voucherType || natureOf(e);
+  // Filters
+  type View = "all" | "sales" | "purchase" | "journal" | "payment" | "receipt" | "other" | "attention" | "dupes";
+  const [view, setView] = useState<View>("all");
+  const isDupe = (e: SimpleEntry) => !!(fileDupes.get(String(e.row)) || bookDupes[String(e.row)] || /duplicate/i.test(failed[e.row] ?? ""));
+  const inView = (e: SimpleEntry, v: View) => {
+    const t = vtOf(e);
+    if (v === "all") return true;
+    if (v === "attention") return !!(e.error || failed[e.row] || ("kind" in e && (e as TradeEntry).warning));
+    if (v === "dupes") return isDupe(e);
+    if (v === "other") return ["contra", "debit_note", "credit_note"].includes(t);
+    return t === v;
+  };
+  const shown = entries.filter(e => inView(e, view));
+  const shownPickable = shown.filter(e => !e.error && !done[e.row]).map(e => e.row);
+  const allShownPicked = shownPickable.length > 0 && shownPickable.every(r => sel.has(r));
+  // AI suggestions: ledger + voucher type per row, applied one by one or all at once
+  type Sug = { ledger: string; new: boolean; voucher_type: string; reason: string };
+  const [sugs, setSugs] = useState<Record<number, Sug>>({});
+  const [sugBusy, setSugBusy] = useState(false);
+  const [sugMsg, setSugMsg] = useState("");
+  async function suggest() {
+    const rows = chosen.map(e => {
+      const main = mainLedgerOf(e);
+      const tr = "kind" in e ? (e as TradeEntry) : null;
+      return { key: String(e.row), narration: e.narration, party: tr?.party ?? null, amount: e.debit, ledger: main ? (e.lineNames?.[main] || main) : null, paid_from: tr?.settledIn || (e.lines.find(l => l.credit > 0 && isCashBankName(l.ledger))?.ledger ?? null), kind: tr?.kind ?? null };
+    });
+    if (!rows.length) { setSugMsg("Tick the rows to classify first."); return; }
+    setSugBusy(true); setSugMsg("");
+    const r = await fetch("/api/finance/chat-book/suggest-ledgers", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ business_id: bizId, rows }) }).catch(() => null);
+    const d = await r?.json().catch(() => ({})) ?? {};
+    setSugBusy(false);
+    if (!r?.ok) { setSugMsg(d.error ?? "Couldn't get suggestions right now."); return; }
+    const next: Record<number, Sug> = {};
+    for (const it of (d.items ?? []) as (Sug & { key: string })[]) next[Number(it.key)] = { ledger: it.ledger, new: it.new, voucher_type: it.voucher_type, reason: it.reason };
+    setSugs(prev => ({ ...prev, ...next }));
+    setSugMsg(`✨ ${Object.keys(next).length} suggestion${Object.keys(next).length === 1 ? "" : "s"} ready (${d.credits ?? 1} AI credit${(d.credits ?? 1) === 1 ? "" : "s"}). Check them, then Apply.`);
+  }
+  function applySug(rows: number[]) {
+    setEntries(list => list.map(e => {
+      const g = sugs[e.row];
+      if (!rows.includes(e.row) || !g) return e;
+      const main = mainLedgerOf(e);
+      const names = main && (e.lineNames?.[main] || main) !== g.ledger ? { ...(e.lineNames ?? {}), [main]: g.ledger } : e.lineNames;
+      return { ...e, voucherType: g.voucher_type, lineNames: names };
+    }));
+    setSugs(prev => { const n = { ...prev }; for (const r of rows) delete n[r]; return n; });
+  }
   const usedLedgers = useMemo(() => [...new Set(chosen.flatMap(e => e.lines.map(l => e.lineNames?.[l.ledger] || l.ledger)))].sort(), [chosen]);
   function applyBulk() {
     const to = bulkTo.trim();
@@ -146,7 +196,7 @@ export default function SimpleTemplateModal({ fileName, fileKey, entries: initia
         return {
         ref: String(e.row), client_key: `tpl:${fileKey}:${e.row}`, original_message: `${fileName} row ${e.row}: ${e.narration}`, confirm_duplicate: allowDup.has(e.row), type_locked: !!e.voucherType,
         party_name: tr?.party ?? null, gst_invoice: tr ? tradeInvoiceMeta(tr) : undefined,
-        transaction: { status: "complete", transaction_date: e.date, transaction_type: e.voucherType || tr?.kind || voucherOf(e.lines), narrative: e.narration.slice(0, 200), amount: e.debit,
+        transaction: { status: "complete", transaction_date: e.date, transaction_type: e.voucherType || natureOf(e), narrative: e.narration.slice(0, 200), amount: e.debit,
           party_name: tr?.party ?? null, party_type: tr ? (tr.kind === "sales" ? "customer" : "supplier") : null, invoice_number: tr?.invoiceNo || null, payment_mode: null, bank_account_name: null,
           lines: e.lines.map(l => ({ account: nameFor(e.lineNames?.[l.ledger] || l.ledger), debit: l.debit, credit: l.credit, confidence: 1, is_new_account: false, suggested_type: null })),
           needs_clarification: [], warnings: [], confidence: 1 },
@@ -182,13 +232,34 @@ export default function SimpleTemplateModal({ fileName, fileKey, entries: initia
 
   return (
     <div role="dialog" aria-modal="true" aria-label="Review template entries" style={{ position: "fixed", inset: 0, zIndex: 9000, background: "rgba(15,43,37,0.4)", display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}>
-      <div style={{ background: "#F6F1E7", borderRadius: 20, width: "100%", maxWidth: 1000, maxHeight: "92vh", display: "flex", flexDirection: "column", overflow: "hidden", color: C.ink, boxShadow: "0 30px 80px -30px rgba(0,0,0,0.6)" }}>
+      <div style={{ background: "#F6F1E7", borderRadius: 20, width: "100%", maxWidth: 1120, maxHeight: "94vh", display: "flex", flexDirection: "column", overflow: "hidden", color: C.ink, boxShadow: "0 30px 80px -30px rgba(0,0,0,0.6)" }}>
         <div style={{ background: C.forest, color: "#FFFFFF", padding: "16px 20px", display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ fontFamily: "'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif", fontSize: "1.3rem", fontWeight: 700 }}>Bulk entries</div>
             <div style={{ fontSize: 13, color: "#C9D3CE", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{fileName} · {entries.length} entries{bad ? ` · ${bad} need fixing in the file` : ""}{checking ? " · checking for duplicates…" : Object.keys(bookDupes).length || Object.keys(done).length ? ` · ${Object.keys(done).length} already posted · ${Object.keys(bookDupes).length} possible duplicate${Object.keys(bookDupes).length === 1 ? "" : "s"} unticked` : " · no duplicates found in your books"}</div>
           </div>
           <button onClick={onClose} aria-label="Close" style={{ background: "none", border: "none", color: "#D9B56F", fontSize: 22, cursor: "pointer" }}>×</button>
+        </div>
+
+        <div style={{ background: "#FFFFFF", borderBottom: `1px solid ${C.line}`, padding: "10px 20px", display: "flex", flexDirection: "column", gap: 8, flexShrink: 0 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+            <label style={{ display: "inline-flex", alignItems: "center", gap: 7, fontWeight: 800, fontSize: 13, marginRight: 6, cursor: "pointer" }}>
+              <input type="checkbox" checked={allShownPicked} onChange={() => setSel(s0 => { const n = new Set(s0); if (allShownPicked) shownPickable.forEach(r => n.delete(r)); else shownPickable.forEach(r => n.add(r)); return n; })} style={{ width: 16, height: 16 }} />
+              Select all{view !== "all" ? " shown" : ""}
+            </label>
+            {([["all", "All"], ["sales", "Sales"], ["purchase", "Purchase"], ["journal", "Journal"], ["payment", "Payment"], ["receipt", "Receipt"], ["other", "Contra & notes"], ["attention", "Needs attention"], ["dupes", "Duplicates"]] as [View, string][]).map(([k, l]) => {
+              const n = entries.filter(e => inView(e, k)).length;
+              if (!n && k !== "all" && view !== k) return null;
+              const tone = VOUCHER_TONE[k];
+              return <button key={k} onClick={() => setView(k)} style={{ height: 30, padding: "0 11px", borderRadius: 999, border: `1px solid ${view === k ? C.forest : C.line}`, background: view === k ? C.forest : tone ? tone[0] : "#FFFFFF", color: view === k ? "#FFFFFF" : tone ? tone[1] : C.ink, fontWeight: 800, fontSize: 12.5, cursor: "pointer", fontFamily: "inherit" }}>{l} <span style={{ opacity: 0.75 }}>{n}</span></button>;
+            })}
+          </div>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+            <button onClick={suggest} disabled={sugBusy || !chosen.length} style={{ height: 36, padding: "0 14px", borderRadius: 10, border: "none", background: "linear-gradient(160deg,#F0D392,#C9A24A)", color: "#10241F", fontWeight: 900, fontSize: 13, cursor: sugBusy ? "wait" : "pointer", opacity: !chosen.length ? 0.5 : 1, fontFamily: "inherit" }}>{sugBusy ? "✨ Thinking…" : `✨ Suggest ledger & voucher type with AI (${chosen.length} · ~${Math.max(1, Math.ceil(chosen.length / 10))} credit${Math.ceil(chosen.length / 10) > 1 ? "s" : ""})`}</button>
+            {Object.keys(sugs).length > 0 && <button onClick={() => applySug(Object.keys(sugs).map(Number))} style={{ height: 36, padding: "0 14px", borderRadius: 10, border: `1px solid ${C.forest}`, background: C.forest, color: "#FFFFFF", fontWeight: 800, fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}>Apply all {Object.keys(sugs).length} suggestions</button>}
+            <button onClick={() => { setBulkOpen(o => !o); setMsg(""); }} disabled={!chosen.length} style={{ height: 36, padding: "0 14px", borderRadius: 10, border: `1px solid ${C.line}`, background: "#FFFFFF", color: C.ink, fontWeight: 800, fontSize: 13, cursor: "pointer", opacity: chosen.length ? 1 : 0.5, fontFamily: "inherit" }}>Change ledger / type ({chosen.length})</button>
+            {sugMsg && <span role="status" style={{ fontSize: 12.5, fontWeight: 700, color: sugMsg.startsWith("✨") ? C.pos : C.neg }}>{sugMsg}</span>}
+          </div>
         </div>
 
         {need.length > 0 && (
@@ -219,20 +290,31 @@ export default function SimpleTemplateModal({ fileName, fileKey, entries: initia
         )}
 
         <div style={{ flex: 1, minHeight: 140, overflowY: "auto", padding: "14px 20px", display: "flex", flexDirection: "column", gap: 10 }}>
-          {entries.map(e => {
+          {!shown.length && <div style={{ padding: 30, textAlign: "center", color: C.muted }}>Nothing in this view.</div>}
+          {shown.map(e => {
             const posted = done[e.row], fail = failed[e.row];
+            const vt = vtOf(e), tone = VOUCHER_TONE[vt] ?? ["#EFE8D9", C.ink], g = sugs[e.row];
             return (
               <div key={e.row} style={{ background: "#FFFFFF", border: `1px solid ${e.error || fail ? "#E8A59B" : C.line}`, borderRadius: 14, padding: "10px 14px", opacity: posted ? 0.7 : 1 }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", fontSize: 13.5 }}>
                   <input type="checkbox" aria-label={`Select row ${e.row}`} disabled={!!e.error || !!posted} checked={sel.has(e.row) && !e.error} onChange={() => setSel(s => { const n = new Set(s); if (n.has(e.row)) n.delete(e.row); else n.add(e.row); return n; })} />
                   <span style={{ fontFamily: MONO, color: C.muted }}>{e.date}</span>
-                  <span style={{ fontSize: 11, fontWeight: 800, padding: "2px 7px", borderRadius: 6, background: "#EFE8D9", color: C.ink, textTransform: "capitalize" }}>{e.voucherType ? VTYPES.find(v => v[0] === e.voucherType)?.[1] ?? e.voucherType : "kind" in e ? (e as TradeEntry).kind : voucherOf(e.lines)}</span>
+                  <span title={e.voucherType ? "Chosen by you" : "From the nature of the transaction"} style={{ fontSize: 11, fontWeight: 900, padding: "3px 9px", borderRadius: 999, background: tone[0], color: tone[1], whiteSpace: "nowrap" }}>{VOUCHER_LABEL[vt] ?? vt}{e.voucherType ? " ✓" : ""}</span>
                   <b style={{ flex: 1, minWidth: 160 }}>{e.narration}</b>
                   <span style={{ fontFamily: MONO, fontWeight: 600 }}>{cur()}{inr(e.debit)}</span>
                   <span style={{ fontSize: 12, color: C.muted }}>row {e.row}</span>
                   {posted && <span style={{ fontSize: 12, fontWeight: 800, color: C.pos, background: C.posSoft, padding: "2px 8px", borderRadius: 6 }}>✓ {posted}</span>}
                   {!posted && editing !== e.row && <button onClick={() => setEditing(e.row)} style={{ height: 28, padding: "0 11px", borderRadius: 8, border: `1px solid ${C.forest}`, background: "#FFFFFF", color: C.forest, fontWeight: 800, fontSize: 12.5, cursor: "pointer", fontFamily: "inherit" }}>✎ Edit</button>}
                 </div>
+                {g && !posted && (
+                  <div style={{ marginTop: 8, display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", padding: "7px 10px", borderRadius: 10, background: "linear-gradient(120deg,#FFF8E6,#FFFDF6)", border: "1px solid #EAD7A4", fontSize: 12.5 }}>
+                    <span style={{ fontWeight: 900, color: "#8A6A1C" }}>✨ AI suggests</span>
+                    <span><b>{g.ledger}</b>{g.new ? <i style={{ color: C.muted }}> (new ledger)</i> : null} · <b>{VOUCHER_LABEL[g.voucher_type] ?? g.voucher_type}</b></span>
+                    <span style={{ color: C.muted, flex: 1, minWidth: 140 }}>— {g.reason}</span>
+                    <button onClick={() => applySug([e.row])} style={{ height: 26, padding: "0 10px", borderRadius: 8, border: "none", background: C.forest, color: "#FFFFFF", fontWeight: 800, fontSize: 12, cursor: "pointer", fontFamily: "inherit" }}>Apply</button>
+                    <button onClick={() => setSugs(x => { const n = { ...x }; delete n[e.row]; return n; })} aria-label="Dismiss suggestion" style={{ height: 26, padding: "0 8px", borderRadius: 8, border: `1px solid ${C.line}`, background: "#FFFFFF", color: C.muted, fontSize: 12, cursor: "pointer" }}>✕</button>
+                  </div>
+                )}
                 {editing === e.row && ("kind" in e
                   ? <TradeEditor entry={e as TradeEntry} onSave={saveEdit} onCancel={() => setEditing(null)} />
                   : <LinesEditor entry={e} onSave={saveEdit} onCancel={() => setEditing(null)} />)}

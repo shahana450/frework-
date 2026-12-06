@@ -165,3 +165,21 @@ test("GSTR-2B bills become purchase rows: supplier, bill no., tax as reported; c
   assert.equal(note.lines.find(l => l.ledger === "TN Mills")?.debit, 1180);
   assert.equal(twoBPeriodOf("022026_32AAKCP2489H1Z7_GSTR2B_23092026.xlsx"), "Feb 2026");
 });
+
+import { natureOf, mainLedgerOf } from "../../src/lib/voucherNature";
+test("voucher type from the nature of the transaction", () => {
+  const row = (lines: [string, number, number][]) => ({ row: 1, date: "2026-04-01", narration: "", debit: 0, credit: 0, error: null, lines: lines.map(([ledger, debit, credit]) => ({ ledger, debit, credit })) });
+  assert.equal(natureOf(row([["Rent", 25000, 0], ["Bank Account", 0, 25000]])), "payment");
+  assert.equal(natureOf(row([["ABC", 11800, 0], ["Sales", 0, 10000], ["Output GST", 0, 1800]])), "sales");
+  assert.equal(natureOf(row([["Cash", 11800, 0], ["Sales", 0, 10000], ["Output GST", 0, 1800]])), "sales");
+  assert.equal(natureOf(row([["Purchase", 25000, 0], ["xyz", 0, 25000]])), "purchase");
+  assert.equal(natureOf(row([["Rent", 25000, 0], ["xyz", 0, 25000]])), "journal");
+  assert.equal(natureOf(row([["Cash", 5000, 0], ["Commission Received", 0, 5000]])), "receipt");
+  assert.equal(natureOf(row([["HDFC Bank", 5000, 0], ["Cash", 0, 5000]])), "contra");
+  assert.equal(mainLedgerOf(row([["Rent", 25000, 0], ["Bank Account", 0, 25000]])), "Rent");
+  assert.equal(mainLedgerOf(row([["Cash", 11800, 0], ["Sales", 0, 10000], ["Output GST", 0, 1800]])), "Sales");
+  const trade = { ...row([]), kind: "purchase" as const, ledger: "Purchase", settledIn: "", party: "JUST DIAL" };
+  assert.equal(natureOf(trade as never), "purchase");
+  assert.equal(natureOf({ ...trade, lineNames: { Purchase: "Advertisement & Marketing" } } as never), "journal");
+  assert.equal(natureOf({ ...trade, lineNames: { Purchase: "Advertisement & Marketing" }, settledIn: "HDFC Bank" } as never), "payment");
+});
