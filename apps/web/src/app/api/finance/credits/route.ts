@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
 import { createClient } from "@supabase/supabase-js";
-import { requireBusiness, serverError } from "@/lib/apiAuth";
+import { requireBusiness, requireUser, serverError } from "@/lib/apiAuth";
 import { loadBalance, addTopup } from "@/lib/credits";
 import { TOPUP_PACKS, topupById, topupPaise, planLabel } from "@/lib/plans";
 import { logAudit } from "@/lib/audit";
@@ -21,9 +21,10 @@ async function ownerOf(bizId: string): Promise<string | null> {
 export async function GET(req: NextRequest) {
   try {
     const bizId = req.nextUrl.searchParams.get("business_id");
-    const gate = await requireBusiness(req, bizId);
-    if (gate instanceof NextResponse) return gate;
-    const owner = await ownerOf(bizId!);
+    // Without a business (the FreWork dashboard): the signed-in person's own credits
+    let owner: string | null;
+    if (bizId) { const gate = await requireBusiness(req, bizId); if (gate instanceof NextResponse) return gate; owner = await ownerOf(bizId); }
+    else { const u = await requireUser(req); if (u instanceof NextResponse) return u; owner = u.id; }
     const bal = owner ? await loadBalance(sb, owner) : null;
     const { data: sub } = owner ? await sb.from("fw_fin_subscriptions").select("plan,status").eq("user_id", owner).maybeSingle() : { data: null };
     const resets = new Date(); resets.setMonth(resets.getMonth() + 1, 1);

@@ -1174,6 +1174,19 @@ export default function FreBookPage() {
         ) : (
         <div className="fb-conv" style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden" }}>
 
+          <div className="fb-chead">
+            <div style={{ minWidth: 0 }}>
+              <div className="fb-ceye">Conversation</div>
+              <h2 className="fb-ctitle">Your books, <i>in their own words</i></h2>
+            </div>
+            {openDrafts > 0 && (
+              <div className="fb-dpill" role="status">
+                <span className="dot" aria-hidden="true" />
+                <span><b>{openDrafts} unposted draft{openDrafts === 1 ? "" : "s"}</b>: post or cancel {openDrafts === 1 ? "it" : "them"}</span>
+                <button onClick={() => { const el = chatRef.current?.querySelector("[data-draft]"); el?.scrollIntoView({ behavior: "smooth", block: "center" }); }}>Review</button>
+              </div>
+            )}
+          </div>
           {openDrafts > 0 && (
             <div role="status" className="fb-banner" style={{ margin: "0.6rem 1.25rem 0", padding: "8px 12px", borderRadius: 10, background: "#FFF4DB", color: "#8A5A00", fontSize: "0.8rem", fontWeight: 600 }}>
               {openDrafts} unposted draft{openDrafts === 1 ? "" : "s"} — post or cancel {openDrafts === 1 ? "it" : "them"}. They're kept on this device if you leave.
@@ -1184,7 +1197,7 @@ export default function FreBookPage() {
             <div style={{ maxWidth: 880, margin: "0 auto", padding: "1.5rem clamp(12px, 3vw, 28px) 2rem", display: "flex", flexDirection: "column", gap: "1.1rem" }}>
             {/* The intro card is left out of the thread: the chat box on the left already shows the examples */}
             {messages.filter(m => m.id !== "welcome").map(msg => (
-              <div key={msg.id} className="fb-msg">
+              <div key={msg.id} className="fb-msg" data-draft={msg.transaction && msg.status === "pending" ? "1" : undefined}>
                 {/* Welcome — a compact intro with tappable examples */}
                 {msg.role === "system" && msg.id === "welcome" && (
                   <div style={{ background: "#FFFFFF", border: "1px solid #E6DFD0", borderRadius: 20, overflow: "hidden", boxShadow: "0 18px 40px -30px rgba(15,43,37,0.5)" }}>
@@ -1212,21 +1225,58 @@ export default function FreBookPage() {
                 )}
 
                 {/* User bubble */}
-                {msg.role === "user" && (
+                {msg.role === "user" && /^📎 /.test(msg.text ?? "") && (() => {
+                  const name = (msg.text ?? "").replace(/^📎 /, "");
+                  const kind = /\.(xlsx|xls|csv)$/i.test(name) ? "Excel sheet" : /\.pdf$/i.test(name) ? "PDF" : /\.(jpe?g|png|webp|heic)$/i.test(name) ? "Photo" : /\.json$/i.test(name) ? "JSON file" : "File";
+                  return (
+                    <div style={{ display: "flex", justifyContent: "flex-end" }}>
+                      <div className="fb-file">
+                        <span className="ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M4 4h16v16H4zM4 10h16M4 15h16M10 4v16" /></svg></span>
+                        <span style={{ minWidth: 0 }}><b>{name}</b><small>{kind}</small></span>
+                      </div>
+                    </div>
+                  );
+                })()}
+                {msg.role === "user" && !/^📎 /.test(msg.text ?? "") && (
                   <div style={{ display: "flex", justifyContent: "flex-end" }}>
-                    <div style={{ maxWidth: "min(78%, 560px)", background: "#0F2B25", color: "#FFFFFF", borderRadius: "18px 18px 6px 18px", padding: "11px 16px", fontSize: "0.95rem", lineHeight: 1.55, boxShadow: "0 10px 24px -18px rgba(15,43,37,0.7)", whiteSpace: "pre-wrap", overflowWrap: "break-word", minWidth: 0 }}>
+                    <div className="fb-ububble" style={{ maxWidth: "min(78%, 560px)", background: "#0F2B25", color: "#FFFFFF", borderRadius: "18px 18px 6px 18px", padding: "11px 16px", fontSize: "0.95rem", lineHeight: 1.55, boxShadow: "0 10px 24px -18px rgba(15,43,37,0.7)", whiteSpace: "pre-wrap", overflowWrap: "break-word", minWidth: 0 }}>
                       {msg.text}
                     </div>
                   </div>
                 )}
 
                 {/* Other system notes — a quiet centred pill */}
-                {msg.role === "system" && msg.id !== "welcome" && (
-                  <div style={{ display: "flex", justifyContent: "center" }}>
+                {msg.role === "system" && msg.id !== "welcome" && (() => {
+                  const t = msg.text ?? "";
+                  // A GSTR-2B / 2A saved on the Shelf: a card with the period, and the way to match it
+                  const twoB = t.match(/^📚 (GSTR-2[AB])(?: for ([A-Za-z]{3,9} \d{4}))? saved on the Shelf/);
+                  if (twoB) return (
+                    <div className="fb-ai"><span className="fb-f" aria-hidden="true">F</span>
+                      <div className="fb-shelf">
+                        <div className="l"><b>{twoB[1].replace("GSTR-", "")}</b><small>{(twoB[2] ?? "").toUpperCase()}</small></div>
+                        <div className="r">
+                          <div className="fb-ceye" style={{ color: "#9A6B22" }}>Saved on the Shelf · GST rack</div>
+                          <h3>{twoB[1]}{twoB[2] ? ` for ${twoB[2]}` : ""}</h3>
+                          <p>It isn&apos;t a voucher, so nothing was booked. Open ITC vs 2B and press “2B from the Shelf” to match it with your purchase bills.</p>
+                          <Link href="/finance/gst/itc" className="fb-dark">Open ITC vs 2B →</Link>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                  // A sheet read in the chat: a row with what happens next
+                  const sheet = t.match(/^📊 (.+?): (.+?)(?: — | – )(.+)$/);
+                  if (sheet) return (
+                    <div className="fb-ai"><span className="fb-f" aria-hidden="true">F</span>
+                      <div className="fb-sheet"><span className="n">{sheet[1]}<small>{sheet[2]}</small></span><span className="tag">● {sheet[3].replace(/\.$/, "").replace(/^opening the /, "Opening ").replace(/^opening /, "Opening ")}</span></div>
+                    </div>
+                  );
+                  return (
+                  <div className="fb-note" style={{ display: "flex", justifyContent: "center" }}>
                     <div style={{ maxWidth: "90%", background: "#EFE8D9", borderRadius: 999, padding: "7px 16px", fontSize: "0.82rem", color: "#2E3B36", lineHeight: 1.5, whiteSpace: "pre-wrap", textAlign: "center" }}
                       dangerouslySetInnerHTML={{ __html: (msg.text ?? "").replace(/</g, "&lt;").replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>") }} />
                   </div>
-                )}
+                  );
+                })()}
 
                 {/* FreBook explaining its own features */}
                 {msg.role === "ai" && msg.help && (
@@ -1340,6 +1390,12 @@ export default function FreBookPage() {
           {/* Composer */}
           <div className="fb-composer" style={{ background: "linear-gradient(180deg, rgba(246,241,231,0) 0%, #F6F1E7 28%)", padding: "0.5rem clamp(12px, 3vw, 28px) calc(0.9rem + env(safe-area-inset-bottom))", flexShrink: 0 }}>
             <div style={{ maxWidth: 880, margin: "0 auto", display: "flex", flexDirection: "column", gap: 8 }}>
+            <div className="fb-lhead">
+              <div className="fb-brand"><span className="fb-f big" aria-hidden="true">F</span><span><b>FreBook</b><small>Chat in · Books out</small></span><span className="fb-ready"><i />AI ready</span></div>
+              <div className="fb-ceye fb-newl">New entry</div>
+              <h2>What happened <i>today?</i></h2>
+              <p>Record a transaction or ask your books in plain words. Nothing posts until you confirm.</p>
+            </div>
             {rowQueue.length > 0 && (
               <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", background: "#FFFFFF", border: "1px solid #E6DFD0", borderRadius: 12, padding: "0.55rem 0.9rem", fontSize: "0.8rem", color: "#10241F" }}>
                 <span style={{ fontWeight: 700 }}>Excel import: {batchTotal - rowQueue.length} of {batchTotal} sent</span>
@@ -1368,19 +1424,71 @@ export default function FreBookPage() {
               ))}
             </div>
 
-            {/* Wide screens: the chat box docks on the left, drafts and answers get the rest of the width */}
-            <style>{`@media (min-width: 1100px) {
-              .fb-conv { display: grid !important; grid-template-columns: minmax(360px, 430px) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "compose banner" "compose thread"; }
-              .fb-conv > .fb-composer { grid-area: compose; background: linear-gradient(180deg, #EFE6D3 0%, #F4EDE0 100%) !important; border-right: 1px solid #E2D6BD; overflow-y: auto; padding: 22px 20px 24px !important; display: flex; flex-direction: column; }
-              .fb-conv > .fb-composer > div { max-width: none !important; margin: 0 !important; gap: 14px !important; display: flex; flex-direction: column-reverse !important; }
-              .fb-conv > .fb-banner { grid-area: banner; }
-              .fb-conv > .fb-thread { grid-area: thread; }
-              .fb-conv > .fb-thread > div { max-width: 1040px !important; }
-              .fb-conv .fb-chips { flex-wrap: wrap; overflow: visible !important; gap: 8px !important; }
-              .fb-conv .fb-chips::before { content: "Templates & quick starts"; flex-basis: 100%; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: #9A7A2E; margin-bottom: 2px; }
-              .fb-conv .fb-composer .fb-input { min-height: 200px !important; max-height: 46vh !important; }
-              .fb-conv .fb-hint { text-align: left !important; flex-basis: 100%; order: 9; padding: 6px 0 0 !important; }
-            }`}</style>
+            {/* Wide screens: a dark entry column on the left (heading, box, quick starts, templates), the conversation on the right */}
+            <style>{`
+            .fb-lhead,.fb-qs,.fb-tpl2,.fb-chead{display:none}
+            .fb-f{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#12352D;color:#E9C27A;font-family:${SERIF_F};font-style:italic;font-weight:700;box-shadow:0 0 0 2px #F6F1E7,0 0 0 3.5px #D9B56F}
+            .fb-f.big{width:46px;height:46px;font-size:22px;background:radial-gradient(circle at 35% 30%,#F0D392,#C9A24A);color:#12352D;box-shadow:0 0 0 2px #12352D,0 0 0 3.5px #D9B56F}
+            .fb-ai{display:flex;gap:14px;align-items:flex-start}
+            .fb-file{display:flex;align-items:center;gap:12px;max-width:min(90%,640px);background:#12352D;color:#FFFFFF;border-radius:20px;padding:12px 18px 12px 12px;box-shadow:0 14px 30px -20px rgba(15,43,37,.8)}
+            .fb-file .ic{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.1);display:grid;place-items:center;color:#E9C27A;flex:none}
+            .fb-file b{display:block;font-family:${SERIF_F};font-weight:400;font-size:1.02rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+            .fb-file small{font-family:${SERIF_F};font-style:italic;color:#B9C8C2}
+            .fb-shelf{flex:1;min-width:0;display:grid;grid-template-columns:140px minmax(0,1fr);border-radius:22px;overflow:hidden;background:#FFFDF8;border:1px solid #EAE1CF;box-shadow:0 18px 40px -30px rgba(15,43,37,.5)}
+            .fb-shelf .l{background:#12352D;color:#E9C27A;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:18px 10px}
+            .fb-shelf .l b{font-family:${SERIF_F};font-style:italic;font-size:2rem;font-weight:400}.fb-shelf .l small{letter-spacing:.22em;font-size:.72rem;color:#C9D3CE}
+            .fb-shelf .r{padding:18px 22px;display:flex;flex-direction:column;gap:8px}
+            .fb-shelf h3{margin:0;font-family:${SERIF_F};font-weight:400;font-size:1.45rem;color:#10241F}
+            .fb-shelf p{margin:0;font-family:${SERIF_F};color:#5E6B66;line-height:1.6}
+            .fb-dark{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 20px;border-radius:999px;background:#12352D;color:#FFFFFF;font-weight:800;text-decoration:none;font-family:${SERIF_F}}
+            .fb-sheet{flex:1;min-width:0;display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#FFFDF8;border:1px solid #EAE1CF;border-radius:18px;padding:12px 18px}
+            .fb-sheet .n{flex:1;min-width:200px;font-family:${SERIF_F};font-size:1.05rem;color:#10241F}.fb-sheet .n small{display:block;color:#5E6B66;font-size:.9rem}
+            .fb-sheet .tag{font-family:${SERIF_F};font-size:.88rem;padding:5px 12px;border-radius:999px;background:#F7EBCB;color:#7A5A12}
+            .fb-ceye{font-family:${SERIF_F};font-size:.74rem;letter-spacing:.32em;text-transform:uppercase;color:#9A6B22}
+            @media (min-width: 1100px) {
+              .fb-conv { display: grid !important; grid-template-columns: minmax(380px, 440px) minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); grid-template-areas: "compose head" "compose banner" "compose thread"; background:#F3EEE5 }
+              .fb-conv > .fb-composer { grid-area: compose; background: #0F2B25 !important; overflow-y: auto; padding: 22px !important; display: flex; flex-direction: column; }
+              .fb-conv > .fb-composer > div { max-width: none !important; margin: 0 !important; gap: 18px !important; display: flex; flex-direction: column !important; border:1px solid rgba(217,181,111,.22); border-radius:26px; padding:24px 22px 22px }
+              .fb-conv .fb-chips { display:none !important }
+              .fb-conv > .fb-banner { display:none }
+              .fb-conv > .fb-thread { grid-area: thread; background:#F3EEE5 !important }
+              .fb-conv > .fb-thread > div { max-width: 1040px !important; font-family:${SERIF_F} }
+              .fb-chead { display:flex; grid-area: head; align-items:flex-end; justify-content:space-between; gap:16px; flex-wrap:wrap; margin: 26px clamp(16px,3vw,40px) 0; padding-bottom:16px; border-bottom:1px solid #E2D6BD }
+              .fb-ctitle { margin:4px 0 0; font-family:${SERIF_F}; font-weight:400; font-size:clamp(1.6rem,2.4vw,2.2rem); color:#10241F }
+              .fb-ctitle i { color:#12352D }
+              .fb-dpill { display:flex; align-items:center; gap:12px; background:#FFFDF8; border:1px solid #EAE1CF; border-radius:999px; padding:6px 6px 6px 18px; font-family:${SERIF_F}; color:#3E4B46; box-shadow:0 12px 26px -20px rgba(15,43,37,.5) }
+              .fb-dpill .dot { width:9px; height:9px; border-radius:50%; background:#C9A24A }
+              .fb-dpill b { color:#10241F }
+              .fb-dpill button { height:40px; padding:0 20px; border-radius:999px; border:none; background:#12352D; color:#FFFFFF; font-family:${SERIF_F}; font-weight:700; cursor:pointer }
+              .fb-lhead { display:flex; flex-direction:column; gap:10px; color:#F6F1E7 }
+              .fb-brand { display:flex; align-items:center; gap:12px; margin-bottom:10px }
+              .fb-brand b { display:block; font-family:${SERIF_F}; font-size:1.5rem; color:#FFFFFF }
+              .fb-brand small { display:block; font-family:${SERIF_F}; letter-spacing:.24em; text-transform:uppercase; font-size:.66rem; color:#D9B56F }
+              .fb-ready { margin-left:auto; display:inline-flex; align-items:center; gap:7px; font-family:${SERIF_F}; font-style:italic; font-size:.85rem; color:#C9D3CE }
+              .fb-ready i { width:8px; height:8px; border-radius:50%; background:#5BD39B; box-shadow:0 0 0 3px rgba(91,211,155,.2) }
+              .fb-newl { display:flex; align-items:center; gap:12px; color:#D9B56F } .fb-newl::before { content:""; width:34px; height:1px; background:#D9B56F }
+              .fb-lhead h2 { margin:0; font-family:${SERIF_F}; font-weight:400; font-size:clamp(2.4rem,3.6vw,3.3rem); line-height:1.02; color:#FFFFFF }
+              .fb-lhead h2 i { color:#E9C27A }
+              .fb-lhead p { margin:0; font-family:${SERIF_F}; font-size:1.02rem; line-height:1.6; color:#C9D3CE }
+              .fb-conv .fb-composer .fb-box { background:#FBF6EC !important; border-color:#E6D9BE !important }
+              .fb-conv .fb-composer .fb-input { min-height: 120px !important; max-height: 34vh !important; font-family:${SERIF_F}; font-style:italic; font-size:1.12rem !important }
+              .fb-conv .fb-hint { display:none }
+              .fb-qs,.fb-tpl2 { display:flex; flex-direction:column; gap:0 }
+              .fb-sec { display:flex; align-items:center; gap:12px; font-family:${SERIF_F}; letter-spacing:.3em; text-transform:uppercase; font-size:.72rem; color:#D9B56F; margin:4px 0 8px }
+              .fb-sec::after { content:""; flex:1; height:1px; background:rgba(217,181,111,.35) }
+              .fb-qs .row { display:grid; grid-template-columns:34px minmax(0,1fr) 20px; align-items:center; gap:6px; padding:12px 4px; border:none; border-bottom:1px solid rgba(255,255,255,.08); background:transparent; color:#F6F1E7; font-family:${SERIF_F}; font-size:1.02rem; text-align:left; cursor:pointer }
+              .fb-qs .row:hover { background:rgba(255,255,255,.04) }
+              .fb-qs .row i { color:#D9B56F; font-size:.9rem } .fb-qs .row em { font-style:normal; color:#D9B56F }
+              .fb-tpl2 .g { display:grid; grid-template-columns:1fr 1fr; gap:12px }
+              .fb-tpl2 button { display:flex; flex-direction:column; align-items:flex-start; gap:8px; text-align:left; padding:16px; border-radius:18px; border:1px solid rgba(217,181,111,.3); background:transparent; color:#FFFFFF; cursor:pointer; font-family:${SERIF_F} }
+              .fb-tpl2 button:hover { background:rgba(255,255,255,.05) }
+              .fb-tpl2 .d { width:34px; height:34px; border-radius:50%; border:1px solid #D9B56F; color:#D9B56F; display:grid; place-items:center }
+              .fb-tpl2 b { font-weight:400; font-size:1.08rem } .fb-tpl2 small { letter-spacing:.22em; text-transform:uppercase; font-size:.66rem; color:#C9D3CE }
+              .fb-ububble { font-family:${SERIF_F}; font-size:1.12rem !important; border-radius:22px 22px 8px 22px !important; padding:14px 22px !important }
+              .fb-note > div { background:transparent !important; font-family:${SERIF_F}; font-style:italic; color:#5E6B66 !important; position:relative; padding:4px 26px !important }
+              .fb-note { align-items:center; gap:14px } .fb-note::before,.fb-note::after { content:"◆"; color:#C9A24A; font-size:.7rem }
+            }
+            `}</style>
             <style>{`.fb-box{transition:border-color .15s,box-shadow .15s}.fb-box:focus-within{border-color:#C9A24A !important;box-shadow:0 0 0 4px rgba(201,162,74,.16),0 26px 60px -34px rgba(15,43,37,.6) !important}.fb-input:focus,.fb-input:focus-visible{outline:none !important;box-shadow:none !important}.fb-input::placeholder{color:#9AA39F}.fb-ico:hover{background:#F4EFE4 !important;color:#12352D !important}`}</style>
             <div className="fb-box" style={{ position: "relative", background: "linear-gradient(180deg,#FFFFFF 0%,#FFFDF8 100%)", border: "1px solid #D9CDB2", borderRadius: 24, boxShadow: "0 22px 50px -32px rgba(15,43,37,0.55)", padding: "14px 10px 10px 20px", overflow: "hidden" }}>
               <div aria-hidden="true" style={{ position: "absolute", left: 0, right: 0, top: 0, height: 3, background: "linear-gradient(90deg,#12352D,#C9A24A,#12352D)" }} />
@@ -1419,6 +1527,20 @@ export default function FreBookPage() {
               </div>
             </div>
             {voiceBar && <div>{voiceBar}</div>}
+            <div className="fb-qs">
+              <div className="fb-sec">Quick starts</div>
+              {lastBulk && !bulk && <button className="row" onClick={() => setBulk(lastBulk)}><i>↩</i><span>Back to bulk review · {lastBulk.fileName}</span><em>→</em></button>}
+              {["Paid rent ₹25,000 by bank", "Received ₹10,000 cash from customer", "How much am I owed?", "Biggest expenses this year", "Profit this month vs last"].map(ex).map((q, i) => (
+                <button key={q} className="row" onClick={() => { setInput(q); inputRef.current?.focus(); }}><i>{["i.", "ii.", "iii.", "iv.", "v."][i]}</i><span>{q}</span><em>→</em></button>
+              ))}
+            </div>
+            <div className="fb-tpl2">
+              <div className="fb-sec">Templates</div>
+              <div className="g">
+                <button onClick={downloadTemplate}><span className="d" aria-hidden="true">↓</span><b>Journal</b><small>Template</small></button>
+                <button onClick={downloadCashBankTemplate}><span className="d" aria-hidden="true">↓</span><b>Receipts &amp; payments</b><small>Template</small></button>
+              </div>
+            </div>
             </div>
           </div>
         </div>

@@ -373,6 +373,11 @@ export default function DashboardPage() {
   const [hasCoworkingListing, setHasCoworkingListing] = useState(false);
   const [showPurpose, setShowPurpose] = useState(false);
   const [finSub, setFinSub] = useState<{ status: string; subscription_ends_at: string | null } | null>(null);
+  // AI credits for this account (FreBook): left, used and allowance
+  const [credits, setCredits] = useState<{ left: number; used: number; allowance: number; trial: boolean; topupLeft: number } | null>(null);
+  useEffect(() => {
+    fetch("/api/finance/credits").then(r => r.ok ? r.json() : null).then(d => { if (d?.balance) setCredits(d.balance); }).catch(() => null);
+  }, []);
 
   useEffect(() => {
     supabase.auth.getSession().then(async ({ data: { session } }) => {
@@ -605,6 +610,14 @@ export default function DashboardPage() {
         .dbx-chip { font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 999px; background: #F4EEE2; color: #3E4B46; }
         .dbx-frebook { display: block; text-decoration: none; border-radius: 22px; padding: 1.6rem 1.75rem; background: radial-gradient(120% 120% at 100% 0%, #1F4A3F 0%, #12352D 45%, #0B231D 100%); box-shadow: 0 18px 40px rgba(15,43,37,0.32); transition: transform .15s; }
         .dbx-frebook:hover { transform: translateY(-2px); }
+        .dbx-cred { display: flex; align-items: center; gap: 14px; margin-top: 18px; padding: 12px 14px; border-radius: 16px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.10); }
+        .dbx-cring { flex: none; width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; }
+        .dbx-cring span { width: 42px; height: 42px; border-radius: 50%; background: #12352D; display: grid; place-items: center; font-size: 12px; font-weight: 900; color: #FFFFFF; }
+        .dbx-cbar { height: 5px; border-radius: 99px; background: rgba(255,255,255,0.12); overflow: hidden; margin-top: 6px; }
+        .dbx-cbar i { display: block; height: 100%; border-radius: 99px; }
+        .dbx-cta2 { display: inline-flex; align-items: center; gap: 6px; padding: 12px 18px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.3); color: #FFFFFF; font-weight: 800; font-size: 14px; text-decoration: none; }
+        .dbx-cta2:hover { background: rgba(255,255,255,0.08); }
+        .dbx-cta { text-decoration: none; }
         .dbx-plan { font-size: 12px; font-weight: 800; padding: 5px 11px; border-radius: 999px; white-space: nowrap; }
         .dbx-cta { display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border-radius: 12px; background: linear-gradient(160deg,#F0D392,#C9A24A); color: #10241F; font-weight: 800; font-size: 15px; }
         .dbx-h2 { margin: 0 0 .85rem; font-family: 'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif; font-size: 1.6rem; font-weight: 400; letter-spacing: 0; color: #10241F; }
@@ -727,8 +740,8 @@ export default function DashboardPage() {
               </div>
             </div>
 
-            <Link href="/finance" className="dbx-frebook">
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
+            <div className="dbx-frebook">
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
                 <span style={{ display: "inline-flex", alignItems: "center", gap: 10, fontSize: 12, fontWeight: 800, letterSpacing: "0.16em", textTransform: "uppercase", color: "#F0D392" }}><FreBookMark size={30} />FreBook · AI accountant</span>
                 <span className="dbx-plan" style={{ background: finActive ? "rgba(74,222,128,0.18)" : "rgba(255,255,255,0.14)", color: finActive ? "#86EFAC" : "#FFFFFF" }}>
                   {finActive ? `Active · till ${new Date(finSub!.subscription_ends_at!).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}` : `🎁 ${TRIAL_CREDITS} free AI credits`}
@@ -738,10 +751,25 @@ export default function DashboardPage() {
               <p style={{ margin: 0, color: "#C9D3CE", fontSize: 14, lineHeight: 1.6 }}>
                 Entries drafted for you · GST-ready invoices · bank &amp; bill import · live P&amp;L · two-way Tally sync.
               </p>
-              <div style={{ display: "flex", gap: 10, marginTop: 20, flexWrap: "wrap" }}>
-                <span className="dbx-cta">{finActive ? "Open FreBook" : `Start free · get ${TRIAL_CREDITS} AI credits`} <ArrowRight className="w-4 h-4" /></span>
+              {credits && (() => {
+                const pct = credits.allowance ? Math.min(100, Math.round(credits.left / credits.allowance * 100)) : 0;
+                const tone = pct > 40 ? "#5BD39B" : pct > 15 ? "#E9C27A" : "#F3A58F";
+                return (
+                  <div className="dbx-cred">
+                    <div className="dbx-cring" style={{ background: `conic-gradient(${tone} ${pct * 3.6}deg, rgba(255,255,255,.14) 0)` }}><span>{pct}%</span></div>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase", color: "#E9C27A" }}>✨ AI credits</div>
+                      <div style={{ fontFamily: "'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif", fontSize: 24, color: "#FFFFFF", lineHeight: 1.15 }}>{credits.left.toLocaleString("en-IN")} <span style={{ fontFamily: "system-ui,sans-serif", fontSize: 13, color: "#B9C8C2" }}>left of {credits.allowance.toLocaleString("en-IN")}{credits.trial ? " · free trial" : " · this month"}{credits.topupLeft ? ` · ${credits.topupLeft.toLocaleString("en-IN")} top-up` : ""}</span></div>
+                      <div className="dbx-cbar"><i style={{ width: `${pct}%`, background: `linear-gradient(90deg, ${tone}, #E9C27A)` }} /></div>
+                    </div>
+                  </div>
+                );
+              })()}
+              <div style={{ display: "flex", gap: 10, marginTop: 18, flexWrap: "wrap" }}>
+                <Link href="/finance" className="dbx-cta">{finActive ? "Open FreBook" : `Start free · get ${TRIAL_CREDITS} AI credits`} <ArrowRight className="w-4 h-4" /></Link>
+                <Link href="/finance#credits" className="dbx-cta2">＋ Add credits</Link>
               </div>
-            </Link>
+            </div>
           </section>
 
           {/* Jump back in */}
