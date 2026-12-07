@@ -211,7 +211,13 @@ export default function FinanceLayout({ children }: { children: React.ReactNode 
   // Collapsed menu opens while the pointer is over it (desktop), and closes when it leaves
   const [peek, setPeek] = useState(false);
   const [showModules, setShowModules] = useState(false);
-  const [mobTools, setMobTools] = useState(false);   // phone Home: Workspace, settings and shortcuts shown on request
+  const [mobTools, setMobTools] = useState(false);
+  // Workspace panel minimised to one slim row — remembered, so it stays that way on every page and visit
+  const [wsMin, setWsMin] = useState(false);
+  useEffect(() => { try { setWsMin(localStorage.getItem("fw-ws-min") === "1"); } catch { /* */ } }, []);
+  const toggleWs = () => setWsMin(v => { try { localStorage.setItem("fw-ws-min", v ? "0" : "1"); } catch { /* */ } return !v; });
+  // "Back to …": the pages visited in this tab, so any page can jump back to where you came from
+  const [backTo, setBackTo] = useState<{ href: string; label: string } | null>(null);   // phone Home: Workspace, settings and shortcuts shown on request
   useEffect(() => {
     const all = FINANCE_NAV.flatMap(g => g.items);
     const qs = typeof window !== "undefined" ? window.location.search : "";
@@ -255,6 +261,23 @@ export default function FinanceLayout({ children }: { children: React.ReactNode 
     return () => { stop = true; window.clearTimeout(t); };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  useEffect(() => {
+    try { if (new URLSearchParams(window.location.search).get("embed") === "1" || window.self !== window.top) return; } catch { return; }
+    const qs = window.location.search, href = pathname + qs;
+    const all = FINANCE_NAV.flatMap(g => g.items);
+    const hit = all.find(i => isActive(i, pathname, qs)) ?? all.filter(i => pathname.startsWith(i.href.split("?")[0])).sort((a, b) => b.href.length - a.href.length)[0];
+    const raw = pathname === "/finance" ? "Home" : hit?.label ?? (pathname.replace(/^\/finance\/?/, "").split("/")[0].replace(/-/g, " ") || "Home");
+    const label = raw === "FreBook" ? "FreBook AI" : raw.charAt(0).toUpperCase() + raw.slice(1);
+    let t: { href: string; label: string }[] = [];
+    try { t = JSON.parse(sessionStorage.getItem("fw_trail") ?? "[]"); } catch { /* */ }
+    if (t.length && t[t.length - 1].href === href) { /* same page again */ }
+    else if (t.length >= 2 && t[t.length - 2].href === href) t.pop();          // went back
+    else t.push({ href, label });
+    t = t.slice(-25);
+    try { sessionStorage.setItem("fw_trail", JSON.stringify(t)); } catch { /* */ }
+    const prev = t.length >= 2 ? t[t.length - 2] : null;
+    setBackTo(prev && prev.href !== href ? prev : null);
+  }, [pathname, search]);
   useEffect(() => { try { setEmbedded(new URLSearchParams(window.location.search).get("embed") === "1" || window.self !== window.top); } catch { setEmbedded(true); } }, []);
   // The one active business (Task 6): resolved here, shown in the header, provided to every page
   const active = useActiveBusinessStore();
@@ -614,6 +637,15 @@ export default function FinanceLayout({ children }: { children: React.ReactNode 
       <main key={active.businessId ?? "none"} className="fw-main" style={{ flex: 1, marginLeft: sidebarW, minWidth: 0, transition: "margin-left 0.2s" }}>
         {/* Main icons along the top (FreBook has its own top bar) */}
         {!pathname.startsWith("/finance/chat-book") && (<>
+          {pathname !== "/finance" && backTo && (
+            <div className="fw-backrow">
+              <Link href={backTo.href} className="fw-back" title={`Back to ${backTo.label}`}>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
+                <span>Back to <b>{backTo.label}</b></span>
+              </Link>
+              <style>{`.fw-backrow{display:flex;padding:10px 22px 0}.fw-back{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px 0 10px;border-radius:999px;background:#FFFFFF;border:1px solid #E6DFD0;color:#12352D;font-size:13px;text-decoration:none;box-shadow:0 8px 18px -16px rgba(11,44,37,.7);transition:border-color .15s,transform .15s;max-width:100%}.fw-back span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fw-back b{font-weight:800}.fw-back:hover{border-color:#E9C27A;transform:translateX(-2px)}.fw-back:focus-visible{outline:3px solid #E9C27A;outline-offset:2px}@media (max-width:760px){.fw-backrow{padding:8px 14px 0}}`}</style>
+            </div>
+          )}
           {bizName && pathname !== "/finance" && !/^\/finance\/(portfolio|gst\/desk|ca-dashboard|select-business)/.test(pathname) && <div className="fw-bizbar" title={bizName} style={{ textAlign: "center", padding: "10px 16px 0", fontFamily: "'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif", fontSize: "1.2rem", fontWeight: 700, color: "#12352D", letterSpacing: "0.02em", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{bizName}</div>}
           <div style={{ position: "relative" }}>
           {topMore.l && pathname !== "/finance" && <button type="button" className="fw-topnudge" aria-label="Scroll the menu left" onClick={() => nudgeTop(-1)} style={{ left: 22 }}>‹</button>}
@@ -646,11 +678,16 @@ export default function FinanceLayout({ children }: { children: React.ReactNode 
               </div>
             </div>
             <div className="fw-hrow">
-              <div className="fw-work">
-                <div className="fw-whead"><span>Start here</span><b>Workspace</b></div>
+              <div className={"fw-work" + (wsMin ? " mini" : "")}>
+                <div className="fw-whead"><span>Start here</span><b>Workspace</b>
+                  <button type="button" className="fw-wmin" onClick={toggleWs} aria-expanded={!wsMin} title={wsMin ? "Show the full Workspace" : "Minimise the Workspace to one row"}>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d={wsMin ? "M6 9l6 6 6-6" : "M6 15l6-6 6 6"} /></svg>{wsMin ? "Expand" : "Minimise"}
+                  </button>
+                </div>
                 <div className="fw-wgrid">
                   {([["/finance", "Home", "Today at a glance"], ["/finance/portfolio", "All businesses", "Switch or compare"], ["/finance/chat-book", "FreBook AI", "Ask your books"], ["/finance/inbox", "Smart Inbox", "Drop bills, statements"], ["/finance/banking", "Banking", "Bank & loan statements"], ["/finance/trade?tab=sales", "Sales", "Invoices & sales sheets"], ["/finance/trade?tab=purchases", "Purchases & Expenses", "Bills & expense sheets"], ["/finance/books", "Books", "Every entry, Tally push"], ["/finance/journals", "Journal", "Vouchers & new entry"], ["/finance/reports?tab=balance_sheet", "Financial Statements", "P&L, Balance Sheet"]] as const).map(([href, label, sub]) => (
-                    <Link key={href} href={href} className={"fw-wtile" + (href === "/finance" ? " on" : "")} title={`${label} — ${sub}`}>
+                    <Link key={href} href={href} className={"fw-wtile" + (href === "/finance" ? " on" : "")} title={`${label} — ${sub}`} onClick={e => { if (e.shiftKey && href !== "/finance") { e.preventDefault(); openInWindow(href, label); } }}>
+                      {href !== "/finance" && <span className="win" role="button" tabIndex={-1} title={`Open ${label} in a window — minimise it and it stays at the bottom while you change pages`} aria-label={`Open ${label} in a window`} onClick={e => { e.preventDefault(); e.stopPropagation(); openInWindow(href, label); }}>⧉</span>}
                       <span className="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={navIconPath(href)} /></svg></span>
                       <span className="tx"><b>{label}</b><small>{sub}</small></span>
                     </Link>
@@ -664,7 +701,7 @@ export default function FinanceLayout({ children }: { children: React.ReactNode 
                 ["ITC vs 2B", "/finance/gst/itc"], ["360° Audit", "/finance/audit360"], ["CFO Analysis", "/finance/cfo"],
                 ["Financial Statements", "/finance/reports?tab=balance_sheet"], ["MIS", "/finance/mis"], ["Shelf", "/finance/shelf"], ["History", "/finance/history"],
               ].filter(([, h]) => india || !h.startsWith("/finance/gst")).map(([label, href]) => (
-                <Link key={href} href={href} className="fw-qchip"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={navIconPath(href.split("?")[0])} /></svg>{label}</Link>
+                <Link key={href} href={href} className="fw-qchip" onClick={e => { if (e.shiftKey) { e.preventDefault(); openInWindow(href, label); } }}><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={navIconPath(href.split("?")[0])} /></svg>{label}</Link>
               ))}
             </div>
             </div>
@@ -697,6 +734,20 @@ export default function FinanceLayout({ children }: { children: React.ReactNode 
         .fw-tpill:hover,.fw-ibtn:hover{background:rgba(255,255,255,.1)}
         .fw-ibtn{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#E9C27A;text-decoration:none}
         .fw-wtile:focus-visible,.fw-ibtn:focus-visible,.fw-tpill:focus-visible{outline:3px solid #E9C27A;outline-offset:2px}
+        .fw-wtile{position:relative}
+        .fw-wtile .win{position:absolute;top:5px;right:6px;width:24px;height:24px;border-radius:8px;display:grid;place-items:center;font-size:13px;color:#9A6B22;background:#FFF6E2;opacity:0;transition:opacity .15s;cursor:pointer}
+        .fw-wtile:hover .win{opacity:1}.fw-wtile .win:hover{background:#E9C27A;color:#0B2C25}
+        .fw-wtile.on .win{display:none}
+        @media (hover:none){.fw-wtile .win{opacity:.85}}
+        .fw-wmin{margin-left:auto;display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:999px;border:1px solid #E6D6AE;background:#FFFFFF;color:#0B2C25;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+        .fw-wmin:hover{border-color:#C9A24A}.fw-wmin:focus-visible{outline:3px solid #E9C27A;outline-offset:2px}
+        .fw-work.mini{padding:10px 14px;gap:8px}
+        .fw-work.mini .fw-whead b{font-size:17px}
+        .fw-work.mini .fw-wgrid{display:flex;gap:8px;overflow-x:auto;scrollbar-width:thin;padding-bottom:2px}
+        .fw-work.mini .fw-wtile{flex:none;flex-direction:row;align-items:center;min-height:0;gap:8px;padding:5px 14px 5px 5px;border-radius:999px}
+        .fw-work.mini .fw-wtile .ic{width:30px;height:30px;border-radius:50%}
+        .fw-work.mini .fw-wtile small,.fw-work.mini .fw-wtile .win{display:none}
+        .fw-work.mini .fw-wtile b{font-size:13px;white-space:nowrap}
               .fw-quick{display:flex;gap:10px;flex-wrap:wrap;margin:16px 22px 0}
               .fw-qbig{display:inline-flex;align-items:center;gap:10px;height:46px;padding:0 20px 0 8px;border-radius:999px;font-weight:800;font-size:15px;text-decoration:none;box-shadow:0 10px 22px -16px rgba(15,43,37,.7);transition:transform .15s}
               .fw-qbig:hover{transform:translateY(-2px)}
