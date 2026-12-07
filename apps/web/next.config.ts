@@ -12,7 +12,7 @@ const CSP = [
   "font-src 'self' data: https://fonts.gstatic.com",
   "img-src 'self' data: blob: https:",
   "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.phonepe.com https://api-preprod.phonepe.com http://localhost:7001 http://localhost:7002 http://127.0.0.1:7001 http://127.0.0.1:7002",
-  "frame-src 'self' https://mercury.phonepe.com https://api.razorpay.com",
+  "frame-src 'self' https://mercury.phonepe.com https://api.razorpay.com https://www.youtube-nocookie.com https://www.youtube.com",
   "frame-ancestors 'self'",   // only FreWork itself may frame its pages (FreBook windows); other sites never
   "base-uri 'self'",
   "form-action 'self' https://mercury.phonepe.com",

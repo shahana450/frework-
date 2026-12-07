@@ -6,6 +6,7 @@ import { useState, useEffect, useRef, Suspense } from "react";
 import { useTally, setTallyBusiness, tallyStatusWord } from "@/lib/tallyConnection";
 import { useTallyAutoCatchUp, AUTO_PUSH_EVENT } from "@/lib/tallyAutoCatchUp";
 import WindowDock, { openInWindow, sendToDock } from "@/components/finance/WindowDock";
+import { DemoStrip } from "@/components/finance/DemoVideos";
 import { useTallyAutoSync, AUTOSYNC_EVENT } from "@/lib/tallyAutoSync";
 import InstallApp from "@/components/finance/InstallApp";
 import FreBookBuddy from "@/components/finance/FreBookBuddy";
@@ -723,7 +724,10 @@ export default function FinanceLayout({ children }: { children: React.ReactNode 
               ))}
             </div>
             </div>
+            <div className="fw-demos"><DemoStrip /></div>
             <style>{`
+              .fw-demos{margin:18px 22px 0}
+              @media (max-width:760px){.fw-demos{margin:14px 14px 0}}
               .fw-mtools{display:none}
               @media (max-width:760px){
                 .fw-homebits{display:none}.fw-homebits.open{display:block;padding-bottom:8px}

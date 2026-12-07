@@ -108,6 +108,8 @@ function Item({ qa, open, onToggle }: { qa: QA; open: boolean; onToggle: () => v
   );
 }
 
+import { DemoLibrary, TopicVideos } from "@/components/finance/DemoVideos";
+
 export default function HelpCenter({ inApp = false }: { inApp?: boolean }) {
   const [query, setQuery] = useState("");
   const [topic, setTopic] = useState<string>(HELP[0]?.id ?? "all");
@@ -115,6 +117,7 @@ export default function HelpCenter({ inApp = false }: { inApp?: boolean }) {
   // A link like /help#gst (sent from WhatsApp) opens that topic
   useEffect(() => {
     const id = decodeURIComponent(window.location.hash.replace(/^#/, ""));
+    if (id === "videos") { setTimeout(() => document.getElementById("videos")?.scrollIntoView({ behavior: "smooth", block: "start" }), 120); return; }
     if (id && HELP.some(t => t.id === id)) { setTopic(id); setOpen(`${id}-0`); setTimeout(() => document.getElementById(`t-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" }), 60); }
   }, []);
   const q = query.trim().toLowerCase();
@@ -193,6 +196,9 @@ export default function HelpCenter({ inApp = false }: { inApp?: boolean }) {
               {query && <button type="button" onClick={() => setQuery("")} style={{ border: "none", background: "none", color: MUTED, cursor: "pointer", fontSize: 20 }} aria-label="Clear search">×</button>}
               <button type="submit" style={{ height: 52, padding: "0 26px", borderRadius: 999, border: "none", background: GOLD, color: INK, fontFamily: SERIF, fontWeight: 700, fontSize: 16, cursor: "pointer" }}>Search</button>
             </form>
+            <a href="#videos" onClick={e => { e.preventDefault(); document.getElementById("videos")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} style={{ display: "inline-flex", alignItems: "center", gap: 10, marginTop: 20, height: 44, padding: "0 20px 0 8px", borderRadius: 999, background: "rgba(255,255,255,0.08)", border: "1px solid rgba(233,194,122,0.45)", color: "#FFFFFF", textDecoration: "none", fontSize: 15 }}>
+              <span aria-hidden="true" style={{ width: 30, height: 30, borderRadius: "50%", background: GOLD, color: INK, display: "grid", placeItems: "center", fontSize: 12 }}>▶</span>Watch the video guides
+            </a>
           </div>
         </div>
       </header>
@@ -219,12 +225,15 @@ export default function HelpCenter({ inApp = false }: { inApp?: boolean }) {
               <div style={{ fontSize: 13, letterSpacing: "0.24em", color: GOLDINK }}>TOPIC</div>
               <h2 id={`t-${t.id}`} style={{ margin: "6px 0 10px", fontSize: 36, fontWeight: 400, fontStyle: "italic", lineHeight: 1.15 }}>{t.title}</h2>
               <p style={{ margin: 0, color: MUTED, fontSize: 16, lineHeight: 1.55 }}>{t.blurb}</p>
+              <TopicVideos topic={t.id} />
             </div>
             <div className="hc-list">
               {t.items.map(({ it, key }) => <Item key={key} qa={it} open={open === key || (!!q && count <= 3)} onToggle={() => setOpen(open === key ? null : key)} />)}
             </div>
           </section>
         ))}
+
+        {!q && <DemoLibrary />}
 
         <div style={{ background: NAVY, color: "#FFFFFF", borderRadius: 22, padding: "34px 40px", display: "flex", gap: 18, alignItems: "center", justifyContent: "space-between", flexWrap: "wrap" }}>
           <div>
