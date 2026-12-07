@@ -8,6 +8,25 @@ export const OPEN_WINDOW_EVENT = "fw:open-window";   // detail: { href: string; 
 /** Open any FreBook page in a floating window */
 export const openInWindow = (href: string, title?: string) => window.dispatchEvent(new CustomEvent(OPEN_WINDOW_EVENT, { detail: { href, title } }));
 
+/**
+ * Send a page to the dock (minimised, or as an open window) before leaving it — the next page opens with it waiting
+ * at the bottom. Written straight to this tab's storage, so it survives the page change.
+ */
+export function sendToDock(href: string, title: string, minimised = true) {
+  try {
+    const ws = JSON.parse(sessionStorage.getItem("fw_windows") ?? "[]") as Win[];
+    const z = Math.max(10, ...ws.map(x => x.z)) + 1;
+    const have = ws.find(w => w.href === href);
+    if (have) { have.min = minimised; have.z = z; }
+    else {
+      const vw = window.innerWidth, vh = window.innerHeight, n = ws.length;
+      const w = Math.min(1100, vw - 60), h = Math.min(760, vh - 110);
+      ws.push({ id: Math.random().toString(36).slice(2), href, title, x: Math.max(10, Math.min(vw - w - 10, 80 + n * 28)), y: Math.max(10, Math.min(vh - h - 70, 70 + n * 28)), w, h, min: minimised, max: false, z });
+    }
+    sessionStorage.setItem("fw_windows", JSON.stringify(ws));
+  } catch { /* storage off: nothing to keep */ }
+}
+
 type Win = { id: string; href: string; title: string; x: number; y: number; w: number; h: number; min: boolean; max: boolean; z: number };
 const KEY = "fw_windows";
 const C = { bar: "#12352D", gold: "#C9A24A", paper: "#FFFDF8", line: "#D9CDB2" };

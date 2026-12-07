@@ -5,7 +5,7 @@ import { financeTitle } from "@/lib/dueText";
 import { useState, useEffect, useRef, Suspense } from "react";
 import { useTally, setTallyBusiness, tallyStatusWord } from "@/lib/tallyConnection";
 import { useTallyAutoCatchUp, AUTO_PUSH_EVENT } from "@/lib/tallyAutoCatchUp";
-import WindowDock, { openInWindow } from "@/components/finance/WindowDock";
+import WindowDock, { openInWindow, sendToDock } from "@/components/finance/WindowDock";
 import { useTallyAutoSync, AUTOSYNC_EVENT } from "@/lib/tallyAutoSync";
 import InstallApp from "@/components/finance/InstallApp";
 import FreBookBuddy from "@/components/finance/FreBookBuddy";
@@ -219,7 +219,14 @@ export default function FinanceLayout({ children }: { children: React.ReactNode 
   const asWindow = (e: React.MouseEvent, href: string) => href !== "/finance" && !e.ctrlKey && !e.metaKey && typeof window !== "undefined" && window.innerWidth >= 760;
   const toggleWs = () => setWsMin(v => { try { localStorage.setItem("fw-ws-min", v ? "0" : "1"); } catch { /* */ } return !v; });
   // "Back to …": the pages visited in this tab, so any page can jump back to where you came from
-  const [backTo, setBackTo] = useState<{ href: string; label: string } | null>(null);   // phone Home: Workspace, settings and shortcuts shown on request
+  const [backTo, setBackTo] = useState<{ href: string; label: string } | null>(null);
+  const [hereLabel, setHereLabel] = useState("");
+  // Minimise / pop out this page: it waits in the dock at the bottom and you go back to where you came from
+  const dockThisPage = (minimised: boolean) => {
+    const href = pathname + window.location.search;
+    sendToDock(href, hereLabel || "Page", minimised);
+    window.location.href = backTo && backTo.href !== href ? backTo.href : "/finance";
+  };   // phone Home: Workspace, settings and shortcuts shown on request
   useEffect(() => {
     const all = FINANCE_NAV.flatMap(g => g.items);
     const qs = typeof window !== "undefined" ? window.location.search : "";
@@ -270,6 +277,7 @@ export default function FinanceLayout({ children }: { children: React.ReactNode 
     const hit = all.find(i => isActive(i, pathname, qs)) ?? all.filter(i => pathname.startsWith(i.href.split("?")[0])).sort((a, b) => b.href.length - a.href.length)[0];
     const raw = pathname === "/finance" ? "Home" : hit?.label ?? (pathname.replace(/^\/finance\/?/, "").split("/")[0].replace(/-/g, " ") || "Home");
     const label = raw === "FreBook" ? "FreBook AI" : raw.charAt(0).toUpperCase() + raw.slice(1);
+    setHereLabel(label);
     let t: { href: string; label: string }[] = [];
     try { t = JSON.parse(sessionStorage.getItem("fw_trail") ?? "[]"); } catch { /* */ }
     if (t.length && t[t.length - 1].href === href) { /* same page again */ }
@@ -639,13 +647,21 @@ export default function FinanceLayout({ children }: { children: React.ReactNode 
       <main key={active.businessId ?? "none"} className="fw-main" style={{ flex: 1, marginLeft: sidebarW, minWidth: 0, transition: "margin-left 0.2s" }}>
         {/* Main icons along the top (FreBook has its own top bar) */}
         {!pathname.startsWith("/finance/chat-book") && (<>
-          {pathname !== "/finance" && backTo && (
+          {pathname !== "/finance" && (
             <div className="fw-backrow">
-              <Link href={backTo.href} className="fw-back" title={`Back to ${backTo.label}`}>
+              {backTo && <Link href={backTo.href} className="fw-back" title={`Back to ${backTo.label}`}>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
                 <span>Back to <b>{backTo.label}</b></span>
-              </Link>
-              <style>{`.fw-backrow{display:flex;padding:10px 22px 0}.fw-back{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px 0 10px;border-radius:999px;background:#FFFFFF;border:1px solid #E6DFD0;color:#12352D;font-size:13px;text-decoration:none;box-shadow:0 8px 18px -16px rgba(11,44,37,.7);transition:border-color .15s,transform .15s;max-width:100%}.fw-back span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fw-back b{font-weight:800}.fw-back:hover{border-color:#E9C27A;transform:translateX(-2px)}.fw-back:focus-visible{outline:3px solid #E9C27A;outline-offset:2px}@media (max-width:760px){.fw-backrow{padding:8px 14px 0}}`}</style>
+              </Link>}
+              <span className="fw-pagewin">
+                <button type="button" className="fw-back" onClick={() => dockThisPage(true)} title="Minimise this page to the dock at the bottom — it stays there while you work on other pages">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M6 18h12" /></svg><span>Minimise</span>
+                </button>
+                <button type="button" className="fw-back" onClick={() => dockThisPage(false)} title="Keep this page open in a window on top of other pages">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 4h12v12H8zM4 8v12h12" /></svg><span>Pop out</span>
+                </button>
+              </span>
+              <style>{`.fw-backrow{display:flex;align-items:center;gap:8px;padding:10px 22px 0}.fw-pagewin{margin-left:auto;display:flex;gap:6px}button.fw-back{font:inherit;font-size:13px;font-weight:700;cursor:pointer;padding:0 14px 0 11px}.fw-back{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px 0 10px;border-radius:999px;background:#FFFFFF;border:1px solid #E6DFD0;color:#12352D;font-size:13px;text-decoration:none;box-shadow:0 8px 18px -16px rgba(11,44,37,.7);transition:border-color .15s,transform .15s;max-width:100%}.fw-back span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fw-back b{font-weight:800}.fw-back:hover{border-color:#E9C27A}a.fw-back:hover{transform:translateX(-2px)}.fw-back:focus-visible{outline:3px solid #E9C27A;outline-offset:2px}@media (max-width:760px){.fw-backrow{padding:8px 14px 0}.fw-pagewin{display:none}}`}</style>
             </div>
           )}
           {bizName && pathname !== "/finance" && !/^\/finance\/(portfolio|gst\/desk|ca-dashboard|select-business)/.test(pathname) && <div className="fw-bizbar" title={bizName} style={{ textAlign: "center", padding: "10px 16px 0", fontFamily: "'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif", fontSize: "1.2rem", fontWeight: 700, color: "#12352D", letterSpacing: "0.02em", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{bizName}</div>}
