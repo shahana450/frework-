@@ -22,11 +22,11 @@ export type Billing = "monthly" | "yearly";
 
 /** ₹ per month / per year (2 months free), + GST. Starter 1 business · Basic 2 · Business 3 · Pro 8 · CA Practice 25. */
 export const ALL_PLANS: readonly FreBookPlan[] = [
-  { id: "fb_starter", name: "Starter", price: 499, yearly: 4990, businesses: 1, credits: 400, audience: "One shop or freelancer", features: FEATURES, sold: true },
-  { id: "fb_basic", name: "Basic", price: 699, yearly: 6990, businesses: 2, credits: 600, audience: "A shop and a side business", features: FEATURES, sold: true },
-  { id: "fb_business", name: "Business", price: 999, yearly: 9990, businesses: 3, credits: 1000, audience: "Growing small business", features: FEATURES, badge: "Most popular", sold: true },
-  { id: "fb_pro", name: "Pro", price: 1999, yearly: 19990, businesses: 8, credits: 2400, audience: "Group companies or a small CA", features: FEATURES, sold: true },
-  { id: "fb_ca", name: "CA Practice", price: 4999, yearly: 49990, businesses: 25, credits: 6500, audience: "Accountants with many clients", features: FEATURES, badge: "Best value", sold: true },
+  { id: "fb_starter", name: "Starter", price: 499, yearly: 4990, businesses: 1, credits: 1000, audience: "One shop or freelancer", features: FEATURES, sold: true },
+  { id: "fb_basic", name: "Basic", price: 699, yearly: 6990, businesses: 2, credits: 1500, audience: "A shop and a side business", features: FEATURES, sold: true },
+  { id: "fb_business", name: "Business", price: 999, yearly: 9990, businesses: 3, credits: 2500, audience: "Growing small business", features: FEATURES, badge: "Most popular", sold: true },
+  { id: "fb_pro", name: "Pro", price: 1999, yearly: 19990, businesses: 8, credits: 5500, audience: "Group companies or a small CA", features: FEATURES, sold: true },
+  { id: "fb_ca", name: "CA Practice", price: 4999, yearly: 49990, businesses: 25, credits: 15000, audience: "Accountants with many clients", features: FEATURES, badge: "Best value", sold: true },
   // Earlier "Unlimited ₹1,499": no longer sold; everyone already on it keeps unlimited businesses
   { id: "frebook", name: "Unlimited", price: 1499, yearly: 14990, businesses: null, credits: 1200, audience: "Earlier plan", features: FEATURES, sold: false },
 ];
@@ -40,16 +40,21 @@ export const LOWEST_PLAN = FREBOOK_PLANS_LIST[0];
 export const PLAN_PRICES: Record<string, number> = Object.fromEntries(ALL_PLANS.map(p => [p.id, p.price]));
 export const planById = (id: string | null | undefined) => ALL_PLANS.find(p => p.id === (id ?? "").trim().toLowerCase());
 
-/** AI credits for the whole free trial (also everyone's until payments go live). Staff can grant more, 300 at a time. */
-export const TRIAL_CREDITS = 300;
-export const TRIAL_GRANT = 300;
+/** AI credits for the whole free trial (also everyone's until payments go live). Staff can grant more, 500 at a time. */
+export const TRIAL_CREDITS = 500;
+export const TRIAL_GRANT = 500;
 
 /** AI credit top-ups (never expire; used after the month's / trial's own credits), + GST. */
 export const TOPUP_PACKS = [
-  { id: "cr500", credits: 500, price: 399, label: "Starter pack" },
-  { id: "cr2000", credits: 2000, price: 1499, label: "Value pack", badge: "Best value" },
+  { id: "cr1000", credits: 1000, price: 399, label: "Starter pack" },
+  { id: "cr4000", credits: 4000, price: 1499, label: "Value pack", badge: "Best value" },
 ] as const;
-export const topupById = (id: string | null | undefined) => TOPUP_PACKS.find(p => p.id === id) ?? null;
+// Packs sold before 7 Dec 2026 — still honoured for a payment started on the old page
+const OLD_TOPUPS = [
+  { id: "cr500", credits: 500, price: 399, label: "Starter pack" },
+  { id: "cr2000", credits: 2000, price: 1499, label: "Value pack" },
+] as const;
+export const topupById = (id: string | null | undefined) => TOPUP_PACKS.find(p => p.id === id) ?? OLD_TOPUPS.find(p => p.id === id) ?? null;
 export const topupPaise = (id: string) => { const p = topupById(id); return p ? Math.round(p.price * 100 * (1 + SUBSCRIPTION_GST_RATE / 100)) : null; };
 
 /** ₹ per 100 credits on this plan — falls as plans grow. */

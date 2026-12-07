@@ -5,7 +5,7 @@ import { balanceFrom, grantTrialCredits, CREDITS_START } from "@/lib/credits";
 import { TRIAL_GRANT } from "@/lib/plans";
 
 // Staff only: AI credits per account — who is on the free-trial allowance, how much is used — and granting more
-// free-trial credits (300 at a time) when someone asks.
+// free-trial credits (500 at a time) when someone asks.
 export const dynamic = "force-dynamic";
 const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false } });
 

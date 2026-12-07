@@ -10,32 +10,32 @@ test("credit costs: entries, questions, bills, voice 1; statement page 2", () =>
   assert.deepEqual([CREDIT_COST.chat, CREDIT_COST.question, CREDIT_COST.bill, CREDIT_COST.voice, CREDIT_COST.statementPage], [1, 1, 1, 1, 2]);
 });
 
-test("every plan on sale has more credits per rupee than the one below; even full use in a bad month stays under 70% of price", () => {
+test("every plan on sale has more credits per rupee than the one below; even full use on a bad AI day (₹0.15 a credit) stays under half the price", () => {
   let lastPer = 0;
   for (const p of FREBOOK_PLANS_LIST) {
     const per = p.credits / p.price;
     assert.ok(per > lastPer, `${p.name} gives fewer credits per rupee`); lastPer = per;
-    assert.ok(p.credits * 0.5 <= p.price * 0.7, `${p.name}: ${p.credits} credits at ₹0.50 vs ₹${p.price}`);
+    assert.ok(p.credits * 0.15 <= p.price * 0.5, `${p.name}: ${p.credits} credits at ₹0.15 vs ₹${p.price}`);
   }
-  assert.equal(rupeesPer100Credits(FREBOOK_PLANS_LIST[0]), 125);
-  assert.equal(creditSavingPct(FREBOOK_PLANS_LIST[FREBOOK_PLANS_LIST.length - 1]), 38);
+  assert.equal(rupeesPer100Credits(FREBOOK_PLANS_LIST[0]), 50);
+  assert.equal(creditSavingPct(FREBOOK_PLANS_LIST[FREBOOK_PLANS_LIST.length - 1]), 33);
   assert.equal(recommendPlan(1, 300).id, "fb_starter");
   assert.equal(recommendPlan(3, 300).id, "fb_business");
-  assert.equal(recommendPlan(1, 2000).id, "fb_pro");
+  assert.equal(recommendPlan(1, 2000).id, "fb_business");
   assert.equal(recommendPlan(30, 50).id, "fb_ca");
   assert.equal(creditAllowance("nonsense", "active"), 0);
 });
 
-test("free trial: 300 credits for the whole trial, plus staff grants; before payments go live everyone is on it", () => {
-  assert.equal(TRIAL_CREDITS, 300);
-  assert.deepEqual(allowanceFor(null), { allowance: 300, live: false, trial: true });
+test("free trial: 500 credits for the whole trial, plus staff grants; before payments go live everyone is on it", () => {
+  assert.equal(TRIAL_CREDITS, 500);
+  assert.deepEqual(allowanceFor(null), { allowance: 500, live: false, trial: true });
   assert.equal(allowanceFor({ plan: "fb_ca", status: "active" }).trial, true);           // payments not live yet
-  assert.equal(allowanceFor(null, new Date(), 300).allowance, 600);
+  assert.equal(allowanceFor(null, new Date(), 300).allowance, 800);
   const rows = [{ month: "2026-11", pages: 900 }, { month: "2026-12", pages: 120 }, { month: "2027-01", pages: 100 }, { month: BONUS_MONTH, pages: 300 }];
   assert.deepEqual(usedFrom(rows, true, "2027-01"), { used: 220, granted: 300, topup: 0, topupSpent: 0 });          // pages before credits don't count
   assert.deepEqual(usedFrom(rows, false, "2027-01", 400), { used: 100, granted: 300, topup: 0, topupSpent: 0 });   // paid: this month only
   assert.equal(usedFrom(rows, false, "2027-01", 50).topupSpent, 70);                     // last month went 70 over the plan         // paid: this month only
-  assert.equal(creditAllowance("fb_ca", "trial"), 300);
+  assert.equal(creditAllowance("fb_ca", "trial"), 500);
 });
 
 test("trial note speaks of the trial, not the month", () => {
@@ -82,8 +82,8 @@ import { balanceFrom, TOPUP_MONTH } from "../../src/lib/credits";
 import { topupPaise } from "../../src/lib/plans";
 test("top-up credits never expire: added to the trial, and on a plan only spent beyond the month's credits", () => {
   const trial = balanceFrom(null, [{ month: "2026-12", pages: 280 }, { month: TOPUP_MONTH, pages: 500 }]);
-  assert.equal(trial.allowance, 800);
-  assert.equal(trial.left, 520);
-  assert.equal(topupPaise("cr500"), 47082);              // ₹399 + 18% GST
+  assert.equal(trial.allowance, 1000);
+  assert.equal(trial.left, 720);
+  assert.equal(topupPaise("cr1000"), 47082);              // ₹399 + 18% GST
   assert.equal(topupPaise("nope"), null);
 });

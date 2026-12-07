@@ -181,7 +181,7 @@ export function FreBookPlans({ billing, onBilling, cta, discountPct = 0 }: {
           </div>
           <div className="fbp-step">
             <label htmlFor="fbp-acts">AI entries, bills and questions a month <output>{fmt(acts)}</output></label>
-            <input id="fbp-acts" type="range" min={50} max={6500} step={50} value={acts} onChange={e => setActs(Number(e.target.value))} />
+            <input id="fbp-acts" type="range" min={50} max={15000} step={50} value={acts} onChange={e => setActs(Number(e.target.value))} />
           </div>
           <div className="fbp-reco" aria-live="polite">
             <div>

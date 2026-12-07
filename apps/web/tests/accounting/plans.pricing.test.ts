@@ -29,8 +29,8 @@ test("upgrade: cheapest plan above the current one that fits", () => {
 });
 
 test("AI credits per month", () => {
-  assert.equal(creditAllowance("fb_starter", "active"), 400);
-  assert.equal(creditAllowance("fb_business", "active"), 1000);
-  assert.equal(creditAllowance("fb_ca", "active"), 6500);
-  assert.equal(creditAllowance("frebook", "trial"), 300);
+  assert.equal(creditAllowance("fb_starter", "active"), 1000);
+  assert.equal(creditAllowance("fb_business", "active"), 2500);
+  assert.equal(creditAllowance("fb_ca", "active"), 15000);
+  assert.equal(creditAllowance("frebook", "trial"), 500);
 });
