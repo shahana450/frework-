@@ -20,6 +20,7 @@ const anthropic = getAI();
 
 
 import type { Attachment } from "@/lib/attachments";
+import { fileHash, aiCacheKey, aiCacheGet, aiCachePut } from "@/lib/aiCache";
 import { fileToShelf, fyOfDate } from "@/lib/shelf";
 import { validateDraft, looksLikeInjection, INJECTION_REPLY } from "@/lib/frebook/validateDraft";
 
@@ -169,7 +170,10 @@ async function handleChatBookInner(req: NextRequest, deps: { readAttachment?: (f
     // more than one → the page opens bulk review, where each voucher is drafted and posted separately.
     if (attachment && !pendingQ) {
       try {
-        const split = await anthropic.messages.create(asJson({
+        // The same file read before for this business: its voucher list comes from the cache — no AI call
+        const splitKey = uploaded ? aiCacheKey("split", business_id, await fileHash(await uploaded.arrayBuffer())) : null;
+        const cachedSplit = splitKey ? await aiCacheGet<string>(supabase, splitKey) : null;
+        const split = cachedSplit ? { content: [{ type: "text" as const, text: cachedSplit }] } : await anthropic.messages.create(asJson({
           model: "claude-sonnet-4-6", max_tokens: 8000,
           system: `You list the separate accounting vouchers inside a document for an Indian business (${biz.name || "the business"}, state ${biz.state ?? "unknown"}, GSTIN ${biz.gstin ?? "none"}).
 A voucher = one invoice, bill, receipt, payment voucher, journal voucher, credit/debit note or expense slip. Read EVERY page. Pages that continue the same voucher are ONE voucher.
@@ -180,6 +184,7 @@ Never invent facts; leave out what is not shown.`,
         }));
         const sraw = split.content[0].type === "text" ? split.content[0].text : "";
         const sj = JSON.parse(sraw.match(/\{[\s\S]*\}/)?.[0] ?? "{}") as { kind?: string; vouchers?: unknown[] };
+        if (splitKey && !cachedSplit && (sj.kind === "vouchers" || sj.kind === "bank_statement")) after(() => aiCachePut(supabase, splitKey, sraw, business_id, "split"));
         const list = (sj.vouchers ?? []).filter((v): v is string => typeof v === "string" && v.trim().length > 8).map(v => v.trim().slice(0, 600));
         if (splitOnly) return NextResponse.json({ multi: { file: attachment.name, sentences: sj.kind === "vouchers" ? list : [] } });
         if (sj.kind === "vouchers" && list.length > 1) {

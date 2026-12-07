@@ -3,9 +3,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { claudeModelFor, withPromptCache } from "../../src/lib/ai";
 
-test("text-only Sonnet requests go to Haiku; files stay on Sonnet; other models untouched", () => {
+test("Sonnet requests go to Haiku (text and files); other models untouched", () => {
   assert.match(claudeModelFor({ model: "claude-sonnet-4-6", messages: [{ role: "user", content: "Paid rent 25000 by bank" }] }), /haiku/);
-  assert.equal(claudeModelFor({ model: "claude-sonnet-4-6", messages: [{ role: "user", content: [{ type: "document", source: {} }, { type: "text", text: "read" }] }] }), "claude-sonnet-4-6");
+  assert.match(claudeModelFor({ model: "claude-sonnet-4-6", messages: [{ role: "user", content: [{ type: "document", source: {} }, { type: "text", text: "read" }] }] }), /haiku/);   // files too
   assert.equal(claudeModelFor({ model: "claude-haiku-4-5-20251001", messages: [] }), "claude-haiku-4-5-20251001");
 });
 

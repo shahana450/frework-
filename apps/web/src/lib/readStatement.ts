@@ -163,6 +163,8 @@ async function readRaw(file: File, opts: { bizId?: string; shelf?: boolean; pass
       opts.onProgress?.({ done: 2, total: 2, label: "Done" });
       return { transactions: exact, missingPages: [] };
     }
+    // Columns not clear enough to rebuild here: the AI reads the page TEXT (not the PDF pages) — a fraction of the cost
+    return readLockedPdf(file, opts);
   }
   // Small files, spreadsheets, images, or PDFs we can't open: one request as before
   if (!src || pageCount <= PAGES_PER_BATCH) {

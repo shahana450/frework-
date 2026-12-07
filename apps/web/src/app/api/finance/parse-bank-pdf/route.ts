@@ -4,6 +4,7 @@ import { createClient } from "@supabase/supabase-js";
 import { fileToShelf, fyOfDate } from "@/lib/shelf";
 import { parseStatementGrid } from "@/lib/bankExcel";
 import { checkStatementPages, addStatementPages } from "@/lib/statementQuota";
+import { fileHash, aiCacheKey, aiCacheGet, aiCachePut } from "@/lib/aiCache";
 
 export const maxDuration = 300;
 import { getAI, aiConfigured } from "@/lib/ai";
@@ -66,6 +67,10 @@ export async function POST(req: NextRequest) {
     if (docBlock?.type === "image") pages = 1;
     else if (/\.txt$/.test(lower)) pages = sheetText.split("\f").length;
     else if (docBlock) { try { const { PDFDocument } = await import("pdf-lib"); pages = (await PDFDocument.load(bytes, { ignoreEncryption: true })).getPageCount(); } catch { pages = 1; } }
+    // Read before (same file, same business): the earlier reading is returned — no AI call, no credits
+    const cacheKey = aiCacheKey("bank", quotaBiz ?? user.id, await fileHash(new Uint8Array(bytes)));
+    const cached = await aiCacheGet<unknown[]>(sb, cacheKey);
+    if (Array.isArray(cached) && cached.length) return NextResponse.json({ transactions: cached, pages, cached: true });
     const quota = await checkStatementPages(sb, quotaBiz, user.email, pages);
     if (!quota.ok) return NextResponse.json({ error: quota.error, code: "page_limit", upgrade: quota.upgrade, used: quota.used, allowance: quota.allowance }, { status: 402 });
 
@@ -117,6 +122,7 @@ Rules:
     }
 
     await addStatementPages(sb, quota.ownerId, pages);
+    await aiCachePut(sb, cacheKey, transactions, quotaBiz, "bank");
     return NextResponse.json({ transactions, pages });
   } catch (e: unknown) {
     const msg = e instanceof Error ? e.message : String(e);

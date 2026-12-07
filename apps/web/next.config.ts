@@ -22,6 +22,9 @@ const CSP = [
 const nextConfig: NextConfig = {
   env: { NEXT_PUBLIC_BUILD_ID: BUILD_ID },
   poweredByHeader: false,
+  // pdf.js reads bill text on the server: loaded from node_modules (not bundled), worker file shipped with the functions
+  serverExternalPackages: ["pdfjs-dist"],
+  outputFileTracingIncludes: { "/api/**": ["../../node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs", "./node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs"] },
   // Keep pages already opened or preloaded in the browser for a few minutes, so a click opens them at once instead of
   // fetching them again (Next 15 drops them immediately by default — the "first click is slow" feeling)
   experimental: { staleTimes: { dynamic: 180, static: 600 } }, // build-bust: 2026-11-17

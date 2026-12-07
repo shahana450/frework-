@@ -29,7 +29,24 @@ function readZipEntry(buf: Buffer, entryName: string): Buffer | null {
 }
 
 export async function readAttachment(file: File): Promise<Attachment> {
-  return readAttachmentBuffer(Buffer.from(await file.arrayBuffer()), file.name, file.type);
+  return readAttachmentLean(Buffer.from(await file.arrayBuffer()), file.name, file.type);
+}
+
+/**
+ * Like readAttachmentBuffer, but a PDF that already carries its words (most computer-made bills and invoices) is
+ * sent as TEXT, not as PDF pages — the AI reads the same facts for a fraction of the cost. Scanned or locked PDFs,
+ * and anything that can't be opened here, go as the file, as before.
+ */
+export async function readAttachmentLean(buf: Buffer, name: string, mime: string): Promise<Attachment> {
+  if (mime === "application/pdf" || name.toLowerCase().endsWith(".pdf")) {
+    const { pdfTextPages, textIsEnough } = await import("./pdfTextServer");
+    const pages = await Promise.race([pdfTextPages(new Uint8Array(buf)), new Promise<null>(r => setTimeout(() => r(null), 8000))]);
+    if (pages && textIsEnough(pages)) {
+      const text = pages.map((p, i) => (pages.length > 1 ? `--- Page ${i + 1} of ${pages.length} ---\n` : "") + p).join("\n\n");
+      if (text.length <= 60000) return { name, blocks: [], text: `(Text read from the PDF "${name}", laid out line by line as printed)\n${text}` };
+    }
+  }
+  return readAttachmentBuffer(buf, name, mime);
 }
 
 /** Same as readAttachment, for files that arrive as bytes (e.g. base64 uploads). */

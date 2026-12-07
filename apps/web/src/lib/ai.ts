@@ -107,14 +107,15 @@ export function getAI(): Anthropic {
   return { messages: { create: anthropicCreate } } as unknown as Anthropic;
 }
 
-// Cost: text-only work (chat entries, questions, categorising) goes to Claude Haiku — about a third of Sonnet's
-// price and plenty for it. Sonnet stays for files (statements, bills, photos), where reading accuracy matters most.
+// Cost: when Gemini can't answer, Claude Haiku answers — about a third of Sonnet's price. It reads text, photos and
+// PDFs well enough for bills and statement pages (Gemini, the main reader, is tried twice and on Flash first).
 const HAIKU = "claude-haiku-4-5-20251001";
 export function claudeModelFor(params: { model?: unknown; messages?: unknown }): string {
   const asked = String(params.model ?? "claude-sonnet-4-6");
   const msgs = Array.isArray(params.messages) ? params.messages as { content?: unknown }[] : [];
   const hasFile = msgs.some(m => Array.isArray(m.content) && (m.content as { type?: string }[]).some(b => b.type === "image" || b.type === "document"));
-  return /sonnet/i.test(asked) && !hasFile ? HAIKU : asked;
+  void hasFile;   // files too: Haiku reads PDFs and photos
+  return /sonnet/i.test(asked) ? HAIKU : asked;
 }
 // Cost: the long fixed instructions are the same on every call — mark them for prompt caching, so repeats are
 // billed at about a tenth. (Below Claude's minimum cacheable length the mark is simply ignored.)

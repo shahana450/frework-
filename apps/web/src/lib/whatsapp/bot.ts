@@ -17,7 +17,7 @@ import { reviewChecks } from "../reviewChecks";
 import { resolveLedgers } from "../ledgerResolve";
 import { headByKey } from "../ledgerHeads";
 import { postJournal, voucherTypeFor, postingErrorMessage } from "../posting";
-import { readAttachmentBuffer, type Attachment } from "../attachments";
+import { readAttachmentBuffer, readAttachmentLean, type Attachment } from "../attachments";
 import { fileToShelf, fyOfDate } from "../shelf";
 import { parseCommand, helpText, draftText, answerText, money, waDate, entryLines } from "./format";
 import { buildMonthGstr1, fileGstr1, monthLabel } from "../gstr1Export";
@@ -287,7 +287,7 @@ Works once and expires soon. Don't forward this link — it signs in as you. Sha
   ]);
   let attachment: Attachment | null = null;
   if (m.media) {
-    attachment = readAttachmentBuffer(m.media.bytes, m.media.name, m.media.mime);
+    attachment = await readAttachmentLean(m.media.bytes, m.media.name, m.media.mime);
     const media = m.media;
     void fileToShelf(sb, { businessId: link.business_id, actorId: link.user_id, rack: "bills", title: media.name, fileName: media.name, mime: media.mime, bytes: new Uint8Array(media.bytes), source: "upload", fy: fyOfDate(today), notes: message || null }).catch(() => null);
   }
