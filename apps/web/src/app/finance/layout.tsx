@@ -215,6 +215,8 @@ export default function FinanceLayout({ children }: { children: React.ReactNode 
   // Workspace panel minimised to one slim row — remembered, so it stays that way on every page and visit
   const [wsMin, setWsMin] = useState(false);
   useEffect(() => { try { setWsMin(localStorage.getItem("fw-ws-min") === "1"); } catch { /* */ } }, []);
+  // Workspace items open as FreBook windows (minimise / maximise / close) on a computer; Ctrl/⌘-click or a phone opens the page itself
+  const asWindow = (e: React.MouseEvent, href: string) => href !== "/finance" && !e.ctrlKey && !e.metaKey && typeof window !== "undefined" && window.innerWidth >= 760;
   const toggleWs = () => setWsMin(v => { try { localStorage.setItem("fw-ws-min", v ? "0" : "1"); } catch { /* */ } return !v; });
   // "Back to …": the pages visited in this tab, so any page can jump back to where you came from
   const [backTo, setBackTo] = useState<{ href: string; label: string } | null>(null);   // phone Home: Workspace, settings and shortcuts shown on request
@@ -686,8 +688,8 @@ export default function FinanceLayout({ children }: { children: React.ReactNode 
                 </div>
                 <div className="fw-wgrid">
                   {([["/finance", "Home", "Today at a glance"], ["/finance/portfolio", "All businesses", "Switch or compare"], ["/finance/chat-book", "FreBook AI", "Ask your books"], ["/finance/inbox", "Smart Inbox", "Drop bills, statements"], ["/finance/banking", "Banking", "Bank & loan statements"], ["/finance/trade?tab=sales", "Sales", "Invoices & sales sheets"], ["/finance/trade?tab=purchases", "Purchases & Expenses", "Bills & expense sheets"], ["/finance/books", "Books", "Every entry, Tally push"], ["/finance/journals", "Journal", "Vouchers & new entry"], ["/finance/reports?tab=balance_sheet", "Financial Statements", "P&L, Balance Sheet"]] as const).map(([href, label, sub]) => (
-                    <Link key={href} href={href} className={"fw-wtile" + (href === "/finance" ? " on" : "")} title={`${label} — ${sub}`} onClick={e => { if (e.shiftKey && href !== "/finance") { e.preventDefault(); openInWindow(href, label); } }}>
-                      {href !== "/finance" && <span className="win" role="button" tabIndex={-1} title={`Open ${label} in a window — minimise it and it stays at the bottom while you change pages`} aria-label={`Open ${label} in a window`} onClick={e => { e.preventDefault(); e.stopPropagation(); openInWindow(href, label); }}>⧉</span>}
+                    <Link key={href} href={href} className={"fw-wtile" + (href === "/finance" ? " on" : "")} title={`${label} — ${sub}`} onClick={e => { if (asWindow(e, href)) { e.preventDefault(); openInWindow(href, label); } }}>
+                      {href !== "/finance" && <span className="win" role="button" tabIndex={-1} title={`Open ${label} as a full page`} aria-label={`Open ${label} as a full page`} onClick={e => { e.preventDefault(); e.stopPropagation(); window.location.href = href; }}>↗</span>}
                       <span className="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={navIconPath(href)} /></svg></span>
                       <span className="tx"><b>{label}</b><small>{sub}</small></span>
                     </Link>
@@ -701,7 +703,7 @@ export default function FinanceLayout({ children }: { children: React.ReactNode 
                 ["ITC vs 2B", "/finance/gst/itc"], ["360° Audit", "/finance/audit360"], ["CFO Analysis", "/finance/cfo"],
                 ["Financial Statements", "/finance/reports?tab=balance_sheet"], ["MIS", "/finance/mis"], ["Shelf", "/finance/shelf"], ["History", "/finance/history"],
               ].filter(([, h]) => india || !h.startsWith("/finance/gst")).map(([label, href]) => (
-                <Link key={href} href={href} className="fw-qchip" onClick={e => { if (e.shiftKey) { e.preventDefault(); openInWindow(href, label); } }}><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={navIconPath(href.split("?")[0])} /></svg>{label}</Link>
+                <Link key={href} href={href} className="fw-qchip" onClick={e => { if (asWindow(e, href)) { e.preventDefault(); openInWindow(href, label); } }}><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={navIconPath(href.split("?")[0])} /></svg>{label}</Link>
               ))}
             </div>
             </div>

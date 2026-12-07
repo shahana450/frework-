@@ -26,7 +26,7 @@ export default function WindowDock() {
         const have = ws.find(w => w.href === href);
         if (have) return ws.map(w => w.id === have.id ? { ...w, min: false, z: ++top.current } : w);
         const n = ws.length, vw = window.innerWidth, vh = window.innerHeight;
-        const w = Math.min(900, vw - 40), h = Math.min(620, vh - 120);
+        const w = Math.min(1100, vw - 60), h = Math.min(760, vh - 110);
         return [...ws, { id: Math.random().toString(36).slice(2), href, title: title || href.replace(/^\/finance\/?/, "").split(/[?#]/)[0] || "Home",
           x: Math.max(10, Math.min(vw - w - 10, 80 + n * 28)), y: Math.max(10, Math.min(vh - h - 70, 70 + n * 28)), w, h, min: false, max: false, z: ++top.current }];
       });
