@@ -3,7 +3,7 @@
 // and, where FreBook holds the same entry, from FreBook too (cancelled by a reversal entry, kept in the audit trail).
 import { useState } from "react";
 import { tallyFetch, monthsInRange, parseTallyVouchers } from "@/lib/tallyUtils";
-import { findDuplicates, vouchersWithIdsXml, deleteVoucherXml, deletedInReply, freworkIdOf, freworkNoOf, type DupGroup, type DupVoucher } from "@/lib/tallyDuplicates";
+import { findDuplicates, uniqueVouchers, vouchersWithIdsXml, deleteVoucherXml, deletedInReply, freworkIdOf, freworkNoOf, type DupGroup, type DupVoucher } from "@/lib/tallyDuplicates";
 
 const inr = (n: number) => "₹" + n.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const day = (iso: string) => new Date(iso + "T00:00:00").toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
@@ -31,12 +31,14 @@ export default function DuplicatesPanel({ bizId, tallyUrl, company, from, to, co
       const months = monthsInRange(from, to);
       for (let i = 0; i < months.length; i++) {
         setBusy(`Reading ${months[i].label} from Tally (${i + 1}/${months.length})…`);
-        try { all.push(...(parseTallyVouchers(await (await tallyFetch(tallyUrl, vouchersWithIdsXml(months[i].from, months[i].to, company || null), 45000)).text()) as DupVoucher[])); }
+        // Tally may send vouchers outside the month asked for: keep only this month's, so none is counted twice
+        try { all.push(...(parseTallyVouchers(await (await tallyFetch(tallyUrl, vouchersWithIdsXml(months[i].from, months[i].to, company || null), 45000)).text()) as DupVoucher[]).filter(v => v.date >= months[i].from && v.date <= months[i].to)); }
         catch { /* a month that fails is skipped; the count says how many were read */ }
       }
-      setScanned(all.length);
+      const unique = uniqueVouchers(all);
+      setScanned(unique.length);
       setBusy("Looking for copies…");
-      const g = findDuplicates(all);
+      const g = findDuplicates(unique);
       setGroups(g);
       // Extra copies of exact duplicates are ticked; "same number" groups are left for you to judge
       setPick(new Set(g.filter(x => x.kind === "exact").flatMap(x => x.vouchers.filter(v => v.key !== x.keep).map(v => v.key))));

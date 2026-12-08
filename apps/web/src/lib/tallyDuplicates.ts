@@ -27,8 +27,19 @@ function keeper(vs: DupVoucher[]): string {
   return [...vs].sort((a, b) => (Number(a.masterId) || Infinity) - (Number(b.masterId) || Infinity))[0].key;
 }
 
+/** One voucher once: Tally can send the same voucher in more than one read (same GUID / Master ID) — that is not a copy */
+export function uniqueVouchers(vouchers: TallyVoucher[]): TallyVoucher[] {
+  const seen = new Set<string>(), out: TallyVoucher[] = [];
+  for (const v of vouchers) {
+    const id = v.guid || v.masterId || v.remoteId;
+    if (id) { if (seen.has(id)) continue; seen.add(id); }
+    out.push(v);
+  }
+  return out;
+}
+
 export function findDuplicates(vouchers: TallyVoucher[]): DupGroup[] {
-  const vs: DupVoucher[] = vouchers.map((v, i) => ({ ...v, key: voucherKey(v, i), total: voucherTotal(v) }));
+  const vs: DupVoucher[] = uniqueVouchers(vouchers).map((v, i) => ({ ...v, key: voucherKey(v, i), total: voucherTotal(v) }));
   const groups: DupGroup[] = [];
   const inExact = new Set<string>();
   const bySig = new Map<string, DupVoucher[]>();

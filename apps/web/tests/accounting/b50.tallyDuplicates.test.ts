@@ -46,3 +46,9 @@ test("delete request targets the GUID, and the reply is read", () => {
   assert.equal(deletedInReply("<RESPONSE><CREATED>0</CREATED><DELETED>1</DELETED></RESPONSE>"), true);
   assert.equal(deletedInReply("<RESPONSE><DELETED>0</DELETED><LINEERROR>Voucher not found</LINEERROR></RESPONSE>"), false);
 });
+
+test("the same voucher read twice (same GUID / Master ID) is one voucher, not a duplicate", () => {
+  const one = v({ guid: "g-919", masterId: "919" });
+  assert.equal(findDuplicates([one, { ...one }, { ...one }]).length, 0);
+  assert.equal(findDuplicates([one, { ...one }, v({ guid: "g-920", masterId: "920" })]).filter(x => x.kind === "exact").length, 1);
+});
