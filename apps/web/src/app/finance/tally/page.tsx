@@ -12,6 +12,7 @@ import { downloadApiFile } from "@/lib/apiAuthClient";
 import Link from "next/link";
 import MatchBooksPanel from "./MatchBooksPanel";
 import DuplicatesPanel from "./DuplicatesPanel";
+import ExceptionsPanel from "./ExceptionsPanel";
 import { tallyAutoSyncOn, setTallyAutoSync, lastAutoSync } from "@/lib/tallyAutoSync";
 import { readActiveBusiness } from "@/lib/activeBusiness";
 
@@ -966,6 +967,7 @@ export default function TallyPage() {
             <a href="#connect">⚡ Live connection</a>
             <a href="#directions">⇄ Import &amp; push</a>
             <a href="#duplicates">⧉ Find duplicates</a>
+            <a href="#exceptions">⚠ Exception report</a>
             <a href="#xml">⬆ XML file</a>
           </nav>
         </div>
@@ -1136,6 +1138,11 @@ export default function TallyPage() {
         {/* Duplicates in Tally: find, then delete from Tally and FreBook */}
         <div className="tb-card" style={{ scrollMarginTop: 20 }}>
           <DuplicatesPanel bizId={bizId} tallyUrl={tallyUrl} company={companyName} from={from} to={to} connected={connStatus === "connected"} />
+        </div>
+
+        {/* Exception report: balances on the wrong side, negative cash and stock */}
+        <div className="tb-card">
+          <ExceptionsPanel tallyUrl={tallyUrl} company={companyName} from={from} to={to} connected={connStatus === "connected"} />
         </div>
 
         {/* ── JOURNAL PREVIEW TABLE ── */}
