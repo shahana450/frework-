@@ -28,6 +28,41 @@ import { ActiveBusinessProvider, useActiveBusinessStore, setActiveBusiness, read
 
 // Navy Prestige type + phone layout for every finance page
 const FINANCE_CSS = `
+
+  /* ── Glow tabs ───────────────────────────────────────────── */
+  [data-brand]:not([data-brand="cswa"]) .fw-topicons { background: linear-gradient(180deg, rgba(255,253,247,0.94), rgba(251,245,232,0.9)); border-color: #EBDDBB; box-shadow: 0 1px 0 rgba(255,255,255,0.9) inset, 0 -1px 0 rgba(233,194,122,0.25) inset, 0 14px 34px -22px rgba(154,107,34,0.55), 0 0 0 1px rgba(233,194,122,0.12); }
+  [data-brand]:not([data-brand="cswa"]) .fw-topicons a { transition: background .22s, color .22s, transform .22s, box-shadow .22s; }
+  [data-brand]:not([data-brand="cswa"]) .fw-topicons a::before { content: ""; position: absolute; inset: -4px 2px; border-radius: 16px; background: radial-gradient(60% 70% at 50% 35%, rgba(233,194,122,0.38), rgba(233,194,122,0) 70%); opacity: 0; transition: opacity .25s; pointer-events: none; z-index: -1; }
+  [data-brand]:not([data-brand="cswa"]) .fw-topicons a:hover::before, [data-brand]:not([data-brand="cswa"]) .fw-topicons a:focus-visible::before { opacity: 1; }
+  [data-brand]:not([data-brand="cswa"]) .fw-topicons a .ic { background: linear-gradient(160deg, #FFFBF1, #F3E6C8); border: 1px solid rgba(233,194,122,0.45); box-shadow: 0 1px 0 rgba(255,255,255,0.95) inset, 0 4px 10px -6px rgba(154,107,34,0.55); }
+  [data-brand]:not([data-brand="cswa"]) .fw-topicons a:hover { background: transparent; transform: translateY(-1px); }
+  [data-brand]:not([data-brand="cswa"]) .fw-topicons a:hover .ic { background: linear-gradient(160deg, #F7E3B4, #E9C27A); color: #0B2C25; border-color: #E9C27A; box-shadow: 0 0 0 3px rgba(233,194,122,0.22), 0 8px 20px -6px rgba(201,162,74,0.85); }
+  [data-brand]:not([data-brand="cswa"]) .fw-topicons a.on { background: linear-gradient(160deg, #1F4A3F, #0B2C25 70%); color: #FFFFFF; box-shadow: 0 0 0 1px rgba(233,194,122,0.55), 0 10px 26px -8px rgba(201,162,74,0.7), 0 0 22px -6px rgba(233,194,122,0.55); overflow: hidden; }
+  [data-brand]:not([data-brand="cswa"]) .fw-topicons a.on::before { inset: 0; border-radius: inherit; opacity: 1; z-index: 0; background: linear-gradient(105deg, transparent 30%, rgba(255,236,190,0.28) 48%, transparent 66%); background-size: 260% 100%; animation: fwShine 3.8s ease-in-out infinite; }
+  [data-brand]:not([data-brand="cswa"]) .fw-topicons a.on > * { position: relative; z-index: 1; }
+  [data-brand]:not([data-brand="cswa"]) .fw-topicons a.on .ic { background: linear-gradient(160deg, #F7E3B4, #E0B866); color: #0B2C25; border-color: #F3D9A2; box-shadow: 0 0 0 3px rgba(233,194,122,0.25), 0 0 18px rgba(233,194,122,0.65); }
+  [data-brand]:not([data-brand="cswa"]) .fw-topicons a.on::after { background: #F3D9A2; box-shadow: 0 0 10px 2px rgba(243,217,162,0.9); width: 22px; margin-left: -11px; z-index: 1; }
+  [data-brand]:not([data-brand="cswa"]) .fw-nav { position: relative; transition: background .2s, box-shadow .2s, color .2s; }
+  [data-brand]:not([data-brand="cswa"]) .fw-nav:hover { background: linear-gradient(90deg, rgba(233,194,122,0.16), rgba(233,194,122,0.03)) !important; box-shadow: inset 2px 0 0 rgba(233,194,122,0.7), 0 0 18px -8px rgba(233,194,122,0.6); }
+  [data-brand]:not([data-brand="cswa"]) .fw-nav.on, [data-brand]:not([data-brand="cswa"]) .fw-nav.on:hover { background: linear-gradient(120deg, #F3D9A2, #D9A94E) !important; color: #0B2C25 !important; box-shadow: 0 0 0 1px rgba(255,236,190,0.6), 0 8px 22px -8px rgba(233,194,122,0.85), 0 0 26px -6px rgba(233,194,122,0.6) !important; }
+  [data-brand]:not([data-brand="cswa"]) .sn-tile, [data-brand]:not([data-brand="cswa"]) .sn-wide, [data-brand]:not([data-brand="cswa"]) .sn-row { transition: transform .2s, border-color .2s, box-shadow .2s, background .2s; }
+  [data-brand]:not([data-brand="cswa"]) .sn-tile:hover, [data-brand]:not([data-brand="cswa"]) .sn-wide:hover { border-color: rgba(233,194,122,0.7); box-shadow: 0 0 0 1px rgba(233,194,122,0.35), 0 0 26px -6px rgba(233,194,122,0.55), inset 0 1px 0 rgba(255,255,255,0.14); }
+  [data-brand]:not([data-brand="cswa"]) .sn-tile:hover .sn-tic, [data-brand]:not([data-brand="cswa"]) .sn-wide:hover .sn-tic { background: linear-gradient(160deg, #F7E3B4, #E0B866); color: #0B2C25; box-shadow: 0 0 16px rgba(233,194,122,0.6); }
+  [data-brand]:not([data-brand="cswa"]) .sn-tile.on, [data-brand]:not([data-brand="cswa"]) .sn-wide.on { box-shadow: 0 0 0 1px rgba(255,236,190,0.7), 0 10px 30px -8px rgba(233,194,122,0.7), 0 0 34px -8px rgba(233,194,122,0.65); }
+  [data-brand]:not([data-brand="cswa"]) .sn-tile.on .sn-tic, [data-brand]:not([data-brand="cswa"]) .sn-wide.on .sn-tic { box-shadow: 0 0 0 3px rgba(233,194,122,0.25), 0 0 16px rgba(233,194,122,0.5); }
+  [data-brand]:not([data-brand="cswa"]) .sn-row:hover { background: linear-gradient(90deg, rgba(233,194,122,0.18), rgba(233,194,122,0.02)); box-shadow: inset 2px 0 0 rgba(233,194,122,0.8); }
+  [data-brand]:not([data-brand="cswa"]) .sn-row:hover .sn-ric { color: #F3D9A2; filter: drop-shadow(0 0 6px rgba(233,194,122,0.8)); }
+  [data-brand]:not([data-brand="cswa"]) .sn-row.on { background: linear-gradient(120deg, #FFFDF8, #FBEFD3); box-shadow: 0 0 0 1px rgba(233,194,122,0.6), 0 0 22px -6px rgba(233,194,122,0.7); }
+  @keyframes fwShine { 0%, 55% { background-position: 130% 0; } 100% { background-position: -130% 0; } }
+
+  /* ── Gold portal: a ripple where you click, the next page opens out of that spot ── */
+  .fw-ripple { position: fixed; z-index: 2147483000; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, rgba(255,236,190,0.95) 0%, rgba(233,194,122,0.55) 35%, rgba(233,194,122,0) 70%); box-shadow: 0 0 0 2px rgba(233,194,122,0.7); animation: fwRipple .65s cubic-bezier(.2,.8,.2,1) forwards; }
+  @keyframes fwRipple { to { transform: scale(22); opacity: 0; box-shadow: 0 0 0 0.3px rgba(233,194,122,0); } }
+  .fw-main.fw-portal { animation: fwPortal .7s cubic-bezier(.22,1,.36,1) both; }
+  @keyframes fwPortal { from { clip-path: circle(24px at var(--ox,50%) var(--oy,0px)); filter: saturate(1.25) brightness(1.04); } to { clip-path: circle(160vmax at var(--ox,50%) var(--oy,0px)); filter: none; } }
+  .fw-burst { position: fixed; z-index: 2147483000; width: 60px; height: 60px; margin: -30px 0 0 -30px; border-radius: 50%; pointer-events: none; border: 2px solid rgba(233,194,122,0.9); box-shadow: 0 0 24px 6px rgba(233,194,122,0.55), inset 0 0 18px rgba(233,194,122,0.5); animation: fwBurst .75s cubic-bezier(.2,.8,.2,1) forwards; }
+  @keyframes fwBurst { from { transform: scale(.3); opacity: 1; } to { transform: scale(9); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .fw-ripple, .fw-burst { display: none; } .fw-main.fw-portal, [data-brand]:not([data-brand="cswa"]) .fw-topicons a.on::before { animation: none; } }
   .fw-topicons { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 2px; overflow-x: auto; margin: 10px 16px 0; padding: 6px; background: rgba(255,255,255,0.88); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid #E6DFD0; border-radius: 18px; box-shadow: 0 10px 28px -20px rgba(15,43,37,0.55); scrollbar-width: none; }
   .fw-topicons::-webkit-scrollbar { display: none; }
   .fw-groups { display: grid; grid-template-columns: repeat(12, minmax(0,1fr)); gap: 12px; margin: 12px 16px 0; }
@@ -218,6 +253,36 @@ export default function FinanceLayout({ children }: { children: React.ReactNode 
   // Workspace items open as FreBook windows (minimise / maximise / close) on a computer; Ctrl/⌘-click or a phone opens the page itself
   const asWindow = (e: React.MouseEvent, href: string) => href !== "/finance" && !e.ctrlKey && !e.metaKey && typeof window !== "undefined" && window.innerWidth >= 760;
   const toggleWs = () => setWsMin(v => { try { localStorage.setItem("fw-ws-min", v ? "0" : "1"); } catch { /* */ } return !v; });
+  // Gold portal: clicking a tab ripples gold where you clicked; the page that opens grows out of that point
+  useEffect(() => {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) return;
+    const onClick = (e: MouseEvent) => {
+      if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      const a = (e.target as HTMLElement | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
+      if (!a || a.target === "_blank" || !a.closest(".fw-topicons, .fw-side, .fw-wtile, .fw-qchip, .fw-tabs, .fw-back, .fw-groups, .fw-qbig")) return;
+      const r = document.createElement("span"); r.className = "fw-ripple"; r.style.left = e.clientX + "px"; r.style.top = e.clientY + "px";
+      document.body.appendChild(r); setTimeout(() => r.remove(), 700);
+      if (e.defaultPrevented) return;   // opened as a window instead
+      try { sessionStorage.setItem("fw-open-at", JSON.stringify({ x: e.clientX, y: e.clientY, t: Date.now() })); } catch { /* */ }
+    };
+    window.addEventListener("click", onClick);
+    return () => window.removeEventListener("click", onClick);
+  }, []);
+  useEffect(() => {
+    let at: { x: number; y: number; t: number } | null = null;
+    try { at = JSON.parse(sessionStorage.getItem("fw-open-at") ?? "null"); sessionStorage.removeItem("fw-open-at"); } catch { /* */ }
+    if (!at || Date.now() - at.t > 6000 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const main = document.querySelector("main.fw-main") as HTMLElement | null;
+    if (!main) return;
+    const box = main.getBoundingClientRect();
+    main.style.setProperty("--ox", `${at.x - box.left}px`); main.style.setProperty("--oy", `${at.y - box.top}px`);
+    main.classList.remove("fw-portal"); void main.offsetWidth; main.classList.add("fw-portal");
+    const b = document.createElement("span"); b.className = "fw-burst"; b.style.left = at.x + "px"; b.style.top = at.y + "px";
+    document.body.appendChild(b);
+    const t = setTimeout(() => { main.classList.remove("fw-portal"); b.remove(); }, 800);
+    return () => { clearTimeout(t); b.remove(); };
+  }, [pathname]);
   // "Back to …": the pages visited in this tab, so any page can jump back to where you came from
   const [backTo, setBackTo] = useState<{ href: string; label: string } | null>(null);
   const [hereLabel, setHereLabel] = useState("");
