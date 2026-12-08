@@ -3,7 +3,7 @@
 // and, where FreBook holds the same entry, from FreBook too (cancelled by a reversal entry, kept in the audit trail).
 import { useState } from "react";
 import { tallyFetch, monthsInRange, parseTallyVouchers } from "@/lib/tallyUtils";
-import { findDuplicates, uniqueVouchers, vouchersWithIdsXml, deleteVoucherXml, deletedInReply, freworkIdOf, freworkNoOf, type DupGroup, type DupVoucher } from "@/lib/tallyDuplicates";
+import { findDuplicates, uniqueVouchers, vouchersWithIdsXml, deleteAttempts, deletedInReply, freworkIdOf, freworkNoOf, type DupGroup, type DupVoucher } from "@/lib/tallyDuplicates";
 
 const inr = (n: number) => "₹" + n.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const day = (iso: string) => new Date(iso + "T00:00:00").toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
@@ -22,6 +22,7 @@ export default function DuplicatesPanel({ bizId, tallyUrl, company, from, to, co
   const [results, setResults] = useState<Record<string, Res>>({});
   const [err, setErr] = useState("");
   const [showNumber, setShowNumber] = useState(false);
+  const [read, setRead] = useState<DupVoucher[]>([]);   // every voucher read, to know if a number is unique
 
   async function scan() {
     if (!connected || !from || !to) return;
@@ -36,7 +37,7 @@ export default function DuplicatesPanel({ bizId, tallyUrl, company, from, to, co
         catch { /* a month that fails is skipped; the count says how many were read */ }
       }
       const unique = uniqueVouchers(all);
-      setScanned(unique.length);
+      setScanned(unique.length); setRead(unique as DupVoucher[]);
       setBusy("Looking for copies…");
       const g = findDuplicates(unique);
       setGroups(g);
@@ -69,11 +70,18 @@ export default function DuplicatesPanel({ bizId, tallyUrl, company, from, to, co
       for (let i = 0; i < chosen.length; i++) {
         const v = chosen[i];
         setBusy(`Deleting in Tally ${i + 1} of ${chosen.length}…`);
-        if (!v.guid) { out[v.key] = { ok: false, text: "Tally didn't send this voucher's GUID — delete it in Tally by hand." }; continue; }
-        try {
-          const text = await (await tallyFetch(tallyUrl, deleteVoucherXml({ guid: v.guid, voucherType: v.voucherType, date: v.date }, company || null), 30000)).text();
-          out[v.key] = deletedInReply(text) ? { ok: true, text: "Deleted in Tally" } : { ok: false, text: `Tally didn't delete it${/LINEERROR/i.test(text) ? `: ${(text.match(/<LINEERROR[^>]*>([^<]+)/i) ?? [])[1]}` : ""}` };
-        } catch (e) { out[v.key] = { ok: false, text: e instanceof Error ? e.message : "Couldn't reach Tally" }; }
+        const unique = read.filter(x => x.voucherType === v.voucherType && x.date === v.date && x.voucherNumber.trim() && x.voucherNumber.trim() === v.voucherNumber.trim()).length === 1;
+        const tries = deleteAttempts(v, unique, company || null);
+        if (!tries.length) { out[v.key] = { ok: false, text: "Tally didn't send an ID for this voucher — delete it in Tally by hand (Alt+D)." }; continue; }
+        let said = "";
+        for (const x of tries) {
+          try {
+            const text = await (await tallyFetch(tallyUrl, x, 30000)).text();
+            if (deletedInReply(text)) { out[v.key] = { ok: true, text: "Deleted in Tally" }; break; }
+            said = (text.match(/<LINEERROR[^>]*>([^<]+)/i) ?? [])[1] ?? said;
+          } catch (e) { said = e instanceof Error ? e.message : "Couldn't reach Tally"; }
+        }
+        if (!out[v.key]) out[v.key] = { ok: false, text: `Tally didn't delete it${said ? `: ${said}` : ""} — delete it in Tally by hand (Alt+D).` };
       }
       // Check by reading Tally again: a voucher still there was not deleted, whatever the reply said
       setBusy("Checking Tally…");

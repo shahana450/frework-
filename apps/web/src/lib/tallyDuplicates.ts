@@ -13,9 +13,11 @@ const norm = (s: string) => s.trim().toLowerCase().replace(/\s+/g, " ");
 /** A stable key for one Tally voucher (GUID when Tally sent it, else its position in the read). */
 export const voucherKey = (v: TallyVoucher, i: number) => v.guid || v.remoteId || v.masterId || `pos-${i}`;
 export const voucherTotal = (v: TallyVoucher) => r2(v.lines.filter(l => l.isDeemed).reduce((s, l) => s + l.amount, 0));
-/** Same type, date, total and the same ledger lines (amounts and sides) */
+/** The narration without FreBook's "[FW entry-no]" tag — two bank charges on one day differ only here (their UTR) */
+export const narrationKey = (s: string) => norm(s.replace(/\[FW [^\]]*\]/g, ""));
+/** Same type, date, total, ledger lines (amounts and sides) AND the same narration */
 export const signature = (v: TallyVoucher) =>
-  [norm(v.voucherType), v.date, voucherTotal(v).toFixed(2), v.lines.map(l => `${norm(l.ledgerName)}:${l.isDeemed ? "dr" : "cr"}:${l.amount.toFixed(2)}`).sort().join("|")].join("#");
+  [norm(v.voucherType), v.date, voucherTotal(v).toFixed(2), v.lines.map(l => `${norm(l.ledgerName)}:${l.isDeemed ? "dr" : "cr"}:${l.amount.toFixed(2)}`).sort().join("|"), narrationKey(v.narration)].join("#");
 /** The FreBook entry a voucher came from: REMOTEID "frework-<journal id>" or "[FW entry-no]" in the narration */
 export const freworkIdOf = (v: TallyVoucher) => (v.remoteId ?? v.guid ?? "").match(/^frework-([0-9a-f-]{36})$/i)?.[1] ?? null;
 export const freworkNoOf = (v: TallyVoucher) => v.narration.match(/\[FW ([^\]]+)\]/)?.[1]?.trim() ?? null;
@@ -53,10 +55,25 @@ export function findDuplicates(vouchers: TallyVoucher[]): DupGroup[] {
 }
 
 const tallyDate = (iso: string) => iso.replace(/-/g, "");
-/** Tally's request to delete one voucher, found by its GUID */
-export function deleteVoucherXml(v: { guid: string; voucherType: string; date: string }, company?: string | null): string {
+const wrap = (voucher: string, company?: string | null) => {
   const cv = company ? `<STATICVARIABLES><SVCURRENTCOMPANY>${xmlEsc(company)}</SVCURRENTCOMPANY></STATICVARIABLES>` : "";
-  return `<?xml version="1.0" encoding="utf-8"?><ENVELOPE><HEADER><TALLYREQUEST>Import Data</TALLYREQUEST></HEADER><BODY><IMPORTDATA><REQUESTDESC><REPORTNAME>Vouchers</REPORTNAME>${cv}</REQUESTDESC><REQUESTDATA><TALLYMESSAGE xmlns:UDF="TallyUDF"><VOUCHER REMOTEID="${xmlEsc(v.guid)}" VCHTYPE="${xmlEsc(v.voucherType)}" ACTION="Delete"><DATE>${tallyDate(v.date)}</DATE><VOUCHERTYPENAME>${xmlEsc(v.voucherType)}</VOUCHERTYPENAME></VOUCHER></TALLYMESSAGE></REQUESTDATA></IMPORTDATA></BODY></ENVELOPE>`;
+  return `<?xml version="1.0" encoding="utf-8"?><ENVELOPE><HEADER><TALLYREQUEST>Import Data</TALLYREQUEST></HEADER><BODY><IMPORTDATA><REQUESTDESC><REPORTNAME>Vouchers</REPORTNAME>${cv}</REQUESTDESC><REQUESTDATA><TALLYMESSAGE xmlns:UDF="TallyUDF">${voucher}</TALLYMESSAGE></REQUESTDATA></IMPORTDATA></BODY></ENVELOPE>`;
+};
+/** Tally's request to delete one voucher, found by its GUID (works for vouchers FreBook created) */
+export function deleteVoucherXml(v: { guid: string; voucherType: string; date: string }, company?: string | null): string {
+  return wrap(`<VOUCHER REMOTEID="${xmlEsc(v.guid)}" VCHTYPE="${xmlEsc(v.voucherType)}" ACTION="Delete"><DATE>${tallyDate(v.date)}</DATE><VOUCHERTYPENAME>${xmlEsc(v.voucherType)}</VOUCHERTYPENAME></VOUCHER>`, company);
+}
+/**
+ * The ways to ask Tally to delete exactly this voucher, most exact first: by Master ID (every voucher has one), by GUID,
+ * and — only when no other voucher of that type and date has the same number — by voucher number. The caller tries each
+ * until Tally reports the deletion, then reads Tally again to be sure.
+ */
+export function deleteAttempts(v: { guid?: string | null; masterId?: string | null; voucherType: string; date: string; voucherNumber: string }, numberIsUnique: boolean, company?: string | null): string[] {
+  const t = xmlEsc(v.voucherType), d = tallyDate(v.date), out: string[] = [];
+  if (v.masterId) out.push(wrap(`<VOUCHER DATE="${d}" TAGNAME="MASTERID" TAGVALUE="${xmlEsc(v.masterId)}" VCHTYPE="${t}" ACTION="Delete"><DATE>${d}</DATE><VOUCHERTYPENAME>${t}</VOUCHERTYPENAME></VOUCHER>`, company));
+  if (v.guid) out.push(deleteVoucherXml({ guid: v.guid, voucherType: v.voucherType, date: v.date }, company));
+  if (numberIsUnique && v.voucherNumber.trim()) out.push(wrap(`<VOUCHER DATE="${d}" TAGNAME="Voucher Number" TAGVALUE="${xmlEsc(v.voucherNumber)}" VCHTYPE="${t}" ACTION="Delete"><DATE>${d}</DATE><VOUCHERTYPENAME>${t}</VOUCHERTYPENAME><VOUCHERNUMBER>${xmlEsc(v.voucherNumber)}</VOUCHERNUMBER></VOUCHER>`, company));
+  return out;
 }
 
 /** Vouchers for a period with their GUID and Master ID (needed to delete exactly one copy) */
@@ -66,4 +83,4 @@ export function vouchersWithIdsXml(fromIso: string, toIso: string, company?: str
 }
 
 /** Did Tally report a deletion? (Tally counts it under DELETED, some versions under ALTERED) */
-export const deletedInReply = (text: string) => /<DELETED>\s*[1-9]/i.test(text) || (/<ALTERED>\s*[1-9]/i.test(text) && !/<LINEERROR/i.test(text));
+export const deletedInReply = (text: string) => !/does not exist/i.test(text) && (/<DELETED>\s*[1-9]/i.test(text) || (/<ALTERED>\s*[1-9]/i.test(text) && !/<LINEERROR/i.test(text)));
