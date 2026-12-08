@@ -59,12 +59,12 @@ test("same day, same amount, different narration (bank charges with different UT
   assert.equal(findDuplicates([v({ guid: "a", masterId: "1", narration: "Rent" }), v({ guid: "b", masterId: "2", narration: "Rent [FW JV-9]" })]).filter(x => x.kind === "exact").length, 1);
 });
 
-test("delete tries Master ID first, then GUID, then the number only when it is unique", () => {
-  const a = deleteAttempts({ guid: "g1", masterId: "7963", voucherType: "Payment", date: "2026-08-25", voucherNumber: "108" }, true);
-  assert.equal(a.length, 3);
-  assert.match(a[0], /TAGNAME="MASTERID" TAGVALUE="7963"/);
-  assert.match(a[1], /REMOTEID="g1"/);
-  assert.match(a[2], /TAGNAME="Voucher Number" TAGVALUE="108"/);
-  assert.equal(deleteAttempts({ masterId: "1", voucherType: "Payment", date: "2026-08-25", voucherNumber: "108" }, false).length, 1);
+test("delete tries Master ID (date as 25-Aug-2026) first, then the number when unique, then the ids", () => {
+  const a = deleteAttempts({ guid: "g1", remoteId: "frework-x", masterId: "7963", voucherType: "Payment", date: "2026-08-25", voucherNumber: "108" }, true);
+  assert.match(a[0], /DATE="25-Aug-2026" TAGNAME="MASTERID" TAGVALUE="7963"/);
+  assert.match(a[1], /DATE="25-Aug-2026" TAGNAME="Voucher Number" TAGVALUE="108"/);
+  assert.match(a[2], /DATE="20260825" TAGNAME="MASTERID"/);
+  assert.ok(a.some(x => /REMOTEID="frework-x"/.test(x)) && a.some(x => /REMOTEID="g1"/.test(x)));
+  assert.equal(deleteAttempts({ masterId: "1", voucherType: "Payment", date: "2026-08-25", voucherNumber: "108" }, false).length, 2);
   assert.equal(deletedInReply("<LINEERROR>Voucher does not exist!</LINEERROR><DELETED>0</DELETED>"), false);
 });

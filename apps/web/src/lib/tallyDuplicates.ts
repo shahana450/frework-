@@ -68,11 +68,20 @@ export function deleteVoucherXml(v: { guid: string; voucherType: string; date: s
  * and — only when no other voucher of that type and date has the same number — by voucher number. The caller tries each
  * until Tally reports the deletion, then reads Tally again to be sure.
  */
-export function deleteAttempts(v: { guid?: string | null; masterId?: string | null; voucherType: string; date: string; voucherNumber: string }, numberIsUnique: boolean, company?: string | null): string[] {
-  const t = xmlEsc(v.voucherType), d = tallyDate(v.date), out: string[] = [];
-  if (v.masterId) out.push(wrap(`<VOUCHER DATE="${d}" TAGNAME="MASTERID" TAGVALUE="${xmlEsc(v.masterId)}" VCHTYPE="${t}" ACTION="Delete"><DATE>${d}</DATE><VOUCHERTYPENAME>${t}</VOUCHERTYPENAME></VOUCHER>`, company));
-  if (v.guid) out.push(deleteVoucherXml({ guid: v.guid, voucherType: v.voucherType, date: v.date }, company));
-  if (numberIsUnique && v.voucherNumber.trim()) out.push(wrap(`<VOUCHER DATE="${d}" TAGNAME="Voucher Number" TAGVALUE="${xmlEsc(v.voucherNumber)}" VCHTYPE="${t}" ACTION="Delete"><DATE>${d}</DATE><VOUCHERTYPENAME>${t}</VOUCHERTYPENAME><VOUCHERNUMBER>${xmlEsc(v.voucherNumber)}</VOUCHERNUMBER></VOUCHER>`, company));
+export function deleteAttempts(v: { guid?: string | null; masterId?: string | null; remoteId?: string | null; voucherType: string; date: string; voucherNumber: string }, numberIsUnique: boolean, company?: string | null): string[] {
+  const t = xmlEsc(v.voucherType), out: string[] = [];
+  // Tally finds the voucher by the DATE attribute written as 19-Sep-2026; the plain 20260919 form is tried after
+  const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const [y, m, dd] = v.date.split("-").map(Number);
+  const dates = [`${dd}-${MON[m - 1]}-${y}`, tallyDate(v.date)];
+  const body = (d: string) => `<DATE>${tallyDate(v.date)}</DATE><VOUCHERTYPENAME>${t}</VOUCHERTYPENAME>`;
+  for (const d of dates) {
+    if (v.masterId) out.push(wrap(`<VOUCHER DATE="${d}" TAGNAME="MASTERID" TAGVALUE="${xmlEsc(v.masterId)}" VCHTYPE="${t}" ACTION="Delete">${body(d)}</VOUCHER>`, company));
+    if (numberIsUnique && v.voucherNumber.trim()) out.push(wrap(`<VOUCHER DATE="${d}" TAGNAME="Voucher Number" TAGVALUE="${xmlEsc(v.voucherNumber)}" VCHTYPE="${t}" ACTION="Delete">${body(d)}<VOUCHERNUMBER>${xmlEsc(v.voucherNumber)}</VOUCHERNUMBER></VOUCHER>`, company));
+  }
+  // By the id the voucher was created with (FreBook's "frework-…"), then by Tally's GUID
+  for (const id of [...new Set([v.remoteId, v.guid].filter((x): x is string => !!x))])
+    out.push(wrap(`<VOUCHER REMOTEID="${xmlEsc(id)}" VCHTYPE="${t}" ACTION="Delete">${body(dates[0])}</VOUCHER>`, company));
   return out;
 }
 
