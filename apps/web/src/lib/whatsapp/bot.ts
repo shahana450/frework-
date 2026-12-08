@@ -317,7 +317,7 @@ Works once and expires soon. Don't forward this link — it signs in as you. Sha
         const r = await getAI().messages.create(asJson({ model: "claude-sonnet-4-6", max_tokens: 1500, system: intentSystemFor(biz), messages: [{ role: "user", content: `${header}\n\nUser message: ${part}` }] as never }), { timeout: 45000 });
         const txt = r.content[0]?.type === "text" ? r.content[0].text.trim() : "";
         const one = JSON.parse(txt.match(/\{[\s\S]*\}/)?.[0] ?? "") as AiIntent;
-        if (one.kind === "query") return { part, parsed: null };
+        if (one.kind === "query" || one.kind === "help") return { part, parsed: null };
         const p = await interpret(sb, one, accounts ?? [], link.business_id, today, biz);
         p.lines = mergeSameLedgerLines(p.lines);
         return { part, parsed: p };
@@ -346,6 +346,16 @@ Works once and expires soon. Don't forward this link — it signs in as you. Sha
   }
   const hist = (assistant: string) => [...sess.history, { role: "user" as const, content: message.slice(0, 500) || "[document]" }, { role: "assistant" as const, content: assistant }];
 
+  // A general question (about FreBook, GST, accounting): a short answer in words, WhatsApp style
+  if (ai.kind === "help") {
+    const { guideSystemPrompt } = await import("../guide");
+    const r = await getAI().messages.create({ model: "claude-sonnet-4-6", max_tokens: 600,
+      system: guideSystemPrompt("whatsapp", null) + "\nAbout FreBook: AI bookkeeping by FreWork (frework.online) — book entries by chat or WhatsApp, upload bills and bank statements, GST returns and matching, invoices, reports, 360° audit, Tally and Zoho sync.\nReply for WhatsApp: plain text, *bold* with single asterisks, short lines, at most 8 lines.",
+      messages: [{ role: "user", content: message }] as never }, { timeout: 40000 }).catch(() => null);
+    const txt = r?.content[0]?.type === "text" ? r.content[0].text.trim() : "";
+    await save({ history: hist(txt.slice(0, 1500) || "…") });
+    return txt || "🤔 I couldn't answer that just now. Please ask again, or open the Help Centre: frework.online/help";
+  }
   if (ai.kind === "query") {
     const tool = (TOOLS as readonly string[]).includes(ai.tool ?? "") ? ai.tool as Tool : "search";
     const fyP: Period = fy ? { from: fy.start_date, to: fy.end_date, label: `FY ${fy.label.replace(/^FY\s*/i, "")}` } : { from: "2000-01-01", to: today, label: "all time" };
@@ -430,7 +440,7 @@ async function draftDocumentPages(sb: SupabaseClient, link: Link, ask: DocAsk, s
         messages: [{ role: "user", content: [...att.blocks, { type: "text", text: `${header}\n\nUser message: Book this one bill (page ${n} of ${pieces.length}). If no payment mode is written, it is a cash memo: paid in cash.` }] }] as never }), { timeout: 60000 });
       const raw = res.content[0]?.type === "text" ? res.content[0].text : "";
       const ai = JSON.parse(raw.match(/\{[\s\S]*\}/)?.[0] ?? "") as AiIntent;
-      if (ai.kind === "query") return null;
+      if (ai.kind === "query" || ai.kind === "help") return null;
       const p = await interpret(sb, ai, accounts ?? [], link.business_id, today, biz);
       return p.status === "complete" && p.lines.length >= 2 ? { ...p, more: undefined } : null;
     } catch { return null; }

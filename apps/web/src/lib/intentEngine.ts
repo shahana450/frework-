@@ -76,7 +76,11 @@ Tools:
 - top_expenses — biggest expenses / where money went; params: {limit}
 - gst_summary — GST collected / paid / payable
 - balances — cash, bank or a named account's balance; params: {account: name or null}
-Resolve relative dates ("this month", "last quarter", "this year" = financial year, "last week") using Today. Omit period if the user gave none. Never answer with numbers yourself — the app computes them.`;
+Resolve relative dates ("this month", "last quarter", "this year" = financial year, "last week") using Today. Omit period if the user gave none. Never answer with numbers yourself — the app computes them.
+
+GENERAL QUESTIONS: if the message is neither a transaction to record nor a question about figures in the books — e.g. "what is this app", "how do I connect Tally", "what is ITC", "how to file GSTR-1", "hi", "help", a question about accounting, GST or tax rules — output ONLY:
+{"kind":"help","topic":"short topic"}
+Never pick a books tool for these; "balances" is only for a cash, bank or account balance the user actually asked for.`;
 
 export type ParsedTransaction = {
   status: "complete" | "needs_clarification";
@@ -164,7 +168,7 @@ export async function loadQueryBooks(sb: SupabaseClient, businessId: string, unt
 
 
 export type AiIntent = {
-  kind?: "record" | "query"; tool?: string; params?: Record<string, unknown>; period?: unknown; period2?: unknown;
+  kind?: "record" | "query" | "help"; topic?: string; tool?: string; params?: Record<string, unknown>; period?: unknown; period2?: unknown;
   action?: string; transaction_date?: string; amount?: number; payment_mode?: "cash" | "bank" | "credit" | null;
   payment_account?: string | null; counter_account?: string | null; party_name?: string | null; invoice_number?: string | null;
   gst?: Intent["gst"]; tds?: Intent["tds"]; manual_lines?: Intent["manual_lines"]; splits?: Intent["splits"]; items?: Intent["items"]; narrative?: string;

@@ -225,6 +225,24 @@ Never invent facts; leave out what is not shown.`,
     let ai: AiIntent;
     try { ai = JSON.parse(jsonMatch[0]); } catch { return NextResponse.json({ error: "I couldn't understand that. Please rephrase." }, { status: 422 }); }
 
+    // A general question (about FreBook, how to do something, accounting / GST / tax): answered in words, not figures
+    if (ai.kind === "help") {
+      const { guideSystemPrompt } = await import("@/lib/guide");
+      const r = await anthropic.messages.create({
+        model: "claude-sonnet-4-6", max_tokens: 900,
+        system: guideSystemPrompt("/finance/chat-book", null) + `
+About FreBook: an AI bookkeeping app by FreWork (frework.online) for small businesses. People book entries by chatting or on WhatsApp ("paid rent 25000 from HDFC"), upload bills, bank statements and sales / purchase sheets, and FreBook drafts the vouchers, posts them, keeps GST (GSTR-1, 3B, 2B match), makes invoices, reports (P&L, Balance Sheet), a 360° audit, and syncs with Tally and Zoho Books.
+Business: ${biz.name || "this business"} (${biz.country}${biz.state ? `, ${biz.state}` : ""}).
+Format: plain text. Use "- " for bullet points and "1. " for steps; **bold** for key words; mention pages by their path like /finance/tally so they become links. No tables, no headings.`,
+        messages: [...compactHistory(history, 4).map(h => ({ role: h.role, content: h.content } as Anthropic.MessageParam)), { role: "user", content: message }],
+      }, { timeout: 45000, maxRetries: 1 }).catch(e => { console.error("chat-book help", e); return null; });
+      const text = r?.content[0]?.type === "text" ? r.content[0].text.trim() : "";
+      if (!text) return NextResponse.json({ error: "FreBook’s AI is slow right now — please ask again." }, { status: 503 });
+      const answer = { tool: "help", title: ai.topic ? String(ai.topic).slice(0, 80) : "FreBook AI", summary: text, metrics: [], links: [{ label: "Help Centre", href: "/finance/help" }] };
+      saveSession([...history, { role: "user" as const, content: message }, { role: "assistant" as const, content: text.slice(0, 3000) }].slice(-20));
+      return NextResponse.json({ answer, session_id: sessionId });
+    }
+
     // A question about the books: compute the answer from posted entries
     if (ai.kind === "query") {
       const tool = (TOOLS as readonly string[]).includes(ai.tool ?? "") ? ai.tool as Tool : "search";
