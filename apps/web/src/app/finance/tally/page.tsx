@@ -11,6 +11,7 @@ import { readTallyLedgerGroups, importTallyVouchers, summaryText } from "@/lib/i
 import { downloadApiFile } from "@/lib/apiAuthClient";
 import Link from "next/link";
 import MatchBooksPanel from "./MatchBooksPanel";
+import DuplicatesPanel from "./DuplicatesPanel";
 import { tallyAutoSyncOn, setTallyAutoSync, lastAutoSync } from "@/lib/tallyAutoSync";
 import { readActiveBusiness } from "@/lib/activeBusiness";
 
@@ -903,7 +904,24 @@ export default function TallyPage() {
         .tb-btn-purple{background:#F3E8D2;border:1px solid #E0CFA8!important;color:#6E4F17}
         .tb-btn-red{background:#FDECEA;border:1px solid rgba(194,50,31,0.25)!important;color:#C2321F}
         .tb-link-btn{background:none;border:none;cursor:pointer;font-family:inherit;padding:0}
-        .tb-card{background:#FFFFFF;border:1px solid #E6DFD0;border-radius:20px;padding:1.5rem}
+        .tb-card{background:#FFFFFF;border:1px solid #EAE1CF;border-radius:24px;padding:1.6rem;box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 22px 44px -34px rgba(15,43,37,.55);transition:box-shadow .2s,border-color .2s}
+        .tb-card:hover{border-color:#E4D3AC;box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 26px 50px -32px rgba(154,107,34,.45),0 0 0 1px rgba(233,194,122,.18)}
+        .tb-hero{position:relative;overflow:hidden;background:radial-gradient(120% 140% at 0% 0%,#1F4A3F 0%,#12352D 45%,#0A231E 100%);color:#F6F1E7;padding:clamp(26px,4vw,46px) clamp(16px,4vw,40px) clamp(22px,3vw,34px)}
+        .tb-hero::after{content:"";position:absolute;right:-120px;top:-140px;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(233,194,122,.22),rgba(233,194,122,0) 65%);pointer-events:none}
+        .tb-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:22px}
+        @media(max-width:900px){.tb-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+        .tb-tile{border-radius:18px;padding:14px 16px;background:rgba(255,255,255,.06);border:1px solid rgba(233,194,122,.22);display:flex;flex-direction:column;gap:4px;min-width:0}
+        .tb-tile small{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#D9B56F}
+        .tb-tile b{font-family:'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif;font-size:1.3rem;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .tb-tile span{font-size:12.5px;color:#C9D3CE;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .tb-jump{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+        .tb-jump a{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 14px;border-radius:999px;border:1px solid rgba(233,194,122,.35);color:#F6F1E7;text-decoration:none;font-size:13px;font-weight:700;background:rgba(255,255,255,.04);transition:background .15s,border-color .15s,box-shadow .15s}
+        .tb-jump a:hover{background:rgba(233,194,122,.14);border-color:#E9C27A;box-shadow:0 0 18px -6px rgba(233,194,122,.7)}
+        .tb-jump a:focus-visible{outline:3px solid #E9C27A;outline-offset:2px}
+        .tb-step{position:relative;background:linear-gradient(160deg,#FFFDF8,#FBF5E8);border:1px solid #EFE6D3;border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:8px}
+        .tb-step .n{width:36px;height:36px;border-radius:50%;background:linear-gradient(160deg,#1F4A3F,#0F2B25);color:#E9C27A;display:flex;align-items:center;justify-content:center;font-weight:700;box-shadow:0 0 0 4px #FBF5E8,0 0 16px -4px rgba(233,194,122,.7)}
+        @media(min-width:761px){.tb-step:not(:last-child)::after{content:"";position:absolute;top:36px;right:-13px;width:14px;height:2px;background:linear-gradient(90deg,#E9C27A,#D8C49A)}}
+        .tb-dir{border:1px solid #EFE6D3;border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:10px;background:linear-gradient(180deg,#FFFFFF,#FDFAF3)}
         .tb-section-label{font-size:0.72rem;font-weight:800;color:#8A6420;text-transform:uppercase;letter-spacing:0.14em;margin-bottom:0.75rem}
         .tb-label{font-size:0.72rem;font-weight:700;color:#5E6B66;margin-bottom:0.35rem;text-transform:uppercase;letter-spacing:0.06em}
         .tb-input{background:#FFFFFF;border:1px solid #D8CDB4;color:#10241F;padding:10px 12px;border-radius:10px;font-size:0.92rem;outline:none;font-family:inherit;transition:border-color 0.15s, box-shadow .15s;min-height:42px}
@@ -923,31 +941,40 @@ export default function TallyPage() {
         @media (max-width:760px){.tb-steps,.tb-two{grid-template-columns:minmax(0,1fr)}}
       `}</style>
 
-      {/* Forest header with the live connection */}
-      <header style={{ background: "#0F2B25", color: "#F6F1E7", padding: "clamp(24px,4vw,44px) clamp(16px,4vw,40px)" }}>
-        <div style={{ maxWidth: 1040, margin: "0 auto", display: "flex", gap: 24, alignItems: "flex-end", justifyContent: "space-between", flexWrap: "wrap" }}>
-          <div style={{ display: "flex", flexDirection: "column", gap: 10, maxWidth: 560 }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13, color: "#C9D3CE" }}>
-              <Link href="/finance" style={{ color: "#C9D3CE", textDecoration: "none" }}>Finance</Link><span aria-hidden="true">/</span><span style={{ color: "#D9B56F", fontWeight: 700 }}>Tally</span>
+      {/* Header: what's connected, at a glance, and quick jumps to each job */}
+      <header className="tb-hero">
+        <div style={{ position: "relative", zIndex: 1, maxWidth: 1080, margin: "0 auto" }}>
+          <div style={{ display: "flex", gap: 24, alignItems: "flex-end", justifyContent: "space-between", flexWrap: "wrap" }}>
+            <div style={{ display: "flex", flexDirection: "column", gap: 10, maxWidth: 600 }}>
+              <div style={{ fontSize: 12, fontWeight: 800, letterSpacing: "0.2em", textTransform: "uppercase", color: "#D9B56F" }}>FreBook · Tally</div>
+              <h1 className="tb-serif" style={{ margin: 0, fontSize: "clamp(2rem,4.5vw,3.1rem)", fontWeight: 700, lineHeight: 1.05, color: "#FFFFFF" }}>Tally, <span style={{ fontStyle: "italic", fontWeight: 400, color: "#E9C27A" }}>in sync</span></h1>
+              <p style={{ margin: 0, fontSize: "1rem", lineHeight: 1.6, color: "#C9D3CE" }}>Connect once — then import Tally&apos;s books, push FreBook entries, and clean up duplicates. Every page in FreBook uses this connection.</p>
             </div>
-            <h1 className="tb-serif" style={{ margin: 0, fontSize: "clamp(2rem,4.5vw,3rem)", fontWeight: 700, lineHeight: 1.05, color: "#FFFFFF" }}>Tally, <span style={{ fontStyle: "italic", fontWeight: 400, color: "#D9B56F" }}>in sync</span></h1>
-            <p style={{ margin: 0, fontSize: "1rem", lineHeight: 1.6, color: "#C9D3CE" }}>One place for everything Tally — connect once, then import Tally&apos;s books for analysis or push FreWork entries into Tally. Every page in FreWork uses this connection.</p>
-          </div>
-          <div style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(217,181,111,0.35)", borderRadius: 18, padding: "16px 18px", minWidth: 260, display: "flex", flexDirection: "column", gap: 8 }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12, fontWeight: 800, letterSpacing: "0.12em", textTransform: "uppercase", color: "#D9B56F" }}>
-              <span className={connStatus === "connected" ? "tb-live" : ""} aria-hidden="true" style={{ width: 9, height: 9, borderRadius: "50%", background: connStatus === "connected" ? "#7FE0B4" : connStatus === "error" ? "#F2867A" : connStatus === "connecting" ? "#D9B56F" : "#8FA39B" }} />
-              {statusLabels[connStatus]}
+            <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 16px", borderRadius: 999, background: "rgba(255,255,255,0.06)", border: "1px solid rgba(233,194,122,0.35)" }}>
+              <span className={connStatus === "connected" ? "tb-live" : ""} aria-hidden="true" style={{ width: 10, height: 10, borderRadius: "50%", background: connStatus === "connected" ? "#7FE0B4" : connStatus === "error" ? "#F2867A" : connStatus === "connecting" ? "#D9B56F" : "#8FA39B", boxShadow: connStatus === "connected" ? "0 0 12px #7FE0B4" : "none" }} />
+              <b style={{ fontSize: 14, color: "#FFFFFF" }}>{statusLabels[connStatus]}</b>
+              <a href="#connect" style={{ color: "#E9C27A", fontSize: 13, fontWeight: 700, textDecoration: "none" }}>{connStatus === "connected" ? "Manage" : "Connect"} →</a>
             </div>
-            <div className="tb-serif" style={{ fontSize: "1.25rem", fontWeight: 700, color: "#FFFFFF", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{connStatus === "connected" ? (companyName || "Tally") : "No company connected"}</div>
-            <div style={{ fontSize: 13, color: "#C9D3CE" }}>Port <span className="tb-mono" style={{ color: "#FFFFFF" }}>{tallyPort}</span>{journalCount != null ? <> · {journalCount} FreWork entries</> : null}</div>
           </div>
+          <div className="tb-tiles">
+            <div className="tb-tile"><small>Company</small><b title={companyName}>{connStatus === "connected" ? (companyName || "Not chosen") : "—"}</b><span>{connStatus === "connected" ? "open in Tally now" : "connect to see it"}</span></div>
+            <div className="tb-tile"><small>Port</small><b className="tb-mono">{tallyPort}</b><span>Tally&apos;s HTTP server</span></div>
+            <div className="tb-tile"><small>FreBook entries</small><b>{journalCount != null ? journalCount.toLocaleString("en-IN") : "—"}</b><span>ready to push in this period</span></div>
+            <div className="tb-tile"><small>Period</small><b>{from ? new Date(from + "T00:00:00").toLocaleDateString("en-IN", { month: "short", year: "2-digit" }) : "—"} – {to ? new Date(to + "T00:00:00").toLocaleDateString("en-IN", { month: "short", year: "2-digit" }) : "—"}</b><span>for import, push and checks</span></div>
+          </div>
+          <nav className="tb-jump" aria-label="Jump to">
+            <a href="#connect">⚡ Live connection</a>
+            <a href="#directions">⇄ Import &amp; push</a>
+            <a href="#duplicates">⧉ Find duplicates</a>
+            <a href="#xml">⬆ XML file</a>
+          </nav>
         </div>
       </header>
 
-      <div style={{ maxWidth: 1040, margin: "0 auto", padding: "2rem clamp(16px,4vw,40px) 4rem", display: "flex", flexDirection: "column", gap: "1.75rem" }}>
+      <div style={{ maxWidth: 1080, margin: "0 auto", padding: "2rem clamp(16px,4vw,40px) 4rem", display: "flex", flexDirection: "column", gap: "1.75rem" }}>
 
         {/* Two ways in */}
-        <div className="tb-two">
+        <div className="tb-two" id="xml" style={{ scrollMarginTop: 20 }}>
           <div className="tb-card" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
             <div className="tb-section-label" style={{ margin: 0 }}>Easiest · no setup</div>
             <div className="tb-serif" style={{ fontSize: "1.35rem", fontWeight: 700 }}>Upload a Tally XML file</div>
@@ -982,8 +1009,8 @@ export default function TallyPage() {
                 { n: "2", t: "Run the Tally Bridge", d: <>Download the bridge (about 31 MB — Node.js is included, nothing to install). Right-click the zip → <b>Extract All</b>, double-click <b>run-tally-bridge.bat</b> and keep the window open.</>, a: <a href="/tally-bridge-node.zip" download="FreWork-Tally-Bridge.zip" className="tb-btn tb-btn-soft" style={{ padding: "0 14px", textDecoration: "none", alignSelf: "flex-start", minHeight: 36, fontSize: "0.8rem" }}>⬇ Download bridge</a> },
                 { n: "3", t: "Connect", d: <>With your company open in Tally, press <b>Connect to Tally</b> below. FreWork remembers it on every page.</> },
               ].map(s => (
-                <div key={s.n} style={{ background: "#FBF8F1", border: "1px solid #EFE8D9", borderRadius: 16, padding: 16, display: "flex", flexDirection: "column", gap: 8 }}>
-                  <span aria-hidden="true" className="tb-serif" style={{ width: 34, height: 34, borderRadius: "50%", background: "#0F2B25", color: "#D9B56F", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700 }}>{s.n}</span>
+                <div key={s.n} className="tb-step">
+                  <span aria-hidden="true" className="tb-serif n">{s.n}</span>
                   <div style={{ fontWeight: 800, fontSize: "0.95rem" }}>{s.t}</div>
                   <div style={{ fontSize: "0.84rem", color: "#5E6B66", lineHeight: 1.55 }}>{s.d}</div>
                   {s.a}
@@ -1041,10 +1068,10 @@ export default function TallyPage() {
             </div>
 
             {/* Both directions */}
-            <div className="tb-two">
-              <div style={{ border: "1px solid #EFE8D9", borderRadius: 16, padding: 16, display: "flex", flexDirection: "column", gap: 10 }}>
+            <div className="tb-two" id="directions" style={{ scrollMarginTop: 20 }}>
+              <div className="tb-dir">
                 <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
-                  <span className="tb-serif" style={{ fontSize: "1.1rem", fontWeight: 700 }}>Tally → FreWork</span>
+                  <span className="tb-serif" style={{ fontSize: "1.1rem", fontWeight: 700 }}>Tally → FreBook</span>
                   <span style={{ fontSize: "0.78rem", color: "#5E6B66" }}>for analysis &amp; reports</span>
                 </div>
                 <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
@@ -1068,9 +1095,9 @@ export default function TallyPage() {
                 )}
                 {connStatus === "connected" && <MatchBooksPanel bizId={bizId} tallyUrl={tallyUrl} company={companyName} from={from} to={to} />}
               </div>
-              <div style={{ border: "1px solid #EFE8D9", borderRadius: 16, padding: 16, display: "flex", flexDirection: "column", gap: 10 }}>
+              <div className="tb-dir">
                 <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
-                  <span className="tb-serif" style={{ fontSize: "1.1rem", fontWeight: 700 }}>FreWork → Tally</span>
+                  <span className="tb-serif" style={{ fontSize: "1.1rem", fontWeight: 700 }}>FreBook → Tally</span>
                   <button onClick={loadJournalPreview} className="tb-link-btn" style={{ marginLeft: "auto", color: "#8A6420", fontSize: "0.8rem", fontWeight: 700 }}>
                     {previewOpen ? "Refresh preview" : "Preview entries"}
                   </button>
@@ -1104,6 +1131,11 @@ export default function TallyPage() {
               </div>
             )}
           </div>
+        </div>
+
+        {/* Duplicates in Tally: find, then delete from Tally and FreBook */}
+        <div className="tb-card" style={{ scrollMarginTop: 20 }}>
+          <DuplicatesPanel bizId={bizId} tallyUrl={tallyUrl} company={companyName} from={from} to={to} connected={connStatus === "connected"} />
         </div>
 
         {/* ── JOURNAL PREVIEW TABLE ── */}
