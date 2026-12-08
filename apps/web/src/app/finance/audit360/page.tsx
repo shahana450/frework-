@@ -226,10 +226,42 @@ export default function Audit360() {
   const flip = (id: string) => setOpen(s => { const x = new Set(s); if (x.has(id)) x.delete(id); else x.add(id); return x; });
   const c = report?.counts;
   const card: React.CSSProperties = { background: HT.paper, border: `1px solid ${HT.line}`, borderRadius: 18, overflow: "hidden" };
-  const btn: React.CSSProperties = { height: 34, padding: "0 14px", borderRadius: 999, border: `1px solid ${HT.line}`, background: "#FFFFFF", cursor: "pointer", fontFamily: "inherit", fontSize: 13.5, fontWeight: 700, color: HT.ink };
+
+  // ── Filters for the checks, and the score history (this device) ──
+  const [show, setShow] = useState<"all" | AuditStatus>("all");
+  const [q, setQ] = useState("");
+  const [hist, setHist] = useState<{ t: number; score: number }[]>([]);
+  const [ranAt, setRanAt] = useState<number | null>(null);
+  useEffect(() => {
+    if (!report || !bizId || !fy) return;
+    const key = `fw_audit_hist:${bizId}:${fy.id}`, now = Date.now();
+    let h: { t: number; score: number }[] = [];
+    try { h = JSON.parse(localStorage.getItem(key) ?? "[]"); } catch { /* */ }
+    const last = h[h.length - 1];
+    if (!last || last.score !== report.score || now - last.t > 6 * 3600000) h = [...h, { t: now, score: report.score }].slice(-12);
+    try { localStorage.setItem(key, JSON.stringify(h)); } catch { /* */ }
+    setHist(h); setRanAt(now);
+  }, [report, bizId, fy]);
+  const prev = hist.length >= 2 ? hist[hist.length - 2].score : null;
+  const delta = report && prev != null ? report.score - prev : null;
+  const grade = !report ? "" : report.score >= 90 ? "A" : report.score >= 75 ? "B" : report.score >= 60 ? "C" : "D";
+  const ring = !report ? HT.gold : report.score >= 85 ? "#2F7A57" : report.score >= 60 ? "#C9A24A" : "#B23A20";
+  const needle = q.trim().toLowerCase();
+  const visible = (x: AuditCheck) => (show === "all" || x.status === show) && (!needle || `${x.title} ${x.summary} ${x.law ?? ""}`.toLowerCase().includes(needle));
+  const firstFix = report ? report.checks.filter(x => x.status === "fail").concat(report.checks.filter(x => x.status === "warn")).slice(0, 5) : [];
+  const expandAll = (on: boolean) => setOpen(on && report ? new Set(report.checks.filter(x => x.items.length && visible(x)).map(x => x.id)) : new Set());
+  // The financial year's 12 months, for the portal-file month map
+  const fyMonths = (() => {
+    if (!fy) return [] as string[];
+    const s = new Date(fy.start_date + "T00:00:00"), out: string[] = [];
+    for (let k = 0; k < 12; k++) { const d = new Date(s.getFullYear(), s.getMonth() + k, 1); out.push(d.toLocaleDateString("en-CA").slice(0, 7)); }
+    return out;
+  })();
+  const monthsOf = (key: SourceKey) => new Set(Object.keys((portal[key] as { months?: object } | undefined)?.months ?? {}));
+  const spark = hist.length > 1 ? hist.map((h, i) => `${(i / (hist.length - 1)) * 100},${30 - (h.score / 100) * 28}`).join(" ") : "";
 
   return (
-    <div style={{ minHeight: "100vh", background: HT.cream, color: HT.ink, fontFamily: SERIF }}>
+    <div className="a3" style={{ minHeight: "100vh", background: HT.cream, color: HT.ink, fontFamily: SERIF }}>
       <PageHero eyebrow={`360° audit · ${bizName || "your business"}${fy ? ` · FY ${fy.label.replace(/^FY\s*/i, "")}` : ""}`}
         title={busy && !report ? "Auditing your books…" : report ? (report.counts.fail ? "Some things need fixing" : report.counts.warn ? "Mostly clean — a few things to check" : "Clean books") : "360° audit"}
         sub="Every check reads your posted entries; portal files are compared, not stored. Nothing is changed."
@@ -242,72 +274,149 @@ export default function Audit360() {
         </span>}
         overlap={report ? 90 : 0} />
 
-      <style>{`.a3-wrap{max-width:1240px;margin:0 auto;padding:0 clamp(14px,3vw,28px) 70px;display:flex;flex-direction:column;gap:26px}
-        .a3-score{display:grid;grid-template-columns:auto minmax(0,1fr);gap:32px;align-items:center;background:${HT.paper};border:1px solid ${HT.line};border-radius:26px;padding:28px 34px;box-shadow:0 24px 50px -30px rgba(16,36,31,.55)}
-        @media(max-width:760px){.a3-score{grid-template-columns:1fr}}
-        .a3-kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-        .a3-k{border-radius:16px;padding:16px 20px;border:1px solid ${HT.line}}
-        .a3-nav{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
-        .a3-nav a{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:999px;border:1px solid ${HT.line};background:#FFFFFF;color:${HT.ink};text-decoration:none;font-size:15.5px}
-        .a3-nav a:hover{border-color:${HT.gold}}
-        .a3-card{background:${HT.paper};border:1px solid ${HT.line};border-radius:24px;overflow:hidden}
-        .a3-head{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;padding:28px 32px 22px;border-bottom:1px solid ${HT.line}}
-        .a3-head h2{margin:0;font-size:clamp(28px,3vw,36px);font-weight:400;font-style:italic}
-        .a3-src{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;padding:24px 28px 28px}
-        .a3-sc{border:1px solid ${HT.line};border-radius:18px;padding:20px 22px;display:flex;flex-direction:column;gap:12px;background:#FFFFFF}
-        .a3-mo{display:inline-block;padding:4px 10px;border-radius:8px;background:#E6F1EC;color:#245E48;font-size:14px;margin:0 6px 6px 0}
-        .a3-b{height:44px;padding:0 20px;border-radius:999px;border:1px solid #D9C79A;background:#FFFFFF;cursor:pointer;font:inherit;font-size:16px;color:${HT.ink}}
+      <style>{`.a3-wrap{max-width:1240px;margin:0 auto;padding:0 clamp(14px,3vw,28px) 70px;display:flex;flex-direction:column;gap:22px}
+        .a3-score{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,300px);gap:30px;align-items:stretch;background:${HT.paper};border:1px solid ${HT.line};border-radius:26px;padding:28px 32px;box-shadow:0 30px 60px -36px rgba(16,36,31,.6),0 0 0 1px rgba(233,194,122,.12)}
+        @media(max-width:1100px){.a3-score{grid-template-columns:auto minmax(0,1fr)}.a3-first{grid-column:1/-1}}
+        @media(max-width:700px){.a3-score{grid-template-columns:1fr;padding:22px}}
+        .a3-ring{position:relative;width:170px;height:170px;justify-self:center;align-self:center}
+        .a3-ring svg circle.v{transition:stroke-dasharray 1.1s cubic-bezier(.22,1,.36,1)}
+        .a3-grade{position:absolute;top:4px;right:-2px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:20px;color:#fff;box-shadow:0 8px 18px -8px rgba(0,0,0,.6),0 0 0 3px ${HT.paper}}
+        .a3-kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+        .a3-k{border-radius:16px;padding:14px 18px;border:1px solid ${HT.line};cursor:pointer;text-align:left;font:inherit;color:inherit;transition:transform .15s,box-shadow .15s}
+        .a3-k:hover{transform:translateY(-2px);box-shadow:0 12px 22px -16px rgba(16,36,31,.6)}
+        .a3-k.on{box-shadow:0 0 0 2px ${HT.ink}}
+        .a3-first{border-radius:18px;background:linear-gradient(160deg,#12352D,#0B241F);color:#fff;padding:18px 18px 14px;display:flex;flex-direction:column;gap:8px}
+        .a3-first h3{margin:0;font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:#E9C27A;font-weight:400}
+        .a3-first a{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:12px;color:#fff;text-decoration:none;font-size:14.5px;line-height:1.35}
+        .a3-first a:hover{background:rgba(255,255,255,.08)}
+        .a3-secs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+        @media(max-width:1000px){.a3-secs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+        .a3-st{display:flex;flex-direction:column;gap:10px;padding:16px 18px;border-radius:18px;background:${HT.paper};border:1px solid ${HT.line};text-decoration:none;color:${HT.ink};transition:transform .15s,border-color .15s,box-shadow .15s}
+        .a3-st:hover{transform:translateY(-2px);border-color:${HT.gold};box-shadow:0 14px 26px -20px rgba(154,107,34,.8)}
+        .a3-st b{font-weight:400;font-size:16px;line-height:1.25}
+        .a3-sb{display:flex;height:7px;border-radius:99px;overflow:hidden;background:#EFE8DA;gap:2px}
+        .a3-sb i{display:block;height:100%}
+        .a3-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;position:sticky;top:10px;z-index:6;padding:10px 12px;border-radius:18px;background:rgba(255,253,247,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid ${HT.line};box-shadow:0 14px 30px -24px rgba(16,36,31,.6)}
+        .a3-seg{display:inline-flex;padding:3px;border-radius:999px;background:#EDE5D4;gap:2px}
+        .a3-seg button{height:32px;padding:0 13px;border-radius:999px;border:none;background:transparent;color:${HT.ink};font:inherit;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+        .a3-seg button.on{background:#fff;box-shadow:0 2px 8px -4px rgba(16,36,31,.5)}
+        .a3-seg i{width:8px;height:8px;border-radius:50%;display:inline-block}
+        .a3-in{height:38px;border-radius:999px;border:1px solid ${HT.line};background:#fff;padding:0 16px;font:inherit;font-size:14.5px;color:${HT.ink};outline:none;min-width:220px;flex:1 1 220px;max-width:340px}
+        .a3-in:focus{border-color:${HT.gold};box-shadow:0 0 0 3px rgba(201,162,74,.18)}
+        .a3-lnk{height:34px;padding:0 12px;border-radius:999px;border:1px solid ${HT.line};background:#fff;font:inherit;font-size:13.5px;cursor:pointer;color:${HT.ink}}
+        .a3-lnk:hover{border-color:${HT.gold}}
+        .a3-card{background:${HT.paper};border:1px solid ${HT.line};border-radius:24px;overflow:hidden;box-shadow:0 18px 40px -36px rgba(16,36,31,.6)}
+        .a3-head{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;padding:24px 30px 20px;border-bottom:1px solid ${HT.line}}
+        .a3-head h2{margin:0;font-size:clamp(24px,2.6vw,32px);font-weight:400;font-style:italic}
+        .a3-src{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;padding:22px 26px 26px}
+        .a3-sc{border:1px solid ${HT.line};border-radius:18px;padding:18px 20px;display:flex;flex-direction:column;gap:12px;background:#FFFFFF}
+        .a3-mm{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px}
+        .a3-mm span{height:24px;border-radius:6px;display:grid;place-items:center;font-size:10px;font-family:'Manrope',system-ui,sans-serif;font-weight:700;background:#F1EADB;color:#A79F8E}
+        .a3-mm span.y{background:linear-gradient(160deg,#2F7A57,#12352D);color:#E9F7F0;box-shadow:0 0 10px -2px rgba(47,122,87,.6)}
+        .a3-prog{height:6px;border-radius:99px;background:#EFE8DA;overflow:hidden}.a3-prog i{display:block;height:100%;background:linear-gradient(90deg,#C9A24A,#2F7A57);border-radius:99px}
+        .a3-b{height:42px;padding:0 18px;border-radius:999px;border:1px solid #D9C79A;background:#FFFFFF;cursor:pointer;font:inherit;font-size:15px;color:${HT.ink}}
         .a3-b:hover{border-color:${HT.gold}}
-        .a3-row{display:grid;grid-template-columns:6px minmax(0,1fr) auto;gap:22px;align-items:start;width:100%;padding:24px 32px 24px 0;background:transparent;border:none;text-align:left;font:inherit;color:inherit}
+        .a3-row{display:grid;grid-template-columns:6px minmax(0,1fr) auto;gap:22px;align-items:start;width:100%;padding:22px 30px 22px 0;background:transparent;border:none;text-align:left;font:inherit;color:inherit}
         .a3-row:hover{background:#FBF7EE}
         .a3-fig{display:inline-flex;flex-direction:column;padding:10px 16px;border-radius:12px;background:#F6F1E6;min-width:130px}
-        .a3-fig small{font-size:13px;color:${HT.muted}}.a3-fig b{font-weight:400;font-size:18px}`}</style>
+        .a3-fig small{font-size:13px;color:${HT.muted}}.a3-fig b{font-weight:400;font-size:18px}
+        .a3 a:focus-visible,.a3 button:focus-visible{outline:3px solid #E9C27A;outline-offset:2px}
+        @media(prefers-reduced-motion:reduce){.a3-ring svg circle.v,.a3-k,.a3-st{transition:none}}`}</style>
       <div className="a3-wrap">
         {report && c && (
           <section className="a3-score" style={{ marginTop: -90 }} aria-label="Audit score">
-            <div style={{ position: "relative", width: 150, height: 150, justifySelf: "center" }}>
-              <svg width="150" height="150" viewBox="0 0 150 150" aria-hidden="true"><circle cx="75" cy="75" r="64" fill="none" stroke="#EFE8DA" strokeWidth="12" /><circle cx="75" cy="75" r="64" fill="none" stroke={report.score >= 85 ? "#2F7A57" : report.score >= 60 ? "#C9A24A" : "#B23A20"} strokeWidth="12" strokeLinecap="round" strokeDasharray={`${(report.score / 100) * 402} 402`} transform="rotate(-90 75 75)" /></svg>
-              <div style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", textAlign: "center" }}><span><span style={{ display: "block", fontSize: 44, lineHeight: 1 }}>{report.score}</span><span style={{ fontSize: 14, color: HT.muted }}>out of 100</span></span></div>
+            <div className="a3-ring">
+              <svg width="170" height="170" viewBox="0 0 170 170" aria-hidden="true">
+                <defs><filter id="a3glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3" /></filter></defs>
+                <circle cx="85" cy="85" r="72" fill="none" stroke="#EFE8DA" strokeWidth="13" />
+                <circle cx="85" cy="85" r="72" fill="none" stroke={ring} strokeOpacity=".35" strokeWidth="13" strokeLinecap="round" strokeDasharray={`${(report.score / 100) * 452} 452`} transform="rotate(-90 85 85)" filter="url(#a3glow)" />
+                <circle className="v" cx="85" cy="85" r="72" fill="none" stroke={ring} strokeWidth="13" strokeLinecap="round" strokeDasharray={`${(report.score / 100) * 452} 452`} transform="rotate(-90 85 85)" />
+              </svg>
+              <div style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", textAlign: "center" }}><span><span style={{ display: "block", fontSize: 50, lineHeight: 1 }}>{report.score}</span><span style={{ fontSize: 13.5, color: HT.muted }}>out of 100</span></span></div>
+              <span className="a3-grade" style={{ background: ring }} title={`Grade ${grade}`}>{grade}</span>
             </div>
-            <div style={{ minWidth: 0 }}>
-              <div style={{ fontSize: 12.5, letterSpacing: ".24em", textTransform: "uppercase", color: HT.goldInk }}>Audit score</div>
-              <div style={{ fontSize: "clamp(22px,2.4vw,30px)", margin: "6px 0 16px" }}>{c.fail ? <>Fix the <i style={{ color: "#B23A20" }}>{c.fail} problem{c.fail === 1 ? "" : "s"}</i> first, then check the rest.</> : c.warn ? <>No problems. <i style={{ color: HT.goldInk }}>{c.warn} thing{c.warn === 1 ? "" : "s"} to check.</i></> : <>Everything <i style={{ color: "#2F7A57" }}>matches.</i></>}</div>
+            <div style={{ minWidth: 0, display: "flex", flexDirection: "column", gap: 14 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+                <span style={{ fontSize: 12.5, letterSpacing: ".24em", textTransform: "uppercase", color: HT.goldInk }}>Audit score</span>
+                {delta != null && delta !== 0 && <span style={{ fontSize: 13, padding: "3px 10px", borderRadius: 999, background: delta > 0 ? "#E3F3EC" : "#FBE3DE", color: delta > 0 ? "#0B7A55" : "#B4321F" }}>{delta > 0 ? "▲" : "▼"} {Math.abs(delta)} since last run</span>}
+                {spark && <svg width="90" height="32" viewBox="-2 0 104 32" aria-label={`Score history: ${hist.map(h => h.score).join(", ")}`}><polyline points={spark} fill="none" stroke={HT.gold} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>}
+                {ranAt && <span style={{ fontSize: 13, color: HT.muted, marginLeft: "auto" }}>Checked {new Date(ranAt).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}</span>}
+              </div>
+              <div style={{ fontSize: "clamp(22px,2.4vw,30px)" }}>{c.fail ? <>Fix the <i style={{ color: "#B23A20" }}>{c.fail} problem{c.fail === 1 ? "" : "s"}</i> first, then check the rest.</> : c.warn ? <>No problems. <i style={{ color: HT.goldInk }}>{c.warn} thing{c.warn === 1 ? "" : "s"} to check.</i></> : <>Everything <i style={{ color: "#2F7A57" }}>matches.</i></>}</div>
               <div className="a3-kp">
-                {[["Matched", c.ok, "#2F7A57", "#EEF6F1"], ["To check", c.warn, "#9A6B22", "#FBF3E2"], ["Problems", c.fail, "#B23A20", "#FBEDE8"]].map(([l, v, fg, bg]) => (
-                  <div key={String(l)} className="a3-k" style={{ background: Number(v) ? String(bg) : "#FFFFFF" }}><div style={{ fontSize: 15, color: HT.muted }}>{l}</div><div style={{ fontSize: 32, color: Number(v) ? String(fg) : HT.ink }}>{v}</div></div>
+                {([["ok", "Matched", c.ok, "#2F7A57", "#EEF6F1"], ["warn", "To check", c.warn, "#9A6B22", "#FBF3E2"], ["fail", "Problems", c.fail, "#B23A20", "#FBEDE8"]] as const).map(([k, l, v, fg, bg]) => (
+                  <button key={k} type="button" className={"a3-k" + (show === k ? " on" : "")} aria-pressed={show === k} onClick={() => setShow(show === k ? "all" : k)} style={{ background: v ? bg : "#FFFFFF" }} title={`Show only: ${l}`}>
+                    <div style={{ fontSize: 14.5, color: HT.muted }}>{l}</div><div style={{ fontSize: 32, color: v ? fg : HT.ink }}>{v}</div>
+                  </button>
                 ))}
               </div>
-              <nav className="a3-nav" aria-label="Jump to a section">
-                {SECTIONS.map(sec => { const l = report.checks.filter(x => x.section === sec.key); if (!l.length) return null; const bad = l.filter(x => x.status === "fail").length, w = l.filter(x => x.status === "warn").length;
-                  return <a key={sec.key} href={`#sec-${sec.key}`}><span aria-hidden="true" style={{ width: 9, height: 9, borderRadius: "50%", background: bad ? "#B23A20" : w ? "#C9A24A" : "#2F7A57" }} />{sec.title}</a>; })}
-              </nav>
             </div>
+            {firstFix.length > 0 && (
+              <div className="a3-first">
+                <h3>Fix these first</h3>
+                {firstFix.map(x => (
+                  <a key={x.id} href={`#chk-${x.id}`} onClick={() => { setShow("all"); setQ(""); if (x.items.length) setOpen(s => new Set(s).add(x.id)); }}>
+                    <span aria-hidden="true" style={{ width: 9, height: 9, borderRadius: "50%", marginTop: 6, flex: "none", background: TONE[x.status].dot, boxShadow: `0 0 8px ${TONE[x.status].dot}` }} />
+                    <span>{x.title}</span>
+                  </a>
+                ))}
+              </div>
+            )}
           </section>
         )}
+
+        {report && (
+          <nav className="a3-secs" aria-label="Sections">
+            {SECTIONS.map(sec => {
+              const l = report.checks.filter(x => x.section === sec.key); if (!l.length) return null;
+              const n = { ok: l.filter(x => x.status === "ok").length, warn: l.filter(x => x.status === "warn").length, fail: l.filter(x => x.status === "fail").length, na: l.filter(x => x.status === "na").length };
+              return (
+                <a key={sec.key} href={`#sec-${sec.key}`} className="a3-st">
+                  <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                    <span aria-hidden="true" style={{ width: 10, height: 10, borderRadius: "50%", background: n.fail ? "#B23A20" : n.warn ? "#C9A24A" : "#2F7A57", boxShadow: `0 0 8px ${n.fail ? "#B23A20" : n.warn ? "#C9A24A" : "#2F7A57"}` }} />
+                    <b>{sec.title}</b>
+                  </span>
+                  <span className="a3-sb" aria-hidden="true">
+                    {n.ok > 0 && <i style={{ flex: n.ok, background: "#2F7A57" }} />}{n.warn > 0 && <i style={{ flex: n.warn, background: "#C9A24A" }} />}{n.fail > 0 && <i style={{ flex: n.fail, background: "#B23A20" }} />}{n.na > 0 && <i style={{ flex: n.na, background: "#D5CFC2" }} />}
+                  </span>
+                  <span style={{ fontSize: 13, color: HT.muted }}>{l.length} check{l.length === 1 ? "" : "s"}{n.fail ? ` · ${n.fail} problem${n.fail === 1 ? "" : "s"}` : ""}{n.warn ? ` · ${n.warn} to check` : ""}{!n.fail && !n.warn ? " · all clear" : ""}</span>
+                </a>
+              );
+            })}
+          </nav>
+        )}
+
         {fixMsg && <div role="status" style={{ ...card, padding: "12px 18px", color: fixMsg.ok ? "#0B5E42" : "#B4321F" }}>{fixMsg.text}</div>}
         {shelfMsg && <div role="status" style={{ ...card, padding: "12px 18px", color: shelfMsg.startsWith("✓") ? "#0B5E42" : "#5E6B66" }}>{shelfMsg}</div>}
         {err && <div role="alert" style={{ ...card, padding: "14px 18px", color: "#B4321F" }}>{err}</div>}
 
-        {/* Portal files */}
+        {/* Portal files, with a month map for the year */}
         <section className="a3-card" aria-labelledby="src-h">
           <div className="a3-head">
             <div style={{ marginRight: "auto" }}>
               <h2 id="src-h">Portal files</h2>
-              <div style={{ fontSize: 16.5, color: HT.muted, marginTop: 6 }}>Download from the portal and add them here. They stay on this device for this year and are only used for the comparison.</div>
+              <div style={{ fontSize: 16, color: HT.muted, marginTop: 6 }}>Download from the portal and add them here. They stay on this device for this year and are only used for the comparison.</div>
             </div>
-            <span style={{ fontSize: 15.5, color: HT.muted }}>{SOURCES.filter(x => loadedMonths(x.key)).length} of {SOURCES.length} added</span>
+            <span style={{ fontSize: 15, color: HT.muted }}>{SOURCES.filter(x => loadedMonths(x.key)).length} of {SOURCES.length} added</span>
           </div>
           <div className="a3-src">
             {SOURCES.map(s => {
-              const loaded = loadedMonths(s.key);
+              const loaded = loadedMonths(s.key), have = monthsOf(s.key), got = fyMonths.filter(m => have.has(m)).length;
               return (
                 <div key={s.key} className="a3-sc">
                   <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                     <span style={{ fontSize: 21, marginRight: "auto" }}>{s.title}</span>
-                    <span style={{ fontSize: 13.5, padding: "4px 12px", borderRadius: 999, background: loaded ? "#E6F1EC" : "#F1EADB", color: loaded ? "#245E48" : HT.muted }}>{loaded ? "Added" : "Not added"}</span>
+                    <span style={{ fontSize: 13, padding: "4px 12px", borderRadius: 999, background: loaded ? "#E6F1EC" : "#F1EADB", color: loaded ? "#245E48" : HT.muted }}>{s.key === "tds26as" ? (loaded ? "Added" : "Not added") : `${got} of 12 months`}</span>
                   </div>
-                  <div style={{ fontSize: 14.5, color: HT.muted, lineHeight: 1.55 }}>{s.how}</div>
-                  {loaded && <div>{String(loaded).split(/,\s*/).map(m => <span key={m} className="a3-mo">{m}</span>)}</div>}
+                  {s.key !== "tds26as" && fyMonths.length > 0 ? (
+                    <>
+                      <div className="a3-mm" aria-label={`${s.title}: ${got} of 12 months added`}>
+                        {fyMonths.map(m => <span key={m} className={have.has(m) ? "y" : ""} title={`${new Date(m + "-01T00:00:00").toLocaleDateString("en-IN", { month: "long", year: "numeric" })}${have.has(m) ? " — added" : " — missing"}`}>{new Date(m + "-01T00:00:00").toLocaleDateString("en-IN", { month: "narrow" })}</span>)}
+                      </div>
+                      <div className="a3-prog"><i style={{ width: `${(got / 12) * 100}%` }} /></div>
+                    </>
+                  ) : loaded ? <div style={{ fontSize: 14.5, color: "#245E48" }}>{loaded}</div> : null}
+                  <div style={{ fontSize: 14, color: HT.muted, lineHeight: 1.55 }}>{s.how}</div>
                   {srcMsg[s.key] && <div role="status" style={{ fontSize: 14, color: srcMsg[s.key] === "Reading…" ? HT.muted : "#B4321F" }}>{srcMsg[s.key]}</div>}
                   <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: "auto" }}>
                     <input ref={el => { inputs.current[s.key] = el; }} type="file" accept={s.accept} multiple={s.multi} style={{ display: "none" }} onChange={e => { void upload(s.key, e.target.files); e.target.value = ""; }} />
@@ -322,24 +431,39 @@ export default function Audit360() {
 
         {busy && !report && <div style={{ ...card, padding: 22, fontStyle: "italic", color: HT.muted }}>Reading every entry for the year…</div>}
 
+        {report && (
+          <div className="a3-tools" role="toolbar" aria-label="Filter checks">
+            <div className="a3-seg" role="group" aria-label="Show">
+              {([["all", "All", ""], ["fail", "Problems", "#B23A20"], ["warn", "To check", "#C9A24A"], ["ok", "Matched", "#2F7A57"]] as const).map(([k, l, dot]) => (
+                <button key={k} type="button" className={show === k ? "on" : ""} aria-pressed={show === k} onClick={() => setShow(k)}>{dot && <i style={{ background: dot }} />}{l}{k !== "all" && c ? ` ${c[k]}` : ""}</button>
+              ))}
+            </div>
+            <input className="a3-in" value={q} onChange={e => setQ(e.target.value)} placeholder="Search checks, e.g. cash, 40A, ITC…" aria-label="Search checks" />
+            <span style={{ flex: 1 }} />
+            <button type="button" className="a3-lnk" onClick={() => expandAll(true)}>Expand all</button>
+            <button type="button" className="a3-lnk" onClick={() => expandAll(false)}>Collapse all</button>
+          </div>
+        )}
+        {report && !report.checks.some(visible) && <div style={{ ...card, padding: 24, textAlign: "center", color: HT.muted, fontStyle: "italic" }}>No checks match. <button type="button" className="a3-lnk" style={{ marginLeft: 8 }} onClick={() => { setShow("all"); setQ(""); }}>Show all</button></div>}
+
         {report && SECTIONS.map(s => {
-          const list = report.checks.filter(x => x.section === s.key);
+          const list = report.checks.filter(x => x.section === s.key && visible(x));
           if (!list.length) return null;
           return (
-            <section key={s.key} id={`sec-${s.key}`} className="a3-card" style={{ scrollMarginTop: 20 }} aria-labelledby={`sec-h-${s.key}`}>
+            <section key={s.key} id={`sec-${s.key}`} className="a3-card" style={{ scrollMarginTop: 80 }} aria-labelledby={`sec-h-${s.key}`}>
               <div className="a3-head">
                 <div style={{ marginRight: "auto" }}>
                   <h2 id={`sec-h-${s.key}`}>{s.title}</h2>
-                  <div style={{ fontSize: 16.5, color: HT.muted, marginTop: 6 }}>{s.note}</div>
+                  <div style={{ fontSize: 16, color: HT.muted, marginTop: 6 }}>{s.note}</div>
                 </div>
                 <span style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>{(["fail", "warn", "ok"] as const).map(k => { const n = list.filter(x => x.status === k).length; return n ? <span key={k} style={{ fontSize: 14, padding: "5px 12px", borderRadius: 999, background: TONE[k].bg, color: TONE[k].fg }}>{n} {TONE[k].label.toLowerCase()}</span> : null; })}</span>
               </div>
               {list.map(x => {
                 const t = TONE[x.status], isOpen = open.has(x.id), more = x.items.length > 0, figs = x.portal != null;
                 return (
-                  <div key={x.id} style={{ borderTop: `1px solid ${HT.line}` }}>
+                  <div key={x.id} id={`chk-${x.id}`} style={{ borderTop: `1px solid ${HT.line}`, scrollMarginTop: 80 }}>
                     <button type="button" onClick={() => more && flip(x.id)} aria-expanded={more ? isOpen : undefined} className="a3-row" style={{ cursor: more ? "pointer" : "default" }}>
-                      <span aria-hidden="true" style={{ alignSelf: "stretch", borderRadius: "0 4px 4px 0", background: t.dot, minHeight: 40 }} />
+                      <span aria-hidden="true" style={{ alignSelf: "stretch", borderRadius: "0 4px 4px 0", background: t.dot, minHeight: 40, boxShadow: x.status === "fail" ? `0 0 12px ${t.dot}` : undefined }} />
                       <span style={{ display: "flex", flexDirection: "column", gap: 6, minWidth: 0 }}>
                         <span style={{ fontSize: 20 }}>{x.title}</span>
                         <span style={{ fontSize: 16, color: "#3A4843", lineHeight: 1.55 }}>{x.summary}</span>
@@ -363,7 +487,7 @@ export default function Audit360() {
                       </span>
                     </button>
                     {isOpen && (
-                      <div style={{ padding: "0 32px 22px 28px", overflowX: "auto" }}>
+                      <div style={{ padding: "0 30px 22px 28px", overflowX: "auto" }}>
                         <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 15, fontVariantNumeric: "tabular-nums", background: "#FFFFFF", border: `1px solid ${HT.line}`, borderRadius: 14 }}>
                           <thead><tr style={{ color: HT.muted, textAlign: "left" }}><th style={{ padding: "6px 8px" }}>Entry</th><th style={{ padding: "6px 8px" }}>Date</th><th style={{ padding: "6px 8px" }}>What</th><th style={{ padding: "6px 8px", textAlign: "right" }}>Amount</th><th style={{ padding: "6px 8px" }}>Correct</th></tr></thead>
                           <tbody>
