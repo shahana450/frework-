@@ -23,6 +23,7 @@ import type { Attachment } from "@/lib/attachments";
 import { fileHash, aiCacheKey, aiCacheGet, aiCachePut } from "@/lib/aiCache";
 import { fileToShelf, fyOfDate } from "@/lib/shelf";
 import { validateDraft, looksLikeInjection, INJECTION_REPLY } from "@/lib/frebook/validateDraft";
+import { tagUsage } from "@/lib/usage";
 
 // ── POST ───────────────────────────────────────────────────────────────────────
 // The 80% credits note rides on a header, so every reply below can stay as it is
@@ -71,6 +72,7 @@ async function handleChatBookInner(req: NextRequest, deps: { readAttachment?: (f
     if (!message && !attachment) return NextResponse.json({ error: "message required" }, { status: 400 });
     const gate = await requireBusiness(req, business_id, { write: true });
     if (gate instanceof NextResponse) return gate;
+    tagUsage(business_id, gate.user.id);
     user_id = gate.user.id;
     if (!message) message = "Book this transaction from the attached document.";
     if (looksLikeInjection(message)) return NextResponse.json({ error: INJECTION_REPLY, code: "INSTRUCTION_REFUSED" }, { status: 422 });

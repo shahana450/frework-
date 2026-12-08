@@ -9,6 +9,7 @@ import { LEDGER_HEADS, inferHead } from "@/lib/ledgerHeads";
 import { resolveLedgers, makeFinder } from "@/lib/ledgerResolve";
 import { postJournal, reverseJournal, postingErrorMessage } from "@/lib/posting";
 import { planOpening, cleanHead, type TbRow } from "@/lib/openingTb";
+import { tagUsage } from "@/lib/usage";
 
 export const maxDuration = 120;
 const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!);
@@ -34,6 +35,7 @@ export async function GET(req: NextRequest) {
     const bizId = new URL(req.url).searchParams.get("business_id");
     const gate = await requireBusiness(req, bizId);
     if (gate instanceof NextResponse) return gate;
+    tagUsage(bizId, gate.user.id);
     const { data: fys } = await supabase.from("fw_fin_financial_years").select("id,label,start_date,end_date,is_current,is_locked").eq("business_id", bizId!).order("start_date", { ascending: false });
     const sp = new URL(req.url).searchParams;
     // Every ledger with its opening balance for one year (from the opening entry in force)
@@ -79,6 +81,7 @@ export async function POST(req: NextRequest) {
       const bizId = String(form.get("business_id") ?? "");
       const gate = await requireBusiness(req, bizId, { write: true });
       if (gate instanceof NextResponse) return gate;
+      tagUsage(bizId, gate.user.id);
       const file = form.get("file") as File | null;
       if (!file?.size) return NextResponse.json({ error: "Choose a file." }, { status: 400 });
       if (file.size > 15 * 1024 * 1024) return NextResponse.json({ error: "File too large (max 15 MB)." }, { status: 413 });
@@ -101,6 +104,7 @@ export async function POST(req: NextRequest) {
     const bizId = body.business_id;
     const gate = await requireBusiness(req, bizId, { write: true });
     if (gate instanceof NextResponse) return gate;
+    tagUsage(bizId, gate.user.id);
     // 2a) Edit: every ledger's opening balance typed on the page. The entry in force is reversed and a new one posted —
     //     history is never rewritten.
     // 2b) One ledger's opening balance (from the ledger create / edit dialog): the year's opening entry is re-posted with

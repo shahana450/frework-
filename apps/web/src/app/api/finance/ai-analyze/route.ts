@@ -7,6 +7,7 @@ import { readAttachmentBuffer } from "@/lib/attachments";
 import { intentSystemFor, loadBusinessContext, interpret, type AiIntent } from "@/lib/intentEngine";
 import { DOCUMENT_ADDENDUM, findDuplicates, fileHash, type Extracted } from "@/lib/documentReview";
 import { voucherTypeFor } from "@/lib/posting";
+import { tagUsage } from "@/lib/usage";
 
 export const maxDuration = 300;
 
@@ -31,6 +32,7 @@ export async function POST(req: NextRequest) {
     const { text, file_data, mime_type, file_name, doc_type_hint, doc_id, business_id } = await req.json();
     const gate = await requireBusiness(req, business_id, { action: "upload" });
     if (gate instanceof NextResponse) return gate;
+    tagUsage(business_id, gate.user.id);
     if (!doc_id) return NextResponse.json({ error: "Upload the document first." }, { status: 400 });
     // ~15 MB file limit and a fixed list of document types
     if (typeof file_data === "string" && file_data.length > 20_500_000) return NextResponse.json({ error: "File too large (max 15 MB)." }, { status: 413 });

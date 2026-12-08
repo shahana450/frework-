@@ -5,6 +5,7 @@ export const maxDuration = 300;
 import { getAI } from "@/lib/ai";
 import { createClient } from "@supabase/supabase-js";
 import { partyFromNarration, isControlLedger } from "@/lib/bankParty";
+import { tagUsage } from "@/lib/usage";
 
 const anthropic = getAI();
 const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!);
@@ -17,6 +18,7 @@ export async function POST(req: NextRequest) {
     const { rows, business_id } = await req.json() as { rows: BankRow[]; business_id: string };
     const gate = await requireBusiness(req, business_id);
     if (gate instanceof NextResponse) return gate;
+    tagUsage(business_id, gate.user.id);
     if (!rows?.length) {
       return NextResponse.json({ error: "rows and business_id required" }, { status: 400 });
     }

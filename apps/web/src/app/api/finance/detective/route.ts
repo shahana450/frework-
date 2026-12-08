@@ -13,6 +13,7 @@ import { planSync, canMove, isOpen, type ExStatus, type StoredException } from "
 import { reconInputs, suggestMatches, validateAllocation } from "@/lib/assurance/bankRecon";
 import { requestFor, validateDocument, followUpDraft, dueForReminder, overdue, type DocRequest, type Extract } from "@/lib/assurance/docRequests";
 import { buildReclass, validateCorrection, type CLine } from "@/lib/assurance/correction";
+import { tagUsage } from "@/lib/usage";
 
 // FreBook Accounting Detective: scan → exceptions, bank reconciliation, document requests, corrections, tax rules.
 // Nothing here changes a posted entry. A correction posts a NEW journal, only after a person approves it.
@@ -182,6 +183,7 @@ async function uploadForRequest(req: NextRequest, actor: string) {
   const bizId = String(form.get("business_id") ?? ""); const id = String(form.get("request_id") ?? ""); const file = form.get("file") as File | null;
   const gate = await requireBusiness(req, bizId, { action: "upload" });
   if (gate instanceof NextResponse) return gate;
+  tagUsage(bizId, gate.user.id);
   if (!file) return NextResponse.json({ error: "Attach the document." }, { status: 400 });
   if (file.size > 4 * 1024 * 1024) return NextResponse.json({ error: "Files up to 4 MB. Send a smaller PDF or a photo." }, { status: 413 });
   const { data: r } = await sb.from("fw_fin_doc_requests").select("*").eq("id", id).eq("business_id", bizId).maybeSingle();
@@ -213,6 +215,7 @@ export async function GET(req: NextRequest) {
     const sp = req.nextUrl.searchParams; const bizId = sp.get("business_id");
     const gate = await requireBusiness(req, bizId);
     if (gate instanceof NextResponse) return gate;
+    tagUsage(bizId, gate.user.id);
     if (sp.get("view") === "recon") return await recon(bizId!);
     if (sp.get("view") === "followup") {
       const { data: biz } = await sb.from("fw_fin_businesses").select("name").eq("id", bizId!).maybeSingle();
@@ -240,6 +243,7 @@ export async function POST(req: NextRequest) {
     const bizId = body.business_id ?? null;
     const gate = await requireBusiness(req, bizId);
     if (gate instanceof NextResponse) return gate;
+    tagUsage(bizId, gate.user.id);
     const actor = gate.user.id; const role = gate.role;
     const writer = can(role, "post") || can(role, "upload");
     switch (body.action) {

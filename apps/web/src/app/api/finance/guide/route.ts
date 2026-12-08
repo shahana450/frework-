@@ -7,6 +7,7 @@ import { helpAnswer } from "@/lib/helpSearch";
 import { loadQueryBooks } from "@/lib/intentEngine";
 import { runAudit360 } from "@/lib/audit360";
 import { glossaryFor, topicFor, guideSystemPrompt, plainFindings, misgroupedParties, type GuideStatus, type PlainFinding } from "@/lib/guide";
+import { tagUsage } from "@/lib/usage";
 
 // FreBook Guide: GET → this business's setup status (free). POST → answers a question in plain words (Help Centre,
 // glossary and guide topics first — free; the AI only when none fits — 1 credit), or explains the health check (audit)
@@ -59,6 +60,7 @@ export async function GET(req: NextRequest) {
     const bizId = req.nextUrl.searchParams.get("business_id");
     const gate = await requireBusiness(req, bizId);
     if (gate instanceof NextResponse) return gate;
+    tagUsage(bizId, gate.user.id);
     return NextResponse.json({ status: await loadStatus(bizId!) });
   } catch (e) { return serverError("guide status", e, "Couldn't load your setup status."); }
 }
@@ -71,6 +73,7 @@ export async function POST(req: NextRequest) {
     const bizId = body.business_id ?? null;
     const gate = await requireBusiness(req, bizId);
     if (gate instanceof NextResponse) return gate;
+    tagUsage(bizId, gate.user.id);
 
     if (body.mode === "audit") return NextResponse.json(await explainAudit(req, bizId!, gate.user.email));
 

@@ -8,6 +8,7 @@ import { fileHash, aiCacheKey, aiCacheGet, aiCachePut } from "@/lib/aiCache";
 
 export const maxDuration = 300;
 import { getAI, aiConfigured } from "@/lib/ai";
+import { tagUsage } from "@/lib/usage";
 
 export async function POST(req: NextRequest) {
   if (!aiConfigured()) {
@@ -31,6 +32,7 @@ export async function POST(req: NextRequest) {
     const bizIdRaw = (form.get("business_id") as string) || "";
     const bizGate = bizIdRaw ? await requireBusiness(req, bizIdRaw) : null;
     const quotaBiz = bizGate && !(bizGate instanceof NextResponse) ? bizIdRaw : null;
+    tagUsage(quotaBiz, user.id);
     // Keep a copy on the business's Shelf (Bank rack). Best effort — never blocks reading the statement.
     // Big PDFs arrive in page batches; only the first batch is filed (shelf=0 on the rest).
     const shelfBiz = form.get("shelf") === "0" ? "" : bizIdRaw;

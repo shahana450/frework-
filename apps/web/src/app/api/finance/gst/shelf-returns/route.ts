@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import { requireBusiness, serverError } from "@/lib/apiAuth";
 import { getAI } from "@/lib/ai";
 import { readAttachmentBuffer } from "@/lib/attachments";
+import { tagUsage } from "@/lib/usage";
 
 // GST returns reconciliation from the Shelf: the filed GSTR-1 / GSTR-3B already saved there for the chosen months.
 // JSON returns are used as they are (invoice by invoice); PDFs are read by the AI — 3B table by table, GSTR-1 by section totals.
@@ -32,6 +33,7 @@ export async function POST(req: NextRequest) {
     const b = await req.json().catch(() => ({})) as { business_id?: string; months?: string[] };
     const gate = await requireBusiness(req, b.business_id);
     if (gate instanceof NextResponse) return gate;
+    tagUsage(b.business_id, gate.user.id);
     const months = new Set((b.months ?? []).filter(m => /^\d{4}-\d{2}$/.test(m)));
     if (!months.size) return NextResponse.json({ error: "Pick a period." }, { status: 400 });
     const { data: items, error } = await sb.from("fw_fin_shelf_items").select("id,title,doc_type,period,file_path,file_name,mime")

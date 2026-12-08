@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireBusiness, serverError } from "@/lib/apiAuth";
 import { getAI } from "@/lib/ai";
+import { tagUsage } from "@/lib/usage";
 
 // HSN / SAC search by description or code. The GST portal's own search is tried first; it often refuses server
 // requests, so the fallback suggests codes with the AI — always marked "suggested" for the user to confirm.
@@ -24,6 +25,7 @@ export async function GET(req: NextRequest) {
   const sp = req.nextUrl.searchParams;
   const gate = await requireBusiness(req, sp.get("business_id"));
   if (gate instanceof NextResponse) return gate;
+  tagUsage(sp.get("business_id"), gate.user.id);
   const q = (sp.get("q") ?? "").trim().slice(0, 80);
   if (q.length < 2) return NextResponse.json({ hits: [], source: null });
   try {

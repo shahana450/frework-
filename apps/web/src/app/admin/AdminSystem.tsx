@@ -5,6 +5,8 @@ import { supabase } from "@/lib/supabase";
 import { BRANDS } from "@/lib/brand";
 import AdminCosts from "../dashboard/AdminCosts";
 import AdminWhatsApp from "../dashboard/AdminWhatsApp";
+import UserCosts from "./UserCosts";
+import { TRIAL_CREDITS } from "@/lib/plans";
 
 const C = { ink: "#10241F", muted: "#5E6B66", line: "#E6DFD0", tile: "#FFFDF8", green: "#12352D", gold: "#9A6B22", goldSoft: "#F3E8D2", pos: "#0B7A55", posSoft: "#E3F6EE", neg: "#B4321F", negSoft: "#FBE3DE", warn: "#8A5A00", warnSoft: "#FFF4DB" };
 const SERIF = "'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif";
@@ -60,6 +62,7 @@ export function UsageTab() {
         <Stat label="Via WhatsApp" value={m.activity.viaWhatsApp30} sub={`${m.activity.waLinked} numbers linked`} />
       </div>
       <AdminCosts />
+      <UserCosts />
       <div style={card}>
         <h2 style={h2}>Recent sign-ins</h2>
         <div style={{ overflowX: "auto" }}>
@@ -169,7 +172,7 @@ export function BrandsTab() {
 type CreditAccount = { owner_id: string; name: string; email: string; plan: string | null; status: string | null; trial: boolean; used: number; granted: number; allowance: number };
 export function CreditsTab() {
   const [rows, setRows] = useState<CreditAccount[] | null>(null);
-  const [grant, setGrant] = useState(300);
+  const [grant, setGrant] = useState(500);
   const [err, setErr] = useState("");
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState("");
@@ -195,7 +198,7 @@ export function CreditsTab() {
       <div style={{ display: "grid", gap: 12, gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))" }}>
         <Stat label="Accounts using AI" value={rows?.length ?? "…"} sub="since credits started" />
         <Stat label="Trial credits used up" value={rows ? out : "…"} sub="AI paused until a plan or a grant" />
-        <Stat label="Trial allowance" value="300" sub={`+${grant} per staff grant`} />
+        <Stat label="Trial allowance" value={TRIAL_CREDITS} sub={`+${grant} per staff grant`} />
       </div>
       <div style={{ ...card, display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
         <b style={{ fontFamily: SERIF, fontSize: 17 }}>Give trial credits</b>

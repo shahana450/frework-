@@ -6,6 +6,7 @@ import { getAI } from "@/lib/ai";
 import { readAttachmentBuffer } from "@/lib/attachments";
 import { parse2BGrid } from "@/lib/itcMatch";
 import type { PortalData } from "@/lib/auditPortal";
+import { tagUsage } from "@/lib/usage";
 
 // 360° audit: read the returns already on the Shelf (GSTR-1, GSTR-3B, GSTR-2B, 26AS) for the year and turn them into the
 // portal figures the audit compares with the books. Read-only; PDFs are read by the AI, Excel 2B directly.
@@ -35,6 +36,7 @@ export async function POST(req: NextRequest) {
     const b = await req.json().catch(() => ({})) as { business_id?: string; fy?: string };
     const gate = await requireBusiness(req, b.business_id);
     if (gate instanceof NextResponse) return gate;
+    tagUsage(b.business_id, gate.user.id);
     const fy = String(b.fy ?? "").replace(/^FY\s*/i, "");
     const { data: items, error } = await sb.from("fw_fin_shelf_items").select("id,rack,title,doc_type,period,file_path,file_name,mime,fy")
       .eq("business_id", b.business_id!).is("deleted_at", null).in("rack", ["gst", "income_tax", "tds"]).eq("fy", fy).limit(200);

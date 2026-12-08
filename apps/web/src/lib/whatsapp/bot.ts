@@ -18,6 +18,7 @@ import { resolveLedgers } from "../ledgerResolve";
 import { headByKey } from "../ledgerHeads";
 import { postJournal, voucherTypeFor, postingErrorMessage } from "../posting";
 import { readAttachmentBuffer, readAttachmentLean, type Attachment } from "../attachments";
+import { tagUsage } from "../usage";
 import { fileToShelf, fyOfDate } from "../shelf";
 import { parseCommand, helpText, draftText, answerText, money, waDate, entryLines } from "./format";
 import { buildMonthGstr1, fileGstr1, monthLabel } from "../gstr1Export";
@@ -86,7 +87,7 @@ async function handleWhatsAppInner(sb: SupabaseClient, m: Incoming, meter: { not
   }
   const link = links.find(l => l.business_id === sess.business_id) ?? (links.length === 1 ? links[0] : null);
   if (!link) { await save({ pending: { picking: true } }); return listBiz(); }
-  sess.business_id = link.business_id;
+  sess.business_id = link.business_id; tagUsage(link.business_id, link.user_id);
   if (sess.picking) sess.pending = null;
 
   const { data: au } = await sb.auth.admin.getUserById(link.user_id);

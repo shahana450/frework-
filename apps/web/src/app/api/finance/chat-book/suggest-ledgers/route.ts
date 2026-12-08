@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import { requireBusiness, serverError } from "@/lib/apiAuth";
 import { getAI, asJson } from "@/lib/ai";
 import { checkCredits, addCredits } from "@/lib/credits";
+import { tagUsage } from "@/lib/usage";
 
 // AI recommendation for review rows: the best ledger for each row's main line (from this business's chart of accounts,
 // or a clear new name) and the voucher type by its nature. About 1 AI credit per 10 rows. Changes nothing itself.
@@ -29,6 +30,7 @@ export async function POST(req: NextRequest) {
     const b = await req.json().catch(() => ({})) as { business_id?: string; rows?: Row[] };
     const gate = await requireBusiness(req, b.business_id);
     if (gate instanceof NextResponse) return gate;
+    tagUsage(b.business_id, gate.user.id);
     const rows = (b.rows ?? []).filter(r => r && r.key).slice(0, 300);
     if (!rows.length) return NextResponse.json({ items: [] });
 
