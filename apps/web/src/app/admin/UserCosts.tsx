@@ -6,7 +6,7 @@ import { supabase } from "@/lib/supabase";
 const C = { ink: "#10241F", muted: "#5E6B66", line: "#E6DFD0", tile: "#FFFDF8", green: "#12352D", gold: "#9A6B22", pos: "#0B7A55", posSoft: "#E3F6EE", neg: "#B4321F", negSoft: "#FBE3DE", warn: "#8A5A00", warnSoft: "#FFF4DB" };
 const SERIF = "'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif";
 const card: React.CSSProperties = { background: C.tile, border: `1px solid ${C.line}`, borderRadius: 16, padding: 20, color: C.ink };
-const rs = (n: number, dp = 2) => "₹" + n.toLocaleString("en-IN", { minimumFractionDigits: n && Math.abs(n) < 100 ? dp : 0, maximumFractionDigits: Math.abs(n) < 100 ? dp : 0 });
+const rs = (n: number, dp = 2) => (n < 0 ? "−" : "") + "₹" + Math.abs(n).toLocaleString("en-IN", { minimumFractionDigits: n && Math.abs(n) < 100 ? dp : 0, maximumFractionDigits: Math.abs(n) < 100 ? dp : 0 });
 
 type Account = {
   owner_id: string; name: string; email: string; plan: string | null; status: string | null;
