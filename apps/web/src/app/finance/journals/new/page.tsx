@@ -1,5 +1,6 @@
 "use client";
 import { cur, activeMoney } from "@/lib/money";
+import PageHero from "@/components/finance/PageHero";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
@@ -123,16 +124,9 @@ export default function NewJournalPage() {
   return (
     <div style={{ minHeight: "100vh", background: "#F5F6FA", color: "#141A3A", fontFamily: "'Manrope',system-ui,sans-serif" }} onClick={() => setShowDropdown(null)}>
       <UnsavedGuard enabled={dirty && !saving} what="journal entry" onSaveDraft={() => save("draft")} />
-      <nav style={{ borderBottom: "1px solid rgba(35,42,99,0.2)", padding: "0 2rem", display: "flex", alignItems: "center", gap: "1rem", height: 56 }}>
-        <Link href="/finance" style={{ color: "#232A63", fontWeight: 700, textDecoration: "none" }}>FreWork Finance</Link>
-        <span style={{ color: "rgba(20,26,58,0.55)" }}>›</span>
-        <Link href="/finance/journals" style={{ color: "rgba(20,26,58,0.75)", fontSize: "0.85rem", textDecoration: "none" }}>Journal Entries</Link>
-        <span style={{ color: "rgba(20,26,58,0.55)" }}>›</span>
-        <span style={{ color: "rgba(20,26,58,0.85)", fontSize: "0.85rem" }}>New Entry</span>
-      </nav>
+      <PageHero eyebrow="Books · Journal" title="New journal" accent="entry" sub="Debits on one side, credits on the other — the totals must match before you post." />
 
       <div style={{ maxWidth: 900, margin: "0 auto", padding: "2rem" }}>
-        <h1 style={{ margin: "0 0 1.75rem", fontSize: "1.4rem", fontWeight: 800 }}>New Journal Entry</h1>
 
         {/* Header Fields */}
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr 1fr", gap: "1rem", marginBottom: "1.5rem" }}>

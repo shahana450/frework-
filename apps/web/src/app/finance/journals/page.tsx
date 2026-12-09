@@ -1,5 +1,6 @@
 "use client";
 import { useFinancialYear } from "@/lib/selectedFy";
+import PageHero, { HeroAction } from "@/components/finance/PageHero";
 import { cancelledSkip, type PushRow } from "@/lib/pushRules";
 import { cur, activeMoney } from "@/lib/money";
 import { useState, useEffect, useRef } from "react";
@@ -306,30 +307,18 @@ export default function JournalsPage() {
         @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
       `}</style>
 
-      <nav className="jr-nav" style={{ borderBottom: "1px solid rgba(35,42,99,0.2)", padding: "0 2rem", display: "flex", alignItems: "center", gap: "1rem", height: 56, position: "sticky", top: 0, background: "#FFFFFF", zIndex: 30 }}>
-        {referer === "audit" || referer === "ledger" ? (
-          <button onClick={() => router.back()} style={{ background: "rgba(35,42,99,0.08)", border: "1px solid rgba(35,42,99,0.2)", color: "#232A63", fontWeight: 700, cursor: "pointer", fontFamily: "inherit", fontSize: "0.85rem", padding: "5px 12px", borderRadius: 8 }}>← Back to {referer === "ledger" ? "Ledger" : "Audit"}</button>
-        ) : (
-          <Link href="/finance" style={{ color: "#232A63", fontWeight: 700, textDecoration: "none" }}>FreWork Finance</Link>
-        )}
-        <span style={{ color: "rgba(20,26,58,0.55)" }}>›</span>
-        <span style={{ color: "rgba(20,26,58,0.85)", fontSize: "0.85rem" }}>{pageTitle}</span>
-        <div style={{ flex: 1 }} />
-        <Link href="/finance/journals/new" style={{ background: "#232A63", color: "#F5F6FA", padding: "6px 16px", borderRadius: 6, fontWeight: 700, fontSize: "0.8rem", textDecoration: "none" }}>
-          + New Entry
-        </Link>
-      </nav>
+      <PageHero eyebrow={`Books · Journal${bizName ? " · " + bizName : ""}`} title={pageTitle}
+        sub={view === "timeline" ? "Every entry on one timeline — each card shows its Dr / Cr lines." : "Every entry in your books — click one to see its lines."}
+        actions={<>
+          {(referer === "audit" || referer === "ledger") && <HeroAction onClick={() => router.back()}>← Back to {referer === "ledger" ? "Ledger" : "Audit"}</HeroAction>}
+          <HeroAction href="/finance/journals/new" primary>+ New entry</HeroAction>
+        </>} />
 
       <div className="jr-split" style={{ maxWidth: selectedJournal ? 1480 : 1320, margin: "0 auto", padding: "2rem", display: "flex", gap: "1.5rem", alignItems: "flex-start" }}>
 
         {/* Main list */}
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.5rem", flexWrap: "wrap", gap: "0.75rem" }}>
-            <div>
-              <div style={{ fontSize: "0.7rem", letterSpacing: "0.24em", color: "#9A6B22", fontFamily: "'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif" }}>BOOKS OF ACCOUNT{bizName ? ` · ${bizName.toUpperCase()}` : ""}</div>
-              <h1 style={{ margin: "0 0 0.2rem", fontSize: "2.4rem", fontWeight: 400, fontStyle: "italic", fontFamily: "'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif", letterSpacing: "-0.01em" }}>{pageTitle}</h1>
-              <div style={{ fontSize: "0.9rem", color: "#5E6B66", fontFamily: "'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif" }}>{view === "timeline" ? "Every entry on one timeline — each card shows its Dr / Cr lines." : "Every entry in your books — click one to see its lines."}</div>
-            </div>
             <div className="jr-seg" role="tablist" aria-label="View">
               <button role="tab" aria-selected={view === "timeline"} className={view === "timeline" ? "on" : ""} onClick={() => setView("timeline")}>Timeline</button>
               <button role="tab" aria-selected={view === "table"} className={view === "table" ? "on" : ""} onClick={() => setView("table")}>Table</button>

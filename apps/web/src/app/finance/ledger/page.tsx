@@ -1,10 +1,10 @@
 "use client";
 import { LEDGER_HEADS, inferHead } from "@/lib/ledgerHeads";
+import PageHero from "@/components/finance/PageHero";
 import { cur, activeMoney } from "@/lib/money";
 import { useState, useEffect, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { supabase } from "@/lib/supabase";
-import Link from "next/link";
 import { Suspense } from "react";
 import { readActiveBusiness } from "@/lib/activeBusiness";
 import { writeStyledWorkbook } from "@/lib/styledWorkbook";
@@ -275,7 +275,7 @@ function LedgerContent() {
   const T = { ink: "#10241F", green: "#12352D", gold: "#C9A24A", goldInk: "#9A6B22", cream: "#F4EFE4", paper: "#FFFDF8", line: "#E6DFD0", pos: "#0B7A55", neg: "#B4321F", muted: "#6B7570" };
   const typeLabels: Record<string, string> = { asset: "Assets", liability: "Liabilities", equity: "Capital", income: "Income", expense: "Expenses" };
   const pill = (on: boolean): React.CSSProperties => ({ border: "none", borderRadius: 999, padding: "6px 13px", fontFamily: SERIF, fontSize: "0.82rem", cursor: "pointer", background: on ? T.green : "transparent", color: on ? "#FFFFFF" : T.ink });
-  const navBtn: React.CSSProperties = { height: 38, padding: "0 18px", borderRadius: 999, border: "1px solid rgba(255,255,255,0.35)", background: "transparent", color: "#FFFFFF", fontFamily: SERIF, fontSize: "0.9rem", cursor: "pointer" };
+  const navBtn: React.CSSProperties = { height: 44, padding: "0 18px", borderRadius: 999, border: "1px solid rgba(255,255,255,0.35)", background: "transparent", color: "#FFFFFF", fontFamily: SERIF, fontSize: "0.9rem", cursor: "pointer" };
   const lightBtn: React.CSSProperties = { height: 38, padding: "0 16px", borderRadius: 999, border: `1px solid ${T.line}`, background: T.paper, color: T.ink, fontFamily: SERIF, fontSize: "0.86rem", cursor: "pointer" };
   const dateIn: React.CSSProperties = { border: `1px solid ${T.line}`, borderRadius: 8, padding: "7px 10px", fontFamily: SERIF, fontSize: "0.85rem", color: T.ink, background: T.paper };
   const monthKey = (d: string) => d.slice(0, 7);
@@ -318,19 +318,14 @@ function LedgerContent() {
       <style>{`.lg-row:hover{background:#F6EFDF !important}
         @media (max-width: 900px){ .lg-shell{flex-direction:column} .lg-side{width:auto !important; position:static !important; max-height:300px !important} .lg-split{grid-template-columns:1fr !important} }
         @media print{ .lg-side,.lg-nav button{display:none} }`}</style>
-      <nav className="lg-nav" style={{ background: T.green, borderBottom: `3px solid ${T.gold}`, padding: "0 2rem", display: "flex", alignItems: "center", gap: "1rem", height: 68 }}>
-        <span style={{ width: 40, height: 40, borderRadius: 999, border: `1px solid ${T.gold}`, display: "grid", placeItems: "center", color: T.gold, fontStyle: "italic" }}>Fw</span>
-        {backLabel
-          ? <button onClick={goBack} style={navBtn}>← Back to {backLabel}</button>
-          : <Link href="/finance" style={{ color: "#FFFFFF", textDecoration: "none", fontSize: "1.2rem" }}>FreWork <i style={{ color: T.gold }}>Finance</i></Link>}
-        <span style={{ color: "rgba(255,255,255,0.4)" }}>/</span>
-        <span style={{ color: "rgba(255,255,255,0.75)", fontSize: "0.9rem" }}>Ledger</span>
-        {selectedAcc && <><span style={{ color: "rgba(255,255,255,0.4)" }}>/</span><span style={{ color: "#FFFFFF", fontSize: "0.9rem" }}>{selectedAcc.name}</span></>}
-        <div style={{ flex: 1 }} />
-        <button onClick={() => window.print()} style={navBtn}>Print</button>
-        <button onClick={() => window.print()} title="Choose “Save as PDF” in the print window" style={navBtn}>PDF</button>
-        {selectedAcc && entries.length > 0 && <button disabled={xlBusy} onClick={exportXl} style={{ ...navBtn, border: "none", background: T.gold, color: T.ink, cursor: xlBusy ? "wait" : "pointer" }}>{xlBusy ? "Preparing…" : "↓ Excel"}</button>}
-      </nav>
+      <PageHero className="lg-nav" eyebrow={`Books · Ledger${selectedAcc ? " · " + selectedAcc.name : ""}`} title="Ledger"
+        sub="Every account and its entries, with the running balance."
+        actions={<>
+          {backLabel && <button onClick={goBack} style={navBtn}>← Back to {backLabel}</button>}
+          <button onClick={() => window.print()} style={navBtn}>Print</button>
+          <button onClick={() => window.print()} title="Choose “Save as PDF” in the print window" style={navBtn}>PDF</button>
+          {selectedAcc && entries.length > 0 && <button disabled={xlBusy} onClick={exportXl} style={{ ...navBtn, border: "none", background: T.gold, color: T.ink, cursor: xlBusy ? "wait" : "pointer" }}>{xlBusy ? "Preparing…" : "↓ Excel"}</button>}
+        </>} />
 
       <div className="lg-shell" style={{ display: "flex", gap: 24, padding: "24px 28px", alignItems: "flex-start" }}>
         {/* Accounts */}
@@ -422,7 +417,7 @@ function LedgerContent() {
               <div style={{ display: "flex", alignItems: "flex-end", gap: 12, flexWrap: "wrap" }}>
                 <div style={{ flex: 1, minWidth: 260 }}>
                   <div style={{ fontSize: "0.72rem", letterSpacing: "0.28em", color: T.goldInk, textTransform: "uppercase" }}>Ledger account · {typeLabels[selectedAcc.type] ?? selectedAcc.type}</div>
-                  <h1 style={{ margin: "4px 0", fontSize: "2.6rem", fontWeight: 400, fontStyle: "italic", letterSpacing: "-0.01em" }}>{selectedAcc.name}</h1>
+                  <h2 style={{ margin: "4px 0", fontSize: "2.6rem", fontWeight: 400, fontStyle: "italic", letterSpacing: "-0.01em" }}>{selectedAcc.name}</h2>
                   <div style={{ color: T.muted, fontSize: "0.92rem" }}>Code {selectedAcc.code} · Type {selectedAcc.type} · Normal balance {normalSide}</div>
                 </div>
                 <button onClick={() => { const a = selectedAcc as Account & { sub_type?: string | null; group_key?: string | null }; const h = LEDGER_HEADS.find(x => x.key === a.group_key) ?? LEDGER_HEADS.find(x => x.type === a.type && x.sub_type === a.sub_type) ?? inferHead(a.name) ?? LEDGER_HEADS.find(x => x.type === a.type); setEdit({ name: a.name, head: h?.key ?? "", code: a.code ?? "", busy: false, err: "" }); loadOpening(a.id); }} style={{ ...lightBtn, background: "#12352D", color: "#FFFFFF", borderColor: "#12352D" }}>✎ Edit ledger</button>

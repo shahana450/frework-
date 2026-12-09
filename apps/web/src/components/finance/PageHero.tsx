@@ -12,14 +12,14 @@ export type HeroTab = { label: string; href?: string; onClick?: () => void; acti
 const toneColor = (t?: HeroTile["tone"]) => t === "good" ? HT.mint : t === "bad" ? HT.rose : t === "warn" ? HT.sand : "#FFFFFF";
 
 /** A pill button for the hero's action area: gold (primary) or outlined. */
-export function HeroAction({ href, onClick, children, primary, disabled, title }: { href?: string; onClick?: () => void; children: ReactNode; primary?: boolean; disabled?: boolean; title?: string }) {
+export function HeroAction({ href, onClick, children, primary, disabled, title, newTab }: { href?: string; onClick?: () => void; children: ReactNode; primary?: boolean; disabled?: boolean; title?: string; /** outside sites (e.g. a government portal) open in a new tab */ newTab?: boolean }) {
   const style: React.CSSProperties = { height: 48, padding: "0 22px", borderRadius: 999, display: "inline-flex", alignItems: "center", gap: 8, fontFamily: SERIF, fontSize: 15, fontWeight: primary ? 700 : 400, textDecoration: "none", whiteSpace: "nowrap", cursor: disabled ? "not-allowed" : "pointer", opacity: disabled ? 0.55 : 1, border: primary ? "none" : "1px solid rgba(255,255,255,0.28)", background: primary ? `linear-gradient(160deg, #E3C47E, ${HT.gold})` : "rgba(255,255,255,0.04)", color: primary ? HT.ink : "#FFFFFF", boxShadow: primary ? "0 10px 22px -12px rgba(201,162,74,0.9), inset 0 1px 0 rgba(255,255,255,0.45)" : "none" };
   const cls = `hero-act${primary ? " hero-act-primary" : ""}`;
   return (
     <>
       {/* Hover lifts, press sinks — instant feedback on every hero button */}
       <style>{`.hero-act{transition:transform .14s ease, box-shadow .14s ease, background .14s ease, border-color .14s ease}.hero-act:hover:not(:disabled){transform:translateY(-2px);border-color:rgba(255,255,255,0.55)}.hero-act:not(.hero-act-primary):hover:not(:disabled){background:rgba(255,255,255,0.1) !important}.hero-act-primary:hover:not(:disabled){box-shadow:0 14px 28px -12px rgba(201,162,74,1), inset 0 1px 0 rgba(255,255,255,0.5) !important}.hero-act:active:not(:disabled){transform:translateY(0) scale(0.97)}.hero-act:focus-visible{outline:2px solid #E3C47E;outline-offset:2px}@media (prefers-reduced-motion: reduce){.hero-act{transition:none}.hero-act:hover{transform:none}}`}</style>
-      {href ? <Link href={href} title={title} className={cls} style={style}>{children}</Link> : <button type="button" onClick={onClick} disabled={disabled} title={title} className={cls} style={style}>{children}</button>}
+      {href && newTab ? <a href={href} target="_blank" rel="noopener noreferrer" title={title} className={cls} style={style}>{children}</a> : href ? <Link href={href} title={title} className={cls} style={style}>{children}</Link> : <button type="button" onClick={onClick} disabled={disabled} title={title} className={cls} style={style}>{children}</button>}
     </>
   );
 }
@@ -51,15 +51,17 @@ export function SettingsHero({ active, eyebrow, title, sub, tiles, actions }: { 
     tabs={SETTINGS_TABS.map(t => ({ label: t.label, href: t.href, active: t.key === active }))} />;
 }
 
-export default function PageHero({ eyebrow, title, accent, sub, actions, tiles, side, tabs, overlap }: {
+export default function PageHero({ eyebrow, title, accent, sub, actions, tiles, side, tabs, overlap, className }: {
   eyebrow: string; title: ReactNode; accent?: ReactNode; sub?: ReactNode; actions?: ReactNode;
   tiles?: HeroTile[]; side?: ReactNode; tabs?: HeroTab[];
   /** Extra room at the bottom so the first card below can rise into the band (give it marginTop: -overlap). */
   overlap?: number;
+  /** Extra class on the header (e.g. for print rules) */
+  className?: string;
 }) {
   const cols = (tiles?.length ?? 0) + (side ? 1 : 0);
   return (
-    <header style={{ background: `repeating-linear-gradient(180deg, transparent 0 43px, rgba(255,255,255,0.035) 43px 44px), linear-gradient(180deg, #0F2621, ${HT.green})`, color: "#FFFFFF", fontFamily: SERIF }}>
+    <header className={className} style={{ background: `repeating-linear-gradient(180deg, transparent 0 43px, rgba(255,255,255,0.035) 43px 44px), linear-gradient(180deg, #0F2621, ${HT.green})`, color: "#FFFFFF", fontFamily: SERIF }}>
       <style>{`.ph-tiles{display:grid;gap:14px;grid-template-columns:repeat(${Math.max(cols, 1)},minmax(0,1fr))}
         @media(max-width:900px){.ph-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.ph-tiles{grid-template-columns:1fr}}
         .ph-tab{height:36px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,0.28);background:transparent;color:#FFFFFF;font-family:${SERIF};font-size:14.5px;text-decoration:none;display:inline-flex;align-items:center;cursor:pointer;white-space:nowrap}

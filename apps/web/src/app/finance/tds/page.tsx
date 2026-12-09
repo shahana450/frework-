@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
+import PageHero, { HeroAction } from "@/components/finance/PageHero";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import Link from "next/link";
@@ -97,22 +98,13 @@ export default function TDSTrackerPage() {
 
   return (
     <div style={{ minHeight: "100vh", background: "#F5F6FA", color: "#141A3A", fontFamily: "'Manrope',system-ui,sans-serif" }}>
-      <nav style={{ borderBottom: "1px solid rgba(35,42,99,0.2)", padding: "0 2rem", display: "flex", alignItems: "center", gap: "1rem", height: 56 }}>
-        <Link href="/finance" style={{ color: "#232A63", fontWeight: 700, textDecoration: "none" }}>FreWork Finance</Link>
-        <span style={{ color: "rgba(20,26,58,0.55)" }}>›</span>
-        <span style={{ color: "rgba(20,26,58,0.85)", fontSize: "0.85rem" }}>TDS Tracker</span>
-        <div style={{ flex: 1 }} />
-        {nextDue && (
-          <div style={{ fontSize: "0.78rem", background: "rgba(35,42,99,0.1)", border: "1px solid rgba(35,42,99,0.25)", color: "#232A63", padding: "4px 12px", borderRadius: 8 }}>
-            📅 Next TDS due: {nextDue.date}
-          </div>
-        )}
-      </nav>
+      <PageHero eyebrow="Compliance · TDS" title="TDS" accent="tracker" sub="Tax deducted at source — rates, calculator and deduction history."
+        actions={<>
+          {nextDue && <span style={{ display: "inline-flex", alignItems: "center", height: 40, padding: "0 16px", borderRadius: 999, background: "rgba(255,255,255,0.08)", color: "#F4EFE4", fontSize: 14 }}>Next TDS due: {nextDue.date}</span>}
+          <HeroAction href="/finance/tds/return" primary>Quarterly TDS return (Form 140) →</HeroAction>
+        </>} />
 
       <div style={{ maxWidth: 1000, margin: "0 auto", padding: "2rem" }}>
-        <h1 style={{ margin: "0 0 0.3rem", fontSize: "1.3rem", fontWeight: 800 }}>TDS Tracker</h1>
-        <p style={{ margin: "0 0 0.8rem", color: "rgba(20,26,58,0.65)", fontSize: "0.82rem" }}>Tax Deducted at Source — rates, calculator, deduction history</p>
-        <Link href="/finance/tds/return" style={{ display: "inline-block", marginBottom: "1.5rem", padding: "8px 14px", borderRadius: 8, background: "#232A63", color: "#FFFFFF", fontWeight: 700, fontSize: "0.82rem", textDecoration: "none" }}>Quarterly TDS return (Form 140) →</Link>
 
         {tdsErr && <div role="alert" style={{ marginBottom: "1rem", padding: "12px 16px", borderRadius: 12, background: "#FBE3DE", color: "#8A2A1A", display: "flex", gap: 12, alignItems: "center" }}><span style={{ flex: 1 }}>{tdsErr} Your books are fine — the request failed.</span><button onClick={() => window.location.reload()} style={{ height: 36, padding: "0 16px", borderRadius: 999, border: "none", background: "#232A63", color: "#fff", fontWeight: 700, cursor: "pointer" }}>Retry</button></div>}
         {/* KPI */}

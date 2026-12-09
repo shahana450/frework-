@@ -1,9 +1,9 @@
 "use client";
 import { cur, activeMoney } from "@/lib/money";
+import PageHero, { HeroAction } from "@/components/finance/PageHero";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
-import Link from "next/link";
 import { readActiveBusiness } from "@/lib/activeBusiness";
 
 type IRNData = {
@@ -142,18 +142,12 @@ export default function EInvoicePage() {
 
   return (
     <div style={S.page}>
-      <nav style={S.nav}>
-        <Link href="/finance" style={{ color: "#232A63", fontWeight: 700, textDecoration: "none" }}>FreWork Finance</Link>
-        <span style={{ color: "#5A6080" }}>›</span>
-        <span style={{ color: "#9CA3AF", fontSize: "0.85rem" }}>E-Invoice (IRN)</span>
-        <div style={{ flex: 1 }} />
-        <a href="https://einvoice1.gst.gov.in" target="_blank" rel="noopener" style={{ fontSize: "0.75rem", color: "#6B7280", textDecoration: "none" }}>IRP Portal ↗</a>
-      </nav>
+      <PageHero eyebrow="Compliance · e-Invoice" title="e-Invoice" accent="builder"
+        sub="Build IRN-compliant JSON for the GST Invoice Registration Portal (IRP). Mandatory for turnover above ₹5 Cr."
+        actions={<HeroAction href="https://einvoice1.gst.gov.in" newTab>IRP portal ↗</HeroAction>} />
 
       <div style={S.main}>
-        <div style={{ marginBottom: "1.5rem" }}>
-          <h1 style={{ fontSize: "1.4rem", fontWeight: 700, margin: "0 0 0.25rem" }}>E-Invoice Builder</h1>
-          <p style={{ color: "#6B7280", fontSize: "0.84rem", margin: 0 }}>Build IRN-compliant JSON for the GST Invoice Registration Portal (IRP). Mandatory for turnover &gt; ₹5 Cr.</p>
+        <div>
         </div>
 
         <div style={{ display: "flex", gap: "0.5rem", marginBottom: "1.5rem" }}>

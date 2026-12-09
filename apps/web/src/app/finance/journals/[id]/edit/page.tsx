@@ -1,5 +1,6 @@
 "use client";
 import { cur } from "@/lib/money";
+import PageHero from "@/components/finance/PageHero";
 import { useState, useEffect, use } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
@@ -153,14 +154,10 @@ export default function EditJournalPage({ params }: { params: Promise<{ id: stri
 
   return (
     <div style={{ minHeight: "100vh", background: "#F5F6FA", color: "#141A3A", fontFamily: "'Manrope',system-ui,sans-serif" }}>
-      <nav style={{ borderBottom: "1px solid rgba(35,42,99,0.2)", padding: "0 2rem", display: "flex", alignItems: "center", gap: "1rem", height: 56 }}>
-        <Link href="/finance/tally" style={{ color: "#232A63", fontWeight: 700, textDecoration: "none" }}>← Tally Bridge</Link>
-        <span style={{ color: "rgba(20,26,58,0.55)" }}>›</span>
-        <span style={{ color: "rgba(20,26,58,0.85)", fontSize: "0.85rem" }}>Edit Journal {entryNo}</span>
-      </nav>
+      <PageHero eyebrow="Books · Journal" title="Edit journal" accent={entryNo ? String(entryNo) : undefined} sub="Change the lines, then save — the entry is re-posted with the new figures." />
 
       <div style={{ maxWidth: 860, margin: "0 auto", padding: "2rem" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 12, margin: "0 0 1.5rem" }}><button type="button" onClick={() => { if (window.history.length > 1) router.back(); else router.push("/finance/journals"); }} style={{ height: 34, padding: "0 14px", borderRadius: 999, border: "1px solid #E6DFD0", background: "#FFFFFF", color: "#12352D", fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>← Back</button><h2 style={{ margin: 0, fontSize: "1.2rem", fontWeight: 800 }}>Edit Journal Entry</h2></div>
+        <div style={{ display: "flex", alignItems: "center", gap: 12, margin: "0 0 1.5rem" }}><button type="button" onClick={() => { if (window.history.length > 1) router.back(); else router.push("/finance/journals"); }} style={{ height: 34, padding: "0 14px", borderRadius: 999, border: "1px solid #E6DFD0", background: "#FFFFFF", color: "#12352D", fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>← Back</button></div>
 
         {/* Header fields */}
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "1rem", marginBottom: "1rem" }}>

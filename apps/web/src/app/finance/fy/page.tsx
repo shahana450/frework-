@@ -1,8 +1,8 @@
 "use client";
 import { useState, useEffect } from "react";
+import { SettingsHero, HeroAction } from "@/components/finance/PageHero";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
-import Link from "next/link";
 import { readActiveBusiness } from "@/lib/activeBusiness";
 
 type FY = { id: string; label: string; start_date: string; end_date: string; is_current: boolean; is_closed: boolean; is_locked?: boolean; locked_at?: string | null };
@@ -100,19 +100,11 @@ export default function FinancialYearPage() {
 
   return (
     <div style={{ minHeight: "100vh", background: "#F5F6FA", color: "#141A3A", fontFamily: "'Manrope',system-ui,sans-serif" }}>
-      <nav style={{ borderBottom: "1px solid rgba(35,42,99,0.2)", padding: "0 2rem", display: "flex", alignItems: "center", gap: "1rem", height: 56 }}>
-        <Link href="/finance" style={{ color: "#232A63", fontWeight: 700, textDecoration: "none" }}>FreWork Finance</Link>
-        <span style={{ color: "rgba(20,26,58,0.55)" }}>›</span>
-        <span style={{ color: "rgba(20,26,58,0.85)", fontSize: "0.85rem" }}>Financial Years</span>
-        <div style={{ flex: 1 }} />
-        <button onClick={() => setShowNew(s => !s)} style={{ background: "#232A63", border: "none", color: "#F5F6FA", padding: "7px 16px", borderRadius: 7, cursor: "pointer", fontWeight: 700, fontSize: "0.82rem" }}>
-          + New Financial Year
-        </button>
-      </nav>
+      <SettingsHero active="fy" eyebrow="Financial years" title="Financial years"
+        sub="Manage your accounting periods, switch the active year, or close a completed year."
+        actions={<HeroAction primary onClick={() => setShowNew(s => !s)}>+ New financial year</HeroAction>} />
 
       <div style={{ maxWidth: 760, margin: "0 auto", padding: "2rem" }}>
-        <h1 style={{ margin: "0 0 0.3rem", fontSize: "1.3rem", fontWeight: 800 }}>Financial Year Management</h1>
-        <p style={{ margin: "0 0 1.5rem", color: "rgba(20,26,58,0.65)", fontSize: "0.82rem" }}>Manage your accounting periods, switch active year, or close a completed year</p>
 
         {error && <div style={{ background: "rgba(194,50,31,0.1)", border: "1px solid rgba(194,50,31,0.3)", color: "#C2321F", padding: "10px 14px", borderRadius: 8, marginBottom: "1rem", fontSize: "0.85rem" }}>{error}</div>}
         {success && <div style={{ background: "rgba(11,122,85,0.08)", border: "1px solid rgba(11,122,85,0.25)", color: "#0B7A55", padding: "10px 14px", borderRadius: 8, marginBottom: "1rem", fontSize: "0.85rem" }}>✓ {success}</div>}

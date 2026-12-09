@@ -1,5 +1,6 @@
 "use client";
 import { cur, activeMoney, formatINR } from "@/lib/money";
+import PageHero, { HeroAction, HeroFyPicker } from "@/components/finance/PageHero";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useTally, tallyCompanyNow } from "@/lib/tallyConnection";
 import { useRouter } from "next/navigation";
@@ -638,30 +639,16 @@ export default function AuditPage() {
       `}</style>
 
       {/* Nav */}
-      <nav className="au-nav" style={{ borderBottom: "1px solid rgba(16,36,31,0.10)", padding: "0 1.5rem", display: "flex", alignItems: "center", gap: "0.75rem", height: 52, position: "sticky", top: 0, background: "rgba(255,255,255,0.95)", backdropFilter: "blur(16px)", zIndex: 30 }}>
-        <Link href="/finance" style={{ color: "#12352D", fontWeight: 700, textDecoration: "none", fontSize: "0.88rem" }}>← Finance</Link>
-        <span style={{ color: "rgba(16,36,31,0.35)" }}>›</span>
-        <span style={{ fontWeight: 700, fontSize: "0.88rem" }}>Audit & Reports</span>
-        {criticalCount > 0 && (
-          <span style={{ fontSize: "0.65rem", fontWeight: 800, background: "rgba(194,50,31,0.15)", border: "1px solid rgba(194,50,31,0.3)", color: "#C2321F", padding: "2px 9px", borderRadius: 20 }}>
-            {criticalCount} critical
-          </span>
-        )}
-        <div style={{ flex: 1 }} />
-        <select value={fyId ?? ""} onChange={e => switchFy(e.target.value)} style={inp}>
-          {fys.map(f => <option key={f.id} value={f.id}>FY {f.label.replace(/^FY\s*/i, "")}</option>)}
-        </select>
-        <Link href="/finance/audit/gst-recon" style={{ fontSize: "0.78rem", color: "#8A6420", background: "rgba(91,75,196,0.08)", border: "1px solid rgba(91,75,196,0.2)", padding: "5px 12px", borderRadius: 7, textDecoration: "none", fontWeight: 600 }}>
-          🏷 GST Recon
-        </Link>
-        <Link href="/finance/tally" style={{ fontSize: "0.78rem", color: "#0B7A55", background: "rgba(11,122,85,0.08)", border: "1px solid rgba(11,122,85,0.2)", padding: "5px 12px", borderRadius: 7, textDecoration: "none", fontWeight: 600 }}>
-          ⬇ Sync Tally
-        </Link>
-      </nav>
+      <PageHero eyebrow={`Reports · Analysis & audit${criticalCount > 0 ? ` · ${criticalCount} critical` : ""}`} title="Audit &" accent="analysis"
+        sub="Ratios, schedules, depreciation and the checks an auditor runs — straight from your books."
+        actions={<>
+          <HeroFyPicker years={fys} value={fyId ?? ""} onChange={switchFy} />
+          <HeroAction href="/finance/audit/gst-recon">GST reconciliation</HeroAction>
+          <HeroAction href="/finance/tally" primary>Sync Tally</HeroAction>
+        </>} />
 
       <div className="au-body" style={{ maxWidth: 1160, margin: "0 auto", padding: "1.75rem 1.5rem" }}>
 
-        <h1 style={{ margin: "0 0 0.9rem", fontFamily: "'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif", fontSize: "clamp(1.5rem,3vw,2rem)", fontWeight: 400, fontStyle: "italic", color: "#10241F" }}>Audit &amp; analysis</h1>
         {/* Tabs */}
         <div style={{ display: "flex", gap: "0.25rem", marginBottom: "1rem", flexWrap: "wrap", overflowX: "auto" }}>
           {tabs.map(t => (

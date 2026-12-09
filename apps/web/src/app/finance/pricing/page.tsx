@@ -2,6 +2,7 @@
 // Choose a FreBook plan: free trial, then the plans in lib/plans.ts (shown by the shared FreBookPlans component),
 // monthly or yearly (2 months free). Referral link below.
 import { useState, useEffect } from "react";
+import PageHero from "@/components/finance/PageHero";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import Link from "next/link";
@@ -104,21 +105,10 @@ export default function PricingPage() {
 
   return (
     <div style={{ minHeight: "100vh", background: C.bg, color: C.ink, fontFamily: "'Manrope',system-ui,sans-serif" }}>
-      <nav style={{ borderBottom: `1px solid ${C.line}`, padding: "0 1.5rem", display: "flex", alignItems: "center", gap: "1rem", height: 56, background: "#FFFFFF" }}>
-        <Link href="/finance" style={{ color: C.navy, fontWeight: 900, textDecoration: "none" }}>FreWork</Link>
-        <span style={{ color: C.muted }}>›</span>
-        <span style={{ fontSize: "0.88rem" }}>FreBook plans</span>
-        <div style={{ flex: 1 }} />
-        {user && <span style={{ fontSize: "0.78rem", color: C.muted }}>{user.email}</span>}
-      </nav>
+      <PageHero eyebrow="Settings · Plans & AI credits" title="Every feature on" accent="every plan"
+        sub={<>Bigger plans, more AI per rupee. Prices + {SUBSCRIPTION_GST_RATE}% GST — pay monthly, or yearly and get 2 months free.{user?.email ? <> Signed in as {user.email}.</> : null}</>} />
 
       <div style={{ maxWidth: 1240, margin: "0 auto", padding: "2.5rem 1.25rem 4rem", display: "flex", flexDirection: "column", gap: 22 }}>
-        <header style={{ textAlign: "center" }}>
-          <h1 style={{ fontSize: "clamp(1.7rem,3.4vw,2.4rem)", fontWeight: 900, margin: "0 0 0.4rem", letterSpacing: "-0.03em" }}>
-            Every feature on every plan. <span style={{ color: C.pos }}>Bigger plans, more AI per rupee.</span>
-          </h1>
-          <p style={{ color: C.muted, margin: 0 }}>Prices + {SUBSCRIPTION_GST_RATE}% GST. Pay monthly, or yearly and get 2 months free.</p>
-        </header>
 
         {currentSub && (
           <div style={{ background: C.posSoft, color: C.pos, borderRadius: 12, padding: "0.8rem 1.2rem", textAlign: "center", fontSize: "0.9rem" }}>

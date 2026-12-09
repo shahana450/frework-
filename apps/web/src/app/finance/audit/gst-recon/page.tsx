@@ -1,9 +1,9 @@
 "use client";
 import { useState, useEffect, useRef, useCallback } from "react";
+import PageHero, { HeroAction } from "@/components/finance/PageHero";
 import { useTally } from "@/lib/tallyConnection";
 import TallyBar from "@/components/TallyBar";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { tallyFetch, parseTallyVouchers, tallyVoucherTypeToFP, monthsInRange, VOUCHER_FETCH_XML } from "@/lib/tallyUtils";
 import { tallyProblem } from "@/lib/integrations/tally";
@@ -488,36 +488,23 @@ export default function GSTReconPage() {
   return (
     <div style={{minHeight:"100vh",background:BG,color:TEXT,fontFamily:"'Manrope',system-ui,sans-serif"}}>
 
-      {/* ── Nav ────────────────────────────────────────────────────────── */}
-      <nav style={{borderBottom:`1px solid ${BORDER}`,padding:"0 1.5rem",display:"flex",alignItems:"center",gap:"0.6rem",height:52,background:"rgba(255,255,255,0.98)",position:"sticky",top:0,zIndex:30}}>
-        <Link href="/finance" style={{color:GOLD,fontWeight:700,textDecoration:"none",fontSize:"0.88rem"}}>FreWork</Link>
-        <span style={{color:MUTED}}>›</span>
-        <Link href="/finance/audit" style={{color:MUTED,textDecoration:"none",fontSize:"0.82rem"}}>Audit</Link>
-        <span style={{color:MUTED}}>›</span>
-        <span style={{color:TEXT,fontSize:"0.82rem",fontWeight:600}}>GST Reconciliation</span>
-        <div style={{flex:1}}/>
-        {/* GST credentials button */}
-        <button onClick={()=>setShowCredModal(true)} style={{background:settings.gst_username?"rgba(11,122,85,0.08)":"rgba(35,42,99,0.08)",border:`1px solid ${settings.gst_username?"rgba(11,122,85,0.25)":"rgba(35,42,99,0.25)"}`,color:settings.gst_username?GREEN:GOLD,padding:"5px 12px",borderRadius:8,fontWeight:600,fontSize:"0.75rem",cursor:"pointer",fontFamily:"inherit"}}>
-          {settings.gst_username?`✓ ${settings.gst_username}`:"⚙ Set GST Credentials"}
-        </button>
-        {/* FY selector */}
-        <select value={selectedFy?.id??""} onChange={e=>{const f=fys.find(x=>x.id===e.target.value);if(f)setSelectedFy(f);}} style={{background:"#FFFFFF",border:`1px solid ${BORDER}`,color:TEXT,padding:"4px 10px",borderRadius:8,fontSize:"0.78rem",fontFamily:"inherit"}}>
-          {fys.map(f=><option key={f.id} value={f.id}>{f.label}{f.is_current?" (Current)":""}</option>)}
-        </select>
-        {/* Upload hidden inputs */}
-        <input ref={fileRef} type="file" accept=".json" style={{display:"none"}} onChange={handlePortalUpload}/>
-        <input ref={gstr3bRef} type="file" accept=".json" style={{display:"none"}} onChange={handleGSTR3BUpload}/>
-        <input ref={tallyXlsRef} type="file" accept=".csv,.txt,.xls,.xlsx" style={{display:"none"}} onChange={handleTallyXLS}/>
-      </nav>
+      <PageHero eyebrow="Reconciliations · GST" title="GST" accent="reconciliation"
+        sub={<>{bizName}{selectedFy ? ` · ${selectedFy.label}` : ""} · {settings.gstin || "GSTIN not set"}</>}
+        actions={<>
+          <HeroAction onClick={() => setShowCredModal(true)}>{settings.gst_username ? `✓ ${settings.gst_username}` : "Set GST credentials"}</HeroAction>
+          <select aria-label="Financial year" value={selectedFy?.id ?? ""} onChange={e => { const f = fys.find(x => x.id === e.target.value); if (f) setSelectedFy(f); }}
+            style={{ height: 48, padding: "0 18px", borderRadius: 999, border: "1px solid rgba(255,255,255,0.28)", background: "transparent", color: "#FFFFFF", fontFamily: "'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif", fontSize: 15, cursor: "pointer" }}>
+            {fys.map(f => <option key={f.id} value={f.id} style={{ color: "#10241F" }}>{f.label}{f.is_current ? " (Current)" : ""}</option>)}
+          </select>
+        </>} />
+      <input ref={fileRef} type="file" accept=".json" style={{display:"none"}} onChange={handlePortalUpload}/>
+      <input ref={gstr3bRef} type="file" accept=".json" style={{display:"none"}} onChange={handleGSTR3BUpload}/>
+      <input ref={tallyXlsRef} type="file" accept=".csv,.txt,.xls,.xlsx" style={{display:"none"}} onChange={handleTallyXLS}/>
 
       <div style={{maxWidth:1140,margin:"0 auto",padding:"1.5rem 1.5rem 3rem"}}>
 
         {/* ── Header ───────────────────────────────────────────────────── */}
         <div style={{marginBottom:"1.1rem",display:"flex",alignItems:"flex-start",justifyContent:"space-between",gap:"1rem",flexWrap:"wrap"}}>
-          <div>
-            <h1 style={{fontSize:"1.3rem",fontWeight:700,margin:0}}>{bizName} — GST Reconciliation</h1>
-            <div style={{fontSize:"0.78rem",color:MUTED,marginTop:3}}>{selectedFy?.label} · {settings.gstin||"GSTIN not set"}</div>
-          </div>
           {/* Data source action buttons */}
           <div style={{display:"flex",gap:"0.5rem",flexWrap:"wrap"}}>
             <button onClick={()=>setTallyPanel(v=>!v)} style={{background:tallyConn==="connected"?"rgba(11,122,85,0.1)":"rgba(35,42,99,0.1)",border:`1px solid ${tallyConn==="connected"?"rgba(11,122,85,0.3)":"rgba(35,42,99,0.35)"}`,color:tallyConn==="connected"?GREEN:GOLD,padding:"7px 14px",borderRadius:9,fontWeight:700,fontSize:"0.78rem",cursor:"pointer",fontFamily:"inherit"}}>
