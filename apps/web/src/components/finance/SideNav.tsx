@@ -8,6 +8,7 @@ import { FINANCE_NAV, isActive, type NavItem } from "@/lib/financeNav";
 import { navIconPath } from "@/lib/navIcons";
 import { FreBookGlyph, FreBookWordmark } from "@/components/FreBookLogo";
 import BizSwitcher from "@/components/finance/BizSwitcher";
+import { supabase } from "@/lib/supabase";
 
 const SERIF = "'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif";
 const TILES = ["/finance", "/finance/chat-book", "/finance/inbox", "/finance/portfolio"];
@@ -176,7 +177,11 @@ export default function SideNav({ pathname, search, accountant, onToggleMode, in
           <span>{accountant ? "Accountant view" : "Simple view"}</span>
           <span className={"sn-sw" + (accountant ? " on" : "")}><span /></span>
         </button>
-        <Link href="/dashboard" className="sn-main">← Main dashboard</Link>
+        <div style={{ display: "flex", justifyContent: "space-between", gap: 10 }}>
+          <Link href="/dashboard" className="sn-main">← Main dashboard</Link>
+          <button type="button" className="sn-main" style={{ border: "none", background: "none", cursor: "pointer", font: "inherit", fontSize: 13, padding: 0 }}
+            onClick={async () => { if (!window.confirm("Sign out of FreBook on this device?")) return; await supabase.auth.signOut(); window.location.href = "/login"; }}>Sign out</button>
+        </div>
       </div>
     </div>
   );
@@ -242,7 +247,7 @@ const CSS = `
 .sn-sw{width:46px;height:26px;border-radius:999px;background:rgba(255,255,255,.2);position:relative;flex-shrink:0;transition:background .15s}
 .sn-sw span{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#FFFFFF;transition:left .15s}
 .sn-sw.on{background:#E9C27A}.sn-sw.on span{left:23px;background:#12352D}
-.sn-main{font-size:13px;color:#8FA39B;text-decoration:none;text-align:center}
+.sn-main{display:inline-flex;align-items:center;min-height:40px;font-size:13px;color:#A9BAB3;text-decoration:none;text-align:center}
 .sn-main:hover{color:#E9C27A}
 .sn a:focus-visible,.sn button:focus-visible{outline:2px solid #E9C27A;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.sn-tile{transition:none}}

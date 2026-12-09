@@ -14,7 +14,6 @@ import { xmlDec } from "@/lib/integrations/tally";
 import { formatMoney , cur, activeMoney } from "@/lib/money";
 import Link from "next/link";
 import HomeDesk from "./HomeDesk";
-import CreditsCard from "@/components/finance/CreditsCard";
 import { readActiveBusiness, setActiveBusiness, confirmBusinessSwitch } from "@/lib/activeBusiness";
 
 // Dashboard period presets; "fy" uses the financial-year picker
@@ -599,8 +598,9 @@ export default function FinanceDashboard() {
                   <button onClick={createCurrentFy} style={{ height: 34, padding: "0 16px", borderRadius: 999, border: "none", background: "#12352D", color: "#FFFFFF", fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>Start FY {missingFy.label}</button>
                 </div>
               )}
-              <CreditsCard />
               <HomeDesk dash={dash} bizName={activeBiz.name} greeting={greeting} dashErr={dashErr} onRetry={() => setDashTick(t => t + 1)}
+                gst={activeCountry() === "IN" ? <GstFilingStrip bizId={activeBiz.id} gstin={activeBiz.gstin ?? ""} /> : null}
+                tallyPanel={shared.company ? <TallyBar preferName={activeBiz.name} returnTo="/finance" /> : null}
                 controls={<>
                   <label style={{ display: "inline-flex", alignItems: "center", gap: 8, height: 40, padding: "0 6px 0 14px", borderRadius: 999, background: "linear-gradient(135deg,#F3D9A2,#E9C27A)", color: "#10241F", fontSize: 12, fontWeight: 800, letterSpacing: "0.08em" }}>
                   <span className="hd-fylab">FINANCIAL YEAR</span>
@@ -615,10 +615,9 @@ export default function FinanceDashboard() {
                   </select>
                   </label>
                   <select value={periodKey} onChange={e => setPeriodKey(e.target.value)} title="Period"
-                    style={{ height: 36, background: "#FFFFFF", border: "1px solid #E6DFD0", borderRadius: 10, padding: "0 10px", fontSize: 12.5, color: "#10241F" }}>
+                    style={{ height: 40, background: "#FFFFFF", border: "1px solid #E6DFD0", borderRadius: 999, padding: "0 12px", fontSize: 13.5, color: "#10241F" }}>
                     {PERIODS.map(p => <option key={p.key} value={p.key}>{p.label}</option>)}
                   </select>
-                  {activeCountry() === "IN" && <GstFilingStrip bizId={activeBiz.id} gstin={activeBiz.gstin ?? ""} />}
                   {periodKey === "custom" && <>
                     <input type="date" aria-label="From" value={custom.from} onChange={e => setCustom(c => ({ ...c, from: e.target.value }))} style={{ height: 40, border: "1px solid #E1E4EE", borderRadius: 11, padding: "0 8px", fontSize: 13, color: "#141A3A", background: "#FFFFFF" }} />
                     <input type="date" aria-label="To" value={custom.to} min={custom.from || undefined} onChange={e => setCustom(c => ({ ...c, to: e.target.value }))} style={{ height: 40, border: "1px solid #E1E4EE", borderRadius: 11, padding: "0 8px", fontSize: 13, color: "#141A3A", background: "#FFFFFF" }} />
@@ -627,7 +626,6 @@ export default function FinanceDashboard() {
 
               {/* Tally Sync Card */}
               {/* Tally: the same status as every other page; import and push happen on the Tally page */}
-              {shared.company && <TallyBar preferName={activeBiz.name} returnTo="/finance" />}
               {tallySyncMsg && <div style={{ fontSize: 12, color: tallySyncMsg.ok ? WE.green : "#8A6D3B" }}>{tallySyncMsg.msg}</div>}
 
               <div style={{ fontSize: 11, color: WE.rule, textAlign: "center", paddingTop: 8 }}>

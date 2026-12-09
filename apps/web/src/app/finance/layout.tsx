@@ -601,45 +601,6 @@ export default function FinanceLayout({ children }: { children: React.ReactNode 
           )}
           {bizName && pathname !== "/finance" && !/^\/finance\/(portfolio|gst\/desk|ca-dashboard|select-business)/.test(pathname) && <div className="fw-bizbar" title={bizName} style={{ textAlign: "center", padding: "10px 16px 0", fontFamily: "'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif", fontSize: "1.2rem", fontWeight: 700, color: "#12352D", letterSpacing: "0.02em", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{bizName}</div>}
           <div style={{ position: "relative" }}>
-          {/* Home header: the business and the two main actions. Everything else is in the sidebar (one navigation). */}
-          {pathname === "/finance" && !viewOnly && (
-            <>
-            <div className="fw-hhead">
-              <div style={{ minWidth: 0 }}>
-                <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: "0.22em", color: "#5E6B66" }}>DASHBOARD</div>
-                <h1 title={bizName} style={{ margin: "2px 0 0", fontFamily: "'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif", fontSize: "clamp(26px,3vw,38px)", fontWeight: 700, color: "#0B2C25", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{bizName || "Dashboard"}</h1>
-              </div>
-              <div className="fw-hact">
-                <Link href="/finance/sales/new" className="fw-qbig" style={{ background: "#0B2C25", color: "#FFFFFF" }}><span aria-hidden="true" className="fw-qic" style={{ background: "#E9C27A", color: "#0B2C25" }}>＋</span>Create invoice</Link>
-                <Link href="/finance/chat-book" className="fw-qbig" style={{ background: "linear-gradient(135deg,#F3D9A2,#E9C27A)", color: "#0B2C25" }}><span aria-hidden="true" className="fw-qic" style={{ background: "#0B2C25", color: "#E9C27A" }}>✎</span>Book an entry</Link>
-                <div className="fw-setc" aria-label="Settings">
-                  <Link href="/finance/tally" className="fw-tpill" title={tallyConnected ? "Tally connected" : "Set up Tally"}><i style={{ background: tallyConnected ? "#5BD39B" : "#E5B85C" }} />Tally {tallyStatusWord(tallyState).toLowerCase()}</Link>
-                  {([["/finance/settings", "Settings"], ["/finance/help", "Help"], ["#signout", "Sign out"]] as const).map(([href, label]) => (
-                    <Link key={href} href={href === "#signout" ? "/login" : href} className="fw-ibtn" title={label} aria-label={label} onClick={href === "#signout" ? async e => { e.preventDefault(); if (!window.confirm("Sign out of FreBook on this device?")) return; await supabase.auth.signOut(); window.location.href = "/login"; } : undefined}>
-                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={navIconPath(href)} /></svg>
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            </div>
-            <style>{`
-              .fw-hhead{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:18px 22px 0}
-              .fw-hact{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
-              .fw-setc{display:flex;align-items:center;gap:6px;padding:5px 6px;border-radius:999px;background:#0B2C25;box-shadow:0 12px 24px -18px rgba(6,26,22,.8)}
-              .fw-tpill{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 12px;border-radius:999px;color:#E9EEEC;font-size:13px;font-weight:700;text-decoration:none;white-space:nowrap}
-              .fw-tpill i{width:8px;height:8px;border-radius:50%}
-              .fw-tpill:hover,.fw-ibtn:hover{background:rgba(255,255,255,.1)}
-              .fw-ibtn{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#E9C27A;text-decoration:none}
-              .fw-ibtn:focus-visible,.fw-tpill:focus-visible,.fw-qbig:focus-visible{outline:3px solid #E9C27A;outline-offset:2px}
-              .fw-qbig{display:inline-flex;align-items:center;gap:10px;height:46px;padding:0 20px 0 8px;border-radius:999px;font-weight:800;font-size:15px;text-decoration:none;box-shadow:0 10px 22px -16px rgba(15,43,37,.7);transition:transform .15s}
-              .fw-qbig:hover{transform:translateY(-2px)}
-              .fw-qic{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:16px;font-weight:800}
-              @media (max-width:760px){.fw-hhead{margin-left:14px;margin-right:14px}.fw-hact{justify-content:flex-start}.fw-setc{display:none}}
-              @media (prefers-reduced-motion:reduce){.fw-qbig{transition:none}.fw-qbig:hover{transform:none}}
-            `}</style>
-
-            </>
-          )}
           <RecentStrip pages={recent} current={pathname + search} />
           </div>
         </>)}

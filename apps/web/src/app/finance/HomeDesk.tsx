@@ -41,9 +41,9 @@ type TaxDesk = {
   statuses: { portal: string; kind: string; form: string; period: string; status: string; arn: string | null; filed_on: string | null; amount: number | null; demo: boolean }[];
   notices: { id: string; title: string; authority: string | null; reply_due: string | null; amount: number | null }[];
 };
-type Props = { dash: (Dashboard & { taxDesk?: TaxDesk }) | null; bizName: string; greeting: string; controls: React.ReactNode; dashErr?: string; onRetry?: () => void };
+type Props = { dash: (Dashboard & { taxDesk?: TaxDesk }) | null; bizName: string; greeting: string; controls: React.ReactNode; dashErr?: string; onRetry?: () => void; gst?: React.ReactNode; tallyPanel?: React.ReactNode };
 
-export default function HomeDesk({ dash, bizName, greeting, controls, dashErr, onRetry }: Props) {
+export default function HomeDesk({ dash, bizName, greeting, controls, dashErr, onRetry, gst, tallyPanel }: Props) {
   const india = activeCountry() === "IN";
   const b = useBrand();
   const brand = b.name;
@@ -57,6 +57,9 @@ export default function HomeDesk({ dash, bizName, greeting, controls, dashErr, o
   const [text, setText] = useState("");
   const [allDues, setAllDues] = useState(false);
   const [allNeeds, setAllNeeds] = useState(false);
+  // "More" (news, GST status, Smart Inbox, Tax desk, Tally, Insight) stays closed unless this person opened it last time
+  const [moreOpen, setMoreOpen] = useState(false);
+  useEffect(() => { try { setMoreOpen(localStorage.getItem("fw_home_more") === "1"); } catch { /* */ } }, []);
   // A GST return request opens the GST page on that return and month; everything else goes to the FreBook chat
   const go = (t: string) => { const v = t.trim(); if (!v) return; const gst = gstReturnLink(v); router.push(gst ?? `/finance/chat-book?q=${encodeURIComponent(v)}`); };
 
@@ -134,6 +137,30 @@ export default function HomeDesk({ dash, bizName, greeting, controls, dashErr, o
           .hd-acts > .chip { justify-content: center; padding: 0 8px !important; height: 40px !important; font-size: 13.5px !important; }
           .hd-go { grid-column: 1 / -1; margin-left: 0 !important; width: 100%; justify-content: space-between; height: 52px !important; font-size: 16px !important; }
         }
+        .hd-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+        .hd-headact { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+        .hd-headact > .hd-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .fw-qbig { display: inline-flex; align-items: center; gap: 10px; height: 46px; padding: 0 20px 0 8px; border-radius: 999px; font-weight: 800; font-size: 15px; text-decoration: none; white-space: nowrap; box-shadow: 0 10px 22px -16px rgba(15,43,37,.7); transition: transform .15s; }
+        .fw-qbig:hover { transform: translateY(-2px); }
+        .fw-qic { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-size: 16px; font-weight: 800; }
+        .hd-kpis { display: grid; gap: 12px; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+        @media (max-width: 1500px) { .hd-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+        @media (max-width: 640px) { .hd-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } }
+        .hd-kpi { min-width: 0; border-radius: 18px; padding: 16px 16px 14px; background: linear-gradient(145deg, rgba(255,255,255,0.07), rgba(255,255,255,0.02)); border: 1px solid rgba(255,255,255,0.12); display: flex; flex-direction: column; gap: 8px; text-decoration: none; }
+        .hd-kpi .lab { font-size: 13px; font-weight: 600; color: #C6D8D0; }
+        .hd-kpi .val { font-family: ${SERIF}; font-size: clamp(20px, 1.9vw, 28px); font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+        .hd-kpi .note { font-size: 12.5px; color: #B9D0C7; line-height: 1.35; }
+        .hd-kpi.hero { background: linear-gradient(145deg, #FFFBF1, #F3E3BF); border-color: transparent; box-shadow: 0 16px 34px -20px rgba(233,194,122,0.7); }
+        .hd-kpi.hero .lab, .hd-kpi.hero .note { color: #5B4A2A; }
+        .hd-more { border-radius: 20px; border: 1px solid ${C.line}; background: ${C.tile}; padding: 4px 18px 18px; }
+        .hd-more:not([open]) { padding-bottom: 4px; }
+        .hd-more > summary { list-style: none; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; min-height: 52px; padding-top: 14px; box-sizing: border-box; cursor: pointer; }
+        .hd-more > summary::-webkit-details-marker { display: none; }
+        .hd-more > summary .chev { margin-left: auto; align-self: center; color: ${C.muted}; transition: transform .15s; }
+        .hd-more[open] > summary .chev { transform: rotate(180deg); }
+        .hd-more > summary:focus-visible { outline: 2px solid ${C.goldLine}; outline-offset: 4px; border-radius: 8px; }
+        @media (max-width: 640px) { .hd-headact { justify-content: flex-start; width: 100%; } .hd-headact > .hd-controls { width: 100%; } .hd-cta { flex: 1 1 auto; justify-content: center; } .hd-ask { font-size: 26px !important; } .hd-more { padding: 4px 14px 14px; } }
+        @media (prefers-reduced-motion: reduce) { .fw-qbig { transition: none; } .fw-qbig:hover { transform: none; } }
         .hd a.lift, .hd button.lift { transition: transform .15s, box-shadow .15s, border-color .15s; }
         .hd a.lift:hover, .hd button.lift:hover { transform: translateY(-2px); box-shadow: 0 12px 24px -16px rgba(18,53,45,0.45); }
         .hd .chip:hover { border-color: ${C.green}; color: ${C.green}; }
@@ -142,35 +169,132 @@ export default function HomeDesk({ dash, bizName, greeting, controls, dashErr, o
         @media (prefers-reduced-motion: reduce) { .hd .lift { transition: none !important } }
       `}</style>
 
-      {/* Tax & finance news, running along the top */}
-      <NewsTicker country={dash?.complianceSetup?.country ?? activeCountry()} dues={dues} />
-
-      {/* Hero: greeting and the Record / Ask box on a deep panel */}
-      <section aria-label="Record or ask" className="hd-hero" style={{ position: "relative", overflow: "hidden", background: C.green, borderRadius: 26, padding: "clamp(20px,3vw,34px)", color: "#F4EFE4", boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.08)" }}>
-        <span aria-hidden="true" style={{ position: "absolute", right: -10, top: -40, fontFamily: SERIF, fontSize: 300, lineHeight: 1, color: "rgba(255,255,255,0.05)", pointerEvents: "none" }}>{cur().trim() || "₹"}</span>
-        <div style={{ position: "relative", display: "flex", flexDirection: "column", gap: 10 }}>
-          <span className="hd-date" style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 11.5, fontWeight: 800, letterSpacing: "0.22em", textTransform: "uppercase", color: "#D9B56F", whiteSpace: "nowrap" }}>
-            <span aria-hidden="true" style={{ width: 28, height: 1.5, background: "#D9B56F" }} />
-            <span className="hd-dlong">{today.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</span>
-            <span className="hd-dshort">{today.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" })}</span>
-            <span className="hd-tag" style={{ letterSpacing: "0.04em", textTransform: "none", fontStyle: "italic", fontWeight: 600, color: "#C9D3CE", marginLeft: 6 }}>· Chat in. Books out.</span>
-          </span>
-          <h1 className="hd-h1" style={{ margin: 0, fontFamily: SERIF, fontWeight: 400, fontSize: "clamp(30px, 4vw, 54px)", lineHeight: 1.08, textWrap: "balance", color: "#FFFDF8" }}>
-            {greeting}.<br />What happened in the business <span style={{ fontStyle: "italic", color: "#D9B56F" }}>today</span>?
+      {/* 1 · Header: the business, the year and the two main actions */}
+      <header className="hd-head">
+        <div style={{ minWidth: 0, display: "flex", flexDirection: "column", gap: 4 }}>
+          <span style={{ ...eyebrow, color: "#7A5A1E" }}>Dashboard</span>
+          <h1 className="hd-h1" title={bizName} style={{ margin: 0, fontFamily: SERIF, fontSize: "clamp(26px,3vw,38px)", fontWeight: 700, color: C.ink, lineHeight: 1.15, overflowWrap: "anywhere" }}>
+            <Link href="/finance/select-business" title="Switch business" style={{ color: "inherit", textDecoration: "none" }}>{bizName}<span aria-hidden="true" style={{ color: "#9A6B22", marginLeft: 8, fontSize: "0.6em" }}>⇄</span></Link>
           </h1>
-          <TypeLine className="hd-type" lead={`${brand} can`} style={{ fontFamily: SERIF, fontSize: "clamp(17px, 1.7vw, 22px)", color: "#DCE6E2", minHeight: "1.5em" }}
-            phrases={india
-              ? ["record a sale from one sentence", "read your bank statement line by line", "draft GSTR-1 and GSTR-3B", "match purchases with GSTR-2B", "chase payments on WhatsApp", "value your closing stock", "check TDS against Form 26AS", "push entries to Tally"]
-              : ["record a sale from one sentence", "read your bank statement line by line", "chase payments on WhatsApp", "value your closing stock", "spot duplicate entries", "prepare your P&L and balance sheet"]} />
-          <div className="hd-bizline" style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", fontSize: 14, color: "#C9D3CE" }}>
-            <Link href="/finance/select-business" title="Switch business" className="hd-biz" style={{ color: "#F4EFE4", textDecoration: "none", fontWeight: 600 }}>{bizName}<span className="hd-swap" aria-hidden="true" style={{ color: "#D9B56F", marginLeft: 6 }}>⇄</span></Link>
-            <span className="hd-tally" style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: 12, fontWeight: 700 }}>
-              <span aria-hidden="true" style={{ width: 7, height: 7, borderRadius: 999, background: tally.status === "connected" ? "#5BD39B" : "#A9B1AD" }} />{tallyLabel(tally).split(" · ")[0]}<span className="hd-tallyco">{tallyLabel(tally).split(" · ").slice(1).length ? ` · ${tallyLabel(tally).split(" · ").slice(1).join(" · ")}` : ""}</span>
-            </span>
-            <div className="hd-controls" style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", marginLeft: "auto" }}>{controls}</div>
+          <span className="hd-tally" style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13, fontWeight: 600, color: C.muted }}>
+            <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: 999, background: tally.status === "connected" ? "#2E9E6E" : "#A9B1AD" }} />{tallyLabel(tally)}
+          </span>
+        </div>
+        <div className="hd-headact">
+          <div className="hd-controls">{controls}</div>
+          <Link href="/finance/sales/new" className="fw-qbig hd-cta" style={{ background: "#0B2C25", color: "#FFFFFF" }}><span aria-hidden="true" className="fw-qic" style={{ background: "#E9C27A", color: "#0B2C25" }}>＋</span>Create invoice</Link>
+          <Link href="/finance/chat-book" className="fw-qbig hd-cta" style={{ background: "linear-gradient(135deg,#F3D9A2,#E9C27A)", color: "#0B2C25" }}><span aria-hidden="true" className="fw-qic" style={{ background: "#0B2C25", color: "#E9C27A" }}>✎</span>Book an entry</Link>
+        </div>
+      </header>
+
+      {dashErr && <div role="alert" style={{ ...tile, flexDirection: "row", alignItems: "center", color: C.warn, background: C.warnSoft, borderColor: "#FFE2A8" }}>{dashErr}{onRetry && <button onClick={onRetry} style={{ marginLeft: "auto", minHeight: 40, border: `1px solid ${C.warn}`, background: "transparent", color: C.warn, borderRadius: 9, padding: "6px 14px", cursor: "pointer", fontWeight: 700 }}>Try again</button>}</div>}
+
+      {/* 2 · Key numbers, then 3 · what needs you and what's coming — one deep panel */}
+      <section aria-labelledby="pulse" className="hd-pulse">
+        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-end", justifyContent: "space-between", gap: 12 }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+            <h2 id="pulse" style={{ margin: 0, fontFamily: SERIF, fontSize: 26, fontWeight: 700, color: "#FFFFFF" }}>Key numbers</h2>
+            <span style={{ fontSize: 13, color: "#B9D0C7" }}>{dash?.period.label ?? "This year"} · figures in brackets are negative</span>
+          </div>
+          <div style={{ display: "flex", gap: 8 }}>
+            <Link href="/finance/journals" aria-label="Search entries" className="hd-pill-ic"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14zM16.5 16.5 21 21" /></svg></Link>
+            <Link href="/finance/reminders" aria-label="Reminders" className="hd-pill-ic" style={{ position: "relative" }}><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20h4" /></svg>{needs.length > 0 && <span style={{ position: "absolute", top: 10, right: 11, width: 8, height: 8, borderRadius: 999, background: "#E9C27A", boxShadow: "0 0 8px #E9C27A" }} />}</Link>
           </div>
         </div>
 
+        <div className="hd-kpis">
+          {([
+            { k: "Income", v: income, href: "/finance/reports?tab=profit_loss", note: periodLabel((dash?.period as { to?: string } | undefined)?.to ?? "9999-12-31"), warn: "" },
+            { k: "Expenses", v: spent, href: "/finance/reports?tab=profit_loss", note: income > 0 ? `${spent > income ? "About " + (spent / income).toFixed(1).replace(/\.0$/, "") + "×" : Math.round((spent / income) * 100) + "% of"} income` : "This year", warn: "" },
+            { k: "Net result", v: profit, href: "/finance/reports?tab=profit_loss", note: income === 0 && spent === 0 ? "Nothing posted yet" : profit < 0 ? "Net loss" : "Net profit", warn: "", hero: true },
+            { k: "Cash & bank", v: dash?.cash, href: "/finance/banking", note: "Position today", warn: (dash?.cash ?? 0) < 0 ? "Overdrawn — check missing receipts" : "" },
+            { k: "Receivables", v: dash?.receivables, href: "/finance/receivables", note: "Customers owe you", warn: (dash?.receivables ?? 0) < 0 ? "Customers in credit — check advances" : "" },
+            { k: "Payables", v: dash?.payables, href: "/finance/payables", note: "You owe suppliers", warn: (dash?.payables ?? 0) < 0 ? "Suppliers in debit — check advances" : "" },
+          ] as { k: string; v: number | undefined; href: string; note: string; warn: string; hero?: boolean }[]).map(t => (
+            <Link key={t.k} href={t.href} className={"lift hd-kpi" + (t.hero ? " hero" : "")}>
+              <span className="lab">{t.k}</span>
+              <span className="val" style={{ color: t.hero ? ((t.v ?? 0) < 0 ? "#B3261E" : "#0B5E42") : (t.v ?? 0) < 0 ? "#FFB4A8" : "#FFFFFF" }}>{dash ? num(t.v) : "—"}</span>
+              <span className="note">{t.warn ? <span style={{ color: t.hero ? "#9A1F18" : "#FFC7BE" }}>⚠ {t.warn}</span> : t.note}</span>
+            </Link>
+          ))}
+        </div>
+
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 14 }}>
+          <div className="hd-glass" style={{ flex: "2 1 460px", gap: 12 }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+              <h3 id="needs" style={{ margin: 0, fontFamily: SERIF, fontSize: 22, fontWeight: 700, color: "#FFFFFF" }}>Needs you today</h3>
+              {needs.length > 0 && <span style={{ width: 32, height: 32, borderRadius: 999, border: "1px solid #E9C27A", color: "#E9C27A", fontFamily: SERIF, fontSize: 15, display: "grid", placeItems: "center" }}>{needs.length}</span>}
+            </div>
+            {!dash ? <span style={{ fontSize: 13, color: "#B9D0C7" }}>Checking your books…</span>
+              : needs.length === 0 ? <span style={{ fontSize: 14, color: "#A8F0CF", fontWeight: 700 }}>✓ Nothing needs you right now.</span>
+              : <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 10 }}>
+                {(allNeeds ? needs : needs.slice(0, 2)).map((n, i) => (
+                  <div key={i} style={{ display: "flex", gap: 12, padding: 14, borderRadius: 14, background: "rgba(0,0,0,0.18)", border: "1px solid rgba(255,255,255,0.08)" }}>
+                    <span aria-hidden="true" style={{ fontFamily: SERIF, color: "#E9C27A", fontSize: 16, minWidth: 18 }}>{["I", "II", "III", "IV", "V", "VI"][i] ?? i + 1}</span>
+                    <div style={{ display: "flex", flexDirection: "column", gap: 5, minWidth: 0 }}>
+                      <span style={{ fontSize: 14, fontWeight: 700, color: "#FFFFFF", lineHeight: 1.4 }}>{n.title}</span>
+                      {n.sub && <span style={{ fontSize: 13, color: "#C6D8D0" }}>{n.sub}</span>}
+                      <Link href={n.href} style={{ alignSelf: "flex-start", display: "inline-flex", alignItems: "center", minHeight: 40, fontSize: 13.5, fontWeight: 800, color: "#E9C27A", textDecoration: "none" }}>{n.action} →</Link>
+                    </div>
+                  </div>
+                ))}
+              </div>}
+            {needs.length > 2 && <button onClick={() => setAllNeeds(v => !v)} style={{ height: 40, borderRadius: 999, border: "1px solid rgba(255,255,255,0.18)", background: "transparent", color: "#FFFFFF", fontWeight: 700, fontSize: 13.5, cursor: "pointer", fontFamily: "inherit" }}>{allNeeds ? "Show fewer" : `View all ${needs.length} items`}</button>}
+          </div>
+          <div className="hd-glass" style={{ flex: "1 1 300px", gap: 10 }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+              <h3 id="coming" style={{ margin: 0, fontFamily: SERIF, fontSize: 22, fontWeight: 700, color: "#FFFFFF" }}>Coming up</h3>
+              {dues.length > 3 && <button onClick={() => setAllDues(s => !s)} style={{ minHeight: 40, border: "none", background: "none", padding: "0 4px", cursor: "pointer", fontSize: 13, fontWeight: 700, color: "#E9C27A", fontFamily: "inherit" }}>{allDues ? "Fewer" : `All ${dues.length} →`}</button>}
+            </div>
+            {!dash ? <span style={{ fontSize: 13, color: "#B9D0C7" }}>Checking…</span>
+              : dues.length === 0 ? <span style={{ fontSize: 13.5, color: "#A8F0CF", fontWeight: 600 }}>✓ Nothing due in the next few weeks.</span>
+              : (allDues ? dues : dues.slice(0, 3)).map(d => {
+                const unknown = d.daysLeft < 0 && !d.filed && /GSTR/i.test(d.title) && !(dash as unknown as { portalKnown?: boolean })?.portalKnown;
+                const late = d.daysLeft < 0 && !d.filed && !unknown;
+                const chip = d.filed ? "Filed ✓" : unknown ? "Status unknown" : late ? "Overdue" : d.daysLeft <= 3 ? dueChip(d.daysLeft) : `${d.daysLeft} days`;
+                const dt = new Date(d.due + "T00:00:00");
+                return (
+                  <Link key={d.key} href={d.href} title={d.note} className="lift" style={{ display: "flex", alignItems: "center", gap: 12, padding: 12, borderRadius: 16, background: "linear-gradient(145deg, #FFFBF1, #F3E3BF)", color: "#0B2C25", textDecoration: "none", opacity: d.filed ? 0.85 : 1 }}>
+                    <span style={{ width: 48, height: 48, borderRadius: 12, background: "#0B2C25", color: "#FFFFFF", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", flex: "none" }}>
+                      <span style={{ fontFamily: SERIF, fontSize: 19, fontWeight: 700, lineHeight: 1 }}>{String(dt.getDate()).padStart(2, "0")}</span>
+                      <span style={{ fontSize: 10, fontWeight: 800, letterSpacing: "0.1em", color: "#E9C27A" }}>{dt.toLocaleDateString("en-IN", { month: "short" }).toUpperCase()}</span>
+                    </span>
+                    <span style={{ flex: 1, minWidth: 0 }}>
+                      <span style={{ display: "block", fontWeight: 700, fontSize: 14 }}>{d.title}</span>
+                      <span style={{ display: "block", fontSize: 12, color: "#5B4A2A", overflowWrap: "anywhere" }}>{d.period}{d.amount ? ` · ${money(d.amount)}` : ""}</span>
+                    </span>
+                    <span style={{ fontSize: 12, fontWeight: 800, padding: "3px 9px", borderRadius: 999, background: late ? "#B3261E" : "#0B2C25", color: "#FFFFFF", whiteSpace: "nowrap" }}>{chip}</span>
+                  </Link>
+                );
+              })}
+          </div>
+        </div>
+      </section>
+      {dash?.complianceSetup?.country === "IN" && (!dash.complianceSetup.gst || !dash.complianceSetup.tds) && (
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          {!dash.complianceSetup.gst && <Link href="/finance/settings/business" style={{ ...ghostBtn, borderStyle: "dashed" }}>＋ Add GSTIN for GSTR-1 / 3B reminders</Link>}
+          {!dash.complianceSetup.tds && <Link href="/finance/settings/business" style={{ ...ghostBtn, borderStyle: "dashed" }}>＋ Add TAN for TDS reminders</Link>}
+        </div>
+      )}
+
+      {/* 4 · Record / Ask */}
+      <section aria-labelledby="hd-ask" className="hd-hero" style={{ position: "relative", overflow: "hidden", background: C.green, borderRadius: 26, padding: "clamp(20px,3vw,34px)", color: "#F4EFE4", boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.08)" }}>
+        <span aria-hidden="true" style={{ position: "absolute", right: -10, top: -40, fontFamily: SERIF, fontSize: 300, lineHeight: 1, color: "rgba(255,255,255,0.05)", pointerEvents: "none" }}>{cur().trim() || "₹"}</span>
+        <div style={{ position: "relative", display: "flex", flexDirection: "column", gap: 10 }}>
+          <span className="hd-date" style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 12, fontWeight: 800, letterSpacing: "0.22em", textTransform: "uppercase", color: "#D9B56F", whiteSpace: "nowrap" }}>
+            <span aria-hidden="true" style={{ width: 28, height: 1.5, background: "#D9B56F" }} />
+            <span className="hd-dlong">{today.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</span>
+            <span className="hd-dshort">{today.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" })}</span>
+            <span className="hd-tag" style={{ letterSpacing: "0.04em", textTransform: "none", fontStyle: "italic", fontWeight: 600, color: "#D5DEDA", marginLeft: 6 }}>· Chat in. Books out.</span>
+          </span>
+          <h2 id="hd-ask" className="hd-ask" style={{ margin: 0, fontFamily: SERIF, fontWeight: 400, fontSize: "clamp(26px, 3.2vw, 42px)", lineHeight: 1.1, textWrap: "balance", color: "#FFFDF8" }}>
+            {greeting}. What happened in the business <span style={{ fontStyle: "italic", color: "#D9B56F" }}>today</span>?
+          </h2>
+          <TypeLine className="hd-type" lead={`${brand} can`} style={{ fontFamily: SERIF, fontSize: "clamp(16px, 1.5vw, 20px)", color: "#DCE6E2", minHeight: "1.5em" }}
+            phrases={india
+              ? ["record a sale from one sentence", "read your bank statement line by line", "draft GSTR-1 and GSTR-3B", "match purchases with GSTR-2B", "chase payments on WhatsApp", "value your closing stock", "check TDS against Form 26AS", "push entries to Tally"]
+              : ["record a sale from one sentence", "read your bank statement line by line", "chase payments on WhatsApp", "value your closing stock", "spot duplicate entries", "prepare your P&L and balance sheet"]} />
+        </div>
         <div className="hd-entry" style={{ position: "relative", marginTop: 20, background: "#FBF7EE", borderRadius: 20, padding: "14px 18px 16px", color: C.ink, boxShadow: "0 24px 50px -30px rgba(0,0,0,0.6)" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
             <div role="tablist" style={{ display: "flex", gap: 2, padding: 3, borderRadius: 999, background: "#EFE6D3" }}>
@@ -211,230 +335,95 @@ export default function HomeDesk({ dash, bizName, greeting, controls, dashErr, o
         </div>
       </section>
 
-      {dashErr && <div style={{ ...tile, flexDirection: "row", alignItems: "center", color: C.warn, background: C.warnSoft, borderColor: "#FFE2A8" }}>{dashErr}{onRetry && <button onClick={onRetry} style={{ marginLeft: "auto", border: `1px solid ${C.warn}`, background: "transparent", color: C.warn, borderRadius: 9, padding: "6px 12px", cursor: "pointer", fontWeight: 700 }}>Try again</button>}</div>}
-
-      {/* Business pulse — one deep panel: KPIs, position, P&L split, what needs you, what's coming */}
-      <section aria-labelledby="pulse" className="hd-pulse">
-        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-end", justifyContent: "space-between", gap: 12 }}>
-          <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-            <h2 id="pulse" style={{ margin: 0, fontFamily: SERIF, fontSize: 28, fontWeight: 700, color: "#FFFFFF" }}>Business pulse</h2>
-            <span style={{ fontSize: 13, color: "#9DB8AE" }}>{dash?.period.label ?? "This year"} · figures in brackets are negative</span>
-          </div>
-          <div style={{ display: "flex", gap: 8 }}>
-            <Link href="/finance/journals" aria-label="Search entries" className="hd-pill-ic"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14zM16.5 16.5 21 21" /></svg></Link>
-            <Link href="/finance/reminders" aria-label="Reminders" className="hd-pill-ic" style={{ position: "relative" }}><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20h4" /></svg>{needs.length > 0 && <span style={{ position: "absolute", top: 10, right: 11, width: 8, height: 8, borderRadius: 999, background: "#E9C27A", boxShadow: "0 0 8px #E9C27A" }} />}</Link>
-          </div>
+      {/* 5 · Recent entries */}
+      <section aria-labelledby="recent" style={{ ...tile, padding: 0, gap: 0 }}>
+        <div style={{ padding: "16px 20px 10px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <h2 id="recent" style={{ ...h2, fontSize: 19 }}>Recent entries</h2>
+          <Link href="/finance/books" style={{ display: "inline-flex", alignItems: "center", minHeight: 40, fontSize: 13.5, color: "#7A5A1E", fontWeight: 700, textDecoration: "none" }}>Day book →</Link>
         </div>
-
-        {/* KPI row */}
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 14 }}>
-          <Link href="/finance/reports?tab=profit_loss" className="lift" style={{ borderRadius: 20, padding: "18px 20px", background: "linear-gradient(145deg, #FFFBF1, #F3E3BF)", color: "#0B2C25", display: "flex", flexDirection: "column", gap: 10, boxShadow: "0 16px 34px -20px rgba(233,194,122,0.7)", textDecoration: "none" }}>
-            <span style={{ fontSize: 13, fontWeight: 500, color: "#5B4A2A" }}>Net result</span>
-            <span style={{ fontFamily: SERIF, fontSize: 34, fontWeight: 700, color: profit < 0 ? "#B3261E" : "#0B5E42", lineHeight: 1, fontVariantNumeric: "tabular-nums" }}>{dash ? num(profit) : "—"}</span>
-            <span style={{ alignSelf: "flex-start", height: 24, padding: "0 10px", borderRadius: 999, background: profit < 0 ? "rgba(179,38,30,0.12)" : "rgba(11,94,66,0.12)", color: profit < 0 ? "#9A1F18" : "#0B5E42", fontSize: 12, fontWeight: 600, display: "inline-flex", alignItems: "center" }}>{profit < 0 ? "Net loss" : "Net profit"}</span>
-            <span style={{ fontSize: 12, color: "#5B4A2A" }}>{income === 0 && spent === 0 ? "No income or expenses posted yet" : ratioNote}</span>
-          </Link>
-          {([
-            ["Income", income, periodLabel((dash?.period as { to?: string } | undefined)?.to ?? "9999-12-31"), "/finance/reports?tab=profit_loss", 1, "linear-gradient(90deg,#3FD3A6,#7FE6C4)"],
-            ["Expenses", spent, income > 0 ? `${spent > income ? "About " + (spent / income).toFixed(1).replace(/\.0$/, "") + "×" : Math.round((spent / income) * 100) + "% of"} income` : "This year", "/finance/reports?tab=profit_loss", income > 0 ? Math.min(1, spent / Math.max(income, spent)) : 1, "linear-gradient(90deg,#E9C27A,#F3D9A2)"],
-            ["Cash & bank", dash?.cash ?? 0, "Position today", "/finance/banking", 1, "linear-gradient(90deg,#3FD3A6,#E9C27A)"],
-          ] as [string, number, string, string, number, string][]).map(([label, v, chip, href, frac, bar]) => (
-            <Link key={label} href={href} className="lift" style={{ borderRadius: 20, padding: "18px 20px", background: "linear-gradient(145deg, rgba(255,255,255,0.07), rgba(255,255,255,0.02))", border: "1px solid rgba(255,255,255,0.10)", display: "flex", flexDirection: "column", gap: 10, textDecoration: "none" }}>
-              <span style={{ fontSize: 13, fontWeight: 500, color: "#B9D0C7" }}>{label}</span>
-              <span style={{ fontFamily: SERIF, fontSize: 32, fontWeight: 700, lineHeight: 1, color: v < 0 ? "#FF9A8B" : "#FFFFFF", fontVariantNumeric: "tabular-nums" }}>{dash ? num(v) : "—"}</span>
-              <span style={{ alignSelf: "flex-start", height: 24, padding: "0 10px", borderRadius: 999, background: "rgba(63,211,166,0.12)", color: "#9FE6CC", fontSize: 12, fontWeight: 600, display: "inline-flex", alignItems: "center" }}>{chip}</span>
-              <span style={{ display: "block", height: 6, borderRadius: 999, background: "rgba(255,255,255,0.08)", overflow: "hidden" }}><span style={{ display: "block", height: "100%", width: `${Math.max(6, frac * 100)}%`, background: bar, borderRadius: 999 }} /></span>
+        {!dash ? <div style={{ padding: "4px 20px 18px", fontSize: 13.5, color: C.muted }}>Loading…</div>
+          : dash.recent.length === 0 ? <div style={{ padding: "4px 20px 18px", fontSize: 13.5, color: C.muted }}>No posted entries yet. <Link href="/finance/chat-book" style={{ color: C.green, fontWeight: 700 }}>Record one →</Link></div>
+          : dash.recent.slice(0, 6).map(t => (
+            <Link key={t.id} href={`/finance/entry/${t.id}`} style={{ display: "flex", gap: 12, padding: "11px 20px", minHeight: 44, boxSizing: "border-box", borderTop: `1px solid ${C.line}`, textDecoration: "none", color: C.ink, fontSize: 13.5, alignItems: "center" }}>
+              <span style={{ color: C.muted, whiteSpace: "nowrap", minWidth: 54, fontFamily: MONO, fontSize: 13 }}>{new Date(t.date + "T00:00:00").toLocaleDateString("en-IN", { day: "2-digit", month: "short" })}</span>
+              <span style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{t.narration || t.entry_no}</span>
+              <span style={{ fontFamily: MONO, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>{num(t.amount)}</span>
             </Link>
           ))}
-        </div>
-
-        {/* Position today + P&L split */}
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 14 }}>
-          <div className="hd-glass" style={{ flex: "2 1 520px" }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 12, paddingBottom: 10 }}>
-              <h3 style={{ margin: 0, fontFamily: SERIF, fontSize: 22, fontWeight: 700, color: "#FFFFFF" }}>Position today</h3>
-              <span style={{ fontSize: 12, color: "#9DB8AE" }}>(brackets) = negative</span>
-            </div>
-            {([
-              { k: "Cash & bank", v: dash?.cash, href: "/finance/banking", chip: (dash?.cash ?? 0) < 0 ? "Overdrawn" : "", note: "the bank / cash ledgers are overdrawn; check missing receipts" },
-              { k: "Receivables", v: dash?.receivables, href: "/finance/receivables", chip: (dash?.receivables ?? 0) < 0 ? "Customers in credit" : "", note: "customers paid more than invoiced; check advances and missing invoices" },
-              { k: "Payables", v: dash?.payables, href: "/finance/payables", chip: (dash?.payables ?? 0) < 0 ? "Suppliers in debit" : "", note: "more paid to suppliers than billed; check advances and missing bills" },
-            ]).map(r => (
-              <Link key={r.k} href={r.href} style={{ display: "flex", flexDirection: "column", gap: 8, padding: "14px 0", borderTop: "1px solid rgba(255,255,255,0.08)", textDecoration: "none" }}>
-                <span style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
-                  <span style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 15, color: "#DCE9E3" }}>{r.k}{r.chip && <span style={{ height: 22, padding: "0 10px", borderRadius: 999, background: "rgba(255,138,122,0.14)", border: "1px solid rgba(255,138,122,0.35)", color: "#FFB4A8", fontSize: 11.5, fontWeight: 600, display: "inline-flex", alignItems: "center" }}>{r.chip}</span>}</span>
-                  <span style={{ fontFamily: SERIF, fontSize: r.k === "Cash & bank" ? 28 : 24, fontWeight: 700, color: (r.v ?? 0) < 0 ? "#FF9A8B" : "#FFFFFF", fontVariantNumeric: "tabular-nums" }}>{dash ? num(r.v) : "—"}</span>
-                </span>
-                {(r.v ?? 0) < 0
-                  ? <span style={{ display: "flex", gap: 8, fontSize: 13, lineHeight: 1.5, color: "#FFC7BE" }}><span aria-hidden="true">⚠</span>Balance on the wrong side — {r.note}.</span>
-                  : r.k === "Cash & bank" && <span aria-hidden="true" style={{ display: "block", height: 6, borderRadius: 999, background: "linear-gradient(90deg, #3FD3A6, #E9C27A)", boxShadow: "0 0 14px rgba(233,194,122,0.5)" }} />}
-              </Link>
-            ))}
-          </div>
-          <Link href="/finance/reports?tab=profit_loss" className="hd-glass" style={{ flex: "1 1 300px", textDecoration: "none", gap: 14 }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
-              <h3 style={{ margin: 0, fontFamily: SERIF, fontSize: 22, fontWeight: 700, color: "#FFFFFF" }}>Profit &amp; Loss</h3>
-              <span style={{ fontSize: 12, color: "#E9C27A" }}>{dash?.period.label ?? ""}</span>
-            </div>
-            {(() => {
-              const tot = Math.max(1, income + spent), inc = income / tot, R = 54, L = 2 * Math.PI * R;
-              return (
-                <div style={{ display: "grid", placeItems: "center", position: "relative", margin: "6px 0" }}>
-                  <svg width="150" height="150" viewBox="0 0 140 140" aria-hidden="true">
-                    <circle cx="70" cy="70" r={R} fill="none" stroke="#E9C27A" strokeWidth="14" />
-                    <circle cx="70" cy="70" r={R} fill="none" stroke="#3FD3A6" strokeWidth="14" strokeDasharray={`${inc * L} ${L}`} transform="rotate(-90 70 70)" strokeLinecap="round" />
-                  </svg>
-                  <span style={{ position: "absolute", textAlign: "center" }}>
-                    <span style={{ display: "block", fontSize: 10.5, letterSpacing: "0.16em", color: "#9DB8AE" }}>{profit < 0 ? "NET LOSS" : "NET PROFIT"}</span>
-                    <span style={{ fontFamily: SERIF, fontSize: 20, fontWeight: 700, color: profit < 0 ? "#FF9A8B" : "#FFFFFF" }}>{dash ? num(profit) : "—"}</span>
-                  </span>
-                </div>
-              );
-            })()}
-            {([["Income", income, "#3FD3A6"], ["Expenses", spent, "#E9C27A"]] as [string, number, string][]).map(([k, v, c]) => (
-              <span key={k} style={{ display: "flex", justifyContent: "space-between", fontSize: 14, color: "#DCE9E3" }}><span style={{ display: "flex", alignItems: "center", gap: 8 }}><span style={{ width: 9, height: 9, borderRadius: 999, background: c }} />{k}</span><span style={{ fontVariantNumeric: "tabular-nums" }}>{num(v)}</span></span>
-            ))}
-          </Link>
-        </div>
-
-        {/* Needs you today + Coming up */}
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 14 }}>
-          <div className="hd-glass" style={{ flex: "2 1 520px", gap: 12 }}>
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-              <h3 id="needs" style={{ margin: 0, fontFamily: SERIF, fontSize: 22, fontWeight: 700, color: "#FFFFFF" }}>Needs you today</h3>
-              {needs.length > 0 && <span style={{ width: 32, height: 32, borderRadius: 999, border: "1px solid #E9C27A", color: "#E9C27A", fontFamily: SERIF, fontSize: 15, display: "grid", placeItems: "center" }}>{needs.length}</span>}
-            </div>
-            {!dash ? <span style={{ fontSize: 13, color: "#9DB8AE" }}>Checking your books…</span>
-              : needs.length === 0 ? <span style={{ fontSize: 14, color: "#A8F0CF", fontWeight: 700 }}>✓ Nothing needs you right now.</span>
-              : <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 10 }}>
-                {(allNeeds ? needs : needs.slice(0, 2)).map((n, i) => (
-                  <div key={i} style={{ display: "flex", gap: 12, padding: 14, borderRadius: 14, background: "rgba(0,0,0,0.18)", border: "1px solid rgba(255,255,255,0.08)" }}>
-                    <span aria-hidden="true" style={{ fontFamily: SERIF, color: "#E9C27A", fontSize: 16, minWidth: 18 }}>{["I", "II", "III", "IV", "V", "VI"][i] ?? i + 1}</span>
-                    <div style={{ display: "flex", flexDirection: "column", gap: 5, minWidth: 0 }}>
-                      <span style={{ fontSize: 14, fontWeight: 700, color: "#FFFFFF", lineHeight: 1.4 }}>{n.title}</span>
-                      {n.sub && <span style={{ fontSize: 12.5, color: "#B9D0C7" }}>{n.sub}</span>}
-                      <Link href={n.href} style={{ fontSize: 13, fontWeight: 800, color: "#E9C27A", textDecoration: "none" }}>{n.action} →</Link>
-                    </div>
-                  </div>
-                ))}
-              </div>}
-            {needs.length > 2 && <button onClick={() => setAllNeeds(v => !v)} style={{ height: 40, borderRadius: 999, border: "1px solid rgba(255,255,255,0.18)", background: "transparent", color: "#FFFFFF", fontWeight: 700, fontSize: 13.5, cursor: "pointer", fontFamily: "inherit" }}>{allNeeds ? "Show fewer" : `View all ${needs.length} items`}</button>}
-          </div>
-          <div className="hd-glass" style={{ flex: "1 1 300px", gap: 10 }}>
-            <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between" }}>
-              <h3 id="coming" style={{ margin: 0, fontFamily: SERIF, fontSize: 22, fontWeight: 700, color: "#FFFFFF" }}>Coming up</h3>
-              {dues.length > 3 && <button onClick={() => setAllDues(s => !s)} style={{ border: "none", background: "none", padding: 0, cursor: "pointer", fontSize: 12.5, fontWeight: 700, color: "#E9C27A", fontFamily: "inherit" }}>{allDues ? "Fewer" : `All ${dues.length} →`}</button>}
-            </div>
-            {!dash ? <span style={{ fontSize: 13, color: "#9DB8AE" }}>Checking…</span>
-              : dues.length === 0 ? <span style={{ fontSize: 13, color: "#A8F0CF", fontWeight: 600 }}>✓ Nothing due in the next few weeks.</span>
-              : (allDues ? dues : dues.slice(0, 3)).map(d => {
-                const unknown = d.daysLeft < 0 && !d.filed && /GSTR/i.test(d.title) && !(dash as unknown as { portalKnown?: boolean })?.portalKnown;
-                const late = d.daysLeft < 0 && !d.filed && !unknown;
-                const chip = d.filed ? "Filed ✓" : unknown ? "Status unknown" : late ? "Overdue" : d.daysLeft <= 3 ? dueChip(d.daysLeft) : `${d.daysLeft} days`;
-                const dt = new Date(d.due + "T00:00:00");
-                return (
-                  <Link key={d.key} href={d.href} title={d.note} className="lift" style={{ display: "flex", alignItems: "center", gap: 12, padding: 12, borderRadius: 16, background: "linear-gradient(145deg, #FFFBF1, #F3E3BF)", color: "#0B2C25", textDecoration: "none", opacity: d.filed ? 0.8 : 1 }}>
-                    <span style={{ width: 48, height: 48, borderRadius: 12, background: "#0B2C25", color: "#FFFFFF", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", flex: "none" }}>
-                      <span style={{ fontFamily: SERIF, fontSize: 19, fontWeight: 700, lineHeight: 1 }}>{String(dt.getDate()).padStart(2, "0")}</span>
-                      <span style={{ fontSize: 9.5, fontWeight: 800, letterSpacing: "0.1em", color: "#E9C27A" }}>{dt.toLocaleDateString("en-IN", { month: "short" }).toUpperCase()}</span>
-                    </span>
-                    <span style={{ flex: 1, minWidth: 0 }}>
-                      <span style={{ display: "block", fontWeight: 700, fontSize: 14 }}>{d.title}</span>
-                      <span style={{ display: "block", fontSize: 11.5, color: "#5B4A2A", overflowWrap: "anywhere" }}>{d.period}{d.amount ? ` · ${money(d.amount)}` : ""}</span>
-                    </span>
-                    <span style={{ fontSize: 11, fontWeight: 800, padding: "3px 9px", borderRadius: 999, background: late ? "#B3261E" : "#0B2C25", color: "#FFFFFF", whiteSpace: "nowrap" }}>{chip}</span>
-                  </Link>
-                );
-              })}
-          </div>
-        </div>
       </section>
-      {dash?.complianceSetup?.country === "IN" && (!dash.complianceSetup.gst || !dash.complianceSetup.tds) && (
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          {!dash.complianceSetup.gst && <Link href="/finance/settings/business" style={{ ...ghostBtn, borderStyle: "dashed" }}>＋ Add GSTIN for GSTR-1 / 3B reminders</Link>}
-          {!dash.complianceSetup.tds && <Link href="/finance/settings/business" style={{ ...ghostBtn, borderStyle: "dashed" }}>＋ Add TAN for TDS reminders</Link>}
-        </div>
-      )}
 
-      {/* Quick add · Smart Inbox · Tax desk */}
-      <div className="hd-bottom">
-        <section aria-labelledby="quick" style={tile}>
-          <h2 id="quick" style={{ ...h2, fontSize: 18 }}>Quick add</h2>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
-            {[{ t: "Sale", href: "/finance/sales/new" }, { t: "Purchase", href: "/finance/purchases/new" }, { t: "Receipt", href: "/finance/chat-book?prefill=Received%20" }, { t: "Payment", href: "/finance/payment" }].map((q, i) => (
-              <Link key={q.t} href={q.href} className="lift" style={{ display: "grid", placeItems: "center", height: 44, borderRadius: 10, textDecoration: "none", fontWeight: 800, fontSize: 13.5, background: i === 0 ? C.green : C.goldSoft, color: i === 0 ? "#FFFFFF" : C.ink }}>+ {q.t}</Link>
-            ))}
-          </div>
-        </section>
-
-        <Link href="/finance/inbox" className="lift" style={{ ...tile, border: `1.5px dashed ${C.goldLine}`, background: "transparent", textDecoration: "none", color: C.ink }}>
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={C.ink} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 15V4M7 9l5-5 5 5M4 15v5h16v-5" /></svg>
-          <h2 style={{ ...h2, fontSize: 18 }}>Smart Inbox</h2>
-          <span style={{ fontSize: 13, color: C.muted, lineHeight: 1.5 }}>Drop bank statements, bills and invoices — {brand} reads them and drafts the entries for you to confirm.</span>
-          <span style={{ marginTop: "auto", fontSize: 12.5, fontWeight: 700, color: C.gold }}>Open Smart Inbox →</span>
-        </Link>
-
-        {(() => {
-          const td = dash?.taxDesk ?? { links: [], statuses: [], notices: [] };
-          const gstLinked = td.links.some(l => l.portal === "gst" && l.status === "linked"), itLinked = td.links.some(l => l.portal === "it" && l.status === "linked");
-          const unfiled = td.statuses.filter(s => s.portal === "gst" && s.status === "not_filed").length;
-          return (
-            <section aria-labelledby="taxdesk" style={tile}>
-              <h2 id="taxdesk" style={{ ...h2, fontSize: 18 }}>Tax desk</h2>
-              <span style={{ fontSize: 13, color: C.muted, lineHeight: 1.5 }}>
-                {!gstLinked && !itLinked ? "Connect the GST and Income-tax portals to see filing status and notices here." : `${gstLinked ? (unfiled ? `${unfiled} GST return${unfiled > 1 ? "s" : ""} not filed.` : "GST returns up to date.") : "GST portal not connected."} ${itLinked ? "Income-tax portal connected." : ""}`}
-                {" "}{td.notices.length ? `${td.notices.length} notice${td.notices.length > 1 ? "s are" : " is"} saved on your Shelf.` : "No open notices."}
-              </span>
-              {td.notices.slice(0, 2).map(n => (
-                <Link key={n.id} href="/finance/shelf?rack=notices" style={{ fontSize: 12.5, fontWeight: 700, color: C.ink, textDecoration: "none", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>• {n.title}{n.reply_due ? ` — reply by ${new Date(n.reply_due + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short" })}` : ""}</Link>
-              ))}
-              <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: "auto" }}>
-                <Link href="/finance/portals" style={ghostBtn}>Portal Connect →</Link>
-                <Link href="/finance/shelf?rack=notices" style={ghostBtn}>Notices</Link>
+      {/* 6 · More — closed by default */}
+      <details className="hd-more" open={moreOpen} onToggle={e => { const o = (e.currentTarget as HTMLDetailsElement).open; setMoreOpen(o); try { localStorage.setItem("fw_home_more", o ? "1" : "0"); } catch { /* */ } }}>
+        <summary>
+          <span style={{ fontFamily: SERIF, fontSize: 19, fontWeight: 700, color: C.ink }}>More</span>
+          <span style={{ fontSize: 13, color: C.muted }}>News, GST returns, Smart Inbox, Tax desk, Tally, Insight</span>
+          <svg className="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+        </summary>
+        <div style={{ display: "flex", flexDirection: "column", gap: 18, paddingTop: 16 }}>
+          <NewsTicker country={dash?.complianceSetup?.country ?? activeCountry()} dues={dues} />
+          {gst && <section aria-label="GST returns status" style={{ ...tile, flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 12 }}>
+            <h2 style={{ ...h2, fontSize: 17 }}>GST returns</h2>
+            {gst}
+          </section>}
+          <div className="hd-bottom">
+            <section aria-labelledby="quick" style={tile}>
+              <h2 id="quick" style={{ ...h2, fontSize: 18 }}>Quick add</h2>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+                {[{ t: "Sale", href: "/finance/sales/new" }, { t: "Purchase", href: "/finance/purchases/new" }, { t: "Receipt", href: "/finance/chat-book?prefill=Received%20" }, { t: "Payment", href: "/finance/payment" }].map((q, i) => (
+                  <Link key={q.t} href={q.href} className="lift" style={{ display: "grid", placeItems: "center", height: 44, borderRadius: 10, textDecoration: "none", fontWeight: 800, fontSize: 13.5, background: i === 0 ? C.green : C.goldSoft, color: i === 0 ? "#FFFFFF" : C.ink }}>+ {q.t}</Link>
+                ))}
               </div>
             </section>
-          );
-        })()}
-      </div>
-
-      {/* Recent entries · Insight */}
-      <div className="hd-lower">
-        <section aria-labelledby="recent" style={{ ...tile, padding: 0, gap: 0 }}>
-          <div style={{ padding: "16px 20px 10px", display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
-            <h2 id="recent" style={{ ...h2, fontSize: 18 }}>Recent entries</h2>
-            <Link href="/finance/books" style={{ fontSize: 12.5, color: C.gold, fontWeight: 700, textDecoration: "none" }}>Day book →</Link>
+            <Link href="/finance/inbox" className="lift" style={{ ...tile, border: `1.5px dashed ${C.goldLine}`, background: "transparent", textDecoration: "none", color: C.ink }}>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={C.ink} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 15V4M7 9l5-5 5 5M4 15v5h16v-5" /></svg>
+              <h2 style={{ ...h2, fontSize: 18 }}>Smart Inbox</h2>
+              <span style={{ fontSize: 13.5, color: C.muted, lineHeight: 1.5 }}>Drop bank statements, bills and invoices — {brand} reads them and drafts the entries for you to confirm.</span>
+              <span style={{ marginTop: "auto", fontSize: 13.5, fontWeight: 700, color: "#7A5A1E" }}>Open Smart Inbox →</span>
+            </Link>
+            {(() => {
+              const td = dash?.taxDesk ?? { links: [], statuses: [], notices: [] };
+              const gstLinked = td.links.some(l => l.portal === "gst" && l.status === "linked"), itLinked = td.links.some(l => l.portal === "it" && l.status === "linked");
+              const unfiled = td.statuses.filter(s => s.portal === "gst" && s.status === "not_filed").length;
+              return (
+                <section aria-labelledby="taxdesk" style={tile}>
+                  <h2 id="taxdesk" style={{ ...h2, fontSize: 18 }}>Tax desk</h2>
+                  <span style={{ fontSize: 13.5, color: C.muted, lineHeight: 1.5 }}>
+                    {!gstLinked && !itLinked ? "Connect the GST and Income-tax portals to see filing status and notices here." : `${gstLinked ? (unfiled ? `${unfiled} GST return${unfiled > 1 ? "s" : ""} not filed.` : "GST returns up to date.") : "GST portal not connected."} ${itLinked ? "Income-tax portal connected." : ""}`}
+                    {" "}{td.notices.length ? `${td.notices.length} notice${td.notices.length > 1 ? "s are" : " is"} saved on your Shelf.` : "No open notices."}
+                  </span>
+                  {td.notices.slice(0, 2).map(n => (
+                    <Link key={n.id} href="/finance/shelf?rack=notices" style={{ fontSize: 13, fontWeight: 700, color: C.ink, textDecoration: "none", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>• {n.title}{n.reply_due ? ` — reply by ${new Date(n.reply_due + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short" })}` : ""}</Link>
+                  ))}
+                  <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: "auto" }}>
+                    <Link href="/finance/portals" style={ghostBtn}>Portal Connect →</Link>
+                    <Link href="/finance/shelf?rack=notices" style={ghostBtn}>Notices</Link>
+                  </div>
+                </section>
+              );
+            })()}
           </div>
-          {!dash ? <div style={{ padding: "4px 20px 18px", fontSize: 13.5, color: C.muted }}>Loading…</div>
-            : dash.recent.length === 0 ? <div style={{ padding: "4px 20px 18px", fontSize: 13.5, color: C.muted }}>No posted entries yet. <Link href="/finance/chat-book" style={{ color: C.green, fontWeight: 700 }}>Record one →</Link></div>
-            : dash.recent.slice(0, 6).map(t => (
-              <Link key={t.id} href={`/finance/entry/${t.id}`} style={{ display: "flex", gap: 12, padding: "10px 20px", borderTop: `1px solid ${C.line}`, textDecoration: "none", color: C.ink, fontSize: 13, alignItems: "center" }}>
-                <span style={{ color: C.muted, whiteSpace: "nowrap", minWidth: 50, fontFamily: MONO, fontSize: 12 }}>{new Date(t.date + "T00:00:00").toLocaleDateString("en-IN", { day: "2-digit", month: "short" })}</span>
-                <span style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{t.narration || t.entry_no}</span>
-                <span style={{ fontFamily: MONO, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>{num(t.amount)}</span>
-              </Link>
-            ))}
-        </section>
-
-        <section aria-labelledby="insight" style={{ ...tile, background: C.goldSoft, border: "none" }}>
-          <span style={eyebrow}>Insight</span>
-          <h2 id="insight" style={{ ...h2, fontSize: 19, lineHeight: 1.3 }}>{dash?.insight ? dash.insight.text : dash ? "Nothing unusual in the recent spending" : "Reading your books…"}</h2>
-          {dash?.insight ? (() => {
-            const spark = dash.insight.spark, max = Math.max(1, ...spark);
-            return (
-              <>
-                <svg viewBox="0 0 280 60" preserveAspectRatio="none" style={{ width: "100%", height: 60 }} aria-hidden="true">
-                  <polyline fill="none" stroke={C.gold} strokeWidth="2.2" strokeLinejoin="round" strokeLinecap="round" points={spark.map((v, i) => `${(i / Math.max(1, spark.length - 1)) * 270 + 5},${55 - (v / max) * 48}`).join(" ")} />
-                  {spark.length > 0 && <circle cx={275} cy={55 - (spark[spark.length - 1] / max) * 48} r="4" fill={C.gold} />}
-                </svg>
-                <div style={{ display: "flex", gap: 14, fontSize: 12.5, fontWeight: 700 }}>
-                  <Link href={`/finance/chat-book?q=${encodeURIComponent(`Why is ${dash.insight.account} higher this month?`)}`} style={{ color: C.green }}>See why →</Link>
-                  <Link href={dash.insight.href} style={{ color: C.gold }}>Open ledger</Link>
-                </div>
-              </>
-            );
-          })() : <span style={{ fontSize: 12.5, color: C.muted }}>Each expense is compared with its 6-month average; anything 30% higher shows here.</span>}
-        </section>
-      </div>
+          {tallyPanel}
+          <section aria-labelledby="insight" style={{ ...tile, background: C.goldSoft, border: "none" }}>
+            <span style={{ ...eyebrow, color: "#7A5A1E" }}>Insight</span>
+            <h2 id="insight" style={{ ...h2, fontSize: 19, lineHeight: 1.3 }}>{dash?.insight ? dash.insight.text : dash ? "Nothing unusual in the recent spending" : "Reading your books…"}</h2>
+            {dash?.insight ? (() => {
+              const spark = dash.insight.spark, max = Math.max(1, ...spark);
+              return (
+                <>
+                  <svg viewBox="0 0 280 60" preserveAspectRatio="none" style={{ width: "100%", height: 60 }} aria-hidden="true">
+                    <polyline fill="none" stroke={C.gold} strokeWidth="2.2" strokeLinejoin="round" strokeLinecap="round" points={spark.map((v, i) => `${(i / Math.max(1, spark.length - 1)) * 270 + 5},${55 - (v / max) * 48}`).join(" ")} />
+                    {spark.length > 0 && <circle cx={275} cy={55 - (spark[spark.length - 1] / max) * 48} r="4" fill={C.gold} />}
+                  </svg>
+                  <div style={{ display: "flex", gap: 14, fontSize: 13.5, fontWeight: 700 }}>
+                    <Link href={`/finance/chat-book?q=${encodeURIComponent(`Why is ${dash.insight.account} higher this month?`)}`} style={{ color: C.green, minHeight: 40, display: "inline-flex", alignItems: "center" }}>See why →</Link>
+                    <Link href={dash.insight.href} style={{ color: "#7A5A1E", minHeight: 40, display: "inline-flex", alignItems: "center" }}>Open ledger</Link>
+                  </div>
+                </>
+              );
+            })() : <span style={{ fontSize: 13, color: C.muted }}>Each expense is compared with its 6-month average; anything 30% higher shows here.</span>}
+          </section>
+        </div>
+      </details>
     </div>
   );
 }
