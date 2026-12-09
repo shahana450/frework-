@@ -197,8 +197,8 @@ function LedgerContent() {
   const tagOf = (e: LedgerEntry): { t: string; c: string } | null => {
     if (isReturn(e.narration)) return { t: "Cheque returned", c: "#B4321F" };
     const c = chequeNo(e.narration) ?? e.narration.match(/(\d{5,})/)?.[1] ?? null;
-    if (c && (chqCount.get(c) ?? 0) > 1) return { t: "Same cheque twice", c: "#9A6B22" };
-    if (c && returnNos.has(c)) return { t: "Re-presented", c: "#9A6B22" };
+    if (c && (chqCount.get(c) ?? 0) > 1) return { t: "Same cheque twice", c: "#865C1B" };
+    if (c && returnNos.has(c)) return { t: "Re-presented", c: "#865C1B" };
     return null;
   };
   const flags: { sev: "high" | "mid"; title: string; body: string }[] = [];
@@ -272,7 +272,7 @@ function LedgerContent() {
   };
 
   const SERIF = "'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif";
-  const T = { ink: "#10241F", green: "#12352D", gold: "#C9A24A", goldInk: "#9A6B22", cream: "#F4EFE4", paper: "#FFFDF8", line: "#E6DFD0", pos: "#0B7A55", neg: "#B4321F", muted: "#6B7570" };
+  const T = { ink: "#10241F", green: "#12352D", gold: "#C9A24A", goldInk: "#865C1B", cream: "#F4EFE4", paper: "#FFFDF8", line: "#E6DFD0", pos: "#0B7A55", neg: "#B4321F", muted: "#5E6B66" };
   const typeLabels: Record<string, string> = { asset: "Assets", liability: "Liabilities", equity: "Capital", income: "Income", expense: "Expenses" };
   const pill = (on: boolean): React.CSSProperties => ({ border: "none", borderRadius: 999, padding: "6px 13px", fontFamily: SERIF, fontSize: "0.82rem", cursor: "pointer", background: on ? T.green : "transparent", color: on ? "#FFFFFF" : T.ink });
   const navBtn: React.CSSProperties = { height: 44, padding: "0 18px", borderRadius: 999, border: "1px solid rgba(255,255,255,0.35)", background: "transparent", color: "#FFFFFF", fontFamily: SERIF, fontSize: "0.9rem", cursor: "pointer" };
@@ -300,12 +300,12 @@ function LedgerContent() {
         <td style={{ padding: "14px 10px", color: T.goldInk, whiteSpace: "nowrap" }}>{e.entry_no}</td>
         <td style={{ padding: "14px 10px", maxWidth: 300 }}>
           <div style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={e.narration}>{e.narration}</div>
-          {tag && <span style={{ display: "inline-block", marginTop: 4, fontSize: "0.7rem", padding: "1px 8px", borderRadius: 999, border: `1px solid ${tag.c}`, color: tag.c }}>{tag.t}</span>}
+          {tag && <span style={{ display: "inline-block", marginTop: 4, fontSize: "0.75rem", padding: "1px 8px", borderRadius: 999, border: `1px solid ${tag.c}`, color: tag.c }}>{tag.t}</span>}
         </td>
         <td style={{ padding: "14px", textAlign: "right", color: e.dr > 0 ? T.neg : T.muted, fontVariantNumeric: "tabular-nums" }}>{e.dr > 0 ? fmt(e.dr) : "—"}</td>
         <td style={{ padding: "14px", textAlign: "right", color: e.cr > 0 ? T.pos : T.muted, fontVariantNumeric: "tabular-nums" }}>{e.cr > 0 ? fmt(e.cr) : "—"}</td>
         <td style={{ padding: "14px 18px", textAlign: "right", whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>
-          {fmt(e.balance)} <span style={{ fontSize: "0.72rem", color: T.goldInk }}>{e.balance_type}</span>
+          {fmt(e.balance)} <span style={{ fontSize: "0.75rem", color: T.goldInk }}>{e.balance_type}</span>
           <span style={{ display: "inline-grid", placeItems: "center", width: 30, height: 30, marginLeft: 10, borderRadius: 999, border: `1px solid ${T.line}`, background: "#FFFFFF", fontSize: "0.8rem", verticalAlign: "middle" }}>›</span>
         </td>
       </tr>
@@ -341,7 +341,7 @@ function LedgerContent() {
               if (!list.length) return null;
               return (
                 <div key={type}>
-                  <div style={{ display: "flex", justifyContent: "space-between", padding: "14px 16px 6px", fontSize: "0.7rem", letterSpacing: "0.2em", textTransform: "uppercase", color: T.goldInk }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", padding: "14px 16px 6px", fontSize: "0.75rem", letterSpacing: "0.2em", textTransform: "uppercase", color: T.goldInk }}>
                     <span>{typeLabels[type]}</span><span>{list.length}</span>
                   </div>
                   {list.map(acc => {
@@ -349,7 +349,7 @@ function LedgerContent() {
                     return (
                       <div key={acc.id} onClick={() => setSelectedAccId(acc.id)} style={{ padding: "8px 16px", cursor: "pointer", background: on ? "#EFE6D3" : "transparent", borderLeft: `3px solid ${on ? T.gold : "transparent"}` }}>
                         <div style={{ fontSize: "0.9rem" }}>{acc.name}</div>
-                        <div style={{ fontSize: "0.68rem", color: T.muted }}>{acc.code}</div>
+                        <div style={{ fontSize: "0.75rem", color: T.muted }}>{acc.code}</div>
                       </div>
                     );
                   })}
@@ -416,7 +416,7 @@ function LedgerContent() {
             <>
               <div style={{ display: "flex", alignItems: "flex-end", gap: 12, flexWrap: "wrap" }}>
                 <div style={{ flex: 1, minWidth: 260 }}>
-                  <div style={{ fontSize: "0.72rem", letterSpacing: "0.28em", color: T.goldInk, textTransform: "uppercase" }}>Ledger account · {typeLabels[selectedAcc.type] ?? selectedAcc.type}</div>
+                  <div style={{ fontSize: "0.75rem", letterSpacing: "0.28em", color: T.goldInk, textTransform: "uppercase" }}>Ledger account · {typeLabels[selectedAcc.type] ?? selectedAcc.type}</div>
                   <h2 style={{ margin: "4px 0", fontSize: "2.6rem", fontWeight: 400, fontStyle: "italic", letterSpacing: "-0.01em" }}>{selectedAcc.name}</h2>
                   <div style={{ color: T.muted, fontSize: "0.92rem" }}>Code {selectedAcc.code} · Type {selectedAcc.type} · Normal balance {normalSide}</div>
                 </div>
@@ -457,7 +457,7 @@ function LedgerContent() {
                   { l: "Closing balance", v: closingBalance, s: closingType, c: "#FFFFFF", top: T.gold, dark: true },
                 ].map(k => (
                   <div key={k.l} style={{ padding: "14px 18px", borderRadius: 12, borderTop: `3px solid ${k.top}`, background: k.dark ? T.green : T.paper, border: k.dark ? undefined : `1px solid ${T.line}`, borderTopWidth: 3, borderTopStyle: "solid", borderTopColor: k.top }}>
-                    <div style={{ fontSize: "0.7rem", letterSpacing: "0.2em", textTransform: "uppercase", color: k.dark ? T.gold : T.muted }}>{k.l}</div>
+                    <div style={{ fontSize: "0.75rem", letterSpacing: "0.2em", textTransform: "uppercase", color: k.dark ? T.gold : T.muted }}>{k.l}</div>
                     <div style={{ fontSize: "1.75rem", color: k.c, fontVariantNumeric: "tabular-nums", marginTop: 4 }}>{cur()}{fmt(k.v)} {k.s && <span style={{ fontSize: "0.8rem", color: k.dark ? T.gold : T.muted }}>{k.s}</span>}</div>
                   </div>
                 ))}
@@ -468,11 +468,11 @@ function LedgerContent() {
                 <div className="lg-split" style={{ display: "grid", gridTemplateColumns: flags.length ? "1.4fr 1fr" : "1fr", gap: 14 }}>
                   {flags.length > 0 && (
                     <div style={{ padding: "16px 18px", borderRadius: 12, background: "#FBECE8", border: "1px solid #EBC4BA" }}>
-                      <div style={{ fontSize: "0.72rem", letterSpacing: "0.22em", color: T.neg, marginBottom: 10 }}>REVIEW FLAGS · {flags.length}</div>
+                      <div style={{ fontSize: "0.75rem", letterSpacing: "0.22em", color: T.neg, marginBottom: 10 }}>REVIEW FLAGS · {flags.length}</div>
                       <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
                         {flags.map((f, i) => (
                           <div key={i} style={{ display: "flex", gap: 10, fontSize: "0.9rem", lineHeight: 1.45 }}>
-                            <span style={{ flexShrink: 0, width: 22, height: 22, borderRadius: 999, display: "grid", placeItems: "center", fontSize: "0.72rem", color: "#FFFFFF", background: f.sev === "high" ? T.neg : "#B98A2E" }}>{f.sev === "high" ? "!" : i + 1}</span>
+                            <span style={{ flexShrink: 0, width: 22, height: 22, borderRadius: 999, display: "grid", placeItems: "center", fontSize: "0.75rem", color: "#FFFFFF", background: f.sev === "high" ? T.neg : "#B98A2E" }}>{f.sev === "high" ? "!" : i + 1}</span>
                             <span><b>{f.title}</b> {f.body}</span>
                           </div>
                         ))}
@@ -480,7 +480,7 @@ function LedgerContent() {
                     </div>
                   )}
                   <div style={{ padding: "16px 18px", borderRadius: 12, background: T.paper, border: `1px solid ${T.line}` }}>
-                    <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.72rem", letterSpacing: "0.22em", color: T.goldInk }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.75rem", letterSpacing: "0.22em", color: T.goldInk }}>
                       <span>RUNNING BALANCE · {closingType} {cur()}</span>
                       <span style={{ letterSpacing: 0, color: T.muted }}>{entries[0] && new Date(entries[0].date).toLocaleDateString("en-IN", { day: "numeric", month: "short" })} – {entries.at(-1) && new Date(entries.at(-1)!.date).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}</span>
                     </div>
@@ -521,7 +521,7 @@ function LedgerContent() {
                     <thead>
                       <tr style={{ borderBottom: `1px solid #9AA3A0` }}>
                         {[["Date", "left"], ["Entry no.", "left"], ["Particulars", "left"], [`Debit ${cur()}`, "right"], [`Credit ${cur()}`, "right"], ["Balance", "right"]].map(([h, a]) => (
-                          <th key={h} style={{ padding: "14px 18px", textAlign: a as "left" | "right", fontWeight: 400, fontSize: "0.72rem", letterSpacing: "0.2em", textTransform: "uppercase", color: "#4A5651" }}>{h}</th>
+                          <th key={h} style={{ padding: "14px 18px", textAlign: a as "left" | "right", fontWeight: 400, fontSize: "0.75rem", letterSpacing: "0.2em", textTransform: "uppercase", color: "#4A5651" }}>{h}</th>
                         ))}
                       </tr>
                     </thead>
@@ -531,7 +531,7 @@ function LedgerContent() {
                         <td style={{ padding: "12px 10px", fontStyle: "italic" }}>Opening balance</td>
                         <td style={{ textAlign: "right", padding: "12px 14px", color: T.muted }}>{openingType === "Dr" && openingBal > 0 ? fmt(openingBal) : "—"}</td>
                         <td style={{ textAlign: "right", padding: "12px 14px", color: T.muted }}>{openingType === "Cr" && openingBal > 0 ? fmt(openingBal) : "—"}</td>
-                        <td style={{ textAlign: "right", padding: "12px 18px", fontStyle: "italic" }}>{fmt(openingBal)} <span style={{ fontSize: "0.72rem", color: T.goldInk }}>{openingType}</span></td>
+                        <td style={{ textAlign: "right", padding: "12px 18px", fontStyle: "italic" }}>{fmt(openingBal)} <span style={{ fontSize: "0.75rem", color: T.goldInk }}>{openingType}</span></td>
                       </tr>
                       {rowsOut}
                       {shown.length === 0 && <tr><td colSpan={6} style={{ padding: "2rem", textAlign: "center", color: T.muted, fontStyle: "italic" }}>No entries match.</td></tr>}
@@ -539,7 +539,7 @@ function LedgerContent() {
                         <td colSpan={3} style={{ padding: "16px 18px", textAlign: "right", fontSize: "0.75rem", letterSpacing: "0.22em", color: "#4A5651" }}>PERIOD TOTAL · CLOSING</td>
                         <td style={{ padding: "16px 14px", textAlign: "right", color: T.neg, borderTop: "1px solid #9AA3A0", borderBottom: `3px solid ${T.gold}` }}>{fmt(totalDr)}</td>
                         <td style={{ padding: "16px 14px", textAlign: "right", color: T.pos, borderTop: "1px solid #9AA3A0", borderBottom: `3px solid ${T.gold}` }}>{fmt(totalCr)}</td>
-                        <td style={{ padding: "16px 18px", textAlign: "right", borderTop: "1px solid #9AA3A0", borderBottom: `3px solid ${T.gold}` }}>{fmt(closingBalance)} <span style={{ fontSize: "0.72rem", color: T.goldInk }}>{closingType}</span></td>
+                        <td style={{ padding: "16px 18px", textAlign: "right", borderTop: "1px solid #9AA3A0", borderBottom: `3px solid ${T.gold}` }}>{fmt(closingBalance)} <span style={{ fontSize: "0.75rem", color: T.goldInk }}>{closingType}</span></td>
                       </tr>
                     </tbody>
                   </table>

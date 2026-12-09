@@ -86,7 +86,7 @@ export default function CfoPage() {
                       <span style={{ width: 14, height: `${(Math.max(0, m.cogs + m.expenses) / maxBar) * 160}px`, background: "#C9A24A", borderRadius: "4px 4px 0 0" }} />
                     </div>
                     <span style={{ fontSize: 12, color: HT.muted }}>{mon(m.month)}</span>
-                    <span style={{ fontSize: 11.5, color: m.net < 0 ? "#B4321F" : "#0B7A55", fontVariantNumeric: "tabular-nums" }}>{short(m.net)}</span>
+                    <span style={{ fontSize: 12, color: m.net < 0 ? "#B4321F" : "#0B7A55", fontVariantNumeric: "tabular-nums" }}>{short(m.net)}</span>
                   </div>
                 ))}
               </div>
@@ -123,12 +123,12 @@ export default function CfoPage() {
             </div>}
             <div style={{ overflowX: "auto" }}>
               <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 14, minWidth: 620 }}>
-                <thead><tr style={{ color: HT.muted, fontSize: 11.5, textTransform: "uppercase", letterSpacing: "0.08em", textAlign: "right" }}>
+                <thead><tr style={{ color: HT.muted, fontSize: 12, textTransform: "uppercase", letterSpacing: "0.08em", textAlign: "right" }}>
                   <th style={{ textAlign: "left", padding: 8 }}>Expense</th><th style={{ padding: 8 }}>Year</th><th style={{ padding: 8 }}>% of revenue</th><th style={{ padding: 8 }}>Last 3 mo avg</th><th style={{ padding: 8 }}>Change</th><th style={{ textAlign: "left", padding: 8 }}>Type</th>
                 </tr></thead>
                 <tbody>{heads.map(h => (
                   <tr key={h.name} style={{ borderTop: `1px solid ${HT.line}`, textAlign: "right" }}>
-                    <td style={{ textAlign: "left", padding: 8 }}>{h.name}{h.flag && <span style={{ marginLeft: 6, fontSize: 11, color: h.flag === "avoidable" ? "#B4321F" : "#9A6B22" }}>● {h.flag === "avoidable" ? "avoidable" : h.flag === "jump" ? "jumped" : "discretionary"}</span>}</td>
+                    <td style={{ textAlign: "left", padding: 8 }}>{h.name}{h.flag && <span style={{ marginLeft: 6, fontSize: 12, color: h.flag === "avoidable" ? "#B4321F" : "#865C1B" }}>● {h.flag === "avoidable" ? "avoidable" : h.flag === "jump" ? "jumped" : "discretionary"}</span>}</td>
                     <td style={{ padding: 8, fontVariantNumeric: "tabular-nums" }}>{inr(h.amount)}</td>
                     <td style={{ padding: 8 }}>{h.share}%</td>
                     <td style={{ padding: 8, fontVariantNumeric: "tabular-nums" }}>{inr(h.recent)}</td>
@@ -138,7 +138,7 @@ export default function CfoPage() {
                 ))}</tbody>
               </table>
             </div>
-            {d.heads.length > 10 && <button onClick={() => setAllHeads(v => !v)} style={{ marginTop: 8, border: "none", background: "none", color: "#9A6B22", cursor: "pointer", fontFamily: "inherit", fontSize: 14 }}>{allHeads ? "Show fewer" : `Show all ${d.heads.length}`}</button>}
+            {d.heads.length > 10 && <button onClick={() => setAllHeads(v => !v)} style={{ marginTop: 8, border: "none", background: "none", color: "#865C1B", cursor: "pointer", fontFamily: "inherit", fontSize: 14 }}>{allHeads ? "Show fewer" : `Show all ${d.heads.length}`}</button>}
           </section>
 
           <div className="cfo-grid">
@@ -149,7 +149,7 @@ export default function CfoPage() {
                 <div key={k} style={{ display: "flex", justifyContent: "space-between", padding: "8px 0", borderTop: `1px solid ${HT.line}`, fontWeight: /Opening|Closing/.test(k) ? 700 : 400 }}><span>{k}</span><span style={{ fontVariantNumeric: "tabular-nums", color: v < 0 ? "#B4321F" : HT.ink }}>{inr(v)}</span></div>
               ))}
               {d.cash.avgBurn != null && <p style={{ ...sub, marginTop: 10, marginBottom: 0, color: "#8A2A1A" }}>Operations use about {inr(d.cash.avgBurn)} a month{d.cash.runwayMonths != null ? ` — about ${d.cash.runwayMonths} months of cash left at this pace` : ""}.</p>}
-              <Link href="/finance/reports?tab=cash_flow" style={{ display: "inline-block", marginTop: 10, color: "#9A6B22", fontSize: 14 }}>Full cash flow statement →</Link>
+              <Link href="/finance/reports?tab=cash_flow" style={{ display: "inline-block", marginTop: 10, color: "#865C1B", fontSize: 14 }}>Full cash flow statement →</Link>
             </section>
 
             <section style={card}>
@@ -159,7 +159,7 @@ export default function CfoPage() {
                 <div key={k} style={{ display: "flex", justifyContent: "space-between", padding: "8px 0", borderTop: `1px solid ${HT.line}` }}><span>{k}</span><b style={{ fontWeight: 600 }}>{v}</b></div>
               ))}
               {d.topCustomers.length > 0 && <>
-                <div style={{ marginTop: 14, fontSize: 12, letterSpacing: "0.12em", textTransform: "uppercase", color: "#9A6B22" }}>Top customers by sales</div>
+                <div style={{ marginTop: 14, fontSize: 12, letterSpacing: "0.12em", textTransform: "uppercase", color: "#865C1B" }}>Top customers by sales</div>
                 {d.topCustomers.map(c => (
                   <div key={c.name} style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) auto", gap: 8, alignItems: "center", padding: "6px 0" }}>
                     <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{c.name}<span aria-hidden="true" style={{ display: "block", height: 5, borderRadius: 99, background: "#EFE6D3", marginTop: 4 }}><span style={{ display: "block", height: "100%", width: `${Math.min(100, c.share)}%`, background: "#12352D", borderRadius: 99 }} /></span></span>

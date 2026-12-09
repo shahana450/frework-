@@ -97,7 +97,7 @@ export default function ClientHome() {
             {due.map(c => (
               <div key={c.key} style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "11px 22px", borderTop: `1px solid ${HT.line}`, fontSize: 14.5 }}>
                 <span><b>{c.title}</b> <span style={{ color: HT.muted }}>· {c.period}</span></span>
-                <span style={{ whiteSpace: "nowrap", color: c.daysLeft < 0 ? "#B4321F" : c.daysLeft <= 7 ? "#9A6B22" : HT.muted }}>{c.daysLeft < 0 ? `${-c.daysLeft} days late` : c.daysLeft === 0 ? "today" : `in ${c.daysLeft} days`}</span>
+                <span style={{ whiteSpace: "nowrap", color: c.daysLeft < 0 ? "#B4321F" : c.daysLeft <= 7 ? "#865C1B" : HT.muted }}>{c.daysLeft < 0 ? `${-c.daysLeft} days late` : c.daysLeft === 0 ? "today" : `in ${c.daysLeft} days`}</span>
               </div>
             ))}
           </section>

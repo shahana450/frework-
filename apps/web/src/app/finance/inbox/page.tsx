@@ -482,7 +482,7 @@ export default function SmartInbox() {
   const shown = items.filter(i => filter === "all" ? true : filter === "posted" ? i.state === "posted" : filter === "check" ? i.state === "check" || i.state === "failed" : filter === "fix" ? toFix(i) : i.state === "ready");
   const fileName = new Map(files.map(f => [f.id, f.name]));
 
-  const pill = (bg: string, fg: string): React.CSSProperties => ({ fontSize: 11.5, fontWeight: 800, padding: "3px 9px", borderRadius: 999, background: bg, color: fg, whiteSpace: "nowrap" });
+  const pill = (bg: string, fg: string): React.CSSProperties => ({ fontSize: 12, fontWeight: 800, padding: "3px 9px", borderRadius: 999, background: bg, color: fg, whiteSpace: "nowrap" });
   const btn = (primary: boolean, disabled = false): React.CSSProperties => ({ height: 46, padding: "0 20px", borderRadius: 999, border: primary ? "none" : "1px solid #D9CDB2", background: primary ? C.forest : "#FFFFFF", color: primary ? "#FFFFFF" : C.ink, fontWeight: 800, fontSize: 14.5, cursor: disabled ? "default" : "pointer", opacity: disabled ? 0.45 : 1, fontFamily: "inherit", display: "inline-flex", alignItems: "center", gap: 8 });
 
   return (
@@ -568,7 +568,7 @@ export default function SmartInbox() {
           <section className="ib-shelf" aria-label="From the Shelf">
             <div className="ib-shelf-head">
               <div>
-                <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.18em", color: "#9A6B22" }}>FROM THE SHELF</div>
+                <div style={{ fontSize: 12, fontWeight: 800, letterSpacing: "0.18em", color: "#865C1B" }}>FROM THE SHELF</div>
                 <div style={{ fontFamily: "'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif", fontSize: 22, fontWeight: 700, color: C.ink }}>Read documents you already kept</div>
               </div>
               <button onClick={() => setShelfOpen(false)} aria-label="Close" className="ib-x">×</button>
@@ -596,7 +596,7 @@ export default function SmartInbox() {
                       <span className={"ib-ft ib-ft-" + icon(i)}>{icon(i)}</span>
                       <span style={{ flex: 1, minWidth: 0 }}>
                         <b style={{ display: "block", fontSize: 13.5, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{i.title}</b>
-                        {i.file_name && i.file_name !== i.title && <small style={{ display: "block", fontSize: 11.5, color: C.muted, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{i.file_name}</small>}
+                        {i.file_name && i.file_name !== i.title && <small style={{ display: "block", fontSize: 12, color: C.muted, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{i.file_name}</small>}
                       </span>
                       <span className={"ib-rk ib-rk-" + i.rack}>{RK[i.rack] ?? "Other"}</span>
                       <span style={{ color: C.muted, fontSize: 12, width: 52, textAlign: "right" }}>{new Date(i.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}</span>
@@ -617,16 +617,16 @@ export default function SmartInbox() {
               .ib-shelf-q{flex:1 1 220px;height:40px;border-radius:999px;border:1px solid #E6DFD0;background:#fff;padding:0 16px;font:inherit;font-size:13.5px;outline:none}
               .ib-shelf-q:focus{border-color:#E9C27A;box-shadow:0 0 0 3px rgba(233,194,122,.25)}
               .ib-chip{height:34px;padding:0 12px;border-radius:999px;border:1px solid #E6DFD0;background:#fff;color:#0B2C25;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
-              .ib-chip span{font-size:11px;background:#F4EEDF;border-radius:999px;padding:1px 7px}
+              .ib-chip span{font-size: 12px;background:#F4EEDF;border-radius:999px;padding:1px 7px}
               .ib-chip.on{background:#0B2C25;color:#fff;border-color:#0B2C25}.ib-chip.on span{background:#E9C27A;color:#0B2C25}
               .ib-shelf-list{display:flex;flex-direction:column;gap:6px;max-height:340px;overflow-y:auto;padding-right:2px}
               .ib-row{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;border:1px solid #F1E8D6;background:#fff;cursor:pointer}
               .ib-row:hover{border-color:#E9C27A}.ib-row.on{border-color:#0B2C25;background:#F2FAF6}
               .ib-row-all{background:transparent;border:none;padding:2px 12px;font-size:13px;font-weight:700;color:#0B2C25}
               .ib-row input{width:17px;height:17px;accent-color:#0B2C25;flex:none}
-              .ib-ft{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-size:10.5px;font-weight:800;letter-spacing:.04em;flex:none}
+              .ib-ft{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-size: 12px;font-weight:800;letter-spacing:.04em;flex:none}
               .ib-ft-XLS{background:#E3F6EE;color:#0B7A55}.ib-ft-PDF{background:#FDECEA;color:#B4321F}.ib-ft-IMG{background:#F1EBFE;color:#7C3AED}
-              .ib-rk{font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;background:#F4EEDF;color:#9A6B22;flex:none}
+              .ib-rk{font-size: 12px;font-weight:800;padding:3px 9px;border-radius:999px;background:#F4EEDF;color:#865C1B;flex:none}
               .ib-rk-gst{background:#E3F6EE;color:#0B7A55}.ib-rk-bank{background:#E0F5F9;color:#0E7490}.ib-rk-bills{background:#F1EBFE;color:#7C3AED}
               .ib-shelf-empty{padding:18px;text-align:center;font-size:13px;color:#5E6B66}
               .ib-shelf-foot{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-top:1px solid #F1E8D6;padding-top:12px}
@@ -683,12 +683,12 @@ export default function SmartInbox() {
               <style>{`
                 .ib-file{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:16px;border:1px solid #EFE6D3;background:#FFFFFF;margin-top:8px}
                 .ib-file-info{background:#FFFBF1;border-color:#F2D29B}.ib-file-err{background:#FFF6F4;border-color:#F3C2BA}
-                .ib-ftype{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:10.5px;font-weight:800;letter-spacing:.04em;flex:none;background:#F1EBFE;color:#7C3AED}
+                .ib-ftype{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size: 12px;font-weight:800;letter-spacing:.04em;flex:none;background:#F1EBFE;color:#7C3AED}
                 .ib-ftype-pdf{background:#FDECEA;color:#B4321F}.ib-ftype-excel{background:#E3F6EE;color:#0B7A55}
                 .ib-file-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
                 .ib-file-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
                 .ib-file-top b{font-size:14px;color:#0F2B25;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-                .ib-file-tag{font-size:11px;font-weight:800;padding:2px 9px;border-radius:999px;background:#0F2B25;color:#E9C27A}
+                .ib-file-tag{font-size: 12px;font-weight:800;padding:2px 9px;border-radius:999px;background:#0F2B25;color:#E9C27A}
                 .ib-file-note{font-size:12.5px;color:#5E6B66;line-height:1.45}
                 .ib-file-err .ib-file-note{color:#B4321F}
                 .ib-file-go{flex:none;height:38px;line-height:38px;padding:0 18px;border-radius:999px;background:linear-gradient(135deg,#F3D9A2,#E9C27A);color:#10241F;font-weight:800;font-size:13px;text-decoration:none;white-space:nowrap}
@@ -759,13 +759,13 @@ export default function SmartInbox() {
                     <b style={{ flex: 1, minWidth: 180, fontSize: 14 }}>{it.narration}</b>
                     {it.matched && it.state !== "check" && <span style={pill("#E8F0FF", "#1F5EFF")} title="Matched to an unpaid entry">🔗 {it.matched}</span>}
                     <b style={{ fontFamily: "'IBM Plex Mono',ui-monospace,monospace" }}>{it.amount ? inr(it.amount) : ""}</b>
-                    <span style={{ fontSize: 11.5, color: C.muted, maxWidth: 200, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={fileName.get(it.fileId)}>{fileName.get(it.fileId)}</span>
+                    <span style={{ fontSize: 12, color: C.muted, maxWidth: 200, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={fileName.get(it.fileId)}>{fileName.get(it.fileId)}</span>
                   </div>
                   {it.lines.length > 0 && (
                     <div className="ib-lines" style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) minmax(0,1fr)", gap: 12 }}>
                       {(["Dr", "Cr"] as const).map(side => (
                         <div key={side} style={{ display: "flex", flexDirection: "column", gap: 4, padding: "8px 10px", borderRadius: 12, background: side === "Dr" ? "#FBF7EE" : "#F3F8F5" }}>
-                          <span style={{ fontSize: 10.5, fontWeight: 900, letterSpacing: "0.1em", color: side === "Dr" ? C.neg : C.pos }}>{side === "Dr" ? "DEBIT" : "CREDIT"}</span>
+                          <span style={{ fontSize: 12, fontWeight: 900, letterSpacing: "0.1em", color: side === "Dr" ? C.neg : C.pos }}>{side === "Dr" ? "DEBIT" : "CREDIT"}</span>
                           {it.lines.map((l, k) => ((side === "Dr") === (l.debit > 0)) && (
                             <div key={k} style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13 }}>
                               {editable && !isCashBank(l.account)

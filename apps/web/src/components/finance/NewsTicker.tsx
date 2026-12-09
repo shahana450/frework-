@@ -80,8 +80,8 @@ const CSS = `
 .nt:hover .nt-track,.nt:focus-within .nt-track{animation-play-state:paused}
 .nt-item{display:inline-flex;align-items:center;gap:10px;font-size:14.5px;color:#EEF2F0;text-decoration:none}
 a.nt-item:hover{color:#F0D392}
-.nt-cat{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
-.nt-item+.nt-item::before{content:"◆";color:rgba(233,194,122,.55);font-size:9px;margin-right:30px}
+.nt-cat{font-size: 12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.nt-item+.nt-item::before{content:"◆";color:rgba(233,194,122,.55);font-size: 12px;margin-right:30px}
 .nt-ext{color:#C9A24A;font-size:12px}
 .nt-x{flex-shrink:0;width:38px;height:100%;border:none;background:transparent;color:#8FA39B;font-size:20px;cursor:pointer}
 .nt-x:hover{color:#FFFFFF}

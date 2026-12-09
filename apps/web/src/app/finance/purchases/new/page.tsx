@@ -149,11 +149,11 @@ export default function NewPurchaseBillPage() {
     router.push("/finance/journals");
   }
 
-  const T = { ink: "#10241F", green: "#12352D", gold: "#C9A24A", goldInk: "#9A6B22", cream: "#F4EFE4", paper: "#FFFDF8", line: "#E6DFD0", pos: "#0B7A55", neg: "#B4321F", muted: "#6B7570" };
+  const T = { ink: "#10241F", green: "#12352D", gold: "#C9A24A", goldInk: "#865C1B", cream: "#F4EFE4", paper: "#FFFDF8", line: "#E6DFD0", pos: "#0B7A55", neg: "#B4321F", muted: "#5E6B66" };
   const inputStyle = { background: "#FFFFFF", border: `1px solid ${T.line}`, color: T.ink, padding: "10px 12px", borderRadius: 10, fontSize: "0.92rem", fontFamily: "inherit", outline: "none", width: "100%", boxSizing: "border-box" as const };
   const labelStyle = { display: "block", fontSize: "0.82rem", color: "#4A5651", marginBottom: "0.4rem" };
   const card = { background: T.paper, border: `1px solid ${T.line}`, borderRadius: 16, padding: "20px 20px" };
-  const colHead = { fontSize: "0.7rem", letterSpacing: "0.16em", textTransform: "uppercase" as const, color: T.muted };
+  const colHead = { fontSize: "0.75rem", letterSpacing: "0.16em", textTransform: "uppercase" as const, color: T.muted };
   const pill = (dark: boolean) => ({ height: 42, padding: "0 20px", borderRadius: 999, border: `1px solid ${dark ? T.green : T.line}`, background: dark ? T.green : T.paper, color: dark ? "#FFFFFF" : T.ink, fontFamily: "inherit", fontWeight: dark ? 700 : 400, fontSize: "0.95rem", cursor: saving ? "wait" : "pointer" });
 
   const dirty = !!vendorId || !!vendorBillNo.trim() || lines.some(l => l.description.trim() || String(l.rate).trim());
@@ -166,7 +166,7 @@ export default function NewPurchaseBillPage() {
       <div style={{ maxWidth: 1360, margin: "0 auto", padding: "32px 28px 80px", display: "flex", flexDirection: "column", gap: 20 }}>
         <div style={{ display: "flex", alignItems: "flex-end", gap: 12, flexWrap: "wrap" }}>
           <div style={{ flex: 1 }}>
-            <div style={{ fontSize: "0.74rem", letterSpacing: "0.3em", color: T.goldInk }}>PAYABLES · {billNo || "NEW BILL"}</div>
+            <div style={{ fontSize: "0.75rem", letterSpacing: "0.3em", color: T.goldInk }}>PAYABLES · {billNo || "NEW BILL"}</div>
             <h1 style={{ margin: "4px 0 0", fontSize: "2.4rem", fontWeight: 700 }}>New Purchase Bill</h1>
           </div>
           <button onClick={() => handleSubmit("draft")} disabled={saving} style={pill(false)}>Save draft</button>
@@ -261,7 +261,7 @@ export default function NewPurchaseBillPage() {
                 ))}
               </div>
               <div style={{ textAlign: "right" }}>
-                <div style={{ fontSize: "0.74rem", letterSpacing: "0.24em", color: T.goldInk }}>BILL TOTAL</div>
+                <div style={{ fontSize: "0.75rem", letterSpacing: "0.24em", color: T.goldInk }}>BILL TOTAL</div>
                 <div style={{ fontSize: "2.1rem", fontVariantNumeric: "tabular-nums" }}>{cur()}{fmt(grandTotal)}</div>
                 {totalGST > 0 && <div style={{ fontSize: "0.8rem", color: T.pos }}>ITC {cur()}{fmt(totalGST)}</div>}
               </div>

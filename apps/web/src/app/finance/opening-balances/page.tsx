@@ -14,7 +14,7 @@ type Fy = { id: string; label: string; start_date: string; end_date: string; is_
 type Posted = { id: string; entry_no: string; date: string; total: number; fy_id: string };
 type Led = { id: string; name: string; type: string; sub_type: string | null; head: string; dr: number; cr: number };
 
-const C = { ground: "#F3ECDD", tile: "#FFFFFF", grey: "#F3ECDD", line: "#E6DFD0", ink: "#10241F", muted: "#6B7570", navy: "#12352D", orange: "#C2410C", pos: "#0B7A55", posSoft: "#E3F6EE", neg: "#B4321F", negSoft: "#FDECEA", warn: "#9A6B22", warnSoft: "#FFF4DB" };
+const C = { ground: "#F3ECDD", tile: "#FFFFFF", grey: "#F3ECDD", line: "#E6DFD0", ink: "#10241F", muted: "#5E6B66", navy: "#12352D", orange: "#C2410C", pos: "#0B7A55", posSoft: "#E3F6EE", neg: "#B4321F", negSoft: "#FDECEA", warn: "#865C1B", warnSoft: "#FFF4DB" };
 const MONO = "'IBM Plex Mono',ui-monospace,monospace";
 const inr = (n: number) => cur() + Number(n || 0).toLocaleString(activeMoney().locale, { maximumFractionDigits: 2 });
 const cell: React.CSSProperties = { height: 34, border: `1px solid ${C.line}`, borderRadius: 8, padding: "0 8px", fontSize: 13, color: C.ink, background: C.tile, width: "100%", boxSizing: "border-box" };
@@ -145,7 +145,7 @@ export default function OpeningBalancesPage() {
             </div>
             <div style={{ overflow: "auto", maxHeight: "60vh" }}>
               <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 680, fontSize: 13.5 }}>
-                <thead><tr style={{ position: "sticky", top: 0, background: "#FBF7EE", zIndex: 1, color: "#9A7A2E", fontSize: 11, textTransform: "uppercase", letterSpacing: "0.12em" }}>
+                <thead><tr style={{ position: "sticky", top: 0, background: "#FBF7EE", zIndex: 1, color: "#9A7A2E", fontSize: 12, textTransform: "uppercase", letterSpacing: "0.12em" }}>
                   <th style={{ textAlign: "left", padding: "10px 20px" }}>Ledger</th><th style={{ textAlign: "left", padding: 10, width: 220 }}>Group</th>
                   <th style={{ textAlign: "right", padding: 10, width: 160 }}>Debit</th><th style={{ textAlign: "right", padding: "10px 20px 10px 10px", width: 160 }}>Credit</th>
                 </tr></thead>
@@ -154,7 +154,7 @@ export default function OpeningBalancesPage() {
                     const edited = orig[l.id] !== `${l.dr}|${l.cr}`;
                     return (
                       <tr key={l.id} style={{ borderTop: `1px solid ${C.line}`, background: edited ? "#FFF8E6" : undefined }}>
-                        <td style={{ padding: "6px 20px", fontWeight: l.dr || l.cr ? 600 : 400 }}>{l.name}{edited && <span style={{ marginLeft: 8, fontSize: 10.5, fontWeight: 800, color: C.warn }}>edited</span>}</td>
+                        <td style={{ padding: "6px 20px", fontWeight: l.dr || l.cr ? 600 : 400 }}>{l.name}{edited && <span style={{ marginLeft: 8, fontSize: 12, fontWeight: 800, color: C.warn }}>edited</span>}</td>
                         <td style={{ padding: "6px 10px", color: C.muted, fontSize: 12.5 }}>{headLabel(l.head)}</td>
                         {(["dr", "cr"] as const).map(side => (
                           <td key={side} style={{ padding: side === "cr" ? "4px 20px 4px 10px" : "4px 10px" }}>
@@ -193,7 +193,7 @@ export default function OpeningBalancesPage() {
             </div>
             <div style={{ overflowX: "auto" }}>
               <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 760, fontSize: 13 }}>
-                <thead><tr style={{ color: C.muted, fontSize: 11, textTransform: "uppercase", letterSpacing: "0.06em" }}>
+                <thead><tr style={{ color: C.muted, fontSize: 12, textTransform: "uppercase", letterSpacing: "0.06em" }}>
                   <th style={{ textAlign: "left", padding: 6 }}>Ledger</th><th style={{ textAlign: "left", padding: 6, width: 240 }}>Group</th><th style={{ textAlign: "right", padding: 6, width: 140 }}>Debit</th><th style={{ textAlign: "right", padding: 6, width: 140 }}>Credit</th><th style={{ width: 110 }} /><th style={{ width: 30 }} />
                 </tr></thead>
                 <tbody>
@@ -208,7 +208,7 @@ export default function OpeningBalancesPage() {
                       </td>
                       <td style={{ padding: 4 }}><input aria-label="Debit" inputMode="decimal" value={r.debit || ""} onChange={e => set(i, { debit: +e.target.value.replace(/[^\d.]/g, "") || 0 })} style={{ ...cell, textAlign: "right", fontFamily: MONO }} /></td>
                       <td style={{ padding: 4 }}><input aria-label="Credit" inputMode="decimal" value={r.credit || ""} onChange={e => set(i, { credit: +e.target.value.replace(/[^\d.]/g, "") || 0 })} style={{ ...cell, textAlign: "right", fontFamily: MONO }} /></td>
-                      <td style={{ padding: 4, fontSize: 11.5, color: C.muted }}>{r.head && isPL(r.head, r.ledger) ? <span title="Income/expense balances don't carry forward — their net goes to the profit ledger">→ to profit</span> : r.existing ? "existing ledger" : r.ledger ? "new ledger" : ""}</td>
+                      <td style={{ padding: 4, fontSize: 12, color: C.muted }}>{r.head && isPL(r.head, r.ledger) ? <span title="Income/expense balances don't carry forward — their net goes to the profit ledger">→ to profit</span> : r.existing ? "existing ledger" : r.ledger ? "new ledger" : ""}</td>
                       <td><button aria-label={`Remove ${r.ledger}`} onClick={() => setRows(rs => rs.filter((_, k) => k !== i))} style={{ border: "none", background: "none", color: C.neg, cursor: "pointer", fontSize: 16 }}>×</button></td>
                     </tr>
                   ))}

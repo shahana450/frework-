@@ -77,9 +77,9 @@ export default function CreditsCard() {
         .cc::after{content:"";position:absolute;right:-40px;top:-40px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(233,199,126,.22),transparent 70%);pointer-events:none}
         .cc-ring{flex:none;width:92px;height:92px;border-radius:50%;display:grid;place-items:center}
         .cc-ring>div{width:74px;height:74px;border-radius:50%;background:#12352D;display:grid;place-items:center;text-align:center;line-height:1.05}
-        .cc-ring b{font-family:${SERIF};font-size:20px}.cc-ring small{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#B9C8C2}
+        .cc-ring b{font-family:${SERIF};font-size:20px}.cc-ring small{font-size: 12px;letter-spacing:.12em;text-transform:uppercase;color:#B9C8C2}
         .cc-main{flex:1 1 260px;min-width:0;display:flex;flex-direction:column;gap:4px}
-        .cc-eye{font-size:11.5px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:#E9C27A}
+        .cc-eye{font-size: 12px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:#E9C27A}
         .cc-big{font-family:${SERIF};font-size:clamp(1.6rem,3vw,2.2rem);font-weight:700;line-height:1.1}
         .cc-big span{font-family:system-ui,sans-serif;font-size:14px;font-weight:500;color:#B9C8C2;margin-left:6px}
         .cc-sub{font-size:13px;color:#C9D3CE}
@@ -94,7 +94,7 @@ export default function CreditsCard() {
         .cc-packs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
         .cc-pack{position:relative;border:1px solid #E6DFD0;border-radius:18px;padding:18px 16px 16px;background:#FFFDF8;display:flex;flex-direction:column;gap:6px}
         .cc-pack.best{border:2px solid transparent;background:linear-gradient(#FFFDF8,#FBF4E4) padding-box,linear-gradient(140deg,#F0D392,#C9A24A) border-box}
-        .cc-pack .tag{position:absolute;top:-10px;left:16px;font-size:10.5px;font-weight:900;letter-spacing:.06em;padding:3px 10px;border-radius:999px;background:#C9A24A;color:#10241F}
+        .cc-pack .tag{position:absolute;top:-10px;left:16px;font-size: 12px;font-weight:900;letter-spacing:.06em;padding:3px 10px;border-radius:999px;background:#C9A24A;color:#10241F}
         .cc-pack b{font-family:${SERIF};font-size:28px}.cc-pack .pr{font-size:15px;font-weight:800}.cc-pack small{color:#5E6B66;font-size:12.5px}
         .cc-pack button{margin-top:8px;height:40px;border-radius:11px;border:none;background:#12352D;color:#F7EFD9;font-weight:800;cursor:pointer;font-family:inherit}
         .cc-uses{font-size:12.5px;color:#5E6B66;line-height:1.55;background:#F3ECDD;border-radius:12px;padding:10px 12px}

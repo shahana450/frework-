@@ -30,7 +30,7 @@ type Suggestion = {
 };
 
 const BG = "#F4EFE4", CARD = "#FFFFFF", BORDER = "rgba(16,36,31,0.11)";
-const TEXT = "#10241F", MUTED = "rgba(16,36,31,0.75)", GOLD = "#12352D", GREEN = "#0B7A55", RED = "#B4321F", AMBER = "#9A6B22", BLUE = "#12352D", PURPLE = "#5B4BC4";
+const TEXT = "#10241F", MUTED = "rgba(16,36,31,0.75)", GOLD = "#12352D", GREEN = "#0B7A55", RED = "#B4321F", AMBER = "#865C1B", BLUE = "#12352D", PURPLE = "#5B4BC4";
 const MONO = "'IBM Plex Mono', 'Fira Code', monospace";
 const money = (n: number) => cur() + (n ?? 0).toLocaleString(activeMoney().locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const TYPE_LABEL: Record<string, string> = { sales: "Sale", purchase: "Purchase", payment: "Payment / Expense", receipt: "Receipt", journal: "Journal", contra: "Transfer", credit_note: "Credit Note", debit_note: "Debit Note" };
@@ -205,11 +205,11 @@ export default function AIReviewPage() {
                         <span>· {s.fw_fin_documents?.file_name ?? "document"}</span>
                       </div>
                     </div>
-                    <span style={{ fontSize: "0.7rem", fontWeight: 700, padding: "2px 9px", borderRadius: 10, color: conf >= 0.85 ? GREEN : conf >= 0.7 ? AMBER : RED, background: conf >= 0.85 ? "rgba(11,122,85,0.1)" : conf >= 0.7 ? "rgba(184,120,0,0.1)" : "rgba(194,50,31,0.1)" }}>
+                    <span style={{ fontSize: "0.75rem", fontWeight: 700, padding: "2px 9px", borderRadius: 10, color: conf >= 0.85 ? GREEN : conf >= 0.7 ? AMBER : RED, background: conf >= 0.85 ? "rgba(11,122,85,0.1)" : conf >= 0.7 ? "rgba(184,120,0,0.1)" : "rgba(194,50,31,0.1)" }}>
                       {conf < 0.7 ? "⚠ Needs review · " : ""}{Math.round(conf * 100)}%
                     </span>
-                    {dups.length > 0 && <span style={{ fontSize: "0.7rem", fontWeight: 700, color: RED, background: "rgba(194,50,31,0.1)", padding: "2px 9px", borderRadius: 10 }}>⚠ Possible duplicate</span>}
-                    {d.question && <span style={{ fontSize: "0.7rem", fontWeight: 700, color: BLUE, background: "rgba(18,53,45,0.1)", padding: "2px 9px", borderRadius: 10 }}>? Question</span>}
+                    {dups.length > 0 && <span style={{ fontSize: "0.75rem", fontWeight: 700, color: RED, background: "rgba(194,50,31,0.1)", padding: "2px 9px", borderRadius: 10 }}>⚠ Possible duplicate</span>}
+                    {d.question && <span style={{ fontSize: "0.75rem", fontWeight: 700, color: BLUE, background: "rgba(18,53,45,0.1)", padding: "2px 9px", borderRadius: 10 }}>? Question</span>}
                     {s.status === "pending" ? (
                       <div style={{ display: "flex", gap: 6 }} onClick={e => e.stopPropagation()}>
                         <button onClick={() => reject(s)} style={btn("rgba(194,50,31,0.08)", RED, "1px solid rgba(194,50,31,0.25)")}>Reject</button>
@@ -232,7 +232,7 @@ export default function AIReviewPage() {
                       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: "1rem" }}>
                         {/* Source + extracted */}
                         <section>
-                          <h4 style={{ margin: "0 0 0.5rem", fontSize: "0.66rem", color: MUTED, textTransform: "uppercase", letterSpacing: "0.1em" }}>Source</h4>
+                          <h4 style={{ margin: "0 0 0.5rem", fontSize: "0.75rem", color: MUTED, textTransform: "uppercase", letterSpacing: "0.1em" }}>Source</h4>
                           <div style={{ fontSize: "0.8rem", display: "flex", flexDirection: "column", gap: 3 }}>
                             <div>{s.fw_fin_documents?.file_name} {s.fw_fin_documents?.file_url && <button onClick={() => openDocument(s)} style={{ background: "none", border: "none", color: BLUE, cursor: "pointer", padding: 0, fontFamily: "inherit", fontSize: "0.78rem" }}>Open document ↗</button>}</div>
                             {d.source_row && <div style={{ color: MUTED }}>Statement row: “{d.source_row}”</div>}
@@ -248,7 +248,7 @@ export default function AIReviewPage() {
                         </section>
                         {/* Interpretation */}
                         <section>
-                          <h4 style={{ margin: "0 0 0.5rem", fontSize: "0.66rem", color: PURPLE, textTransform: "uppercase", letterSpacing: "0.1em" }}>How this entry was built</h4>
+                          <h4 style={{ margin: "0 0 0.5rem", fontSize: "0.75rem", color: PURPLE, textTransform: "uppercase", letterSpacing: "0.1em" }}>How this entry was built</h4>
                           <div style={{ fontSize: "0.8rem", display: "flex", flexDirection: "column", gap: 4 }}>
                             {d.rule && <div><span style={{ color: MUTED }}>Rule: </span>{d.rule}</div>}
                             {d.reason && <div><span style={{ color: MUTED }}>Reading: </span>{d.reason}</div>}
@@ -259,7 +259,7 @@ export default function AIReviewPage() {
                             {s.status === "pending" && (d.alternatives ?? []).length > 0 && (
                               <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
                                 <span style={{ color: MUTED }}>Or book to:</span>
-                                {(d.alternatives ?? []).map(a => <button key={a} onClick={() => swapAccount(s, d.counter_account, a)} style={{ fontSize: "0.72rem", padding: "2px 9px", borderRadius: 12, border: "1px solid rgba(91,75,196,0.35)", background: "rgba(91,75,196,0.08)", color: PURPLE, cursor: "pointer", fontFamily: "inherit" }}>{a}</button>)}
+                                {(d.alternatives ?? []).map(a => <button key={a} onClick={() => swapAccount(s, d.counter_account, a)} style={{ fontSize: "0.75rem", padding: "2px 9px", borderRadius: 12, border: "1px solid rgba(91,75,196,0.35)", background: "rgba(91,75,196,0.08)", color: PURPLE, cursor: "pointer", fontFamily: "inherit" }}>{a}</button>)}
                               </div>
                             )}
                           </div>
@@ -268,11 +268,11 @@ export default function AIReviewPage() {
 
                       {/* Entry editor */}
                       <section>
-                        <h4 style={{ margin: "0 0 0.5rem", fontSize: "0.66rem", color: MUTED, textTransform: "uppercase", letterSpacing: "0.1em" }}>Suggested entry {s.status === "pending" && "(editable)"}</h4>
+                        <h4 style={{ margin: "0 0 0.5rem", fontSize: "0.75rem", color: MUTED, textTransform: "uppercase", letterSpacing: "0.1em" }}>Suggested entry {s.status === "pending" && "(editable)"}</h4>
                         <input value={narr[s.id] ?? s.suggested_narration} disabled={s.status !== "pending"} onChange={e => setNarr(p => ({ ...p, [s.id]: e.target.value }))}
                           style={{ width: "100%", boxSizing: "border-box", background: "rgba(16,36,31,0.08)", border: `1px solid ${BORDER}`, color: TEXT, padding: "7px 10px", borderRadius: 6, fontSize: "0.84rem", marginBottom: 8, fontFamily: "inherit" }} />
                         <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.83rem" }}>
-                          <thead><tr>{["Account", "Debit", "Credit", ""].map(h => <th key={h} style={{ textAlign: h === "Account" ? "left" : "right", padding: "4px 6px", color: MUTED, fontSize: "0.66rem", textTransform: "uppercase" }}>{h}</th>)}</tr></thead>
+                          <thead><tr>{["Account", "Debit", "Credit", ""].map(h => <th key={h} style={{ textAlign: h === "Account" ? "left" : "right", padding: "4px 6px", color: MUTED, fontSize: "0.75rem", textTransform: "uppercase" }}>{h}</th>)}</tr></thead>
                           <tbody>
                             {l.map((line, i) => (
                               <tr key={i} style={{ borderTop: `1px solid ${BORDER}` }}>
@@ -285,10 +285,10 @@ export default function AIReviewPage() {
                             ))}
                           </tbody>
                           <tfoot><tr style={{ borderTop: `2px solid ${BORDER}` }}>
-                            <td style={{ padding: "6px", fontWeight: 700 }}>Total {s.status === "pending" && <button onClick={() => setLines(p => ({ ...p, [s.id]: [...l, { account_name: "", dr: 0, cr: 0 }] }))} style={{ marginLeft: 8, background: "none", border: `1px dashed ${BORDER}`, color: MUTED, borderRadius: 5, cursor: "pointer", fontSize: "0.72rem", fontFamily: "inherit" }}>+ line</button>}</td>
+                            <td style={{ padding: "6px", fontWeight: 700 }}>Total {s.status === "pending" && <button onClick={() => setLines(p => ({ ...p, [s.id]: [...l, { account_name: "", dr: 0, cr: 0 }] }))} style={{ marginLeft: 8, background: "none", border: `1px dashed ${BORDER}`, color: MUTED, borderRadius: 5, cursor: "pointer", fontSize: "0.75rem", fontFamily: "inherit" }}>+ line</button>}</td>
                             <td style={{ padding: "6px", textAlign: "right", fontFamily: MONO }}>{money(total)}</td>
                             <td style={{ padding: "6px", textAlign: "right", fontFamily: MONO }}>{money(l.reduce((a, x) => a + (Number(x.cr) || 0), 0))}</td>
-                            <td style={{ fontSize: "0.72rem", color: balanced ? GREEN : RED, paddingLeft: 6 }}>{balanced ? "✓" : "⚠"}</td>
+                            <td style={{ fontSize: "0.75rem", color: balanced ? GREEN : RED, paddingLeft: 6 }}>{balanced ? "✓" : "⚠"}</td>
                           </tr></tfoot>
                         </table>
                       </section>

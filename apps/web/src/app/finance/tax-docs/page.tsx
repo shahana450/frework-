@@ -71,7 +71,7 @@ export default function TaxDocs() {
 
   const card: React.CSSProperties = { background: C.card, border: `1px solid ${C.line}`, borderRadius: 18, padding: "16px 18px" };
   const btn = (primary: boolean, disabled = false): React.CSSProperties => ({ height: 44, padding: "0 20px", borderRadius: 999, border: primary ? "none" : "1px solid #D9CDB2", background: primary ? C.forest : "#FFFFFF", color: primary ? "#FFFFFF" : C.ink, fontWeight: 800, fontSize: 14, cursor: disabled ? "default" : "pointer", opacity: disabled ? 0.5 : 1, fontFamily: "inherit" });
-  const tile = (l: string, v: string, tone?: string) => <div style={{ ...card, padding: "12px 14px" }}><div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.12em", textTransform: "uppercase", color: C.muted }}>{l}</div><div style={{ fontFamily: MONO, fontSize: 20, fontWeight: 600, color: tone ?? C.ink }}>{v}</div></div>;
+  const tile = (l: string, v: string, tone?: string) => <div style={{ ...card, padding: "12px 14px" }}><div style={{ fontSize: 12, fontWeight: 800, letterSpacing: "0.12em", textTransform: "uppercase", color: C.muted }}>{l}</div><div style={{ fontFamily: MONO, fontSize: 20, fontWeight: 600, color: tone ?? C.ink }}>{v}</div></div>;
 
   return (
     <div style={{ minHeight: "100vh", background: C.bg, color: C.ink, fontFamily: SERIF }}>
@@ -147,9 +147,9 @@ export default function TaxDocs() {
                 {[...bad, ...ps.filter(p => p.status === "ok")].map(p => (
                   <div key={p.kind + p.tan + p.party} style={{ border: `1px solid ${p.status === "ok" ? C.line : p.status === "missing" ? "#F3C2BA" : "#F2D29B"}`, borderRadius: 14, padding: "12px 14px", background: p.status === "ok" ? "#FFFFFF" : p.status === "missing" ? "#FFF6F4" : "#FFFBF1", display: "flex", flexDirection: "column", gap: 6 }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-                      <span style={{ fontSize: 11, fontWeight: 800, padding: "2px 8px", borderRadius: 999, background: p.kind === "TDS" ? "#E0F5F9" : "#F1EBFE", color: p.kind === "TDS" ? "#0E7490" : "#7C3AED" }}>{p.kind}</span>
+                      <span style={{ fontSize: 12, fontWeight: 800, padding: "2px 8px", borderRadius: 999, background: p.kind === "TDS" ? "#E0F5F9" : "#F1EBFE", color: p.kind === "TDS" ? "#0E7490" : "#7C3AED" }}>{p.kind}</span>
                       <b style={{ flex: 1, minWidth: 180 }}>{p.party}</b>
-                      <span style={{ fontSize: 11.5, fontWeight: 800, padding: "2px 9px", borderRadius: 999, background: p.status === "ok" ? C.posSoft : p.status === "missing" ? C.negSoft : C.amberSoft, color: p.status === "ok" ? C.pos : p.status === "missing" ? C.neg : C.amber }}>{p.status === "ok" ? "✓ Matches books" : p.status === "missing" ? "Not in your ledgers" : "Check"}</span>
+                      <span style={{ fontSize: 12, fontWeight: 800, padding: "2px 9px", borderRadius: 999, background: p.status === "ok" ? C.posSoft : p.status === "missing" ? C.negSoft : C.amberSoft, color: p.status === "ok" ? C.pos : p.status === "missing" ? C.neg : C.amber }}>{p.status === "ok" ? "✓ Matches books" : p.status === "missing" ? "Not in your ledgers" : "Check"}</span>
                     </div>
                     <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(150px,1fr))", gap: 6, fontSize: 12.5 }}>
                       <span>Statement: <b style={{ fontFamily: MONO }}>{inr(p.amount)}</b></span>
@@ -178,10 +178,10 @@ export default function TaxDocs() {
                   <summary style={{ cursor: "pointer", display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center", listStyle: "none" }}>
                     <b style={{ flex: 1, minWidth: 180 }}>{x.name}</b><span style={{ fontFamily: MONO, fontSize: 12.5, color: C.muted }}>{x.tan}</span>
                     <span style={{ fontFamily: MONO }}>{inr(x.paid)}</span><b style={{ fontFamily: MONO }}>TDS {inr(x.tds)}</b>
-                    {x.deposited < x.tds && <span style={{ fontSize: 11.5, fontWeight: 800, color: C.neg, background: C.negSoft, padding: "2px 8px", borderRadius: 999 }}>Not fully deposited</span>}
+                    {x.deposited < x.tds && <span style={{ fontSize: 12, fontWeight: 800, color: C.neg, background: C.negSoft, padding: "2px 8px", borderRadius: 999 }}>Not fully deposited</span>}
                   </summary>
                   <div style={{ overflowX: "auto", marginTop: 8 }}><table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
-                    <thead><tr>{["Section", "Date", "Status", "Amount", "TDS", "Deposited"].map(h => <th key={h} style={{ textAlign: ["Amount", "TDS", "Deposited"].includes(h) ? "right" : "left", fontSize: 11, color: C.muted, padding: "4px 6px", borderBottom: `1px solid ${C.line}` }}>{h}</th>)}</tr></thead>
+                    <thead><tr>{["Section", "Date", "Status", "Amount", "TDS", "Deposited"].map(h => <th key={h} style={{ textAlign: ["Amount", "TDS", "Deposited"].includes(h) ? "right" : "left", fontSize: 12, color: C.muted, padding: "4px 6px", borderBottom: `1px solid ${C.line}` }}>{h}</th>)}</tr></thead>
                     <tbody>{x.rows.map((r, i) => <tr key={i} style={{ borderBottom: `1px solid ${C.line}` }}><td style={{ padding: "4px 6px" }}>{r.section}</td><td style={{ padding: "4px 6px" }}>{r.date}</td><td style={{ padding: "4px 6px" }}>{r.status}</td><td style={{ padding: "4px 6px", textAlign: "right", fontFamily: MONO }}>{inr(r.amount)}</td><td style={{ padding: "4px 6px", textAlign: "right", fontFamily: MONO }}>{inr(r.tds)}</td><td style={{ padding: "4px 6px", textAlign: "right", fontFamily: MONO }}>{inr(r.deposited)}</td></tr>)}</tbody>
                   </table></div>
                 </details>

@@ -65,7 +65,7 @@ export default function SupplierChase({ bizId, month, rows }: { bizId: string; m
           );
         })}
       </div>
-      <span style={{ fontSize: 11.5, color: C.muted }}>Add a supplier&apos;s mobile in Customers &amp; Suppliers to open their chat directly. Bills from the last few days of the month may simply appear in next month&apos;s 2B.</span>
+      <span style={{ fontSize: 12, color: C.muted }}>Add a supplier&apos;s mobile in Customers &amp; Suppliers to open their chat directly. Bills from the last few days of the month may simply appear in next month&apos;s 2B.</span>
     </section>
   );
 }

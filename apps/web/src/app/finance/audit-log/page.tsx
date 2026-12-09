@@ -12,8 +12,8 @@ type Row = {
   detail: Record<string, unknown> | null; journal_id: string | null; fw_fin_journals: { entry_no: string; narration: string | null } | null;
 };
 
-const BG = "#F4EFE4", BORDER = "#E6DFD0", TEXT = "#10241F", MUTED = "#6B7570";
-const GOLD = "#9A6B22", GREEN = "#0B7A55", RED = "#B4321F", BLUE = "#9A6B22", AMBER = "#8A5A00";
+const BG = "#F4EFE4", BORDER = "#E6DFD0", TEXT = "#10241F", MUTED = "#5E6B66";
+const GOLD = "#865C1B", GREEN = "#0B7A55", RED = "#B4321F", BLUE = "#865C1B", AMBER = "#8A5A00";
 const ACTIONS: Record<string, { label: string; color: string }> = {
   post: { label: "Posted", color: GREEN }, reverse: { label: "Reversed", color: RED }, lock_year: { label: "Locked year", color: AMBER },
   unlock_year: { label: "Unlocked year", color: AMBER }, tally_push: { label: "Pushed to Tally", color: BLUE },
@@ -87,7 +87,7 @@ export default function AuditLogPage() {
         <div style={{ border: `1px solid ${BORDER}`, borderRadius: 20, overflowX: "auto", background: "#FFFDF8" }}>
           <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.82rem", minWidth: 760 }}>
             <thead><tr style={{ background: "#FFFFFF" }}>
-              {["When", "Who", "What", "Source", "Details", "Reason"].map(h => <th key={h} style={{ textAlign: "left", padding: "0.55rem 0.8rem", color: MUTED, fontSize: "0.64rem", textTransform: "uppercase", letterSpacing: "0.07em" }}>{h}</th>)}
+              {["When", "Who", "What", "Source", "Details", "Reason"].map(h => <th key={h} style={{ textAlign: "left", padding: "0.55rem 0.8rem", color: MUTED, fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.07em" }}>{h}</th>)}
             </tr></thead>
             <tbody>
               {rows.map(r => {

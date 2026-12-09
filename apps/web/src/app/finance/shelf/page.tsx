@@ -17,14 +17,14 @@ type Item = {
   status: string; notes: string | null; ai_summary: string | null; created_at: string;
 };
 
-const C = { bg: "#F4EFE4", surface: "#FFFFFF", line: "#E1E4EE", strong: "#C9CEDF", ink: "#10241F", muted: "#6B7570", primary: "#12352D", soft: "#E6DFD0", gold: "#C9A24A", pos: "#0B7A55", posSoft: "#E3F6EE", neg: "#B4321F", negSoft: "#FDECEA", warn: "#9A6B22", warnSoft: "#FFF4DB" };
+const C = { bg: "#F4EFE4", surface: "#FFFFFF", line: "#E1E4EE", strong: "#C9CEDF", ink: "#10241F", muted: "#5E6B66", primary: "#12352D", soft: "#E6DFD0", gold: "#C9A24A", pos: "#0B7A55", posSoft: "#E3F6EE", neg: "#B4321F", negSoft: "#FDECEA", warn: "#865C1B", warnSoft: "#FFF4DB" };
 const SERIF = "'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif";
 const ICON: Record<RackKey, string> = { gst: "🧾", income_tax: "🏛", tds: "🔖", notices: "📮", bank: "🏦", bills: "📄", payroll: "👥", registrations: "📜", others: "🗂" };
 // Each rack has its own colour: icon tile, active card and count badge
 const TINT: Record<RackKey | "all", { c: string; b: string }> = {
   all: { c: "#12352D", b: "#E6DFD0" }, gst: { c: "#0B7A55", b: "#E3F6EE" }, income_tax: { c: "#12352D", b: "#EFE6D3" }, tds: { c: "#C2410C", b: "#FFF1E8" },
   notices: { c: "#B4321F", b: "#FDECEA" }, bank: { c: "#0E7490", b: "#E0F5F9" }, bills: { c: "#7C3AED", b: "#F1EBFE" }, payroll: { c: "#B45309", b: "#FEF3E2" },
-  registrations: { c: "#9A6B22", b: "#FFF4DB" }, others: { c: "#6B7570", b: "#EEF0F5" },
+  registrations: { c: "#865C1B", b: "#FFF4DB" }, others: { c: "#5E6B66", b: "#EEF0F5" },
 };
 const MONTHS = ["Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec", "Jan", "Feb", "Mar"];
 const SOURCE: Record<string, string> = { upload: "Uploaded", frebook: "From FreBook", statement: "Bank statement", gstr1: "Auto-filed", system: "Auto-filed" };
@@ -153,7 +153,7 @@ export default function ShelfPage() {
     if (/png|jpe?g|webp|heic|image/.test(n)) return { t: "IMG", c: "#12352D", b: "#EFE6D3" };
     if (/xls|csv|sheet/.test(n)) return { t: "XLS", c: "#0B7A55", b: "#E3F6EE" };
     if (/doc|word/.test(n)) return { t: "DOC", c: "#3B4BC4", b: "#ECEEFB" };
-    if (/zip/.test(n)) return { t: "ZIP", c: "#9A6B22", b: "#FFF4DB" };
+    if (/zip/.test(n)) return { t: "ZIP", c: "#865C1B", b: "#FFF4DB" };
     return { t: "FILE", c: C.muted, b: C.soft };
   };
 
@@ -221,7 +221,7 @@ export default function ShelfPage() {
         {/* Header: title, search, upload */}
         <header style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
           <div style={{ marginRight: "auto" }}>
-            <div style={{ fontSize: 12.5, letterSpacing: "0.3em", color: "#9A6B22" }}>DOCUMENT SHELF</div>
+            <div style={{ fontSize: 12.5, letterSpacing: "0.3em", color: "#865C1B" }}>DOCUMENT SHELF</div>
             <h1 style={{ margin: "6px 0 0", fontFamily: SERIF, fontSize: "clamp(44px,6vw,72px)", fontWeight: 400, fontStyle: "italic", lineHeight: 1.05 }}>Shelf</h1>
             <div style={{ fontSize: 16, color: C.muted, marginTop: 8 }}>
               {items === null ? "Loading…" : <>{(items ?? []).length} files · {kb(totalBytes) || "0 KB"} · {thisMonth} added this month{lastAdded ? ` · last ${day(lastAdded)}` : ""}</>}
@@ -249,7 +249,7 @@ export default function ShelfPage() {
           <section aria-live="polite" style={{ background: C.surface, border: `1px solid ${C.line}`, borderRadius: 14, padding: "10px 14px", display: "flex", flexDirection: "column", gap: 6 }}>
             {uploads.slice(0, 5).map((u, i) => (
               <div key={i} style={{ display: "flex", gap: 10, alignItems: "center", fontSize: 13, minWidth: 0 }}>
-                <span aria-hidden="true" className={u.state === "filing" ? "sh-skel" : ""} style={{ width: 20, height: 20, borderRadius: 999, display: "grid", placeItems: "center", flexShrink: 0, fontSize: 11, fontWeight: 800, background: u.state === "error" ? C.negSoft : u.state === "done" ? C.posSoft : C.soft, color: u.state === "error" ? C.neg : u.state === "done" ? C.pos : C.primary }}>{u.state === "filing" ? "…" : u.state === "done" ? "✓" : "!"}</span>
+                <span aria-hidden="true" className={u.state === "filing" ? "sh-skel" : ""} style={{ width: 20, height: 20, borderRadius: 999, display: "grid", placeItems: "center", flexShrink: 0, fontSize: 12, fontWeight: 800, background: u.state === "error" ? C.negSoft : u.state === "done" ? C.posSoft : C.soft, color: u.state === "error" ? C.neg : u.state === "done" ? C.pos : C.primary }}>{u.state === "filing" ? "…" : u.state === "done" ? "✓" : "!"}</span>
                 <b style={{ maxWidth: 240, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{u.name}</b>
                 <span style={{ color: u.state === "error" ? C.neg : u.state === "done" ? C.pos : C.muted, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{u.text}</span>
               </div>
@@ -323,7 +323,7 @@ export default function ShelfPage() {
                 </div>
                 <div style={{ overflowX: "auto" }}>
                   <table style={{ borderCollapse: "separate", borderSpacing: 4, minWidth: 600, width: "100%" }}>
-                    <thead><tr><th />{calendar.months.map(m => <th key={m.ym} style={{ fontSize: 11.5, fontWeight: 700, color: C.muted, textAlign: "center" }}>{m.label}</th>)}</tr></thead>
+                    <thead><tr><th />{calendar.months.map(m => <th key={m.ym} style={{ fontSize: 12, fontWeight: 700, color: C.muted, textAlign: "center" }}>{m.label}</th>)}</tr></thead>
                     <tbody>
                       {calendar.rows.map(r => (
                         <tr key={r.label}>

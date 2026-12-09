@@ -27,7 +27,7 @@ type Journal = {
 type Source = "chat" | "tally" | "manual";
 
 const BG = "#F4EFE4", CARD = "#FFFFFF", BORDER = "rgba(16,36,31,0.12)";
-const GOLD = "#12352D", GREEN = "#0B7A55", RED = "#B4321F", BLUE = "#12352D", PURPLE = "#5B4BC4", AMBER = "#9A6B22";
+const GOLD = "#12352D", GREEN = "#0B7A55", RED = "#B4321F", BLUE = "#12352D", PURPLE = "#5B4BC4", AMBER = "#865C1B";
 const TEXT = "#10241F", MUTED = "rgba(16,36,31,0.75)";
 const MONO = "'IBM Plex Mono', 'Fira Code', monospace";
 const fmt = (n: number) => cur() + (n ?? 0).toLocaleString(activeMoney().locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -354,7 +354,7 @@ export default function BooksPage() {
     cursor: disabled ? "not-allowed" : "pointer", opacity: disabled ? 0.45 : 1, fontFamily: "inherit", whiteSpace: "nowrap",
   });
 
-  const T = { ink: "#10241F", green: "#12352D", tile: "#1C3D35", gold: "#C9A24A", goldInk: "#9A6B22", cream: "#F4EFE4", paper: "#FFFDF8", band: "#F3ECDD", line: "#E6DFD0", pos: "#0B7A55", neg: "#B4321F", muted: "#6B7570", mint: "#7FE0B4" };
+  const T = { ink: "#10241F", green: "#12352D", tile: "#1C3D35", gold: "#C9A24A", goldInk: "#865C1B", cream: "#F4EFE4", paper: "#FFFDF8", band: "#F3ECDD", line: "#E6DFD0", pos: "#0B7A55", neg: "#B4321F", muted: "#5E6B66", mint: "#7FE0B4" };
   const SERIF = "'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif";
   const SANS = "'Manrope',system-ui,sans-serif";
   const on = conn === "connected";
@@ -405,7 +405,7 @@ export default function BooksPage() {
         <div style={{ maxWidth: 1400, margin: "0 auto", padding: "30px 28px 34px", display: "flex", flexDirection: "column", gap: 24 }}>
           <div style={{ display: "flex", alignItems: "flex-end", gap: 12, flexWrap: "wrap" }}>
             <div style={{ flex: 1, minWidth: 280 }}>
-              <div style={{ fontSize: "0.74rem", letterSpacing: "0.22em", color: T.gold, fontWeight: 800 }}>BOOKS · DAY BOOK{bizName ? ` · ${bizName.toUpperCase()}` : ""}</div>
+              <div style={{ fontSize: "0.75rem", letterSpacing: "0.22em", color: T.gold, fontWeight: 800 }}>BOOKS · DAY BOOK{bizName ? ` · ${bizName.toUpperCase()}` : ""}</div>
               <h1 style={{ margin: "6px 0 4px", fontFamily: SERIF, fontSize: "clamp(1.9rem,3.6vw,2.7rem)", fontWeight: 700, lineHeight: 1.1, textWrap: "balance" }}>Every voucher, one ledger of truth</h1>
               <div style={{ fontSize: "0.98rem", color: "#C9D3CE" }}>Entries from chat and Tally, side by side — review, select and push in one place.</div>
             </div>
@@ -427,7 +427,7 @@ export default function BooksPage() {
               <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
                 <span style={{ fontFamily: SERIF, fontSize: "1.25rem", flex: 1 }}>Tally sync{on && company ? <span style={{ fontFamily: SANS, fontSize: "0.85rem", color: "#C9D3CE" }}> · {company}</span> : null}</span>
                 <span style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "4px 10px", borderRadius: 999, background: "rgba(255,255,255,0.08)", border: `1px solid ${tallyPill[1]}55`, color: tallyPill[1], fontSize: "0.76rem", fontWeight: 800 }}><span aria-hidden="true" style={{ width: 7, height: 7, borderRadius: 99, background: tallyPill[1] }} />{tallyPill[0]}</span>
-                {on && eduMode && <span style={{ fontSize: "0.72rem", padding: "3px 8px", borderRadius: 999, background: "rgba(242,213,138,0.18)", color: "#F2D58A" }}>Educational mode</span>}
+                {on && eduMode && <span style={{ fontSize: "0.75rem", padding: "3px 8px", borderRadius: 999, background: "rgba(242,213,138,0.18)", color: "#F2D58A" }}>Educational mode</span>}
               </div>
               {!on ? (
                 <ol style={{ margin: 0, padding: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: 8 }}>
@@ -465,7 +465,7 @@ export default function BooksPage() {
           <div role="tablist" aria-label="Show entries" style={{ display: "inline-flex", gap: 2, padding: 4, borderRadius: 14, background: T.band, border: `1px solid ${T.line}`, flexWrap: "wrap" }}>
             {([["all", "All", counts.all], ["chat", "From chat", counts.chat], ["pending", "Not in Tally", counts.pending], ["pushed", "Pushed", counts.pushed]] as const).map(([k, l, n]) => (
               <button key={k} role="tab" aria-selected={filter === k} onClick={() => setFilter(k)} style={{ height: 36, padding: "0 14px", borderRadius: 10, border: "none", background: filter === k ? T.green : "transparent", color: filter === k ? "#FFFFFF" : T.ink, fontFamily: SANS, fontSize: "0.88rem", fontWeight: 700, cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 8, whiteSpace: "nowrap" }}>
-                {l}<span style={{ minWidth: 22, height: 20, padding: "0 7px", borderRadius: 999, background: filter === k ? T.gold : "#FFFFFF", color: T.ink, fontSize: "0.72rem", fontWeight: 800, display: "inline-grid", placeItems: "center", fontVariantNumeric: "tabular-nums" }}>{n.toLocaleString("en-IN")}</span>
+                {l}<span style={{ minWidth: 22, height: 20, padding: "0 7px", borderRadius: 999, background: filter === k ? T.gold : "#FFFFFF", color: T.ink, fontSize: "0.75rem", fontWeight: 800, display: "inline-grid", placeItems: "center", fontVariantNumeric: "tabular-nums" }}>{n.toLocaleString("en-IN")}</span>
               </button>
             ))}
           </div>
@@ -602,7 +602,7 @@ export default function BooksPage() {
               <Link href="/finance/chat-book" style={{ color: T.goldInk, fontWeight: 700 }}>Book a transaction by chat →</Link>
             </div>
           ) : (<>
-            <div className="bk-grid" style={{ display: "grid", gridTemplateColumns: GRID, gap: 16, alignItems: "center", padding: "12px 20px", borderBottom: `1px solid ${T.line}`, fontSize: "0.74rem", letterSpacing: "0.12em", fontWeight: 800, color: T.muted }}>
+            <div className="bk-grid" style={{ display: "grid", gridTemplateColumns: GRID, gap: 16, alignItems: "center", padding: "12px 20px", borderBottom: `1px solid ${T.line}`, fontSize: "0.75rem", letterSpacing: "0.12em", fontWeight: 800, color: T.muted }}>
               <input type="checkbox" aria-label="Select all posted" checked={allChecked} onChange={() => setSelected(allChecked ? new Set() : new Set(selectable.map(j => j.id)))} style={{ width: 17, height: 17, accentColor: T.green }} />
               <span className="bk-vh">VOUCHER</span><span>PARTICULARS</span><span style={{ textAlign: "right" }}>AMOUNT</span><span className="bk-src" style={{ textAlign: "right" }}>SOURCE</span>
             </div>
@@ -631,7 +631,7 @@ export default function BooksPage() {
                     const srcPill = src === "tally" ? "From Tally" : inTally[j.id] ? `In Tally${inTally[j.id].vno ? ` · ${inTally[j.id].vno}` : ""}` : pv.kind === "pushed" ? `Pushed ${new Date(pv.at).toLocaleDateString("en-IN", { day: "2-digit", month: "short" })}` : src === "chat" ? "From chat" : "Manual";
                     const nameChip = (side: "Dr" | "Cr", names: string[]) => (
                       <span style={{ display: "inline-flex", alignItems: "center", gap: 6, minWidth: 0 }}>
-                        <span style={{ flexShrink: 0, fontSize: "0.68rem", fontWeight: 800, padding: "1px 6px", borderRadius: 5, background: side === "Dr" ? "#EEF0EF" : "#FBEBD2", color: side === "Dr" ? "#4A5651" : "#9A6B22" }}>{side}</span>
+                        <span style={{ flexShrink: 0, fontSize: "0.75rem", fontWeight: 800, padding: "1px 6px", borderRadius: 5, background: side === "Dr" ? "#EEF0EF" : "#FBEBD2", color: side === "Dr" ? "#4A5651" : "#865C1B" }}>{side}</span>
                         <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{names.join(", ")}</span>
                       </span>
                     );
@@ -643,11 +643,11 @@ export default function BooksPage() {
                             <input type="checkbox" aria-label={`Select ${j.entry_no}`} disabled={j.status !== "posted"} checked={selected.has(j.id)} onChange={() => setSelected(s => { const n = new Set(s); if (n.has(j.id)) n.delete(j.id); else n.add(j.id); return n; })} style={{ width: 17, height: 17, accentColor: T.green }} />
                           </span>
                           <span className="bk-vh" style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 5, minWidth: 0 }}>
-                            <span style={{ fontSize: "0.74rem", fontWeight: 800, padding: "2px 8px", borderRadius: 6, background: tone[0], color: tone[1] }}>{TYPE_LABEL[j.type] ?? j.type}</span>
+                            <span style={{ fontSize: "0.75rem", fontWeight: 800, padding: "2px 8px", borderRadius: 6, background: tone[0], color: tone[1] }}>{TYPE_LABEL[j.type] ?? j.type}</span>
                             <span style={{ fontSize: "0.8rem", color: T.muted, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: "100%" }}>{j.entry_no}{j.status !== "posted" ? ` · ${j.status}` : ""}</span>
                           </span>
                           <span style={{ minWidth: 0, display: "flex", flexDirection: "column", gap: 4 }}>
-                            <span style={{ fontFamily: SERIF, fontSize: "1.06rem", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={j.narration} >{j.reversed_by && <span style={{ fontFamily: SANS, fontSize: "0.7rem", fontWeight: 800, padding: "1px 7px", borderRadius: 5, background: "#FDECEA", color: T.neg, marginRight: 7, verticalAlign: "middle" }}>CANCELLED</span>}{j.reversal_of && <span style={{ fontFamily: SANS, fontSize: "0.7rem", fontWeight: 800, padding: "1px 7px", borderRadius: 5, background: "#EEF0EF", color: "#4A5651", marginRight: 7, verticalAlign: "middle" }}>CANCELS {journals.find(x => x.id === j.reversal_of)?.entry_no ?? "AN ENTRY"}</span>}<span style={j.reversed_by ? { textDecoration: "line-through", opacity: 0.7 } : undefined}>{j.narration || j.entry_no}</span></span>
+                            <span style={{ fontFamily: SERIF, fontSize: "1.06rem", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={j.narration} >{j.reversed_by && <span style={{ fontFamily: SANS, fontSize: "0.75rem", fontWeight: 800, padding: "1px 7px", borderRadius: 5, background: "#FDECEA", color: T.neg, marginRight: 7, verticalAlign: "middle" }}>CANCELLED</span>}{j.reversal_of && <span style={{ fontFamily: SANS, fontSize: "0.75rem", fontWeight: 800, padding: "1px 7px", borderRadius: 5, background: "#EEF0EF", color: "#4A5651", marginRight: 7, verticalAlign: "middle" }}>CANCELS {journals.find(x => x.id === j.reversal_of)?.entry_no ?? "AN ENTRY"}</span>}<span style={j.reversed_by ? { textDecoration: "line-through", opacity: 0.7 } : undefined}>{j.narration || j.entry_no}</span></span>
                             <span style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "0.84rem", color: "#4A5651", minWidth: 0 }} title={`Dr ${drNames.join(", ")} / Cr ${crNames.join(", ")}`}>
                               {nameChip("Dr", drNames)}<span aria-hidden="true" style={{ color: T.muted, flexShrink: 0 }}>→</span>{nameChip("Cr", crNames)}
                             </span>
@@ -665,7 +665,7 @@ export default function BooksPage() {
                           <div style={{ padding: "6px 20px 16px 214px", background: "#FBF6EC", borderBottom: `1px solid ${T.line}`, overflowX: "auto" }}>
                             {failed && <div style={{ color: T.neg, fontSize: "0.84rem", marginBottom: 8 }}>Tally said: {explainTallyError((p as { error: string }).error, eduMode, undefined, j.date)}</div>}
                             <table style={{ borderCollapse: "collapse", fontSize: "0.88rem", minWidth: 420 }}>
-                              <thead><tr>{["Account", "Debit", "Credit"].map((h, i) => <th key={h} style={{ textAlign: i ? "right" : "left", padding: "4px 18px 4px 0", color: T.muted, fontWeight: 700, fontSize: "0.7rem", letterSpacing: "0.14em", textTransform: "uppercase" }}>{h}</th>)}</tr></thead>
+                              <thead><tr>{["Account", "Debit", "Credit"].map((h, i) => <th key={h} style={{ textAlign: i ? "right" : "left", padding: "4px 18px 4px 0", color: T.muted, fontWeight: 700, fontSize: "0.75rem", letterSpacing: "0.14em", textTransform: "uppercase" }}>{h}</th>)}</tr></thead>
                               <tbody>
                                 {lines.map((l, i) => (
                                   <tr key={i}>
@@ -695,7 +695,7 @@ export default function BooksPage() {
             </div>
           </>)}
         </div>
-        <div style={{ fontSize: "0.8rem", fontStyle: "italic", color: "#6B7570" }}>
+        <div style={{ fontSize: "0.8rem", fontStyle: "italic", color: "#5E6B66" }}>
           Every entry stays in FreWork whether or not it&apos;s pushed. &quot;From Tally&quot; entries were imported from Tally and are skipped by &quot;Push all&quot; to avoid duplicates; likewise, importing from Tally skips vouchers FreWork pushed there. Push status is saved to your account, so it shows the same on every device.
         </div>
       </div>

@@ -482,7 +482,7 @@ export default function GSTReconPage() {
   const tabS=(t:typeof tab)=>({padding:"0.45rem 1rem",borderRadius:8,border:"none",cursor:"pointer",fontFamily:"inherit",fontWeight:600,fontSize:"0.78rem",background:tab===t?GOLD:"#FFFFFF",color:tab===t?"#F5F6FA":MUTED,transition:"all 0.15s"} as React.CSSProperties);
 
   const TH=({children,right}:{children:React.ReactNode;right?:boolean})=>(
-    <th style={{padding:"0.5rem 0.75rem",textAlign:right?"right":"left",color:MUTED,fontWeight:700,fontSize:"0.62rem",textTransform:"uppercase",letterSpacing:"0.07em",whiteSpace:"nowrap"}}>{children}</th>
+    <th style={{padding:"0.5rem 0.75rem",textAlign:right?"right":"left",color:MUTED,fontWeight:700,fontSize: "0.75rem",textTransform:"uppercase",letterSpacing:"0.07em",whiteSpace:"nowrap"}}>{children}</th>
   );
 
   return (
@@ -552,11 +552,11 @@ export default function GSTReconPage() {
             {/* Step 1: credentials */}
             <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:"0.6rem",marginBottom:"1rem"}}>
               <div>
-                <div style={{fontSize:"0.65rem",color:MUTED,textTransform:"uppercase",letterSpacing:"0.08em",marginBottom:4}}>Username</div>
+                <div style={{fontSize: "0.75rem",color:MUTED,textTransform:"uppercase",letterSpacing:"0.08em",marginBottom:4}}>Username</div>
                 <div style={{background:"#FFFFFF",border:`1px solid ${BORDER}`,borderRadius:8,padding:"9px 12px",fontSize:"0.88rem",color:TEXT,fontWeight:600}}>{settings.gst_username}</div>
               </div>
               <div>
-                <div style={{fontSize:"0.65rem",color:MUTED,textTransform:"uppercase",letterSpacing:"0.08em",marginBottom:4}}>Password (never stored/sent to us)</div>
+                <div style={{fontSize: "0.75rem",color:MUTED,textTransform:"uppercase",letterSpacing:"0.08em",marginBottom:4}}>Password (never stored/sent to us)</div>
                 <div style={{display:"flex",gap:"0.4rem"}}>
                   <input type={showPassword?"text":"password"} value={portalPassword} onChange={e=>setPortalPassword(e.target.value)} placeholder="Your GST portal password"
                     style={{flex:1,background:"#FFFFFF",border:`1px solid ${BORDER}`,color:TEXT,padding:"9px 12px",borderRadius:8,fontSize:"0.88rem",fontFamily:"inherit",outline:"none"}}/>
@@ -593,7 +593,7 @@ export default function GSTReconPage() {
                   <button onClick={verifyOTP} style={{background:GREEN,color:"#F5F6FA",border:"none",padding:"9px 22px",borderRadius:8,fontWeight:700,cursor:"pointer",fontFamily:"inherit",fontSize:"0.85rem"}}>Verify &amp; Fetch Data</button>
                   <button onClick={sendOTP} style={{background:"none",border:`1px solid ${BORDER}`,color:MUTED,padding:"9px 14px",borderRadius:8,cursor:"pointer",fontFamily:"inherit",fontSize:"0.78rem"}}>Resend OTP</button>
                 </div>
-                <div style={{fontSize:"0.72rem",color:MUTED,marginTop:6}}>After verification, GSTR-2B and GSTR-3B will be fetched automatically in the background.</div>
+                <div style={{fontSize: "0.75rem",color:MUTED,marginTop:6}}>After verification, GSTR-2B and GSTR-3B will be fetched automatically in the background.</div>
               </div>
             )}
 
@@ -659,9 +659,9 @@ export default function GSTReconPage() {
                 ...(tallyRows.length?[{label:"Tally Unmatched",val:`${unmatchedTally.length}`,sub:"Missing in books",color:unmatchedTally.length>0?AMBER:GREEN}]:[]),
               ].map(c=>(
                 <div key={c.label} style={{background:CARD,border:`1px solid ${BORDER}`,borderRadius:12,padding:"0.9rem 1.15rem",minWidth:145}}>
-                  <div style={{fontSize:"0.58rem",color:MUTED,textTransform:"uppercase",letterSpacing:"0.1em",marginBottom:5}}>{c.label}</div>
+                  <div style={{fontSize: "0.75rem",color:MUTED,textTransform:"uppercase",letterSpacing:"0.1em",marginBottom:5}}>{c.label}</div>
                   <div style={{fontFamily:"'IBM Plex Mono',monospace",fontSize:"1.2rem",fontWeight:700,color:c.color}}>{c.val}</div>
-                  <div style={{fontSize:"0.66rem",color:MUTED,marginTop:3}}>{c.sub}</div>
+                  <div style={{fontSize: "0.75rem",color:MUTED,marginTop:3}}>{c.sub}</div>
                 </div>
               ))}
             </div>
@@ -707,7 +707,7 @@ export default function GSTReconPage() {
                     ))}
                   </tbody>
                   <tfoot><tr style={{borderTop:`2px solid rgba(20,26,58,0.15)`,background:"#FFFFFF"}}>
-                    <td style={{padding:"0.6rem 0.75rem",fontWeight:700,color:MUTED,fontSize:"0.72rem"}}>TOTAL</td>
+                    <td style={{padding:"0.6rem 0.75rem",fontWeight:700,color:MUTED,fontSize: "0.75rem"}}>TOTAL</td>
                     {[
                       {v:monthSummary.reduce((s,r)=>s+r.outputCGST,0),c:RED},{v:monthSummary.reduce((s,r)=>s+r.outputSGST,0),c:RED},{v:monthSummary.reduce((s,r)=>s+r.outputIGST,0),c:RED},
                       {v:totalOutput,c:RED},
@@ -730,7 +730,7 @@ export default function GSTReconPage() {
                   <div style={{padding:"0.7rem 1rem",borderBottom:`1px solid ${BORDER}`,display:"flex",gap:"1rem",alignItems:"center"}}>
                     <span style={{fontWeight:700,fontSize:"0.84rem"}}>{label}</span>
                     <span style={{fontFamily:"'IBM Plex Mono',monospace",color,fontWeight:700}}>{fmt(total)}</span>
-                    <span style={{fontSize:"0.7rem",color:MUTED}}>{lines.length} entries</span>
+                    <span style={{fontSize: "0.75rem",color:MUTED}}>{lines.length} entries</span>
                   </div>
                   <table style={{width:"100%",borderCollapse:"collapse",fontSize:"0.79rem"}}>
                     <thead><tr style={{background:"#FFFFFF",borderBottom:`1px solid ${BORDER}`}}>
@@ -744,15 +744,15 @@ export default function GSTReconPage() {
                         return(
                           <tr key={i} style={{borderBottom:`1px solid rgba(20,26,58,0.10)`,background:i%2===0?"transparent":"#FFFFFF"}}>
                             <td style={{padding:"0.45rem 0.75rem",color:MUTED,whiteSpace:"nowrap"}}>{new Date(l.date).toLocaleDateString("en-IN",{day:"2-digit",month:"short"})}</td>
-                            <td style={{padding:"0.45rem 0.75rem",fontFamily:"'IBM Plex Mono',monospace",fontSize:"0.7rem",color:GOLD,whiteSpace:"nowrap"}}>{l.entry_no}</td>
+                            <td style={{padding:"0.45rem 0.75rem",fontFamily:"'IBM Plex Mono',monospace",fontSize: "0.75rem",color:GOLD,whiteSpace:"nowrap"}}>{l.entry_no}</td>
                             <td style={{padding:"0.45rem 0.75rem",fontSize:"0.77rem"}}>{l.account_name}</td>
                             <td style={{padding:"0.45rem 0.75rem",color:MUTED,maxWidth:200,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{l.narration}</td>
-                            <td style={{padding:"0.45rem 0.75rem",fontFamily:"'IBM Plex Mono',monospace",fontSize:"0.68rem",color:l.reference_no?TEXT:MUTED}}>{l.reference_no??"—"}</td>
+                            <td style={{padding:"0.45rem 0.75rem",fontFamily:"'IBM Plex Mono',monospace",fontSize: "0.75rem",color:l.reference_no?TEXT:MUTED}}>{l.reference_no??"—"}</td>
                             <td style={{padding:"0.45rem 0.75rem",textAlign:"right",color:l.gstType==="cgst"?color:MUTED}}>{l.gstType==="cgst"?fmt(l.amount):"—"}</td>
                             <td style={{padding:"0.45rem 0.75rem",textAlign:"right",color:l.gstType==="sgst"?color:MUTED}}>{l.gstType==="sgst"?fmt(l.amount):"—"}</td>
                             <td style={{padding:"0.45rem 0.75rem",textAlign:"right",color:l.gstType==="igst"?color:MUTED}}>{l.gstType==="igst"?fmt(l.amount):"—"}</td>
                             <td style={{padding:"0.45rem 0.75rem",textAlign:"right",fontFamily:"'IBM Plex Mono',monospace",fontWeight:600,color}}>{fmt(l.amount)}</td>
-                            {tab==="itc"&&portalInvoices.length>0&&<td style={{padding:"0.45rem 0.75rem",textAlign:"right"}}>{in2b===null?<span style={{color:MUTED}}>—</span>:in2b?<span style={{color:GREEN,fontSize:"0.7rem",fontWeight:700}}>✓ In 2B</span>:<span style={{color:AMBER,fontSize:"0.7rem",fontWeight:700}}>⚠ Missing</span>}</td>}
+                            {tab==="itc"&&portalInvoices.length>0&&<td style={{padding:"0.45rem 0.75rem",textAlign:"right"}}>{in2b===null?<span style={{color:MUTED}}>—</span>:in2b?<span style={{color:GREEN,fontSize: "0.75rem",fontWeight:700}}>✓ In 2B</span>:<span style={{color:AMBER,fontSize: "0.75rem",fontWeight:700}}>⚠ Missing</span>}</td>}
                           </tr>
                         );
                       })}
@@ -820,7 +820,7 @@ export default function GSTReconPage() {
                       </div>
                     </div>
                     {(!g2bTotal||!g3bTotal)&&(
-                      <div style={{marginLeft:"auto",fontSize:"0.72rem",color:MUTED,textAlign:"right",lineHeight:1.6}}>
+                      <div style={{marginLeft:"auto",fontSize: "0.75rem",color:MUTED,textAlign:"right",lineHeight:1.6}}>
                         {!g2bTotal&&<div>⚠ GSTR-2B not loaded — use Portal Login or upload JSON</div>}
                         {!g3bTotal&&<div>⚠ GSTR-3B not loaded — use Portal Login or upload JSON</div>}
                       </div>
@@ -831,7 +831,7 @@ export default function GSTReconPage() {
                   <div style={{background:CARD,border:`1px solid ${BORDER}`,borderRadius:12,overflowX:"auto"}}>
                     <div style={{padding:"0.7rem 1rem",borderBottom:`1px solid ${BORDER}`,fontWeight:700,fontSize:"0.84rem",display:"flex",gap:"1rem",alignItems:"center"}}>
                       <span>ITC Reconciliation — GSTR-3B vs GSTR-2B vs Books</span>
-                      {gstr3b?.ret_period&&<span style={{fontSize:"0.72rem",color:MUTED,fontWeight:400}}>Period {gstr3b.ret_period.slice(0,2)}/{gstr3b.ret_period.slice(2)}</span>}
+                      {gstr3b?.ret_period&&<span style={{fontSize: "0.75rem",color:MUTED,fontWeight:400}}>Period {gstr3b.ret_period.slice(0,2)}/{gstr3b.ret_period.slice(2)}</span>}
                     </div>
                     <table style={{width:"100%",borderCollapse:"collapse",fontSize:"0.8rem"}}>
                       <thead><tr style={{background:"#FFFFFF",borderBottom:`1px solid ${BORDER}`}}>
@@ -852,7 +852,7 @@ export default function GSTReconPage() {
                             <tr key={i} style={{borderBottom:`1px solid ${isVarRow?"rgba(20,26,58,0.10)":"#FFFFFF"}`,background:isVarRow?"#FFFFFF":i%2===0?"transparent":"#FFFFFF"}}>
                               <td style={{padding:"0.55rem 0.75rem"}}>
                                 <div style={{fontWeight:700,color:r.color,fontSize:"0.82rem"}}>{isVarRow?"└ ":""}{r.label}</div>
-                                <div style={{fontSize:"0.68rem",color:MUTED}}>{r.sub}</div>
+                                <div style={{fontSize: "0.75rem",color:MUTED}}>{r.sub}</div>
                               </td>
                               {isVarRow ? (
                                 <>
@@ -870,7 +870,7 @@ export default function GSTReconPage() {
                                 </>
                               )}
                               <td style={{padding:"0.55rem 0.75rem"}}>
-                                {statusLabel&&<span style={{background:statusLabel.c===GREEN?"rgba(11,122,85,0.12)":statusLabel.c===RED?"rgba(194,50,31,0.12)":"rgba(184,120,0,0.12)",color:statusLabel.c,fontSize:"0.7rem",fontWeight:700,padding:"3px 8px",borderRadius:5}}>{statusLabel.text}</span>}
+                                {statusLabel&&<span style={{background:statusLabel.c===GREEN?"rgba(11,122,85,0.12)":statusLabel.c===RED?"rgba(194,50,31,0.12)":"rgba(184,120,0,0.12)",color:statusLabel.c,fontSize: "0.75rem",fontWeight:700,padding:"3px 8px",borderRadius:5}}>{statusLabel.text}</span>}
                               </td>
                             </tr>
                           );
@@ -945,15 +945,15 @@ export default function GSTReconPage() {
                         <tbody>
                           {sec.rows.map((inv,i)=>(
                             <tr key={i} style={{borderBottom:`1px solid rgba(20,26,58,0.10)`}}>
-                              <td style={{padding:"0.42rem 0.75rem",fontFamily:"'IBM Plex Mono',monospace",fontSize:"0.68rem"}}>{inv.gstin}</td>
+                              <td style={{padding:"0.42rem 0.75rem",fontFamily:"'IBM Plex Mono',monospace",fontSize: "0.75rem"}}>{inv.gstin}</td>
                               <td style={{padding:"0.42rem 0.75rem"}}>{inv.trade_name||"—"}</td>
-                              <td style={{padding:"0.42rem 0.75rem",fontFamily:"'IBM Plex Mono',monospace",fontSize:"0.7rem",color:GOLD}}>{inv.invoice_no}</td>
+                              <td style={{padding:"0.42rem 0.75rem",fontFamily:"'IBM Plex Mono',monospace",fontSize: "0.75rem",color:GOLD}}>{inv.invoice_no}</td>
                               <td style={{padding:"0.42rem 0.75rem",color:MUTED}}>{inv.invoice_date}</td>
                               <td style={{padding:"0.42rem 0.75rem",textAlign:"right",fontFamily:"'IBM Plex Mono',monospace"}}>{fmt(inv.taxable_value)}</td>
                               <td style={{padding:"0.42rem 0.75rem",textAlign:"right",color:inv.cgst>0?GREEN:MUTED}}>{inv.cgst>0?fmt(inv.cgst):"—"}</td>
                               <td style={{padding:"0.42rem 0.75rem",textAlign:"right",color:inv.sgst>0?GREEN:MUTED}}>{inv.sgst>0?fmt(inv.sgst):"—"}</td>
                               <td style={{padding:"0.42rem 0.75rem",textAlign:"right",color:inv.igst>0?GREEN:MUTED}}>{inv.igst>0?fmt(inv.igst):"—"}</td>
-                              {inv.matchedEntry&&<td style={{padding:"0.42rem 0.75rem",fontFamily:"'IBM Plex Mono',monospace",fontSize:"0.68rem",color:GREEN}}>{inv.matchedEntry}</td>}
+                              {inv.matchedEntry&&<td style={{padding:"0.42rem 0.75rem",fontFamily:"'IBM Plex Mono',monospace",fontSize: "0.75rem",color:GREEN}}>{inv.matchedEntry}</td>}
                             </tr>
                           ))}
                         </tbody>
@@ -976,9 +976,9 @@ export default function GSTReconPage() {
                 <div style={{background:CARD,border:`1px solid ${BORDER}`,borderRadius:12,overflow:"hidden"}}>
                   <div style={{padding:"0.65rem 1rem",borderBottom:`1px solid ${BORDER}`,display:"flex",gap:"1rem",alignItems:"center"}}>
                     <span style={{fontWeight:700,fontSize:"0.82rem",color:AMBER}}>Tally Export — {tallyRows.length} Vouchers</span>
-                    <span style={{fontSize:"0.7rem",color:GREEN}}>✓ {tallyRows.filter(r=>r.matched).length} matched</span>
-                    {unmatchedTally.length>0&&<span style={{fontSize:"0.7rem",color:AMBER}}>⚠ {unmatchedTally.length} unmatched</span>}
-                    <span style={{fontSize:"0.7rem",color:MUTED,marginLeft:"auto"}}>Total GST: {fmt(tallyRows.reduce((s,r)=>s+r.cgst+r.sgst+r.igst,0))}</span>
+                    <span style={{fontSize: "0.75rem",color:GREEN}}>✓ {tallyRows.filter(r=>r.matched).length} matched</span>
+                    {unmatchedTally.length>0&&<span style={{fontSize: "0.75rem",color:AMBER}}>⚠ {unmatchedTally.length} unmatched</span>}
+                    <span style={{fontSize: "0.75rem",color:MUTED,marginLeft:"auto"}}>Total GST: {fmt(tallyRows.reduce((s,r)=>s+r.cgst+r.sgst+r.igst,0))}</span>
                   </div>
                   <table style={{width:"100%",borderCollapse:"collapse",fontSize:"0.78rem"}}>
                     <thead><tr style={{background:"#FFFFFF",borderBottom:`1px solid ${BORDER}`}}>
@@ -989,15 +989,15 @@ export default function GSTReconPage() {
                       {tallyRows.map((r,i)=>(
                         <tr key={i} style={{borderBottom:`1px solid rgba(20,26,58,0.10)`,background:i%2===0?"transparent":"#FFFFFF"}}>
                           <td style={{padding:"0.42rem 0.75rem",color:MUTED,whiteSpace:"nowrap"}}>{new Date(r.date).toLocaleDateString("en-IN",{day:"2-digit",month:"short"})}</td>
-                          <td style={{padding:"0.42rem 0.75rem",fontSize:"0.72rem",color:PURPLE}}>{r.voucherType}</td>
-                          <td style={{padding:"0.42rem 0.75rem",fontFamily:"'IBM Plex Mono',monospace",fontSize:"0.7rem",color:GOLD}}>{r.voucherNo||"—"}</td>
+                          <td style={{padding:"0.42rem 0.75rem",fontSize: "0.75rem",color:PURPLE}}>{r.voucherType}</td>
+                          <td style={{padding:"0.42rem 0.75rem",fontFamily:"'IBM Plex Mono',monospace",fontSize: "0.75rem",color:GOLD}}>{r.voucherNo||"—"}</td>
                           <td style={{padding:"0.42rem 0.75rem",maxWidth:120,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{r.party||"—"}</td>
                           <td style={{padding:"0.42rem 0.75rem",color:MUTED,maxWidth:180,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{r.narration}</td>
                           <td style={{padding:"0.42rem 0.75rem",textAlign:"right",fontFamily:"'IBM Plex Mono',monospace",fontWeight:600}}>{r.amount>0?fmt(r.amount):"—"}</td>
                           <td style={{padding:"0.42rem 0.75rem",textAlign:"right",color:r.cgst>0?GREEN:MUTED}}>{r.cgst>0?fmt(r.cgst):"—"}</td>
                           <td style={{padding:"0.42rem 0.75rem",textAlign:"right",color:r.sgst>0?GREEN:MUTED}}>{r.sgst>0?fmt(r.sgst):"—"}</td>
                           <td style={{padding:"0.42rem 0.75rem",textAlign:"right",color:r.igst>0?GREEN:MUTED}}>{r.igst>0?fmt(r.igst):"—"}</td>
-                          <td style={{padding:"0.42rem 0.75rem"}}>{r.matched?<span style={{color:GREEN,fontSize:"0.7rem",fontWeight:700}}>✓ {r.matchedEntry}</span>:<span style={{color:AMBER,fontSize:"0.7rem",fontWeight:700}}>⚠ Missing</span>}</td>
+                          <td style={{padding:"0.42rem 0.75rem"}}>{r.matched?<span style={{color:GREEN,fontSize: "0.75rem",fontWeight:700}}>✓ {r.matchedEntry}</span>:<span style={{color:AMBER,fontSize: "0.75rem",fontWeight:700}}>⚠ Missing</span>}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -1026,10 +1026,10 @@ export default function GSTReconPage() {
               {label:"Trade Name (as in GST portal)",key:"gst_trade_name",val:credForm.gst_trade_name,readOnly:false,note:"Auto-fills for verification"},
             ].map(f=>(
               <div key={f.label} style={{marginBottom:"0.9rem"}}>
-                <label style={{fontSize:"0.72rem",fontWeight:700,color:MUTED,textTransform:"uppercase",letterSpacing:"0.08em",display:"block",marginBottom:5}}>{f.label}</label>
+                <label style={{fontSize: "0.75rem",fontWeight:700,color:MUTED,textTransform:"uppercase",letterSpacing:"0.08em",display:"block",marginBottom:5}}>{f.label}</label>
                 <input value={f.val} readOnly={f.readOnly} onChange={f.readOnly?undefined:e=>{if(f.key==="gst_username")setCredForm(c=>({...c,gst_username:e.target.value}));else setCredForm(c=>({...c,gst_trade_name:e.target.value}));}}
                   style={{width:"100%",boxSizing:"border-box",background:f.readOnly?"#FFFFFF":"#FFFFFF",border:`1px solid ${BORDER}`,color:f.readOnly?MUTED:TEXT,padding:"9px 12px",borderRadius:9,fontSize:"0.86rem",fontFamily:"inherit",outline:"none"}}/>
-                <div style={{fontSize:"0.68rem",color:MUTED,marginTop:3}}>{f.note}</div>
+                <div style={{fontSize: "0.75rem",color:MUTED,marginTop:3}}>{f.note}</div>
               </div>
             ))}
             <div style={{display:"flex",gap:"0.5rem",marginTop:"0.25rem"}}>

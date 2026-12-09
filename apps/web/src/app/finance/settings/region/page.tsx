@@ -11,9 +11,9 @@ import { readActiveBusiness } from "@/lib/activeBusiness";
 type Settings = { country: string; state: string | null; currency: string; timezone: string; locale: string; tax_regime: string; fiscal_year_start: string };
 
 const BG = "#F4EFE4", BORDER = "rgba(16,36,31,0.14)", TEXT = "#10241F", MUTED = "rgba(16,36,31,0.75)";
-const GOLD = "#12352D", GREEN = "#0B7A55", RED = "#B4321F", AMBER = "#9A6B22";
+const GOLD = "#12352D", GREEN = "#0B7A55", RED = "#B4321F", AMBER = "#865C1B";
 const input: React.CSSProperties = { width: "100%", boxSizing: "border-box", background: "rgba(16,36,31,0.08)", border: `1px solid ${BORDER}`, color: TEXT, padding: "8px 11px", borderRadius: 7, fontSize: "0.86rem", fontFamily: "inherit" };
-const label: React.CSSProperties = { display: "block", fontSize: "0.68rem", color: MUTED, textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 5 };
+const label: React.CSSProperties = { display: "block", fontSize: "0.75rem", color: MUTED, textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 5 };
 
 export default function RegionSettingsPage() {
   const router = useRouter();
@@ -81,14 +81,14 @@ export default function RegionSettingsPage() {
                 <select value={s.currency} disabled={!canEdit || locked} onChange={e => setS({ ...s, currency: e.target.value })} style={input}>
                   {CURRENCIES.map(c => <option key={c} value={c}>{c}</option>)}
                 </select>
-                {locked && <div style={{ fontSize: "0.72rem", color: MUTED, marginTop: 4 }}>Fixed once entries are posted. Foreign-currency entries are still supported.</div>}
+                {locked && <div style={{ fontSize: "0.75rem", color: MUTED, marginTop: 4 }}>Fixed once entries are posted. Foreign-currency entries are still supported.</div>}
               </div>
               <div>
                 <label style={label}>Tax regime</label>
                 <select value={s.tax_regime} disabled={!canEdit} onChange={e => setS({ ...s, tax_regime: e.target.value })} style={input}>
                   {regimes.map(r => <option key={r} value={r}>{getTaxModule(r).name}</option>)}
                 </select>
-                {note && <div style={{ fontSize: "0.72rem", color: AMBER, marginTop: 4 }}>{note} Entries are recorded at gross amounts until it&apos;s added.</div>}
+                {note && <div style={{ fontSize: "0.75rem", color: AMBER, marginTop: 4 }}>{note} Entries are recorded at gross amounts until it&apos;s added.</div>}
               </div>
               <div>
                 <label style={label}>Time zone</label>
@@ -97,7 +97,7 @@ export default function RegionSettingsPage() {
               <div>
                 <label style={label}>Number format (locale)</label>
                 <input value={s.locale} disabled={!canEdit} onChange={e => setS({ ...s, locale: e.target.value })} style={input} />
-                <div style={{ fontSize: "0.72rem", color: MUTED, marginTop: 4 }}>Preview: {(() => { try { return formatMoney(1234567.5, { currency: s.currency, locale: s.locale }); } catch { return "invalid"; } })()}</div>
+                <div style={{ fontSize: "0.75rem", color: MUTED, marginTop: 4 }}>Preview: {(() => { try { return formatMoney(1234567.5, { currency: s.currency, locale: s.locale }); } catch { return "invalid"; } })()}</div>
               </div>
               <div>
                 <label style={label}>Financial year starts (MM-DD)</label>

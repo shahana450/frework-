@@ -99,7 +99,7 @@ export default function ContactsPage() {
   });
 
   const inp: React.CSSProperties = { background: "rgba(16,36,31,0.08)", border: "1px solid rgba(16,36,31,0.17)", color: "#10241F", padding: "8px 12px", borderRadius: 6, fontSize: "0.85rem", outline: "none", width: "100%", boxSizing: "border-box" };
-  const lbl: React.CSSProperties = { display: "block", fontSize: "0.72rem", color: "rgba(16,36,31,0.65)", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.35rem" };
+  const lbl: React.CSSProperties = { display: "block", fontSize: "0.75rem", color: "rgba(16,36,31,0.65)", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.35rem" };
 
   return (
     <div style={{ minHeight: "100vh", background: "#F4EFE4", color: "#10241F", fontFamily: "'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif" }}>
@@ -141,7 +141,7 @@ export default function ContactsPage() {
             ) : filtered.map((ct, i) => {
               const ledgerLike = /\b(advance|control|suspense|account|a\/c|deposit|payable|receivable)\b/i.test(ct.name);
               const initials = ct.name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join("").toUpperCase();
-              const tag = ct.type === "customer" ? { t: "Customer", bg: "#E3F6EE", c: "#0B7A55" } : ct.type === "vendor" ? { t: "Vendor", bg: "#EFE6D3", c: "#9A6B22" } : { t: "Both", bg: "#EEE9F8", c: "#5B4BC4" };
+              const tag = ct.type === "customer" ? { t: "Customer", bg: "#E3F6EE", c: "#0B7A55" } : ct.type === "vendor" ? { t: "Vendor", bg: "#EFE6D3", c: "#865C1B" } : { t: "Both", bg: "#EEE9F8", c: "#5B4BC4" };
               return (
                 <div key={ct.id} style={{ display: "flex", alignItems: "center", gap: 16, padding: "14px 24px", borderTop: i ? `1px solid ${HT.line}` : undefined }}>
                   <span style={{ width: 42, height: 42, flexShrink: 0, borderRadius: 999, background: HT.green, color: HT.gold, display: "grid", placeItems: "center", fontSize: 15 }}>{initials}</span>

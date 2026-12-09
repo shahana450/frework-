@@ -14,7 +14,7 @@ import PageHero, { HT, SERIF } from "@/components/finance/PageHero";
 
 const inr = (n: number) => `${n < 0 ? "−" : ""}₹${Math.abs(n).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
 const card: React.CSSProperties = { background: HT.paper, border: `1px solid ${HT.line}`, borderRadius: 16, overflow: "hidden" };
-const th: React.CSSProperties = { textAlign: "left", padding: "9px 12px", fontSize: 11.5, letterSpacing: "0.06em", textTransform: "uppercase", color: HT.muted, fontWeight: 500, borderBottom: `1px solid ${HT.line}`, whiteSpace: "nowrap" };
+const th: React.CSSProperties = { textAlign: "left", padding: "9px 12px", fontSize: 12, letterSpacing: "0.06em", textTransform: "uppercase", color: HT.muted, fontWeight: 500, borderBottom: `1px solid ${HT.line}`, whiteSpace: "nowrap" };
 const td: React.CSSProperties = { padding: "8px 12px", borderBottom: `1px solid ${HT.line}`, fontSize: 13.5 };
 const num: React.CSSProperties = { ...td, textAlign: "right", fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" };
 const btn: React.CSSProperties = { border: `1px solid ${HT.line}`, background: HT.paper, borderRadius: 999, padding: "8px 16px", fontSize: 14, cursor: "pointer", color: HT.ink, fontFamily: "inherit" };

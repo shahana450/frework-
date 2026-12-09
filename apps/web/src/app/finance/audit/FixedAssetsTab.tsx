@@ -9,7 +9,7 @@ import { IT_BLOCKS, blockByKey, guessBlock, itDepreciation, daysUsed } from "@/l
 type Asset = { id: string; name: string; source: "tally" | "frebook"; opening: number; additions: { date: string; amount: number; entry_no: string }[]; sales: { date: string; amount: number; entry_no: string }[]; depreciation_posted: number; booked_in?: string[] };
 const inr = (n: number) => (n < 0 ? "−" : "") + "₹" + Math.abs(n).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const day = (iso: string) => new Date(iso + "T00:00:00").toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
-const C = { ink: "#10241F", muted: "#5E6B66", line: "#EAE1CF", paper: "#FFFDF8", green: "#12352D", gold: "#9A6B22", pos: "#0B7A55", neg: "#B4321F" };
+const C = { ink: "#10241F", muted: "#5E6B66", line: "#EAE1CF", paper: "#FFFDF8", green: "#12352D", gold: "#865C1B", pos: "#0B7A55", neg: "#B4321F" };
 
 export default function FixedAssetsTab({ bizId, from, to, fyLabel }: { bizId: string | null; from: string; to: string; fyLabel: string }) {
   const [assets, setAssets] = useState<Asset[] | null>(null);
@@ -90,7 +90,7 @@ export default function FixedAssetsTab({ bizId, from, to, fyLabel }: { bizId: st
     const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Depreciation"); XLSX.writeFile(wb, `depreciation-${fyLabel.replace(/[^A-Za-z0-9]+/g, "-")}.xlsx`);
   }
 
-  const th: React.CSSProperties = { padding: "9px 10px", textAlign: "right", fontSize: 11, fontWeight: 800, letterSpacing: ".1em", textTransform: "uppercase", color: C.gold, whiteSpace: "nowrap", background: "#F7F1E4" };
+  const th: React.CSSProperties = { padding: "9px 10px", textAlign: "right", fontSize: 12, fontWeight: 800, letterSpacing: ".1em", textTransform: "uppercase", color: C.gold, whiteSpace: "nowrap", background: "#F7F1E4" };
   const td: React.CSSProperties = { padding: "10px", textAlign: "right", fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" };
 
   return (
@@ -98,10 +98,10 @@ export default function FixedAssetsTab({ bizId, from, to, fyLabel }: { bizId: st
       <style>{`
         .fa-card{background:${C.paper};border:1px solid ${C.line};border-radius:20px;box-shadow:0 18px 40px -34px rgba(16,36,31,.6)}
         .fa-k{flex:1 1 170px;padding:14px 16px;border-radius:16px;background:#fff;border:1px solid ${C.line}}
-        .fa-k small{display:block;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:${C.muted}}
+        .fa-k small{display:block;font-size: 12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:${C.muted}}
         .fa-k b{display:block;font-family:'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif;font-size:24px;font-weight:400;margin-top:2px;font-variant-numeric:tabular-nums}
         .fa-t{width:100%;min-width:1000px;border-collapse:collapse;table-layout:fixed;font-size:14px}
-        .fa-t th{padding:12px 14px;text-align:right;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:${C.gold};background:#F7F1E4;white-space:nowrap}
+        .fa-t th{padding:12px 14px;text-align:right;font-size: 12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:${C.gold};background:#F7F1E4;white-space:nowrap}
         .fa-t td{padding:12px 14px;text-align:right;vertical-align:middle;font-variant-numeric:tabular-nums;white-space:nowrap;border-top:1px solid #F2ECDF}
         .fa-t .l{text-align:left}
         .fa-t td.dep{color:${C.gold};font-weight:800}.fa-t td.b{font-weight:700}
@@ -109,7 +109,7 @@ export default function FixedAssetsTab({ bizId, from, to, fyLabel }: { bizId: st
         .fa-tr.off td{opacity:.45}
         .fa-name{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
         .fa-sub{display:flex;align-items:center;gap:10px;margin-top:4px;font-size:12px}
-        .fa-src{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:6px}
+        .fa-src{font-size: 12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:6px}
         .fa-src.tally{background:#E6EEF9;color:#1F4A7A}.fa-src.frebook{background:#F3E8D2;color:#6E4F17}
         .fa-link{border:none;background:none;padding:0;font:inherit;font-size:12px;color:${C.muted};cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
         .fa-link:hover{color:${C.ink}}
@@ -117,7 +117,7 @@ export default function FixedAssetsTab({ bizId, from, to, fyLabel }: { bizId: st
         .fa-rate{display:inline-flex;align-items:center;gap:4px;color:${C.muted}}
         .fa-rate input{width:56px;height:34px;text-align:right}
         .fa-dash{color:#C2BBAA}
-        .fa-note{font-size:11.5px;font-weight:600;color:${C.muted};margin-top:2px}
+        .fa-note{font-size: 12px;font-weight:600;color:${C.muted};margin-top:2px}
         .fa-note.ok{color:${C.pos}}.fa-note.bad{color:${C.neg}}
         .fa-more td{background:#FBF7EE;text-align:left;white-space:normal;padding:10px 14px 14px}
         .fa-mv{display:inline-block;margin:0 6px 6px 0;font-size:12.5px;padding:4px 10px;border-radius:10px}
@@ -134,7 +134,7 @@ export default function FixedAssetsTab({ bizId, from, to, fyLabel }: { bizId: st
       <div className="fa-card" style={{ padding: "20px 22px", display: "flex", flexDirection: "column", gap: 14 }}>
         <div style={{ display: "flex", alignItems: "flex-end", gap: 12, flexWrap: "wrap" }}>
           <div style={{ marginRight: "auto" }}>
-            <div style={{ fontSize: 11.5, fontWeight: 800, letterSpacing: ".2em", textTransform: "uppercase", color: C.gold }}>Fixed assets · {fyLabel}</div>
+            <div style={{ fontSize: 12, fontWeight: 800, letterSpacing: ".2em", textTransform: "uppercase", color: C.gold }}>Fixed assets · {fyLabel}</div>
             <div style={{ fontFamily: "'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif", fontSize: 26, fontStyle: "italic" }}>Depreciation as per the Income-tax Act</div>
             <div style={{ fontSize: 13.5, color: C.muted, maxWidth: 720, lineHeight: 1.55 }}>Every asset ledger in your books — made in FreBook or imported from Tally. Written-down value method at the block rates of Appendix I; assets put to use for less than 180 days get half the rate. Change a block or rate if needed, then post one journal.</div>
           </div>
@@ -232,8 +232,8 @@ export default function FixedAssetsTab({ bizId, from, to, fyLabel }: { bizId: st
             <div style={{ fontWeight: 800 }}>Post the depreciation entry</div>
             <div style={{ fontSize: 13, color: C.muted }}>Dr {ledger} {inr(toPost.reduce((s, r) => s + r.calc.depreciation, 0))} · Cr {toPost.length} asset ledger{toPost.length === 1 ? "" : "s"}{already ? ` · already posted this year: ${posted.map(p => p.entry_no).join(", ")}` : ""}</div>
           </div>
-          <label style={{ display: "flex", flexDirection: "column", fontSize: 11.5, fontWeight: 800, color: C.muted, gap: 4 }}>DATE<input className="fa-in" type="date" value={date} min={from} max={to} onChange={e => setDate(e.target.value)} style={{ height: 40 }} /></label>
-          <label style={{ display: "flex", flexDirection: "column", fontSize: 11.5, fontWeight: 800, color: C.muted, gap: 4 }}>EXPENSE LEDGER<input className="fa-in" value={ledger} onChange={e => setLedger(e.target.value)} style={{ height: 40, width: 180 }} /></label>
+          <label style={{ display: "flex", flexDirection: "column", fontSize: 12, fontWeight: 800, color: C.muted, gap: 4 }}>DATE<input className="fa-in" type="date" value={date} min={from} max={to} onChange={e => setDate(e.target.value)} style={{ height: 40 }} /></label>
+          <label style={{ display: "flex", flexDirection: "column", fontSize: 12, fontWeight: 800, color: C.muted, gap: 4 }}>EXPENSE LEDGER<input className="fa-in" value={ledger} onChange={e => setLedger(e.target.value)} style={{ height: 40, width: 180 }} /></label>
           <button className="fa-btn dark" onClick={post} disabled={busy || !toPost.length}>{busy ? "Posting…" : toPost.length ? `Post depreciation ${inr(toPost.reduce((s, r) => s + r.calc.depreciation, 0))}` : "Nothing left to post"}</button>
           {msg && <div role="status" style={{ flexBasis: "100%", fontSize: 13.5, fontWeight: 700, color: msg.ok ? C.pos : C.neg }}>{msg.text}</div>}
         </div>

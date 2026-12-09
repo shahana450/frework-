@@ -12,7 +12,7 @@ const inr = (n: number) => `${n < 0 ? "−" : ""}₹${Math.abs(n).toLocaleString
 const amount = (s: string) => { const n = Number(s.replace(/[,₹\s]/g, "")); return s.trim() && Number.isFinite(n) ? n : null; };
 const post = (url: string, body: unknown) => fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 
-const fieldStyle = { flex: "1 1 160px", display: "flex", flexDirection: "column" as const, gap: 4, fontSize: "0.74rem", fontWeight: 600, color: "#5E6B66" };
+const fieldStyle = { flex: "1 1 160px", display: "flex", flexDirection: "column" as const, gap: 4, fontSize: "0.75rem", fontWeight: 600, color: "#5E6B66" };
 const inputStyle = { height: 38, borderRadius: 8, border: "1px solid #DCD3C2", padding: "0 10px", fontFamily: "inherit", fontSize: "0.9rem", background: "#FFFFFF" };
 
 export default function MatchBooksPanel({ bizId, tallyUrl, company, from, to }: { bizId: string | null; tallyUrl: string; company: string; from: string; to: string }) {

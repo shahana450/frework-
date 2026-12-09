@@ -943,7 +943,7 @@ export default function TallyPage() {
         .tb-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:22px}
         @media(max-width:900px){.tb-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
         .tb-tile{border-radius:18px;padding:14px 16px;background:rgba(255,255,255,.06);border:1px solid rgba(233,194,122,.22);display:flex;flex-direction:column;gap:4px;min-width:0}
-        .tb-tile small{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#D9B56F}
+        .tb-tile small{font-size: 12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#D9B56F}
         .tb-tile b{font-family:'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif;font-size:1.3rem;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
         .tb-tile span{font-size:12.5px;color:#C9D3CE;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
         .tb-jump{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
@@ -954,8 +954,8 @@ export default function TallyPage() {
         .tb-step .n{width:36px;height:36px;border-radius:50%;background:linear-gradient(160deg,#1F4A3F,#0F2B25);color:#E9C27A;display:flex;align-items:center;justify-content:center;font-weight:700;box-shadow:0 0 0 4px #FBF5E8,0 0 16px -4px rgba(233,194,122,.7)}
         @media(min-width:761px){.tb-step:not(:last-child)::after{content:"";position:absolute;top:36px;right:-13px;width:14px;height:2px;background:linear-gradient(90deg,#E9C27A,#D8C49A)}}
         .tb-dir{border:1px solid #EFE6D3;border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:10px;background:linear-gradient(180deg,#FFFFFF,#FDFAF3)}
-        .tb-section-label{font-size:0.72rem;font-weight:800;color:#8A6420;text-transform:uppercase;letter-spacing:0.14em;margin-bottom:0.75rem}
-        .tb-label{font-size:0.72rem;font-weight:700;color:#5E6B66;margin-bottom:0.35rem;text-transform:uppercase;letter-spacing:0.06em}
+        .tb-section-label{font-size: 0.75rem;font-weight:800;color:#8A6420;text-transform:uppercase;letter-spacing:0.14em;margin-bottom:0.75rem}
+        .tb-label{font-size: 0.75rem;font-weight:700;color:#5E6B66;margin-bottom:0.35rem;text-transform:uppercase;letter-spacing:0.06em}
         .tb-input{background:#FFFFFF;border:1px solid #D8CDB4;color:#10241F;padding:10px 12px;border-radius:10px;font-size:0.92rem;outline:none;font-family:inherit;transition:border-color 0.15s, box-shadow .15s;min-height:42px}
         .tb-input:focus{border-color:#C99A4E;box-shadow:0 0 0 3px rgba(201,154,78,0.2)}
         .tb-row{border-top:1px solid #EFE8D9}
@@ -1073,7 +1073,7 @@ export default function TallyPage() {
                     {!companyName && <option value="">Choose this business&apos;s Tally company…</option>}
                     {allCompanies.map(c => <option key={c} value={c}>{c}</option>)}
                   </select>
-                  {!companyName && <span style={{ fontSize: 12, color: "#9A6B22", marginTop: 4 }}>Not linked yet — pick the company that belongs to this business. Entries go only there.</span>}
+                  {!companyName && <span style={{ fontSize: 12, color: "#865C1B", marginTop: 4 }}>Not linked yet — pick the company that belongs to this business. Entries go only there.</span>}
                 </label>
               )}
               <span role="status" style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 8, fontSize: "0.86rem", fontWeight: 700, color: statusColors[connStatus], padding: "8px 12px", borderRadius: 999, background: connStatus === "connected" ? "#E3F6EE" : connStatus === "error" ? "#FDECEA" : "#EFE8D9" }}>
@@ -1156,9 +1156,9 @@ export default function TallyPage() {
             {rawDebug && (
               <details style={{ marginTop: "0.875rem" }}>
                 <summary style={{ fontSize: "0.75rem", color: "#5E6B66", display: "flex", alignItems: "center", gap: "0.35rem" }}>
-                  <span style={{ fontSize: "0.6rem" }}>▶</span> Raw response
+                  <span style={{ fontSize: "0.75rem" }}>▶</span> Raw response
                 </summary>
-                <pre className="tb-mono" style={{ marginTop: "0.5rem", fontSize: "0.65rem", color: "#5E6B66", background: "#FFFFFF", padding: "0.75rem", borderRadius: 8, overflowX: "auto", whiteSpace: "pre-wrap", wordBreak: "break-all", maxHeight: 160, overflowY: "auto", border: "1px solid #E6DFD0" }}>
+                <pre className="tb-mono" style={{ marginTop: "0.5rem", fontSize: "0.75rem", color: "#5E6B66", background: "#FFFFFF", padding: "0.75rem", borderRadius: 8, overflowX: "auto", whiteSpace: "pre-wrap", wordBreak: "break-all", maxHeight: 160, overflowY: "auto", border: "1px solid #E6DFD0" }}>
                   {rawDebug}
                 </pre>
               </details>
@@ -1195,7 +1195,7 @@ export default function TallyPage() {
                   <thead>
                     <tr style={{ background: "#FFFFFF" }}>
                       {["Entry", "Date", "Type", "Narration", "DR (" + cur() + ")", "CR (" + cur() + ")"].map(h => (
-                        <th key={h} style={{ textAlign: "left", color: "#5E6B66", fontWeight: 600, fontSize: "0.7rem", textTransform: "uppercase", letterSpacing: "0.07em", padding: "0.625rem 0.875rem", whiteSpace: "nowrap", borderBottom: "1px solid #E6DFD0" }}>{h}</th>
+                        <th key={h} style={{ textAlign: "left", color: "#5E6B66", fontWeight: 600, fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.07em", padding: "0.625rem 0.875rem", whiteSpace: "nowrap", borderBottom: "1px solid #E6DFD0" }}>{h}</th>
                       ))}
                     </tr>
                   </thead>
@@ -1204,10 +1204,10 @@ export default function TallyPage() {
                       const [tc, tbg] = typeColor[j.type] ?? ["#5E6B66","rgba(107,114,128,0.1)"];
                       return (
                         <tr key={j.id} className="tb-row" style={{ borderTop: i === 0 ? "none" : undefined }}>
-                          <td className="tb-mono" style={{ color: "#5E6B66", whiteSpace: "nowrap", fontSize: "0.72rem", padding: "0.5rem 0.875rem" }}>{j.entry_no}</td>
+                          <td className="tb-mono" style={{ color: "#5E6B66", whiteSpace: "nowrap", fontSize: "0.75rem", padding: "0.5rem 0.875rem" }}>{j.entry_no}</td>
                           <td style={{ whiteSpace: "nowrap", color: "#5E6B66", padding: "0.5rem 0.875rem" }}>{new Date(j.date).toLocaleDateString("en-IN", { day: "2-digit", month: "short" })}</td>
                           <td style={{ padding: "0.5rem 0.875rem" }}>
-                            <span style={{ fontSize: "0.65rem", fontWeight: 600, color: tc, background: tbg, padding: "2px 8px", borderRadius: 20, whiteSpace: "nowrap" }}>{j.type}</span>
+                            <span style={{ fontSize: "0.75rem", fontWeight: 600, color: tc, background: tbg, padding: "2px 8px", borderRadius: 20, whiteSpace: "nowrap" }}>{j.type}</span>
                           </td>
                           <td style={{ color: "#5E6B66", maxWidth: 220, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", padding: "0.5rem 0.875rem" }}>{j.narration}</td>
                           <td className="tb-mono" style={{ textAlign: "right", color: "#0B7A55", whiteSpace: "nowrap", padding: "0.5rem 0.875rem" }}>{cur()}{Number(j.total_debit).toLocaleString(activeMoney().locale)}</td>
@@ -1218,7 +1218,7 @@ export default function TallyPage() {
                   </tbody>
                   <tfoot>
                     <tr style={{ borderTop: "1px solid #E6DFD0", background: "#FFFFFF" }}>
-                      <td colSpan={4} style={{ fontWeight: 600, fontSize: "0.72rem", color: "#5E6B66", padding: "0.5rem 0.875rem" }}>{journals.length} journal{journals.length !== 1 ? "s" : ""} ready to push</td>
+                      <td colSpan={4} style={{ fontWeight: 600, fontSize: "0.75rem", color: "#5E6B66", padding: "0.5rem 0.875rem" }}>{journals.length} journal{journals.length !== 1 ? "s" : ""} ready to push</td>
                       <td className="tb-mono" style={{ textAlign: "right", fontWeight: 700, color: "#0B7A55", padding: "0.5rem 0.875rem" }}>{cur()}{journals.reduce((s, j) => s + Number(j.total_debit), 0).toLocaleString(activeMoney().locale)}</td>
                       <td className="tb-mono" style={{ textAlign: "right", fontWeight: 700, color: "#0F2B25", padding: "0.5rem 0.875rem" }}>{cur()}{journals.reduce((s, j) => s + Number(j.total_credit), 0).toLocaleString(activeMoney().locale)}</td>
                     </tr>
@@ -1233,7 +1233,7 @@ export default function TallyPage() {
         {pushResults.length > 0 && (
           <div className="tb-card" style={{ marginBottom: "1.5rem", padding: 0, overflow: "hidden" }}>
             <div style={{ padding: "0.75rem 1rem", display: "flex", alignItems: "center", gap: "0.75rem", borderBottom: "1px solid #E6DFD0" }}>
-              <span style={{ fontSize: "0.72rem", fontWeight: 700, color: "#5E6B66", textTransform: "uppercase", letterSpacing: "0.08em" }}>Push Results</span>
+              <span style={{ fontSize: "0.75rem", fontWeight: 700, color: "#5E6B66", textTransform: "uppercase", letterSpacing: "0.08em" }}>Push Results</span>
               <span style={{ fontSize: "0.75rem", color: "#0B7A55", fontWeight: 600 }}>✓ {pushResults.filter(r => r.ok).length} ok</span>
               {pushResults.filter(r => !r.ok).length > 0 && <span style={{ fontSize: "0.75rem", color: "#C2321F", fontWeight: 600 }}>✗ {pushResults.filter(r => !r.ok).length} failed</span>}
               {pushResults.some(r => !r.ok) && (
@@ -1255,16 +1255,16 @@ export default function TallyPage() {
                       <td style={{ width: 32, textAlign: "center", padding: "0.5rem" }}>
                         <span style={{ fontSize: "0.75rem", color: r.ok ? "#0B7A55" : "#C2321F" }}>{r.ok ? "✓" : "✗"}</span>
                       </td>
-                      <td className="tb-mono" style={{ color: "#5E6B66", fontSize: "0.72rem", whiteSpace: "nowrap", padding: "0.5rem 0" }}>{r.entry_no}</td>
+                      <td className="tb-mono" style={{ color: "#5E6B66", fontSize: "0.75rem", whiteSpace: "nowrap", padding: "0.5rem 0" }}>{r.entry_no}</td>
                       <td style={{ color: "#5E6B66", whiteSpace: "nowrap", padding: "0.5rem 0.75rem", fontSize: "0.78rem" }}>{new Date(r.date).toLocaleDateString("en-IN", { day: "2-digit", month: "short" })}</td>
                       <td style={{ color: r.ok ? "#5E6B66" : "#8A5A00", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: 240, padding: "0.5rem 0", fontSize: "0.8rem" }}>
                         {r.ok ? r.narration : (r.error || "Tally rejected — check ledger names")}
                       </td>
                       {!r.ok && (
                         <td style={{ whiteSpace: "nowrap", padding: "0.5rem 1rem" }}>
-                          <a href={`/finance/journals/${r.id}/edit`} style={{ fontSize: "0.72rem", color: "#0F2B25", marginRight: 10, textDecoration: "none", fontWeight: 600 }}>Edit</a>
+                          <a href={`/finance/journals/${r.id}/edit`} style={{ fontSize: "0.75rem", color: "#0F2B25", marginRight: 10, textDecoration: "none", fontWeight: 600 }}>Edit</a>
                           {/* Posted entries are never deleted — they are corrected (reversal + new entry) from the edit page */}
-                          <a href={`/finance/journals/${r.id}/edit`} style={{ fontSize: "0.72rem", color: "#C2321F", fontWeight: 600, textDecoration: "none" }}>Correct / reverse</a>
+                          <a href={`/finance/journals/${r.id}/edit`} style={{ fontSize: "0.75rem", color: "#C2321F", fontWeight: 600, textDecoration: "none" }}>Correct / reverse</a>
                         </td>
                       )}
                       {r.ok && <td />}
@@ -1272,12 +1272,12 @@ export default function TallyPage() {
                     {!r.ok && (r.xml || r.tallyResponse) && (
                       <tr style={{ borderTop: "none" }}>
                         <td colSpan={5} style={{ padding: "0 1rem 0.625rem 2.5rem" }}>
-                          <details style={{ fontSize: "0.72rem" }}>
+                          <details style={{ fontSize: "0.75rem" }}>
                             <summary style={{ color: "#5E6B66", marginBottom: "0.25rem", display: "flex", alignItems: "center", gap: "0.35rem" }}>
                               <span>▶</span> Debug details
                             </summary>
-                            {r.xml && <pre className="tb-mono" style={{ marginTop: "0.4rem", fontSize: "0.65rem", background: "#FFFFFF", padding: "0.6rem 0.75rem", borderRadius: 6, overflowX: "auto", whiteSpace: "pre-wrap", wordBreak: "break-all", color: "#0F2B25", maxHeight: 140, overflowY: "auto", border: "1px solid #E6DFD0" }}>{r.xml}</pre>}
-                            {r.tallyResponse && <pre className="tb-mono" style={{ marginTop: "0.4rem", fontSize: "0.65rem", background: "#FFFFFF", padding: "0.6rem 0.75rem", borderRadius: 6, overflowX: "auto", whiteSpace: "pre-wrap", wordBreak: "break-all", color: "#C2321F", maxHeight: 140, overflowY: "auto", border: "1px solid #E6DFD0" }}>{r.tallyResponse}</pre>}
+                            {r.xml && <pre className="tb-mono" style={{ marginTop: "0.4rem", fontSize: "0.75rem", background: "#FFFFFF", padding: "0.6rem 0.75rem", borderRadius: 6, overflowX: "auto", whiteSpace: "pre-wrap", wordBreak: "break-all", color: "#0F2B25", maxHeight: 140, overflowY: "auto", border: "1px solid #E6DFD0" }}>{r.xml}</pre>}
+                            {r.tallyResponse && <pre className="tb-mono" style={{ marginTop: "0.4rem", fontSize: "0.75rem", background: "#FFFFFF", padding: "0.6rem 0.75rem", borderRadius: 6, overflowX: "auto", whiteSpace: "pre-wrap", wordBreak: "break-all", color: "#C2321F", maxHeight: 140, overflowY: "auto", border: "1px solid #E6DFD0" }}>{r.tallyResponse}</pre>}
                           </details>
                         </td>
                       </tr>

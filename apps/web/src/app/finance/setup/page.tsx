@@ -373,7 +373,7 @@ export default function BusinessSetup() {
                 }}>
                   {COUNTRIES.map(c => <option key={c.code} value={c.code}>{c.name}</option>)}
                 </select>
-                {!isIN && <div style={{ fontSize: "0.72rem", color: "rgba(20,26,58,0.65)", marginTop: 4 }}>Books will be kept in {COUNTRIES.find(c => c.code === form.country)?.currency}, with {COUNTRIES.find(c => c.code === form.country)?.name}&apos;s filing reminders. You can change this later in Region &amp; Currency.</div>}
+                {!isIN && <div style={{ fontSize: "0.75rem", color: "rgba(20,26,58,0.65)", marginTop: 4 }}>Books will be kept in {COUNTRIES.find(c => c.code === form.country)?.currency}, with {COUNTRIES.find(c => c.code === form.country)?.name}&apos;s filing reminders. You can change this later in Region &amp; Currency.</div>}
               </div>
               <div style={fieldStyle}>
                 <label style={labelStyle}>Logo (optional)</label>
@@ -396,7 +396,7 @@ export default function BusinessSetup() {
                       <button key={b.value} type="button" role="radio" aria-checked={on} onClick={() => set("business_type", b.value)}
                         style={{ textAlign: "left", padding: "12px 14px", borderRadius: 12, border: `1.5px solid ${on ? "#0B5E42" : "rgba(20,26,58,0.13)"}`, background: on ? "#EEF6F0" : "#FFFFFF", cursor: "pointer", fontFamily: "inherit", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
                         <span style={{ fontWeight: 700, fontSize: "0.9rem", color: "#10241F" }}>{b.label}</span>
-                        {on && <span aria-hidden="true" style={{ width: 20, height: 20, borderRadius: "50%", background: "#0B5E42", color: "#FFFFFF", display: "grid", placeItems: "center", fontSize: 11, flexShrink: 0 }}>✓</span>}
+                        {on && <span aria-hidden="true" style={{ width: 20, height: 20, borderRadius: "50%", background: "#0B5E42", color: "#FFFFFF", display: "grid", placeItems: "center", fontSize: 12, flexShrink: 0 }}>✓</span>}
                       </button>
                     );
                   })}
@@ -444,7 +444,7 @@ export default function BusinessSetup() {
                 <div style={fieldStyle}>
                   <label style={labelStyle}>{({ AE: "TRN (VAT registration number)", SA: "VAT number", OM: "VAT number", BH: "VAT account number", GB: "VAT registration number", US: "EIN (employer ID)", SG: "GST registration / UEN", QA: "Tax card number (TIN)", KW: "Tax / civil ID number" } as Record<string, string>)[form.country] ?? "Tax registration number"} (optional)</label>
                   <input style={inputStyle} value={form.gstin} onChange={e => set("gstin", e.target.value.trim())} placeholder="Leave blank if not registered" />
-                  <div style={{ fontSize: "0.72rem", color: "rgba(20,26,58,0.65)", marginTop: 4 }}>Shown on your invoices. Filing reminders for VAT/GST appear when this is filled in.</div>
+                  <div style={{ fontSize: "0.75rem", color: "rgba(20,26,58,0.65)", marginTop: 4 }}>Shown on your invoices. Filing reminders for VAT/GST appear when this is filled in.</div>
                 </div>
               )}
               {isIN && <>
@@ -475,7 +475,7 @@ export default function BusinessSetup() {
               </div>
               <div style={{ marginTop: "0.5rem", marginBottom: "1.25rem", background: "rgba(35,42,99,0.04)", border: "1px solid rgba(35,42,99,0.15)", borderRadius: 10, padding: "1rem 1.1rem" }}>
                 <div style={{ fontSize: "0.8rem", color: "#232A63", fontWeight: 700, marginBottom: "0.6rem" }}>🌐 GST Portal Credentials (Optional)</div>
-                <div style={{ fontSize: "0.74rem", color: "rgba(20,26,58,0.70)", marginBottom: "0.75rem", lineHeight: 1.6 }}>
+                <div style={{ fontSize: "0.75rem", color: "rgba(20,26,58,0.70)", marginBottom: "0.75rem", lineHeight: 1.6 }}>
                   Add your GST portal username to enable auto-fetch of GSTR-2A/2B data in GST Reconciliation. <strong style={{ color: "rgba(20,26,58,0.85)" }}>We never store your password.</strong> OTP is used at the time of download.
                 </div>
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
@@ -622,11 +622,11 @@ export default function BusinessSetup() {
                       <div style={{ fontWeight: 800, fontSize: "0.98rem", color: "#10241F", lineHeight: 1.25 }}>{form.name.trim() || "Your business name"}</div>
                       <div style={{ fontSize: "0.78rem", color: "#5E6B66" }}>{typeLabel}</div>
                     </div>
-                    <span style={{ fontSize: "0.68rem", fontWeight: 800, letterSpacing: "0.06em", color: "#0B5E42", border: "1px solid #CFE4D6", borderRadius: 6, padding: "3px 7px", whiteSpace: "nowrap" }}>{form.gstin ? "TAX INVOICE" : "INVOICE"}</span>
+                    <span style={{ fontSize: "0.75rem", fontWeight: 800, letterSpacing: "0.06em", color: "#0B5E42", border: "1px solid #CFE4D6", borderRadius: 6, padding: "3px 7px", whiteSpace: "nowrap" }}>{form.gstin ? "TAX INVOICE" : "INVOICE"}</span>
                   </div>
                   <div style={{ fontSize: "0.8rem", color: "#4D5B56", margin: "12px 0" }}>{[form.address, form.city, form.state, form.pincode].filter(x => x?.trim()).join(", ") || "Your registered address appears here"}</div>
                   <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
-                    {[["GSTIN", form.gstin || "—"], ["Place of supply", isIN ? form.state || "—" : form.state || "—"]].map(([k, v]) => <div key={k} style={{ background: "#F6F4EE", borderRadius: 8, padding: "7px 9px" }}><div style={{ fontSize: "0.72rem", color: "#5E6B66" }}>{k}</div><div style={{ fontSize: "0.8rem", fontWeight: 700, color: "#10241F", wordBreak: "break-all" }}>{v}</div></div>)}
+                    {[["GSTIN", form.gstin || "—"], ["Place of supply", isIN ? form.state || "—" : form.state || "—"]].map(([k, v]) => <div key={k} style={{ background: "#F6F4EE", borderRadius: 8, padding: "7px 9px" }}><div style={{ fontSize: "0.75rem", color: "#5E6B66" }}>{k}</div><div style={{ fontSize: "0.8rem", fontWeight: 700, color: "#10241F", wordBreak: "break-all" }}>{v}</div></div>)}
                   </div>
                   <div aria-hidden="true" style={{ marginTop: 14, borderTop: "1px dashed #E2DDD0", paddingTop: 10, display: "grid", gap: 6 }}>
                     <span style={{ display: "flex", justifyContent: "space-between" }}><span style={{ width: "60%", height: 6, borderRadius: 4, background: "#EEEAE0" }} /><span style={{ width: "18%", height: 6, borderRadius: 4, background: "#EEEAE0" }} /></span>
@@ -638,7 +638,7 @@ export default function BusinessSetup() {
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}><b style={{ fontSize: "1rem", color: "#10241F" }}>Setup progress</b><b style={{ fontSize: "1.4rem", color: "#B68A2E" }}>{pct}%</b></div>
                 <div aria-hidden="true" style={{ height: 6, borderRadius: 999, background: "#EEEAE0", margin: "10px 0 14px", overflow: "hidden" }}><div style={{ width: `${pct}%`, height: "100%", background: "#C9A24A", transition: "width .3s" }} /></div>
                 <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 9 }}>
-                  {checks.map(([t, ok]) => <li key={t} style={{ display: "flex", alignItems: "center", gap: 10, fontSize: "0.9rem", color: ok ? "#10241F" : "#5E6B66", fontWeight: ok ? 600 : 400 }}><span aria-hidden="true" style={{ width: 18, height: 18, borderRadius: "50%", display: "grid", placeItems: "center", fontSize: 10, background: ok ? "#8A6420" : "transparent", color: "#FFFFFF", border: ok ? "none" : "1.5px solid #CFC8B8" }}>{ok ? "✓" : ""}</span>{t}</li>)}
+                  {checks.map(([t, ok]) => <li key={t} style={{ display: "flex", alignItems: "center", gap: 10, fontSize: "0.9rem", color: ok ? "#10241F" : "#5E6B66", fontWeight: ok ? 600 : 400 }}><span aria-hidden="true" style={{ width: 18, height: 18, borderRadius: "50%", display: "grid", placeItems: "center", fontSize: 12, background: ok ? "#8A6420" : "transparent", color: "#FFFFFF", border: ok ? "none" : "1.5px solid #CFC8B8" }}>{ok ? "✓" : ""}</span>{t}</li>)}
                 </ul>
               </section>
               <section style={{ background: "#12352D", borderRadius: 18, padding: 20, color: "#F4EFE4" }}>

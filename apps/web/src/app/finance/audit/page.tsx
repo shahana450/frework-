@@ -629,7 +629,7 @@ export default function AuditPage() {
         .au-catbtn { background: none; border: 1px solid rgba(16,36,31,0.12); border-radius: 8px; cursor: pointer; font-family: inherit; font-size: 0.75rem; font-weight: 600; padding: 5px 11px; transition: all 0.15s; color: rgba(16,36,31,0.70); display: flex; align-items: center; gap: 5px; }
         .au-catbtn:hover { border-color: rgba(16,36,31,0.20); color: rgba(16,36,31,1.00); }
         .au-catbtn-active { color: #10241F !important; }
-        .au-act { font-size: 0.7rem; font-weight: 700; padding: 3px 10px; border-radius: 6px; border: none; cursor: pointer; font-family: inherit; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; transition: opacity 0.15s; }
+        .au-act { font-size: 0.75rem; font-weight: 700; padding: 3px 10px; border-radius: 6px; border: none; cursor: pointer; font-family: inherit; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; transition: opacity 0.15s; }
         .au-act:hover { opacity: 0.8; }
         ::-webkit-scrollbar { width: 4px; height: 4px; }
         ::-webkit-scrollbar-track { background: transparent; }
@@ -660,51 +660,51 @@ export default function AuditPage() {
         <div style={{ display: "flex", gap: "0.625rem", flexWrap: "wrap", marginBottom: "1.25rem", alignItems: "center" }}>
           {/* Connection */}
           <div style={{ display: "flex", alignItems: "center", gap: 6, background: tallyConnected ? "rgba(11,122,85,0.07)" : tallyConnected === false ? "rgba(107,114,128,0.07)" : "rgba(107,114,128,0.05)", border: `1px solid ${tallyConnected ? "rgba(11,122,85,0.2)" : "rgba(107,114,128,0.15)"}`, borderRadius: 8, padding: "5px 10px" }}>
-            <span style={{ fontSize: "0.5rem", color: tallyConnected ? "#0B7A55" : tallyConnected === false ? "#5E6B66" : "#5E6B66" }}>●</span>
+            <span style={{ fontSize: "0.75rem", color: tallyConnected ? "#0B7A55" : tallyConnected === false ? "#5E6B66" : "#5E6B66" }}>●</span>
             <span style={{ fontSize: "0.75rem", fontWeight: 600, color: tallyConnected ? "#0B7A55" : "#5E6B66" }}>
               {tallyConnected === null ? "Checking Tally…" : tallyConnected ? "Tally Connected" : "Tally Not Connected"}
             </span>
-            {tallyCompany && <span style={{ fontSize: "0.72rem", color: "rgba(16,36,31,0.85)", borderLeft: "1px solid rgba(16,36,31,0.15)", paddingLeft: 8 }}>{tallyCompany}</span>}
+            {tallyCompany && <span style={{ fontSize: "0.75rem", color: "rgba(16,36,31,0.85)", borderLeft: "1px solid rgba(16,36,31,0.15)", paddingLeft: 8 }}>{tallyCompany}</span>}
           </div>
           {/* Vouchers */}
           <div style={{ display: "flex", alignItems: "center", gap: 6, background: "rgba(31,94,255,0.06)", border: "1px solid rgba(31,94,255,0.15)", borderRadius: 8, padding: "5px 10px" }}>
-            <span style={{ fontSize: "0.72rem" }}>🧾</span>
+            <span style={{ fontSize: "0.75rem" }}>🧾</span>
             <span style={{ fontSize: "0.75rem", color: journals.length > 0 ? "#12352D" : "#5E6B66", fontWeight: 600 }}>
               {journals.length > 0 ? `${journals.length} Vouchers` : "No Vouchers"}
             </span>
-            <span style={{ fontSize: "0.68rem", color: journals.length > 0 ? "rgba(31,94,255,0.7)" : "#4A5752" }}>
+            <span style={{ fontSize: "0.75rem", color: journals.length > 0 ? "rgba(31,94,255,0.7)" : "#4A5752" }}>
               {journals.length > 0 ? "imported" : "not imported"}
             </span>
           </div>
           {/* Ledgers / Accounts */}
           <div style={{ display: "flex", alignItems: "center", gap: 6, background: "rgba(91,75,196,0.06)", border: "1px solid rgba(91,75,196,0.15)", borderRadius: 8, padding: "5px 10px" }}>
-            <span style={{ fontSize: "0.72rem" }}>📒</span>
+            <span style={{ fontSize: "0.75rem" }}>📒</span>
             <span style={{ fontSize: "0.75rem", color: accounts.length > 0 ? "#8A6420" : "#5E6B66", fontWeight: 600 }}>
               {accounts.length > 0 ? `${accounts.length} Ledgers` : "No Ledgers"}
             </span>
-            <span style={{ fontSize: "0.68rem", color: accounts.length > 0 ? "rgba(91,75,196,0.7)" : "#4A5752" }}>
+            <span style={{ fontSize: "0.75rem", color: accounts.length > 0 ? "rgba(91,75,196,0.7)" : "#4A5752" }}>
               {accounts.length > 0 ? "synced" : "not synced"}
             </span>
           </div>
           {/* Last sync */}
           {lastSync && (
             <div style={{ display: "flex", alignItems: "center", gap: 6, background: "rgba(184,120,0,0.05)", border: "1px solid rgba(184,120,0,0.12)", borderRadius: 8, padding: "5px 10px" }}>
-              <span style={{ fontSize: "0.72rem" }}>🕐</span>
-              <span style={{ fontSize: "0.72rem", color: "rgba(184,120,0,0.7)" }}>Last sync: {lastSync}</span>
+              <span style={{ fontSize: "0.75rem" }}>🕐</span>
+              <span style={{ fontSize: "0.75rem", color: "rgba(184,120,0,0.7)" }}>Last sync: {lastSync}</span>
             </div>
           )}
           {/* Action / progress */}
           {importing ? (
-            <div style={{ marginLeft: "auto", fontSize: "0.73rem", color: "#12352D", display: "flex", alignItems: "center", gap: 6 }}>
+            <div style={{ marginLeft: "auto", fontSize: "0.75rem", color: "#12352D", display: "flex", alignItems: "center", gap: 6 }}>
               <span style={{ display: "inline-block", width: 10, height: 10, border: "2px solid #12352D", borderTopColor: "transparent", borderRadius: "50%", animation: "spin 0.7s linear infinite" }} />
               {importMsg}
             </div>
           ) : importDone ? (
-            <div style={{ marginLeft: "auto", fontSize: "0.73rem", color: "#0B7A55", fontWeight: 600 }}>{importMsg}</div>
+            <div style={{ marginLeft: "auto", fontSize: "0.75rem", color: "#0B7A55", fontWeight: 600 }}>{importMsg}</div>
           ) : importMsg.startsWith("Error:") ? (
             <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 8 }}>
-              <span style={{ fontSize: "0.72rem", color: "#C2321F" }}>{importMsg}</span>
-              <button onClick={() => { setImportMsg(""); quickImport(); }} style={{ fontSize: "0.72rem", fontWeight: 700, color: "#C2321F", background: "rgba(194,50,31,0.08)", border: "1px solid rgba(194,50,31,0.2)", padding: "4px 10px", borderRadius: 6, cursor: "pointer", fontFamily: "inherit" }}>
+              <span style={{ fontSize: "0.75rem", color: "#C2321F" }}>{importMsg}</span>
+              <button onClick={() => { setImportMsg(""); quickImport(); }} style={{ fontSize: "0.75rem", fontWeight: 700, color: "#C2321F", background: "rgba(194,50,31,0.08)", border: "1px solid rgba(194,50,31,0.2)", padding: "4px 10px", borderRadius: 6, cursor: "pointer", fontFamily: "inherit" }}>
                 Retry
               </button>
             </div>
@@ -762,7 +762,7 @@ export default function AuditPage() {
                       { label: "Open Findings",value: String(unreviewedCount), color: unreviewedCount > 0 ? (criticalCount > 0 ? "#C2321F" : "#8A5A00") : "#0B7A55" },
                     ].map(k => (
                       <div key={k.label} className="au-card">
-                        <div style={{ fontSize: "0.57rem", color: "rgba(16,36,31,0.55)", textTransform: "uppercase", letterSpacing: "0.12em", fontWeight: 700, marginBottom: "0.7rem" }}>{k.label}</div>
+                        <div style={{ fontSize: "0.75rem", color: "rgba(16,36,31,0.55)", textTransform: "uppercase", letterSpacing: "0.12em", fontWeight: 700, marginBottom: "0.7rem" }}>{k.label}</div>
                         <div title={k.value} style={{ fontSize: "clamp(0.95rem, 1.35vw, 1.3rem)", fontWeight: 900, color: k.color, fontFamily: "'IBM Plex Mono',monospace", lineHeight: 1.15, overflowWrap: "anywhere" }}>{k.value}</div>
                       </div>
                     ))}
@@ -772,7 +772,7 @@ export default function AuditPage() {
                   <div className="au-card" style={{ marginBottom: "1.1rem" }}>
                     <div style={{ fontWeight: 700, fontSize: "0.9rem", marginBottom: "1rem", display: "flex", justifyContent: "space-between" }}>
                       <span>Profit & Loss</span>
-                      <button onClick={() => setTab("pl")} style={{ ...inp, padding: "3px 10px", fontSize: "0.72rem" }}>Full P&L →</button>
+                      <button onClick={() => setTab("pl")} style={{ ...inp, padding: "3px 10px", fontSize: "0.75rem" }}>Full P&L →</button>
                     </div>
                     {[
                       { label: "Sales / Revenue",      val: pl.revenue,     color: "#0B7A55" },
@@ -794,15 +794,15 @@ export default function AuditPage() {
                     <div style={{ fontWeight: 700, fontSize: "0.9rem", marginBottom: "1rem" }}>Recent Transactions</div>
                     <div style={{ overflowX: "auto" }}>
                       <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.8rem" }}>
-                        <thead><tr style={{ color: "rgba(16,36,31,0.55)", fontSize: "0.6rem", textTransform: "uppercase", letterSpacing: "0.08em" }}>
+                        <thead><tr style={{ color: "rgba(16,36,31,0.55)", fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.08em" }}>
                           <th style={{ textAlign: "left" }}>Entry</th><th style={{ textAlign: "left" }}>Date</th><th style={{ textAlign: "left" }}>Type</th><th style={{ textAlign: "left" }}>Narration</th><th style={{ textAlign: "right" }}>Amount</th>
                         </tr></thead>
                         <tbody>
                           {journals.slice(-10).reverse().map(j => (
                             <tr key={j.id} className="au-tr" style={{ borderTop: "1px solid rgba(16,36,31,0.10)" }}>
-                              <td className="au-mono" style={{ color: "rgba(16,36,31,0.65)", fontSize: "0.7rem" }}>{j.entry_no}</td>
+                              <td className="au-mono" style={{ color: "rgba(16,36,31,0.65)", fontSize: "0.75rem" }}>{j.entry_no}</td>
                               <td style={{ color: "rgba(16,36,31,0.75)", whiteSpace: "nowrap" }}>{new Date(j.date).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "2-digit" })}</td>
-                              <td><span style={{ fontSize: "0.65rem", fontWeight: 700, color: "#12352D", background: "rgba(31,94,255,0.1)", padding: "2px 7px", borderRadius: 20 }}>{j.type}</span></td>
+                              <td><span style={{ fontSize: "0.75rem", fontWeight: 700, color: "#12352D", background: "rgba(31,94,255,0.1)", padding: "2px 7px", borderRadius: 20 }}>{j.type}</span></td>
                               <td style={{ color: "rgba(16,36,31,0.85)", maxWidth: 220, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{j.narration}</td>
                               <td className="au-mono" style={{ textAlign: "right", color: "#0B7A55" }}>{fmt(Math.max(j.total_debit, j.total_credit))}</td>
                             </tr>
@@ -818,7 +818,7 @@ export default function AuditPage() {
                   <div className="au-card" style={{ marginBottom: "1rem" }}>
                     <div style={{ fontWeight: 800, fontSize: "0.88rem", marginBottom: "1rem" }}>
                       Findings Summary
-                      {unreviewedCount > 0 && <span style={{ float: "right", fontSize: "0.72rem", color: "#C2321F", fontWeight: 700 }}>{unreviewedCount} open</span>}
+                      {unreviewedCount > 0 && <span style={{ float: "right", fontSize: "0.75rem", color: "#C2321F", fontWeight: 700 }}>{unreviewedCount} open</span>}
                     </div>
                     {(Object.keys(CAT_META) as FlagCategory[]).map(cat => {
                       const c = CAT_META[cat]; const cnt = catCounts[cat];
@@ -830,8 +830,8 @@ export default function AuditPage() {
                             <span style={{ fontSize: "0.8rem", color: "rgba(16,36,31,0.95)" }}>{c.label}</span>
                           </div>
                           <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
-                            {cnt.unreviewed > 0 && <span style={{ fontSize: "0.68rem", fontWeight: 800, color: c.color, background: c.bg, border: `1px solid ${c.border}`, padding: "1px 8px", borderRadius: 20 }}>{cnt.unreviewed}</span>}
-                            {cnt.unreviewed < cnt.total && <span style={{ fontSize: "0.62rem", color: "rgba(16,36,31,0.35)" }}>+{cnt.total - cnt.unreviewed} done</span>}
+                            {cnt.unreviewed > 0 && <span style={{ fontSize: "0.75rem", fontWeight: 800, color: c.color, background: c.bg, border: `1px solid ${c.border}`, padding: "1px 8px", borderRadius: 20 }}>{cnt.unreviewed}</span>}
+                            {cnt.unreviewed < cnt.total && <span style={{ fontSize: "0.75rem", color: "rgba(16,36,31,0.35)" }}>+{cnt.total - cnt.unreviewed} done</span>}
                           </div>
                         </div>
                       );
@@ -845,8 +845,8 @@ export default function AuditPage() {
                   {complianceCount > 0 && (
                     <div style={{ background: "rgba(180,86,30,0.07)", border: "1px solid rgba(180,86,30,0.25)", borderRadius: 11, padding: "0.85rem 1rem", marginBottom: "1rem" }}>
                       <div style={{ fontWeight: 700, fontSize: "0.82rem", color: "#B4561E", marginBottom: "0.4rem" }}>⚖️ {complianceCount} Compliance Issue{complianceCount !== 1 ? "s" : ""}</div>
-                      <div style={{ fontSize: "0.72rem", color: "rgba(180,86,30,0.7)", lineHeight: 1.6 }}>Cash transactions, TDS thresholds, and GST compliance items need immediate attention.</div>
-                      <button onClick={() => { setFilterCat("compliance"); setTab("flags"); }} style={{ marginTop: "0.6rem", background: "rgba(180,86,30,0.15)", border: "1px solid rgba(180,86,30,0.3)", color: "#B4561E", padding: "4px 12px", borderRadius: 6, fontSize: "0.72rem", fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>
+                      <div style={{ fontSize: "0.75rem", color: "rgba(180,86,30,0.7)", lineHeight: 1.6 }}>Cash transactions, TDS thresholds, and GST compliance items need immediate attention.</div>
+                      <button onClick={() => { setFilterCat("compliance"); setTab("flags"); }} style={{ marginTop: "0.6rem", background: "rgba(180,86,30,0.15)", border: "1px solid rgba(180,86,30,0.3)", color: "#B4561E", padding: "4px 12px", borderRadius: 6, fontSize: "0.75rem", fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>
                         Review Compliance →
                       </button>
                     </div>
@@ -860,7 +860,7 @@ export default function AuditPage() {
                     ) : (
                       <div style={{ fontSize: "0.78rem", color: "#8A5A00", lineHeight: 1.6 }}>
                         ⚠ Difference: {fmt(Math.abs(bs.totalAssets - bs.totalLiabEq))}<br />
-                        <span style={{ color: "rgba(16,36,31,0.65)", fontSize: "0.7rem" }}>Some entries may have missing or unclassified accounts.</span>
+                        <span style={{ color: "rgba(16,36,31,0.65)", fontSize: "0.75rem" }}>Some entries may have missing or unclassified accounts.</span>
                       </div>
                     )}
                   </div>
@@ -889,13 +889,13 @@ export default function AuditPage() {
                         style={{ width: "100%", marginBottom: 4, justifyContent: "space-between",
                           ...(isActive ? { background: c.bg, borderColor: c.border, color: c.color } : {}) }}>
                         <span style={{ display: "flex", alignItems: "center", gap: 5 }}><span>{c.icon}</span><span>{c.label}</span></span>
-                        {cnt.unreviewed > 0 && <span style={{ fontSize: "0.65rem", fontWeight: 800, color: isActive ? c.color : "rgba(16,36,31,0.75)", background: isActive ? c.bg : "#FFFFFF", padding: "1px 7px", borderRadius: 20, border: isActive ? `1px solid ${c.border}` : "1px solid transparent" }}>{cnt.unreviewed}</span>}
+                        {cnt.unreviewed > 0 && <span style={{ fontSize: "0.75rem", fontWeight: 800, color: isActive ? c.color : "rgba(16,36,31,0.75)", background: isActive ? c.bg : "#FFFFFF", padding: "1px 7px", borderRadius: 20, border: isActive ? `1px solid ${c.border}` : "1px solid transparent" }}>{cnt.unreviewed}</span>}
                       </button>
                     );
                   })}
 
                   <div style={{ borderTop: "1px solid rgba(16,36,31,0.10)", marginTop: "0.85rem", paddingTop: "0.85rem" }}>
-                    <div style={{ fontWeight: 700, fontSize: "0.72rem", color: "rgba(16,36,31,0.65)", textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: "0.5rem" }}>Severity</div>
+                    <div style={{ fontWeight: 700, fontSize: "0.75rem", color: "rgba(16,36,31,0.65)", textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: "0.5rem" }}>Severity</div>
                     {(["all","high","medium","low"] as const).map(s => (
                       <button key={s} onClick={() => setFilterSev(s)} className={`au-catbtn${filterSev === s ? " au-catbtn-active" : ""}`}
                         style={{ width: "100%", marginBottom: 3, ...(filterSev === s && s !== "all" ? { color: s === "high" ? "#C2321F" : s === "medium" ? "#8A5A00" : "#12352D", background: s === "high" ? "rgba(194,50,31,0.07)" : s === "medium" ? "rgba(184,120,0,0.07)" : "rgba(31,94,255,0.07)", borderColor: s === "high" ? "rgba(194,50,31,0.25)" : s === "medium" ? "rgba(184,120,0,0.25)" : "rgba(31,94,255,0.25)" } : filterSev === s ? { background: "#FFFFFF", color: "#10241F" } : {}) }}>
@@ -911,7 +911,7 @@ export default function AuditPage() {
                     </label>
                     {reviewed.size > 0 && (
                       <button onClick={() => { setReviewed(new Set()); localStorage.removeItem("fw_audit_reviewed"); }}
-                        style={{ marginTop: "0.5rem", fontSize: "0.7rem", color: "#C2321F", background: "none", border: "none", cursor: "pointer", fontFamily: "inherit", padding: 0 }}>
+                        style={{ marginTop: "0.5rem", fontSize: "0.75rem", color: "#C2321F", background: "none", border: "none", cursor: "pointer", fontFamily: "inherit", padding: 0 }}>
                         Clear all reviews ({reviewed.size})
                       </button>
                     )}
@@ -927,7 +927,7 @@ export default function AuditPage() {
                     </div>
                     {visibleFlags.length > 0 && (
                       <button onClick={() => visibleFlags.forEach(f => markReviewed(f.id + f.reason))}
-                        style={{ fontSize: "0.72rem", color: "#0B7A55", background: "rgba(11,122,85,0.08)", border: "1px solid rgba(11,122,85,0.2)", padding: "4px 12px", borderRadius: 6, cursor: "pointer", fontFamily: "inherit", fontWeight: 700 }}>
+                        style={{ fontSize: "0.75rem", color: "#0B7A55", background: "rgba(11,122,85,0.08)", border: "1px solid rgba(11,122,85,0.2)", padding: "4px 12px", borderRadius: 6, cursor: "pointer", fontFamily: "inherit", fontWeight: 700 }}>
                         ✓ Mark all reviewed
                       </button>
                     )}
@@ -953,15 +953,15 @@ export default function AuditPage() {
                               <div style={{ flex: 1 }}>
                                 {/* Category + severity badge */}
                                 <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: "0.3rem" }}>
-                                  <span style={{ fontSize: "0.65rem", fontWeight: 800, color: c.color, textTransform: "uppercase", letterSpacing: "0.08em", background: c.bg, border: `1px solid ${c.border}`, padding: "1px 8px", borderRadius: 20 }}>{c.icon} {c.label}</span>
-                                  <span style={{ fontSize: "0.62rem", fontWeight: 700, color: f.severity === "high" ? "#C2321F" : f.severity === "medium" ? "#8A5A00" : "#12352D", textTransform: "uppercase" }}>{f.severity}</span>
+                                  <span style={{ fontSize: "0.75rem", fontWeight: 800, color: c.color, textTransform: "uppercase", letterSpacing: "0.08em", background: c.bg, border: `1px solid ${c.border}`, padding: "1px 8px", borderRadius: 20 }}>{c.icon} {c.label}</span>
+                                  <span style={{ fontSize: "0.75rem", fontWeight: 700, color: f.severity === "high" ? "#C2321F" : f.severity === "medium" ? "#8A5A00" : "#12352D", textTransform: "uppercase" }}>{f.severity}</span>
                                 </div>
                                 {/* Reason */}
                                 <div style={{ fontWeight: 700, fontSize: "0.84rem", color: "#10241F", marginBottom: f.detail ? "0.2rem" : 0 }}>{f.reason}</div>
                                 {/* Detail */}
-                                {f.detail && <div style={{ fontSize: "0.73rem", color: "rgba(16,36,31,0.70)", lineHeight: 1.55 }}>{f.detail}</div>}
+                                {f.detail && <div style={{ fontSize: "0.75rem", color: "rgba(16,36,31,0.70)", lineHeight: 1.55 }}>{f.detail}</div>}
                                 {/* Meta row */}
-                                <div style={{ marginTop: "0.45rem", display: "flex", gap: "0.85rem", fontSize: "0.72rem", color: "rgba(16,36,31,0.60)", flexWrap: "wrap" }}>
+                                <div style={{ marginTop: "0.45rem", display: "flex", gap: "0.85rem", fontSize: "0.75rem", color: "rgba(16,36,31,0.60)", flexWrap: "wrap" }}>
                                   <span className="au-mono">{f.entry_no}</span>
                                   <span>{new Date(f.date).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}</span>
                                   <span style={{ background: "rgba(31,94,255,0.1)", color: "#12352D", padding: "0px 6px", borderRadius: 20, fontWeight: 700 }}>{f.type}</span>
@@ -1004,7 +1004,7 @@ export default function AuditPage() {
                 <div style={{ overflowX: "auto" }}>
                   <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.82rem" }}>
                     <thead>
-                      <tr style={{ background: "#FFFFFF", color: "rgba(16,36,31,0.60)", fontSize: "0.6rem", textTransform: "uppercase", letterSpacing: "0.08em" }}>
+                      <tr style={{ background: "#FFFFFF", color: "rgba(16,36,31,0.60)", fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.08em" }}>
                         <th style={{ textAlign: "left" }}>Account</th>
                         <th style={{ textAlign: "left" }}>Type</th>
                         <th style={{ textAlign: "right" }}>Debit (₹)</th>
@@ -1017,7 +1017,7 @@ export default function AuditPage() {
                         <tr key={r.name} className="au-tr" style={{ borderTop: "1px solid rgba(16,36,31,0.10)", cursor: "pointer" }}
                           onClick={() => { setSelectedAccount(accounts.find(a => a.name === r.name)?.id ?? null); setTab("ledger"); }}>
                           <td style={{ color: "#12352D", fontWeight: 500 }}>{r.name}</td>
-                          <td><span style={{ fontSize: "0.62rem", color: "rgba(16,36,31,0.60)", background: "#FFFFFF", padding: "1px 7px", borderRadius: 20 }}>{r.type}</span></td>
+                          <td><span style={{ fontSize: "0.75rem", color: "rgba(16,36,31,0.60)", background: "#FFFFFF", padding: "1px 7px", borderRadius: 20 }}>{r.type}</span></td>
                           <td className="au-mono" style={{ textAlign: "right", color: r.dr > 0 ? "#10241F" : "rgba(16,36,31,0.28)" }}>{r.dr > 0 ? fmt(r.dr) : "—"}</td>
                           <td className="au-mono" style={{ textAlign: "right", color: r.cr > 0 ? "#10241F" : "rgba(16,36,31,0.28)" }}>{r.cr > 0 ? fmt(r.cr) : "—"}</td>
                           <td className="au-mono" style={{ textAlign: "right", color: r.balance >= 0 ? "#0B7A55" : "#C2321F", fontWeight: 600 }}>{fmt(r.balance)}</td>
@@ -1034,7 +1034,7 @@ export default function AuditPage() {
                     </tfoot>
                   </table>
                 </div>
-                <div style={{ marginTop: "0.75rem", fontSize: "0.7rem", color: "rgba(16,36,31,0.28)" }}>
+                <div style={{ marginTop: "0.75rem", fontSize: "0.75rem", color: "rgba(16,36,31,0.28)" }}>
                   {tb.length} accounts · Click any row to drill into ledger transactions
                 </div>
               </div>
@@ -1051,7 +1051,7 @@ export default function AuditPage() {
                   { title: "INDIRECT EXPENSES", rows: stmtRows(pl.indirectExpenses), color: "#B4561E" },
                 ].map(sec => sec.rows.length === 0 ? null : (
                   <div key={sec.title} style={{ marginBottom: "1.5rem" }}>
-                    <div style={{ fontSize: "0.6rem", fontWeight: 700, color: sec.color, opacity: 0.6, textTransform: "uppercase", letterSpacing: "0.12em", marginBottom: "0.5rem", padding: "0.35rem 0", borderBottom: `1px solid ${sec.color}22` }}>{sec.title}</div>
+                    <div style={{ fontSize: "0.75rem", fontWeight: 700, color: sec.color, opacity: 0.6, textTransform: "uppercase", letterSpacing: "0.12em", marginBottom: "0.5rem", padding: "0.35rem 0", borderBottom: `1px solid ${sec.color}22` }}>{sec.title}</div>
                     {sec.rows.map(r => (
                       <div key={r.name} onClick={() => { const id = accounts.find(a => a.name === r.name)?.id; if (id) { setSelectedAccount(id); setTab("ledger"); } }} style={{ display: "flex", justifyContent: "space-between", padding: "0.38rem 0", fontSize: "0.84rem", cursor: "pointer" }}>
                         <span style={{ color: "rgba(16,36,31,0.90)" }}>{r.name}</span>
@@ -1088,7 +1088,7 @@ export default function AuditPage() {
                     { title: "Fixed Assets",   rows: bs.fixedAssets },
                   ].map(sec => sec.rows.length === 0 ? null : (
                     <div key={sec.title} style={{ marginBottom: "1rem" }}>
-                      <div style={{ fontSize: "0.6rem", fontWeight: 700, color: "rgba(16,36,31,0.55)", textTransform: "uppercase", marginBottom: "0.4rem", letterSpacing: "0.1em" }}>{sec.title}</div>
+                      <div style={{ fontSize: "0.75rem", fontWeight: 700, color: "rgba(16,36,31,0.55)", textTransform: "uppercase", marginBottom: "0.4rem", letterSpacing: "0.1em" }}>{sec.title}</div>
                       {sec.rows.map(r => (
                         <div key={r.name} style={{ display: "flex", justifyContent: "space-between", padding: "0.35rem 0", fontSize: "0.83rem" }}>
                           <span style={{ color: "rgba(16,36,31,0.85)" }}>{r.name}</span>
@@ -1111,7 +1111,7 @@ export default function AuditPage() {
                     { title: "Tax Liabilities",     rows: bs.taxes },
                   ].map(sec => sec.rows.length === 0 ? null : (
                     <div key={sec.title} style={{ marginBottom: "1rem" }}>
-                      <div style={{ fontSize: "0.6rem", fontWeight: 700, color: "rgba(16,36,31,0.55)", textTransform: "uppercase", marginBottom: "0.4rem", letterSpacing: "0.1em" }}>{sec.title}</div>
+                      <div style={{ fontSize: "0.75rem", fontWeight: 700, color: "rgba(16,36,31,0.55)", textTransform: "uppercase", marginBottom: "0.4rem", letterSpacing: "0.1em" }}>{sec.title}</div>
                       {sec.rows.map(r => (
                         <div key={r.name} style={{ display: "flex", justifyContent: "space-between", padding: "0.35rem 0", fontSize: "0.83rem" }}>
                           <span style={{ color: "rgba(16,36,31,0.85)" }}>{r.name}</span>
@@ -1131,7 +1131,7 @@ export default function AuditPage() {
                     <span className="au-mono" style={{ color: "#12352D" }}>{fmtDec(bs.totalLiabEq)}</span>
                   </div>
                   {Math.abs(bs.totalAssets - bs.totalLiabEq) > 1 && (
-                    <div style={{ marginTop: "0.75rem", fontSize: "0.72rem", color: "#8A5A00", background: "rgba(184,120,0,0.08)", padding: "0.5rem 0.75rem", borderRadius: 7, lineHeight: 1.6 }}>
+                    <div style={{ marginTop: "0.75rem", fontSize: "0.75rem", color: "#8A5A00", background: "rgba(184,120,0,0.08)", padding: "0.5rem 0.75rem", borderRadius: 7, lineHeight: 1.6 }}>
                       ⚠ Doesn&apos;t balance by {fmt(Math.abs(bs.totalAssets - bs.totalLiabEq))} — some accounts may be unclassified
                     </div>
                   )}
@@ -1152,10 +1152,10 @@ export default function AuditPage() {
                 {selectedAccount && (
                   <div className="au-card">
                     <div style={{ fontWeight: 700, fontSize: "0.9rem", marginBottom: "0.25rem" }}>{accounts.find(a => a.id === selectedAccount)?.name}</div>
-                    <div style={{ fontSize: "0.72rem", color: "rgba(16,36,31,0.55)", marginBottom: "1rem" }}>{ledgerLines.length} transaction{ledgerLines.length !== 1 ? "s" : ""}</div>
+                    <div style={{ fontSize: "0.75rem", color: "rgba(16,36,31,0.55)", marginBottom: "1rem" }}>{ledgerLines.length} transaction{ledgerLines.length !== 1 ? "s" : ""}</div>
                     <div style={{ overflowX: "auto" }}>
                       <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.8rem" }}>
-                        <thead><tr style={{ color: "rgba(16,36,31,0.55)", fontSize: "0.6rem", textTransform: "uppercase", letterSpacing: "0.08em", background: "#FFFFFF" }}>
+                        <thead><tr style={{ color: "rgba(16,36,31,0.55)", fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.08em", background: "#FFFFFF" }}>
                           <th style={{ textAlign: "left" }}>Entry</th>
                           <th style={{ textAlign: "left" }}>Date</th>
                           <th style={{ textAlign: "left" }}>Narration</th>
@@ -1167,7 +1167,7 @@ export default function AuditPage() {
                             const j = ledgerJournals.get(l.journal_id);
                             return (
                               <tr key={l.id} className="au-tr" style={{ borderTop: "1px solid rgba(16,36,31,0.10)" }}>
-                                <td className="au-mono" style={{ color: "rgba(16,36,31,0.65)", fontSize: "0.7rem" }}>{j?.entry_no}</td>
+                                <td className="au-mono" style={{ color: "rgba(16,36,31,0.65)", fontSize: "0.75rem" }}>{j?.entry_no}</td>
                                 <td style={{ color: "rgba(16,36,31,0.75)", whiteSpace: "nowrap" }}>{j ? new Date(j.date).toLocaleDateString("en-IN", { day:"2-digit", month:"short", year:"2-digit" }) : ""}</td>
                                 <td style={{ color: "rgba(16,36,31,0.85)", maxWidth: 260, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{j?.narration || l.narration}</td>
                                 <td className="au-mono" style={{ textAlign: "right", color: l.dr_amount > 0 ? "#0B7A55" : "rgba(16,36,31,0.28)" }}>{l.dr_amount > 0 ? fmtDec(l.dr_amount) : "—"}</td>
@@ -1210,9 +1210,9 @@ export default function AuditPage() {
             {/* Meta */}
             <div style={{ padding: "0.7rem 1.25rem", borderBottom: "1px solid rgba(16,36,31,0.10)", display: "flex", flexWrap: "wrap", gap: "0.6rem", alignItems: "center" }}>
               <span style={{ fontSize: "0.78rem", color: "rgba(16,36,31,0.75)" }}>{new Date(modalJournal.date).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}</span>
-              {(() => { const c = { sales:"#0B7A55",receipt:"#0B7A55",income:"#0B7A55",payment:"#C2321F",purchase:"#C2321F",expense:"#C2321F",journal:"#12352D",contra:"#8A6420",debit_note:"#8A5A00",credit_note:"#8A5A00" } as Record<string,string>; const col = c[modalJournal.type] ?? "#10241F"; return <span style={{ fontSize: "0.72rem", fontWeight: 700, color: col, background: col+"15", padding: "2px 10px", borderRadius: 20 }}>{modalJournal.type}</span>; })()}
-              <span style={{ fontSize: "0.72rem", fontWeight: 700, color: modalJournal.status==="posted"?"#0B7A55":"#8A5A00", background: modalJournal.status==="posted"?"rgba(11,122,85,0.1)":"rgba(184,120,0,0.1)", padding: "2px 10px", borderRadius: 20 }}>{modalJournal.status}</span>
-              {modalJournal.reference_no && <span style={{ fontSize: "0.72rem", color: "rgba(16,36,31,0.65)" }}>Ref: {modalJournal.reference_no}</span>}
+              {(() => { const c = { sales:"#0B7A55",receipt:"#0B7A55",income:"#0B7A55",payment:"#C2321F",purchase:"#C2321F",expense:"#C2321F",journal:"#12352D",contra:"#8A6420",debit_note:"#8A5A00",credit_note:"#8A5A00" } as Record<string,string>; const col = c[modalJournal.type] ?? "#10241F"; return <span style={{ fontSize: "0.75rem", fontWeight: 700, color: col, background: col+"15", padding: "2px 10px", borderRadius: 20 }}>{modalJournal.type}</span>; })()}
+              <span style={{ fontSize: "0.75rem", fontWeight: 700, color: modalJournal.status==="posted"?"#0B7A55":"#8A5A00", background: modalJournal.status==="posted"?"rgba(11,122,85,0.1)":"rgba(184,120,0,0.1)", padding: "2px 10px", borderRadius: 20 }}>{modalJournal.status}</span>
+              {modalJournal.reference_no && <span style={{ fontSize: "0.75rem", color: "rgba(16,36,31,0.65)" }}>Ref: {modalJournal.reference_no}</span>}
             </div>
 
             {/* Totals */}
@@ -1223,7 +1223,7 @@ export default function AuditPage() {
                 { label: "Difference", val: Math.abs(modalJournal.total_debit - modalJournal.total_credit), color: Math.abs(modalJournal.total_debit - modalJournal.total_credit) < 1 ? "#0B7A55" : "#C2321F" },
               ].map(t => (
                 <div key={t.label}>
-                  <div style={{ fontSize: "0.58rem", color: "rgba(16,36,31,0.55)", textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 3 }}>{t.label}</div>
+                  <div style={{ fontSize: "0.75rem", color: "rgba(16,36,31,0.55)", textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 3 }}>{t.label}</div>
                   <div style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: "1.05rem", fontWeight: 700, color: t.color }}>{fmt(t.val)}</div>
                 </div>
               ))}
@@ -1231,7 +1231,7 @@ export default function AuditPage() {
 
             {/* Lines */}
             <div style={{ padding: "0.8rem 1.25rem 1.1rem" }}>
-              <div style={{ fontSize: "0.62rem", fontWeight: 700, color: "rgba(16,36,31,0.55)", textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: "0.6rem" }}>Double-Entry Lines</div>
+              <div style={{ fontSize: "0.75rem", fontWeight: 700, color: "rgba(16,36,31,0.55)", textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: "0.6rem" }}>Double-Entry Lines</div>
               {modalLoading ? (
                 <div style={{ color: "rgba(16,36,31,0.55)", fontSize: "0.82rem", padding: "1rem 0", display: "flex", alignItems: "center", gap: 8 }}>
                   <span style={{ display: "inline-block", width: 12, height: 12, border: "2px solid #12352D", borderTopColor: "transparent", borderRadius: "50%", animation: "spin 0.7s linear infinite" }} />
@@ -1242,15 +1242,15 @@ export default function AuditPage() {
               ) : (
                 <div>
                   <div style={{ display: "grid", gridTemplateColumns: "1fr 100px 100px", gap: "0.5rem", padding: "0.3rem 0", borderBottom: "1px solid rgba(16,36,31,0.11)", marginBottom: "0.25rem" }}>
-                    <span style={{ fontSize: "0.62rem", color: "rgba(16,36,31,0.55)", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.08em" }}>Account</span>
-                    <span style={{ fontSize: "0.62rem", color: "#C2321F", fontWeight: 700, textTransform: "uppercase", textAlign: "right" }}>Debit</span>
-                    <span style={{ fontSize: "0.62rem", color: "#0B7A55", fontWeight: 700, textTransform: "uppercase", textAlign: "right" }}>Credit</span>
+                    <span style={{ fontSize: "0.75rem", color: "rgba(16,36,31,0.55)", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.08em" }}>Account</span>
+                    <span style={{ fontSize: "0.75rem", color: "#C2321F", fontWeight: 700, textTransform: "uppercase", textAlign: "right" }}>Debit</span>
+                    <span style={{ fontSize: "0.75rem", color: "#0B7A55", fontWeight: 700, textTransform: "uppercase", textAlign: "right" }}>Credit</span>
                   </div>
                   {modalJournal.modalLines.map((l, i) => (
                     <div key={i} style={{ display: "grid", gridTemplateColumns: "1fr 100px 100px", gap: "0.5rem", padding: "0.42rem 0", borderBottom: "1px solid rgba(16,36,31,0.10)" }}>
                       <div>
                         <div style={{ fontSize: "0.84rem", color: "#10241F", fontWeight: 500 }}>{l.account}</div>
-                        {l.accountType && <div style={{ fontSize: "0.65rem", color: "rgba(16,36,31,0.55)", marginTop: 1 }}>{l.accountType}</div>}
+                        {l.accountType && <div style={{ fontSize: "0.75rem", color: "rgba(16,36,31,0.55)", marginTop: 1 }}>{l.accountType}</div>}
                       </div>
                       <div style={{ textAlign: "right", fontFamily: "'IBM Plex Mono',monospace", fontSize: "0.8rem", color: l.dr > 0 ? "#C2321F" : "rgba(16,36,31,0.28)", fontWeight: l.dr > 0 ? 600 : 400 }}>
                         {l.dr > 0 ? l.dr.toLocaleString(activeMoney().locale, { minimumFractionDigits: 2 }) : "—"}

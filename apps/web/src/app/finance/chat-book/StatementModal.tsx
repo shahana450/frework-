@@ -290,11 +290,11 @@ export default function StatementModal({ file, bizId, userId, onClose, onPosted,
   }
 
   const th = (label: string, key?: SortKey, right = false) => (
-    <th onClick={key ? () => sortBy(key) : undefined} style={{ padding: "0.5rem 0.6rem", textAlign: right ? "right" : "left", color: sort.key === key ? GOLD : MUTED, fontWeight: 700, fontSize: "0.64rem", textTransform: "uppercase", letterSpacing: "0.07em", cursor: key ? "pointer" : "default", whiteSpace: "nowrap", position: "sticky", top: 0, background: "#FFFFFF", zIndex: 1 }}>
+    <th onClick={key ? () => sortBy(key) : undefined} style={{ padding: "0.5rem 0.6rem", textAlign: right ? "right" : "left", color: sort.key === key ? GOLD : MUTED, fontWeight: 700, fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.07em", cursor: key ? "pointer" : "default", whiteSpace: "nowrap", position: "sticky", top: 0, background: "#FFFFFF", zIndex: 1 }}>
       {label}{key && sort.key === key ? (sort.dir === 1 ? " ▲" : " ▼") : ""}
     </th>
   );
-  const T = { ink: "#10241F", green: "#12352D", gold: "#C9A24A", goldInk: "#9A6B22", cream: "#F4EFE4", paper: "#FFFDF8", line: "#E6DFD0", pos: "#0B7A55", neg: "#B4321F", look: "#FFF7E3", muted: "#6B7570" };
+  const T = { ink: "#10241F", green: "#12352D", gold: "#C9A24A", goldInk: "#865C1B", cream: "#F4EFE4", paper: "#FFFDF8", line: "#E6DFD0", pos: "#0B7A55", neg: "#B4321F", look: "#FFF7E3", muted: "#5E6B66" };
   const SERIF = "'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif";
   const monthOf = (() => { const d = rows.find(x => x.date)?.date; return d ? new Date(d + "T00:00:00").toLocaleDateString("en-IN", { month: "long", year: "numeric" }).toUpperCase() : ""; })();
   const chip = (active: boolean, color = GOLD): React.CSSProperties => ({ background: active ? `${color}22` : "transparent", border: `1px solid ${active ? color + "66" : BORDER}`, color: active ? color : MUTED, padding: "4px 10px", borderRadius: 7, cursor: "pointer", fontSize: "0.75rem", fontWeight: 600, fontFamily: "inherit" });
@@ -307,13 +307,13 @@ export default function StatementModal({ file, bizId, userId, onClose, onPosted,
         <div style={{ padding: "1rem 1.4rem", background: T.green, color: "#F4EFE4", display: "flex", alignItems: "center", gap: "1rem", flexWrap: "wrap", borderBottom: `2px solid ${T.gold}` }}>
           <span aria-hidden="true" style={{ width: 48, height: 48, borderRadius: "50%", border: `1px solid ${T.gold}`, display: "grid", placeItems: "center", color: T.gold, fontStyle: "italic", fontSize: "1.2rem" }}>Fb</span>
           <div style={{ minWidth: 0 }}>
-            <div style={{ fontSize: "0.66rem", letterSpacing: "0.22em", color: T.gold }}>FREBOOK · BANK BOOK{monthOf ? ` · ${monthOf}` : ""}</div>
+            <div style={{ fontSize: "0.75rem", letterSpacing: "0.22em", color: T.gold }}>FREBOOK · BANK BOOK{monthOf ? ` · ${monthOf}` : ""}</div>
             <div style={{ fontSize: "1.7rem", fontStyle: "italic", lineHeight: 1.15 }}>Book bank statement</div>
             <div style={{ fontSize: "0.78rem", color: "#C9D3CE" }}>{file.name}{rows.length ? ` · ${rows.length} transactions` : ""}</div>
           </div>
           <div style={{ flex: 1 }} />
           <label style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-            <span style={{ fontSize: "0.62rem", letterSpacing: "0.18em", color: T.gold }}>{loan ? "LOAN LEDGER" : "BANK LEDGER"}</span>
+            <span style={{ fontSize: "0.75rem", letterSpacing: "0.18em", color: T.gold }}>{loan ? "LOAN LEDGER" : "BANK LEDGER"}</span>
             <input list="sm-banks" value={bankLedger} onChange={e => setBankLedger(e.target.value)} placeholder="Your bank ledger" style={{ height: 38, width: 230, borderRadius: 999, border: `1px solid ${bankLedger ? "rgba(255,255,255,0.25)" : T.gold}`, background: "rgba(255,255,255,0.06)", color: "#FFFFFF", padding: "0 16px", fontSize: "0.92rem", fontFamily: SERIF, outline: "none" }} />
             <datalist id="sm-banks">{accounts.filter(a => isCashBankAccount(a as never)).map(a => <option key={a.id} value={a.name} />)}</datalist>
           </label>
@@ -326,7 +326,7 @@ export default function StatementModal({ file, bizId, userId, onClose, onPosted,
           const nIn = rows.filter(r => r.credit > 0).length, nOut = rows.filter(r => r.debit > 0).length, net = totals.cr - totals.dr;
           const money = (n: number) => { const [a, b] = fmt(Math.abs(n)).split("."); return <>{n < 0 ? "−" : ""}{cur()}{a}<span style={{ fontSize: "0.62em" }}>.{b ?? "00"}</span></>; };
           const tile = (top: string, dark = false): React.CSSProperties => ({ background: dark ? T.green : T.paper, color: dark ? "#FFFFFF" : T.ink, border: `1px solid ${dark ? T.green : T.line}`, borderTop: `3px solid ${top}`, borderRadius: 10, padding: "10px 14px" });
-          const lab: React.CSSProperties = { fontSize: "0.62rem", letterSpacing: "0.16em", textTransform: "uppercase", color: T.muted };
+          const lab: React.CSSProperties = { fontSize: "0.75rem", letterSpacing: "0.16em", textTransform: "uppercase", color: T.muted };
           if (slim) return (
             <div style={{ padding: "0.45rem 1.4rem", borderBottom: `1px solid ${T.line}`, display: "flex", gap: 18, alignItems: "center", flexWrap: "wrap", fontSize: "0.86rem", background: T.paper }}>
               <span>In <b style={{ color: T.pos }}>{money(totals.cr)}</b></span>
@@ -338,9 +338,9 @@ export default function StatementModal({ file, bizId, userId, onClose, onPosted,
           );
           return (
             <div style={{ padding: "0.9rem 1.4rem", borderBottom: `1px solid ${T.line}`, display: "grid", gap: 12, gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))" }}>
-              <div style={tile(T.pos)}><div style={lab}>Money in · Cr</div><div style={{ fontSize: "1.55rem", color: T.pos }}>{money(totals.cr)}</div><div style={{ fontSize: "0.72rem", fontStyle: "italic", color: T.muted }}>{nIn} receipt{nIn === 1 ? "" : "s"}</div></div>
-              <div style={tile(T.neg)}><div style={lab}>Money out · Dr</div><div style={{ fontSize: "1.55rem", color: T.neg }}>{money(totals.dr)}</div><div style={{ fontSize: "0.72rem", fontStyle: "italic", color: T.muted }}>{nOut} payment{nOut === 1 ? "" : "s"}</div></div>
-              <div style={tile(T.green, true)}><div style={{ ...lab, color: T.gold }}>Net movement</div><div style={{ fontSize: "1.55rem" }}>{money(net)}</div><div style={{ fontSize: "0.72rem", fontStyle: "italic", color: "#C9D3CE" }}>{net >= 0 ? "surplus" : "deficit"} for the period</div></div>
+              <div style={tile(T.pos)}><div style={lab}>Money in · Cr</div><div style={{ fontSize: "1.55rem", color: T.pos }}>{money(totals.cr)}</div><div style={{ fontSize: "0.75rem", fontStyle: "italic", color: T.muted }}>{nIn} receipt{nIn === 1 ? "" : "s"}</div></div>
+              <div style={tile(T.neg)}><div style={lab}>Money out · Dr</div><div style={{ fontSize: "1.55rem", color: T.neg }}>{money(totals.dr)}</div><div style={{ fontSize: "0.75rem", fontStyle: "italic", color: T.muted }}>{nOut} payment{nOut === 1 ? "" : "s"}</div></div>
+              <div style={tile(T.green, true)}><div style={{ ...lab, color: T.gold }}>Net movement</div><div style={{ fontSize: "1.55rem" }}>{money(net)}</div><div style={{ fontSize: "0.75rem", fontStyle: "italic", color: "#C9D3CE" }}>{net >= 0 ? "surplus" : "deficit"} for the period</div></div>
               <div style={tile(T.gold)}><div style={lab}>Ledgers applied</div><div style={{ fontSize: "1.55rem" }}>{ready} <span style={{ fontSize: "0.8rem", fontStyle: "italic", color: T.muted }}>of {openGroups}</span></div><div style={{ height: 4, borderRadius: 999, background: T.line, marginTop: 6 }}><div style={{ width: `${openGroups ? Math.round(ready / openGroups * 100) : 0}%`, height: "100%", borderRadius: 999, background: T.gold, transition: "width .4s" }} /></div></div>
               <div style={tile("#9AA39F")}><div style={lab}>Posted</div><div style={{ fontSize: "1.55rem" }}>{postedN} <span style={{ fontSize: "0.8rem", fontStyle: "italic", color: T.muted }}>of {rows.length}</span></div><div style={{ height: 4, borderRadius: 999, background: T.line, marginTop: 6 }}><div style={{ width: `${rows.length ? Math.round(postedN / rows.length * 100) : 0}%`, height: "100%", borderRadius: 999, background: T.pos }} /></div></div>
             </div>
@@ -375,7 +375,7 @@ export default function StatementModal({ file, bizId, userId, onClose, onPosted,
               </span>
               {([["all", "All", rows.length], ["debit", "Withdrawals", rows.filter(x => x.debit > 0).length], ["credit", "Deposits", rows.filter(x => x.credit > 0).length], ["unassigned", "No ledger", rows.filter(x => !x.ledger.trim() && x.state !== "posted").length], ["posted", "Posted", rows.filter(x => x.state === "posted").length]] as const).map(([k, l, n]) => (
                 <button key={k} onClick={() => setFilter(k)} style={{ border: "none", background: "none", padding: "4px 2px", cursor: "pointer", fontFamily: SERIF, fontSize: "0.92rem", fontStyle: filter === k ? "italic" : "normal", color: T.ink, borderBottom: `2px solid ${filter === k ? T.gold : "transparent"}` }}>
-                  {l} <span style={{ fontSize: "0.72rem", color: T.goldInk }}>{n}</span>
+                  {l} <span style={{ fontSize: "0.75rem", color: T.goldInk }}>{n}</span>
                 </button>
               ))}
               {phase === "suggesting" && <span style={{ fontSize: "0.76rem", fontStyle: "italic", color: T.goldInk }}>Suggesting ledgers…</span>}
@@ -397,7 +397,7 @@ export default function StatementModal({ file, bizId, userId, onClose, onPosted,
               let n = 0;
               return (
               <div onScroll={onListScroll} style={{ flex: 1, overflow: "auto", padding: "0.4rem 1.4rem 1rem", background: "#FAF7F0" }}>
-                <div style={{ display: "grid", gridTemplateColumns: cols, gap: 12, padding: "10px 12px", borderBottom: `1px solid ${T.ink}`, fontSize: "0.66rem", letterSpacing: "0.18em", color: T.muted, position: "sticky", top: 0, background: "#FAF7F0", zIndex: 1 }}>
+                <div style={{ display: "grid", gridTemplateColumns: cols, gap: 12, padding: "10px 12px", borderBottom: `1px solid ${T.ink}`, fontSize: "0.75rem", letterSpacing: "0.18em", color: T.muted, position: "sticky", top: 0, background: "#FAF7F0", zIndex: 1 }}>
                   <span /><span>NO.</span><span>PARTICULARS</span><span style={{ textAlign: "right" }}>DR {cur()}</span><span style={{ textAlign: "right" }}>CR {cur()}</span><span>LEDGER</span><span />
                 </div>
                 {phase === "suggesting" && <div style={{ fontSize: "0.8rem", fontStyle: "italic", color: T.goldInk, padding: "8px 2px" }}>Still reading rows — suggestions fill in as it goes.</div>}
@@ -408,7 +408,7 @@ export default function StatementModal({ file, bizId, userId, onClose, onPosted,
                     <div key={section} style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                       <div style={{ display: "flex", alignItems: "center", gap: 10, margin: "14px 0 4px", fontStyle: "italic", fontSize: "0.88rem", color: section === "look" ? T.goldInk : T.pos }}>
                         {section === "look" ? "Needs your choice" : "Ready to apply"}
-                        <span style={{ fontStyle: "normal", fontSize: "0.72rem", padding: "1px 9px", borderRadius: 999, background: section === "look" ? "#F6E3B4" : "#D8EFE4" }}>{list.length}</span>
+                        <span style={{ fontStyle: "normal", fontSize: "0.75rem", padding: "1px 9px", borderRadius: 999, background: section === "look" ? "#F6E3B4" : "#D8EFE4" }}>{list.length}</span>
                         <span style={{ flex: 1, height: 1, background: section === "look" ? "#EBD9A8" : "#CFE3D8" }} />
                       </div>
                       {list.map(g => {
@@ -436,7 +436,7 @@ export default function StatementModal({ file, bizId, userId, onClose, onPosted,
                             <div style={{ minWidth: 0 }}>
                               <input list="sm-ledgers" value={ledger} onChange={e => setGroupLedger(m => ({ ...m, [g.key]: e.target.value }))} placeholder="Choose or type ledger"
                                 style={{ width: "100%", height: 38, borderRadius: 999, border: `1px solid ${!ledger.trim() ? "#E3C27A" : T.line}`, background: "#FFFFFF", padding: "0 16px", fontFamily: SERIF, fontSize: "0.92rem", outline: "none" }} />
-                              {(note || isNew(ledger) || now === "mixed") && <div style={{ fontSize: "0.72rem", fontStyle: "italic", color: section === "look" ? T.goldInk : "#2F5D8A", marginTop: 4 }}>
+                              {(note || isNew(ledger) || now === "mixed") && <div style={{ fontSize: "0.75rem", fontStyle: "italic", color: section === "look" ? T.goldInk : "#2F5D8A", marginTop: 4 }}>
                                 {note}{isNew(ledger) && !CONTROL.test(g.suggested.trim()) ? `${note ? " · " : ""}new ledger` : ""}{now === "mixed" ? " · rows have different ledgers now" : ""}
                               </div>}
                             </div>
@@ -483,19 +483,19 @@ export default function StatementModal({ file, bizId, userId, onClose, onPosted,
                         <td style={{ padding: "0.4rem 0.6rem", whiteSpace: "nowrap", color: MUTED }}>{r.date}</td>
                         <td style={{ padding: "0.4rem 0.6rem", maxWidth: 360 }}>
                           <div style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={r.description}>{r.description}</div>
-                          {!posted && <button onClick={() => selectSimilar(r)} style={{ background: "none", border: "none", color: BLUE, fontSize: "0.66rem", padding: 0, cursor: "pointer", fontFamily: "inherit" }}>select similar</button>}
+                          {!posted && <button onClick={() => selectSimilar(r)} style={{ background: "none", border: "none", color: BLUE, fontSize: "0.75rem", padding: 0, cursor: "pointer", fontFamily: "inherit" }}>select similar</button>}
                         </td>
                         <td style={{ padding: "0.4rem 0.6rem", textAlign: "right", fontFamily: MONO, color: RED }}>{fmt(r.debit)}</td>
                         <td style={{ padding: "0.4rem 0.6rem", textAlign: "right", fontFamily: MONO, color: GREEN }}>{fmt(r.credit)}</td>
                         <td style={{ padding: "0.4rem 0.6rem" }}>
                           <input list="sm-ledgers" value={r.ledger} disabled={posted} onChange={e => setLedger(r.id, e.target.value)} placeholder="Choose or type ledger" style={{ ...inputStyle, width: 210, borderColor: !r.ledger.trim() ? "rgba(184,120,0,0.4)" : isNew(r.ledger) ? "rgba(91,75,196,0.5)" : BORDER }} />
-                          {isNew(r.ledger) && !posted && <span style={{ fontSize: "0.64rem", color: PURPLE, marginLeft: 6 }}>new</span>}
-                          {r.aiLedger && r.ledger === r.aiLedger && !posted && <span style={{ fontSize: "0.64rem", color: MUTED, marginLeft: 6 }} title={`AI confidence ${Math.round(r.confidence * 100)}%`}>AI {Math.round(r.confidence * 100)}%</span>}
+                          {isNew(r.ledger) && !posted && <span style={{ fontSize: "0.75rem", color: PURPLE, marginLeft: 6 }}>new</span>}
+                          {r.aiLedger && r.ledger === r.aiLedger && !posted && <span style={{ fontSize: "0.75rem", color: MUTED, marginLeft: 6 }} title={`AI confidence ${Math.round(r.confidence * 100)}%`}>AI {Math.round(r.confidence * 100)}%</span>}
                         </td>
-                        <td style={{ padding: "0.4rem 0.6rem", whiteSpace: "nowrap", fontSize: "0.72rem" }}>
+                        <td style={{ padding: "0.4rem 0.6rem", whiteSpace: "nowrap", fontSize: "0.75rem" }}>
                           {posted ? <span style={{ color: GREEN, fontWeight: 700 }}>✓ {r.entryNo}</span>
                             : r.state === "posting" ? <span style={{ color: BLUE }}>Posting…</span>
-                            : r.state === "failed" ? <span style={{ color: RED }} title={r.error}>✗ {r.error?.slice(0, 40)}{/duplicate/i.test(r.error ?? "") && <button type="button" onClick={() => { setDupOk(d => new Set(d).add(r.id)); setRows(prev => prev.map(x => x.id === r.id ? { ...x, state: "open" as const, error: undefined } : x)); setSelected(sl => new Set(sl).add(r.id)); }} style={{ marginLeft: 6, border: `1px solid ${GOLD}`, background: "#FFFFFF", color: "#10241F", borderRadius: 999, padding: "1px 8px", fontSize: "0.68rem", cursor: "pointer" }}>Post anyway</button>}</span>
+                            : r.state === "failed" ? <span style={{ color: RED }} title={r.error}>✗ {r.error?.slice(0, 40)}{/duplicate/i.test(r.error ?? "") && <button type="button" onClick={() => { setDupOk(d => new Set(d).add(r.id)); setRows(prev => prev.map(x => x.id === r.id ? { ...x, state: "open" as const, error: undefined } : x)); setSelected(sl => new Set(sl).add(r.id)); }} style={{ marginLeft: 6, border: `1px solid ${GOLD}`, background: "#FFFFFF", color: "#10241F", borderRadius: 999, padding: "1px 8px", fontSize: "0.75rem", cursor: "pointer" }}>Post anyway</button>}</span>
                             : null}
                         </td>
                       </tr>

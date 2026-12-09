@@ -17,7 +17,7 @@ import { periodLabel } from "@/lib/finance/fy";
 
 const LIGHT = {
   ground: "#F4EFE4", tile: "#FFFDF8", line: "#E6DFD0", ink: "#10241F", muted: "#5E6B66",
-  green: "#12352D", greenSoft: "#E4ECE8", gold: "#9A6B22", goldSoft: "#F3E8D2", goldLine: "#C99A4E",
+  green: "#12352D", greenSoft: "#E4ECE8", gold: "#865C1B", goldSoft: "#F3E8D2", goldLine: "#C99A4E",
   pos: "#0B7A55", posSoft: "#E3F6EE", neg: "#C2321F", negSoft: "#FDECEA", warn: "#8A5A00", warnSoft: "#FFF4DB",
   // Books at a glance: FreBook's deep green panel
   gBg: "#12352D", gBorder: "none", gShadow: "none", gInk: "#F4EFE4", gStrong: "#FFFFFF", gMuted: "#B9C7C1", gHead: "#D9B56F",
@@ -89,7 +89,7 @@ export default function HomeDesk({ dash, bizName, greeting, controls, dashErr, o
   }
 
   const tile: React.CSSProperties = { background: C.tile, border: `1px solid ${C.line}`, borderRadius: 18, padding: 20, display: "flex", flexDirection: "column", gap: 12, minWidth: 0 };
-  const eyebrow: React.CSSProperties = { fontSize: 11, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: C.gold };
+  const eyebrow: React.CSSProperties = { fontSize: 12, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: C.gold };
   const h2: React.CSSProperties = { margin: 0, fontFamily: SERIF, fontSize: 21, fontWeight: 700, color: C.ink };
   const ghostBtn: React.CSSProperties = { alignSelf: "flex-start", fontSize: 12.5, fontWeight: 700, padding: "7px 12px", borderRadius: 9, border: `1px solid ${C.line}`, background: "#FFFFFF", color: C.ink, textDecoration: "none", whiteSpace: "nowrap" };
 
@@ -119,7 +119,7 @@ export default function HomeDesk({ dash, bizName, greeting, controls, dashErr, o
         @media (max-width: 640px) {
           .hd-hero { padding: 22px 18px 18px !important; border-radius: 24px !important; }
           .hd-dlong, .hd-tag, .hd-l { display: none; } .hd-dshort, .hd-s { display: inline; }
-          .hd-date { font-size: 11px !important; letter-spacing: .2em !important; }
+          .hd-date { font-size: 12px !important; letter-spacing: .2em !important; }
           .hd-h1 { font-size: 30px !important; line-height: 1.1 !important; }
           .hd-bizline { flex-direction: column; align-items: flex-start !important; gap: 6px !important; }
           .hd-biz { font-size: 13.5px; letter-spacing: .02em; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -174,7 +174,7 @@ export default function HomeDesk({ dash, bizName, greeting, controls, dashErr, o
         <div style={{ minWidth: 0, display: "flex", flexDirection: "column", gap: 4 }}>
           <span style={{ ...eyebrow, color: "#7A5A1E" }}>Dashboard</span>
           <h1 className="hd-h1" title={bizName} style={{ margin: 0, fontFamily: SERIF, fontSize: "clamp(26px,3vw,38px)", fontWeight: 700, color: C.ink, lineHeight: 1.15, overflowWrap: "anywhere" }}>
-            <Link href="/finance/select-business" title="Switch business" style={{ color: "inherit", textDecoration: "none" }}>{bizName}<span aria-hidden="true" style={{ color: "#9A6B22", marginLeft: 8, fontSize: "0.6em" }}>⇄</span></Link>
+            <Link href="/finance/select-business" title="Switch business" style={{ color: "inherit", textDecoration: "none" }}>{bizName}<span aria-hidden="true" style={{ color: "#865C1B", marginLeft: 8, fontSize: "0.6em" }}>⇄</span></Link>
           </h1>
           <span className="hd-tally" style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13, fontWeight: 600, color: C.muted }}>
             <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: 999, background: tally.status === "connected" ? "#2E9E6E" : "#A9B1AD" }} />{tallyLabel(tally)}
@@ -257,7 +257,7 @@ export default function HomeDesk({ dash, bizName, greeting, controls, dashErr, o
                   <Link key={d.key} href={d.href} title={d.note} className="lift" style={{ display: "flex", alignItems: "center", gap: 12, padding: 12, borderRadius: 16, background: "linear-gradient(145deg, #FFFBF1, #F3E3BF)", color: "#0B2C25", textDecoration: "none", opacity: d.filed ? 0.85 : 1 }}>
                     <span style={{ width: 48, height: 48, borderRadius: 12, background: "#0B2C25", color: "#FFFFFF", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", flex: "none" }}>
                       <span style={{ fontFamily: SERIF, fontSize: 19, fontWeight: 700, lineHeight: 1 }}>{String(dt.getDate()).padStart(2, "0")}</span>
-                      <span style={{ fontSize: 10, fontWeight: 800, letterSpacing: "0.1em", color: "#E9C27A" }}>{dt.toLocaleDateString("en-IN", { month: "short" }).toUpperCase()}</span>
+                      <span style={{ fontSize: 12, fontWeight: 800, letterSpacing: "0.1em", color: "#E9C27A" }}>{dt.toLocaleDateString("en-IN", { month: "short" }).toUpperCase()}</span>
                     </span>
                     <span style={{ flex: 1, minWidth: 0 }}>
                       <span style={{ display: "block", fontWeight: 700, fontSize: 14 }}>{d.title}</span>
@@ -299,7 +299,7 @@ export default function HomeDesk({ dash, bizName, greeting, controls, dashErr, o
           <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
             <div role="tablist" style={{ display: "flex", gap: 2, padding: 3, borderRadius: 999, background: "#EFE6D3" }}>
               {(fromWa ? ["ask"] as const : ["record", "ask"] as const).map(m => (
-                <button key={m} role="tab" aria-selected={mode === m} onClick={() => setMode(m)} style={{ height: 34, padding: "0 18px", borderRadius: 999, border: "none", cursor: "pointer", fontWeight: 800, fontSize: 13.5, background: mode === m ? C.green : "transparent", color: mode === m ? "#FFFFFF" : C.muted }}>
+                <button key={m} role="tab" aria-selected={mode === m} onClick={() => setMode(m)} style={{ height: 40, padding: "0 18px", borderRadius: 999, border: "none", cursor: "pointer", fontWeight: 800, fontSize: 13.5, background: mode === m ? C.green : "transparent", color: mode === m ? "#FFFFFF" : C.muted }}>
                   {m === "record" ? "Record" : "Ask"}
                 </button>
               ))}
@@ -311,21 +311,21 @@ export default function HomeDesk({ dash, bizName, greeting, controls, dashErr, o
             placeholder={mode === "record" ? (india ? "e.g. Paid office rent ₹25,000 from the bank for October" : `e.g. Paid office rent ${cur()}2,500 from the bank for October`) : "e.g. Who owes me for more than 60 days?"}
             style={{ width: "100%", minHeight: 70, resize: "vertical", boxSizing: "border-box", border: "none", outline: "none", background: "transparent", padding: "12px 2px", fontSize: 20, lineHeight: 1.5, color: C.ink, fontFamily: SERIF }} />
           <div className="hd-acts" style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", borderTop: `1px solid ${C.line}`, paddingTop: 12 }}>
-            {!fromWa && <label title="Attach a bill, invoice, bank or loan statement, GSTR-2B or an Excel template — FreBook AI reads it" className="chip" style={{ height: 34, padding: "0 14px", borderRadius: 999, border: `1px solid ${C.ink}`, background: C.ink, color: "#FFFFFF", display: "inline-flex", alignItems: "center", gap: 7, fontSize: 13, fontWeight: 700, cursor: "pointer" }}>
+            {!fromWa && <label title="Attach a bill, invoice, bank or loan statement, GSTR-2B or an Excel template — FreBook AI reads it" className="chip" style={{ height: 40, padding: "0 14px", borderRadius: 999, border: `1px solid ${C.ink}`, background: C.ink, color: "#FFFFFF", display: "inline-flex", alignItems: "center", gap: 7, fontSize: 13, fontWeight: 700, cursor: "pointer" }}>
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#E9C27A" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 11.5l-8.6 8.6a5 5 0 01-7.1-7.1l8.6-8.6a3.3 3.3 0 014.7 4.7l-8.6 8.6a1.7 1.7 0 01-2.4-2.4l7.9-7.9" /></svg>
               <span className="hd-l">Attach file</span><span className="hd-s">Attach</span>
               <input type="file" multiple accept="image/*,.pdf,.xlsx,.xls,.csv,.json,.doc,.docx,.txt" style={{ display: "none" }} onChange={e => { const fs = Array.from(e.target.files ?? []); e.target.value = ""; if (!fs.length) return; setPendingFiles(fs); router.push("/finance/chat-book?attach=1"); }} />
             </label>}
-            {!fromWa && <Link href="/finance/chat-book?templates=1" title="Many entries at once: download the Excel template, fill it, attach it" className="chip" style={{ height: 34, padding: "0 14px", borderRadius: 999, border: `1px solid ${C.goldLine}`, background: "#FFF6E3", display: "inline-flex", alignItems: "center", gap: 7, color: C.ink, textDecoration: "none", fontSize: 13, fontWeight: 700 }}>
+            {!fromWa && <Link href="/finance/chat-book?templates=1" title="Many entries at once: download the Excel template, fill it, attach it" className="chip" style={{ height: 40, padding: "0 14px", borderRadius: 999, border: `1px solid ${C.goldLine}`, background: "#FFF6E3", display: "inline-flex", alignItems: "center", gap: 7, color: C.ink, textDecoration: "none", fontSize: 13, fontWeight: 700 }}>
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM4 10h16M10 4v16" /></svg>
               <span className="hd-l">Bulk entries · Excel template</span><span className="hd-s">Excel</span>
             </Link>}
-            {!fromWa && <Link href="/finance/chat-book?snap=1" aria-label="Snap a bill" title="Take a photo of a bill" className="chip" style={{ height: 34, padding: "0 14px", borderRadius: 999, border: `1px solid ${C.line}`, background: "#FFFFFF", display: "inline-flex", alignItems: "center", gap: 7, color: C.ink, textDecoration: "none", fontSize: 13, fontWeight: 600 }}>
+            {!fromWa && <Link href="/finance/chat-book?snap=1" aria-label="Snap a bill" title="Take a photo of a bill" className="chip" style={{ height: 40, padding: "0 14px", borderRadius: 999, border: `1px solid ${C.line}`, background: "#FFFFFF", display: "inline-flex", alignItems: "center", gap: 7, color: C.ink, textDecoration: "none", fontSize: 13, fontWeight: 600 }}>
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></svg>
               <span className="hd-l">Snap a bill</span><span className="hd-s">Snap</span>
             </Link>}
             {(mode === "record" ? (india ? ["Received ₹1.2L from a customer", "Paid salaries for last month", "Bought stationery ₹1,800 in cash"] : [`Received ${cur()}12,000 from a customer`, "Paid salaries for last month", `Bought stationery ${cur()}180 in cash`]) : ["Who owes me for more than 60 days?", "Profit this month vs last month", "GST collected last month"]).map(c => (
-              <button key={c} className="chip hd-sugg" onClick={() => mode === "ask" ? go(c) : setText(c)} style={{ height: 34, padding: "0 14px", borderRadius: 999, border: `1px dashed ${C.goldLine}`, background: "transparent", color: C.muted, fontSize: 12.5, cursor: "pointer" }}>{c}</button>
+              <button key={c} className="chip hd-sugg" onClick={() => mode === "ask" ? go(c) : setText(c)} style={{ height: 40, padding: "0 14px", borderRadius: 999, border: `1px dashed ${C.goldLine}`, background: "transparent", color: C.muted, fontSize: 12.5, cursor: "pointer" }}>{c}</button>
             ))}
             <button className="hd-go" onClick={() => go(text)} disabled={!text.trim()} style={{ marginLeft: "auto", height: 48, flexShrink: 0, padding: "0 8px 0 22px", borderRadius: 999, border: "none", background: C.green, color: "#FFFFFF", fontWeight: 800, fontSize: 15, cursor: text.trim() ? "pointer" : "default", opacity: text.trim() ? 1 : 0.75, display: "inline-flex", alignItems: "center", gap: 12 }}>
               {mode === "record" ? "Draft entry" : "Ask"}

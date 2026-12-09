@@ -20,7 +20,7 @@ type Overview = { summary: Record<string, number>; exceptions: Ex[]; requests: R
 type Group = { party: string; ids: string[]; count: number; contact: { phone?: string | null; email?: string | null } | null; whatsapp: { body: string } | null; email: { subject: string; body: string } | null };
 
 const inr = (n: number | null | undefined) => n == null ? "—" : "₹" + Math.abs(n).toLocaleString("en-IN", { maximumFractionDigits: 2 });
-const PRI = { high: { bg: "#FBE3DE", fg: "#B4321F", label: "High" }, medium: { bg: "#FBF1DA", fg: "#9A6B22", label: "Medium" }, low: { bg: "#E8EEF6", fg: "#3C5A85", label: "Low" } };
+const PRI = { high: { bg: "#FBE3DE", fg: "#B4321F", label: "High" }, medium: { bg: "#FBF1DA", fg: "#865C1B", label: "Medium" }, low: { bg: "#E8EEF6", fg: "#3C5A85", label: "Low" } };
 const CONF: Record<string, string> = { definite: "Definite — from the figures", likely: "Likely — a pattern, check it", requires_review: "Requires review — depends on facts not in FreBook" };
 const CAT: Record<string, string> = { missing_entry: "Missing entry", missing_document: "Missing document", duplicate: "Possible duplicate", classification: "Classification", balance: "Balance", advance: "Advance", ageing: "Old outstanding", unusual: "Unusual amount", integrity: "Integrity", period: "Period", gst: "GST", tds: "TDS", income_tax: "Income tax", bank: "Bank" };
 const FILTERS: { key: string; label: string; test: (e: Ex) => boolean }[] = [
@@ -154,7 +154,7 @@ function IssueRow({ e, open, onToggle, team, act, onFix }: { e: Ex; open: boolea
   return (
     <div className="dt-row" style={{ borderBottom: `1px solid ${HT.line}` }}>
       <button onClick={onToggle} aria-expanded={open} style={{ all: "unset", cursor: "pointer", display: "grid", gridTemplateColumns: "auto minmax(0,1fr) auto", gap: 14, padding: "14px 18px", width: "calc(100% - 36px)", alignItems: "center" }}>
-        <span style={{ background: p.bg, color: p.fg, fontSize: 11.5, fontWeight: 800, padding: "4px 10px", borderRadius: 999, letterSpacing: "0.04em" }}>{p.label}</span>
+        <span style={{ background: p.bg, color: p.fg, fontSize: 12, fontWeight: 800, padding: "4px 10px", borderRadius: 999, letterSpacing: "0.04em" }}>{p.label}</span>
         <span style={{ minWidth: 0 }}>
           <span style={{ display: "block", fontSize: 15.5, fontWeight: 700 }}>{e.title}</span>
           <span style={{ display: "block", fontSize: 12.5, color: HT.muted, marginTop: 2 }}>{CAT[e.category] ?? e.category} · {e.txn_date ?? "—"}{e.party ? ` · ${e.party}` : ""}{e.assigned_to ? ` · ${e.assigned_to}` : ""}</span>

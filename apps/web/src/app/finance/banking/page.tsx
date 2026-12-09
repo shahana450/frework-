@@ -42,7 +42,7 @@ export default function BankingDashboard() {
   const day = (s: string) => new Date(s + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short" });
 
   const plain = (n: number) => Math.round(n).toLocaleString(m.locale);
-  const T = { ink: "#10241F", green: "#12352D", gold: "#C9A24A", goldInk: "#9A6B22", cream: "#F4EFE4", paper: "#FFFDF8", line: "#E6DFD0", pos: "#0B7A55", neg: "#B4321F", muted: "#6B7570", soft: "#F3ECDD" };
+  const T = { ink: "#10241F", green: "#12352D", gold: "#C9A24A", goldInk: "#865C1B", cream: "#F4EFE4", paper: "#FFFDF8", line: "#E6DFD0", pos: "#0B7A55", neg: "#B4321F", muted: "#5E6B66", soft: "#F3ECDD" };
   const all = [...banks, ...cash];
   const [selId, setSelId] = useState("");
   const sel = all.find(a => a.id === selId) ?? all[0];
@@ -81,7 +81,7 @@ export default function BankingDashboard() {
           {/* Left: total + accounts */}
           <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
             <div style={{ background: T.green, color: "#FFFFFF", borderRadius: 16, padding: "22px 22px" }}>
-              <div style={{ fontSize: "0.74rem", letterSpacing: "0.24em", color: T.gold }}>TOTAL BANK &amp; CASH</div>
+              <div style={{ fontSize: "0.75rem", letterSpacing: "0.24em", color: T.gold }}>TOTAL BANK &amp; CASH</div>
               <div style={{ fontSize: "2.2rem", marginTop: 6, color: total < 0 ? "#F0A792" : "#FFFFFF", fontVariantNumeric: "tabular-nums" }}>{d ? money(total) : "—"}</div>
               <div style={{ display: "flex", gap: 16, fontSize: "0.9rem", marginTop: 10, flexWrap: "wrap" }}>
                 <span>In {d ? plain(inM) : "—"}</span>
@@ -114,7 +114,7 @@ export default function BankingDashboard() {
           <section style={{ background: T.paper, border: `1px solid ${T.line}`, borderRadius: 18, padding: "24px 26px", display: "flex", flexDirection: "column", gap: 18 }}>
             <div style={{ display: "flex", alignItems: "flex-end", gap: 12 }}>
               <div style={{ flex: 1 }}>
-                <div style={{ fontSize: "0.74rem", letterSpacing: "0.24em", color: T.goldInk }}>SELECTED ACCOUNT</div>
+                <div style={{ fontSize: "0.75rem", letterSpacing: "0.24em", color: T.goldInk }}>SELECTED ACCOUNT</div>
                 <div style={{ fontSize: "2rem", fontStyle: "italic" }}>{sel ? sel.name : "—"}</div>
               </div>
               {sel && <Link href={`/finance/ledger?account=${sel.id}`} style={{ color: T.goldInk }}>Open ledger →</Link>}

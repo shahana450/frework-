@@ -55,6 +55,8 @@ const FINANCE_CSS = `
 
 @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
 .fw-main { background: #F6F1E7; min-height: 100vh; }
+  /* Touch screens: every control at least 40px tall */
+  @media (pointer: coarse) { .fw-main button, .fw-main select, .fw-main input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]) { min-height: 40px; } }
 .fw-main > div:first-child { background-color: #F6F1E7 !important; }
 .fw-main h1 { font-family: 'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif; letter-spacing: -0.01em; }
 .fw-main table, .fw-main [data-num] { font-variant-numeric: tabular-nums; }
@@ -72,9 +74,9 @@ const FINANCE_CSS = `
   .fb-root { height: calc(100dvh - 84px) !important; }
   .fw-main { margin-left: 0 !important; padding-bottom: 84px; }
   .fw-tabs { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); align-items: center; position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; padding: 8px 8px calc(10px + env(safe-area-inset-bottom)); background: #FFFFFF; border-top: 1px solid #E1E4EE; }
-  .fw-tabs a { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; font-weight: 600; color: #5A6080; text-decoration: none; min-height: 44px; justify-content: center; }
+  .fw-tabs a { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 12px; font-weight: 600; color: #5A6080; text-decoration: none; min-height: 44px; justify-content: center; }
   .fw-tabs a.on, .fw-tabs button.on { color: #0F2B25; font-weight: 800; }
-  .fw-tabs button { display: flex; flex-direction: column; align-items: center; gap: 3px; font: inherit; font-size: 11px; font-weight: 600; color: #5A6080; background: none; border: none; min-height: 44px; justify-content: center; cursor: pointer; }
+  .fw-tabs button { display: flex; flex-direction: column; align-items: center; gap: 3px; font: inherit; font-size: 12px; font-weight: 600; color: #5A6080; background: none; border: none; min-height: 44px; justify-content: center; cursor: pointer; }
   .fw-side.open { display: flex !important; width: min(320px, 86vw) !important; z-index: 130 !important; box-shadow: 24px 0 50px -20px rgba(0,0,0,.6) !important; }
   .fw-scrim { position: fixed; inset: 0; z-index: 125; background: rgba(6,20,17,.45); }
   .fw-tabs a.plus { justify-self: center; width: 54px; height: 54px; border-radius: 17px; background: #0F2B25; color: #FFFFFF; box-shadow: 0 8px 18px -8px rgba(20,26,58,0.7); }
@@ -428,7 +430,7 @@ export default function FinanceLayout({ children }: { children: React.ReactNode 
             ) :
             <Link href="/finance" style={{ textDecoration: "none", display: "flex", alignItems: "center", gap: 8 }}>
               <FreBookMark size={30} />
-              <span style={{ display: "flex", flexDirection: "column", lineHeight: 1.15 }}><span style={{ fontFamily: "'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif", fontWeight: 700, fontSize: "1.1rem", color: "#FFFFFF" }}>FreBook</span><span style={{ fontFamily: "'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif", fontStyle: "italic", fontSize: "0.7rem", color: "#D9B56F" }}>Chat in. Books out.</span></span>
+              <span style={{ display: "flex", flexDirection: "column", lineHeight: 1.15 }}><span style={{ fontFamily: "'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif", fontWeight: 700, fontSize: "1.1rem", color: "#FFFFFF" }}>FreBook</span><span style={{ fontFamily: "'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif", fontStyle: "italic", fontSize: "0.75rem", color: "#D9B56F" }}>Chat in. Books out.</span></span>
             </Link>
           )}
           <button onClick={() => { setPeek(false); setCollapsed(c => !c); }} aria-label={collapsed ? "Pin the menu open" : "Collapse menu"} style={{ width: slim ? 48 : "auto", height: slim ? 48 : "auto", borderRadius: "50%", border: slim ? "1px solid rgba(217,181,111,0.55)" : "none", display: "flex", alignItems: "center", justifyContent: "center", background: "none", color: "#D9B56F", cursor: "pointer", padding: 4, fontSize: "0.9rem", marginLeft: slim ? "auto" : 0, marginRight: slim ? "auto" : 0 }}>
@@ -439,7 +441,7 @@ export default function FinanceLayout({ children }: { children: React.ReactNode 
         {/* Business switcher */}
         {!slim && (
           <div style={{ padding: "8px 10px", borderBottom: "1px solid rgba(255,255,255,0.08)" }}>
-            <div style={{ fontSize: "0.6rem", color: "#8FA39B", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 4 }}>Active Business</div>
+            <div style={{ fontSize: "0.75rem", color: "#8FA39B", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 4 }}>Active Business</div>
             {bizName && (
               bizCount > 1 ? (
                 <BizSwitcher bizName={bizName} />
@@ -449,7 +451,7 @@ export default function FinanceLayout({ children }: { children: React.ReactNode 
             )}
             <Link href="/finance/setup" style={{
               display: "flex", alignItems: "center", gap: 5, textDecoration: "none",
-              color: "#C9D3CE", fontSize: "0.7rem", fontWeight: 600,
+              color: "#C9D3CE", fontSize: "0.75rem", fontWeight: 600,
               padding: "4px 6px", borderRadius: 6, border: "1px dashed rgba(255,255,255,0.18)",
               transition: "color 0.15s, border-color 0.15s",
             }}>
@@ -466,12 +468,12 @@ export default function FinanceLayout({ children }: { children: React.ReactNode 
               border: `1px solid ${tallyConnected ? "rgba(127,224,180,0.35)" : "rgba(255,255,255,0.14)"}`,
               borderRadius: 8, padding: "5px 8px",
             }}>
-              <span style={{ fontSize: "0.55rem", color: tallyConnected ? "#7FE0B4" : tallyState.status === "error" ? "#F3A58F" : "#E5B85C", flexShrink: 0 }}>{tallyConnected ? "●" : "○"}</span>
+              <span style={{ fontSize: "0.75rem", color: tallyConnected ? "#7FE0B4" : tallyState.status === "error" ? "#F3A58F" : "#E5B85C", flexShrink: 0 }}>{tallyConnected ? "●" : "○"}</span>
               <div style={{ overflow: "hidden", flex: 1, minWidth: 0 }}>
-                <div style={{ fontSize: "0.58rem", color: tallyConnected ? "#7FE0B4" : "#8FA39B", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.06em" }}>
+                <div style={{ fontSize: "0.75rem", color: tallyConnected ? "#7FE0B4" : "#8FA39B", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.06em" }}>
                   Tally {tallyStatusWord(tallyState)}
                 </div>
-                <div style={{ fontSize: "0.7rem", fontWeight: 700, color: "#FFFFFF", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                <div style={{ fontSize: "0.75rem", fontWeight: 700, color: "#FFFFFF", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                   {tallyCompany}
                 </div>
               </div>
@@ -484,12 +486,12 @@ export default function FinanceLayout({ children }: { children: React.ReactNode 
               <Link href="/finance/select-business" title={`Active business: ${bizName}${bizCount > 1 ? " — switch" : ""}`} style={{ textDecoration: "none", display: "flex", flexDirection: "column", alignItems: "center", gap: 4, maxWidth: "100%" }}>
                 <span style={{ position: "relative", width: 40, height: 40, borderRadius: 12, display: "grid", placeItems: "center", background: "linear-gradient(145deg,#E8C27A,#B07E33)", color: "#0F2B25", fontWeight: 900, fontSize: "0.85rem", letterSpacing: "0.02em", boxShadow: "0 6px 14px -8px rgba(0,0,0,0.6)" }}>
                   {bizName.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join("").toUpperCase()}
-                  {bizCount > 1 && <span aria-hidden="true" style={{ position: "absolute", right: -5, bottom: -5, width: 18, height: 18, borderRadius: 999, background: "#0F2B25", border: "1px solid rgba(217,181,111,0.6)", color: "#D9B56F", fontSize: "0.6rem", display: "grid", placeItems: "center" }}>⇄</span>}
+                  {bizCount > 1 && <span aria-hidden="true" style={{ position: "absolute", right: -5, bottom: -5, width: 18, height: 18, borderRadius: 999, background: "#0F2B25", border: "1px solid rgba(217,181,111,0.6)", color: "#D9B56F", fontSize: "0.75rem", display: "grid", placeItems: "center" }}>⇄</span>}
                 </span>
-                <span style={{ fontSize: "0.62rem", fontWeight: 700, color: "#FFFFFF", maxWidth: 84, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{bizName}</span>
+                <span style={{ fontSize: "0.75rem", fontWeight: 700, color: "#FFFFFF", maxWidth: 84, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{bizName}</span>
               </Link>
             )}
-            <Link href="/finance/tally" title={tallyCompany ? `Tally: ${tallyCompany} — ${tallyStatusWord(tallyState).toLowerCase()}` : "Connect Tally"} style={{ textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 4, padding: "2px 8px", borderRadius: 999, border: `1px solid ${tallyConnected ? "rgba(127,224,180,0.35)" : "rgba(255,255,255,0.14)"}`, fontSize: "0.6rem", fontWeight: 700, color: tallyConnected ? "#7FE0B4" : "#8FA39B" }}>
+            <Link href="/finance/tally" title={tallyCompany ? `Tally: ${tallyCompany} — ${tallyStatusWord(tallyState).toLowerCase()}` : "Connect Tally"} style={{ textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 4, padding: "2px 8px", borderRadius: 999, border: `1px solid ${tallyConnected ? "rgba(127,224,180,0.35)" : "rgba(255,255,255,0.14)"}`, fontSize: "0.75rem", fontWeight: 700, color: tallyConnected ? "#7FE0B4" : "#8FA39B" }}>
               <span aria-hidden="true" style={{ width: 6, height: 6, borderRadius: 999, background: "currentColor" }} />Tally
             </Link>
           </div>
@@ -498,7 +500,7 @@ export default function FinanceLayout({ children }: { children: React.ReactNode 
         {/* Simple / Accountant view */}
         {!slim && (
           <div style={{ padding: "8px 10px 0" }}>
-            <button onClick={toggleMode} title="Accountant view shows journal, ledger, trial balance and other advanced pages" style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.14)", borderRadius: 8, padding: "5px 8px", color: "#E7ECE9", fontSize: "0.7rem", cursor: "pointer", fontFamily: "inherit" }}>
+            <button onClick={toggleMode} title="Accountant view shows journal, ledger, trial balance and other advanced pages" style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.14)", borderRadius: 8, padding: "5px 8px", color: "#E7ECE9", fontSize: "0.75rem", cursor: "pointer", fontFamily: "inherit" }}>
               <span>{accountant ? "Accountant view" : "Simple view"}</span>
               <span style={{ width: 28, height: 15, borderRadius: 8, background: accountant ? "rgba(217,181,111,0.5)" : "rgba(255,255,255,0.15)", position: "relative", flexShrink: 0 }}>
                 <span style={{ position: "absolute", top: 2, left: accountant ? 15 : 2, width: 11, height: 11, borderRadius: "50%", background: accountant ? "#D9B56F" : "#C9D3CE", transition: "left 0.15s" }} />
@@ -515,7 +517,7 @@ export default function FinanceLayout({ children }: { children: React.ReactNode 
             return (
               <div key={group.label || "top"} style={{ marginBottom: 4 }}>
                 {!slim && group.label && (
-                  <div style={{ padding: "12px 16px 4px", fontSize: "0.62rem", color: "#8FA39B", textTransform: "uppercase", letterSpacing: "0.12em", fontWeight: 800 }}>
+                  <div style={{ padding: "12px 16px 4px", fontSize: "0.75rem", color: "#8FA39B", textTransform: "uppercase", letterSpacing: "0.12em", fontWeight: 800 }}>
                     {group.label}
                   </div>
                 )}
@@ -544,7 +546,7 @@ export default function FinanceLayout({ children }: { children: React.ReactNode 
                         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={navIconPath(item.href)} /></svg>
                       </span>
                       {slim ? <span style={{ maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", lineHeight: 1.2 }}>{shortLabel(item.label)}</span> : <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", flex: 1 }}>{item.label}</span>}
-                      {badge > 0 && <span style={{ background: "#D9B56F", color: "#0F2B25", fontSize: "0.6rem", fontWeight: 800, padding: "1px 6px", borderRadius: 8, position: slim ? "absolute" : "static", top: -2, right: -4 }}>{badge}</span>}
+                      {badge > 0 && <span style={{ background: "#D9B56F", color: "#0F2B25", fontSize: "0.75rem", fontWeight: 800, padding: "1px 6px", borderRadius: 8, position: slim ? "absolute" : "static", top: -2, right: -4 }}>{badge}</span>}
                     </Link>
                   );
                 })}
@@ -596,7 +598,7 @@ export default function FinanceLayout({ children }: { children: React.ReactNode 
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 4h12v12H8zM4 8v12h12" /></svg><span>Pop out</span>
                 </button>
               </span>
-              <style>{`.fw-backrow{display:flex;align-items:center;gap:8px;padding:10px 22px 0}.fw-pagewin{margin-left:auto;display:flex;gap:6px}button.fw-back{font:inherit;font-size:13px;font-weight:700;cursor:pointer;padding:0 14px 0 11px}.fw-back{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px 0 10px;border-radius:999px;background:#FFFFFF;border:1px solid #E6DFD0;color:#12352D;font-size:13px;text-decoration:none;box-shadow:0 8px 18px -16px rgba(11,44,37,.7);transition:border-color .15s,transform .15s;max-width:100%}.fw-back span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fw-back b{font-weight:800}.fw-back:hover{border-color:#E9C27A}a.fw-back:hover{transform:translateX(-2px)}.fw-back:focus-visible{outline:3px solid #E9C27A;outline-offset:2px}@media (max-width:760px){.fw-backrow{padding:8px 14px 0}.fw-pagewin{display:none}}`}</style>
+              <style>{`.fw-backrow{display:flex;align-items:center;gap:8px;padding:10px 22px 0}.fw-pagewin{margin-left:auto;display:flex;gap:6px}button.fw-back{font:inherit;font-size:13px;font-weight:700;cursor:pointer;padding:0 14px 0 11px}.fw-back{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px 0 10px;border-radius:999px;background:#FFFFFF;border:1px solid #E6DFD0;color:#12352D;font-size:13px;text-decoration:none;box-shadow:0 8px 18px -16px rgba(11,44,37,.7);transition:border-color .15s,transform .15s;max-width:100%}.fw-back span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fw-back b{font-weight:800}.fw-back:hover{border-color:#E9C27A}a.fw-back:hover{transform:translateX(-2px)}.fw-back:focus-visible{outline:3px solid #E9C27A;outline-offset:2px}@media (max-width:760px){.fw-backrow{padding:8px 14px 0}.fw-pagewin{display:none}}`}</style>
             </div>
           )}
           {bizName && pathname !== "/finance" && !/^\/finance\/(portfolio|gst\/desk|ca-dashboard|select-business)/.test(pathname) && <div className="fw-bizbar" title={bizName} style={{ textAlign: "center", padding: "10px 16px 0", fontFamily: "'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif", fontSize: "1.2rem", fontWeight: 700, color: "#12352D", letterSpacing: "0.02em", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{bizName}</div>}

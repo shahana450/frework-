@@ -9,7 +9,7 @@ type Line = { ledger: string; head: string; dr: number; cr: number };
 type Item = { id: string; provider: string; external_id: string; kind: string; date: string; description: string; party: string | null; amount: number; currency: string | null; lines: Line[]; status: string; journal_id: string | null };
 export type ConnData = { connections: Conn[]; items: Item[]; oauth_ready?: { zoho_books: boolean; quickbooks: boolean }; key_ready?: boolean; bank_feed_demo?: boolean; bank_feed_sandbox?: boolean; setup_needed?: string };
 
-const C = { ink: "#10241F", muted: "#6B7570", line: "#E3E6EE", navy: "#12352D", grey: "#ECEEF3", pos: "#0B7A55", posSoft: "#E3F6EE", neg: "#B4321F", negSoft: "#FDECEA", warn: "#9A6B22", warnSoft: "#FFF4DB" };
+const C = { ink: "#10241F", muted: "#5E6B66", line: "#E3E6EE", navy: "#12352D", grey: "#ECEEF3", pos: "#0B7A55", posSoft: "#E3F6EE", neg: "#B4321F", negSoft: "#FDECEA", warn: "#865C1B", warnSoft: "#FFF4DB" };
 const MONO = "'IBM Plex Mono',ui-monospace,monospace";
 const NAME: Record<string, string> = { razorpay: "Razorpay", shopify: "Shopify", zoho_books: "Zoho Books", quickbooks: "QuickBooks", bank_feed: "Bank feed" };
 const inp: React.CSSProperties = { height: 38, borderRadius: 9, border: `1px solid ${C.line}`, padding: "0 10px", fontSize: 13.5, color: C.ink, minWidth: 0, flex: 1 };
@@ -218,7 +218,7 @@ export function ReviewList({ data, call, reload }: { data: ConnData; call: (p: R
               <div style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 13 }}>
                 {tab === "new" && <input type="checkbox" aria-label={`Select ${i.description}`} checked={sel.has(i.id)} onChange={() => { const s = new Set(sel); if (s.has(i.id)) s.delete(i.id); else s.add(i.id); setSel(s); }} />}
                 <span style={{ fontFamily: MONO, color: C.muted, width: 84, flexShrink: 0 }}>{i.date}</span>
-                <span style={{ fontSize: 11, fontWeight: 800, padding: "2px 7px", borderRadius: 6, background: C.grey, color: C.navy, flexShrink: 0 }}>{NAME[i.provider]} · {i.kind}</span>
+                <span style={{ fontSize: 12, fontWeight: 800, padding: "2px 7px", borderRadius: 6, background: C.grey, color: C.navy, flexShrink: 0 }}>{NAME[i.provider]} · {i.kind}</span>
                 <button onClick={() => setOpen(open === i.id ? null : i.id)} style={{ flex: 1, minWidth: 0, textAlign: "left", border: "none", background: "none", cursor: "pointer", color: C.ink, fontSize: 13, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", padding: 0 }} title="Show the entry">{i.description}</button>
                 <span style={{ fontFamily: MONO, fontWeight: 600 }}>{fmt(i.amount, i.currency)}</span>
                 {i.journal_id && <Link href={`/finance/entry/${i.journal_id}`} style={{ fontSize: 12, color: C.navy, fontWeight: 700 }}>Entry →</Link>}

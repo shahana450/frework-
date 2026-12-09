@@ -45,7 +45,7 @@ function fmtDate(d: string) {
 }
 
 const ACC_TYPE_COLOR: Record<string, string> = {
-  bank: "#12352D", cash: "#0B7A55", income: "#0B7A55", expense: "#9A6B22",
+  bank: "#12352D", cash: "#0B7A55", income: "#0B7A55", expense: "#865C1B",
   asset: "#12352D", liability: "#5B4BC4", equity: "#B4561E", receivable: "#0B7A55",
   payable: "#B4321F",
 };
@@ -610,7 +610,7 @@ export default function BankingPage() {
         .bs-row:hover td { background: #FFFFFF; }
         .bs-row.pushed td { opacity: 0.45; }
         .bs-sel { accent-color: #12352D; width: 14px; height: 14px; cursor: pointer; }
-        .bs-chip { font-size: 0.6rem; font-weight: 700; padding: 2px 7px; border-radius: 12px; white-space: nowrap; }
+        .bs-chip { font-size: 0.75rem; font-weight: 700; padding: 2px 7px; border-radius: 12px; white-space: nowrap; }
         .bs-badge-dr { background: rgba(194,50,31,0.12); color: #B4321F; }
         .bs-badge-cr { background: rgba(11,122,85,0.12); color: #0B7A55; }
         .bs-btn { border: none; border-radius: 8px; font-family: inherit; font-weight: 700; cursor: pointer; transition: opacity 0.15s, transform 0.1s; display: inline-flex; align-items: center; gap: 0.4rem; }
@@ -635,7 +635,7 @@ export default function BankingPage() {
         .bi-main > div:last-child { border-radius: 18px; }
         .bi-hero { display: grid; grid-template-columns: minmax(240px, 1.1fr) minmax(280px, 1.6fr) minmax(220px, 0.9fr); gap: 22px; padding: 22px 24px; border-radius: 26px; color: #FFFFFF;
           background: radial-gradient(700px 260px at 100% 0%, rgba(233,194,122,.16), transparent 60%), linear-gradient(160deg, #0A1F1B, #0C2622 60%, #0F2E28); box-shadow: 0 30px 60px -36px rgba(6,26,22,.8); }
-        .bi-h-lbl { font-size: 10.5px; font-weight: 800; letter-spacing: .16em; color: #B9D0C7; }
+        .bi-h-lbl { font-size: 12px; font-weight: 800; letter-spacing: .16em; color: #B9D0C7; }
         .bi-h-acct, .bi-h-push { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
         .bi-h-sel { height: 46px; border-radius: 14px; border: 1px solid rgba(233,194,122,.6); background: #FFFDF8; color: #0B2C25; font: inherit; font-size: 15px; font-weight: 800; padding: 0 12px; cursor: pointer; }
         .bi-h-note { font-size: 12px; color: #B9D0C7; line-height: 1.4; }
@@ -648,12 +648,12 @@ export default function BankingPage() {
         .bi-h-big small { font-size: 15px; color: #B9D0C7; }
         .bi-h-bar { height: 8px; border-radius: 99px; background: rgba(255,255,255,.12); overflow: hidden; }
         .bi-h-bar span { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #E9C27A, #F3D9A2); transition: width .4s ease; }
-        .bi-h-tags { display: flex; gap: 8px; flex-wrap: wrap; font-size: 11.5px; }
+        .bi-h-tags { display: flex; gap: 8px; flex-wrap: wrap; font-size: 12px; }
         .bi-h-tags span { padding: 3px 9px; border-radius: 999px; background: rgba(255,255,255,.08); color: #DCE9E3; }
         .bi-h-tot { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
         .bi-h-tot > div { background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
         .bi-h-tot b { font-family: 'IBM Plex Mono', monospace; font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .bi-h-tot small { font-size: 11.5px; color: #B9D0C7; }
+        .bi-h-tot small { font-size: 12px; color: #B9D0C7; }
         .bi-h-push { justify-content: center; }
         .bi-h-go { height: 56px; border-radius: 16px; border: none; background: linear-gradient(135deg, #F3D9A2, #E9C27A); color: #10241F; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 14px 28px -16px rgba(233,194,122,.9); }
         .bi-h-go:disabled { background: rgba(255,255,255,.1); color: #8FA8A0; box-shadow: none; cursor: default; }
@@ -729,14 +729,14 @@ export default function BankingPage() {
               <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", margin: "0 0 1rem", padding: "12px 16px", borderRadius: 12, background: "#FFF4DB", border: "1px solid #F2D29B", color: "#5A3A00" }}>
                 <span style={{ fontSize: "0.86rem", flex: 1, minWidth: 220 }}>💾 You have a saved statement — <b>{restorable.rows.length} transactions</b>, {restorable.rows.filter(r => r.ledger_id).length} with ledgers, saved {new Date(restorable.at).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}.</span>
                 <button onClick={() => { setRows(restorable.rows); if (restorable.bank) setBankAccountId(restorable.bank); setRestorable(null); }} style={{ height: 34, padding: "0 14px", borderRadius: 9, border: "none", background: "#12352D", color: "#FFFFFF", fontWeight: 800, cursor: "pointer" }}>Continue where I left off</button>
-                <button onClick={clearDraft} style={{ height: 34, padding: "0 12px", borderRadius: 9, border: "1px solid #F2D29B", background: "#FFFDF8", color: "#9A6B22", fontWeight: 700, cursor: "pointer" }}>Discard</button>
+                <button onClick={clearDraft} style={{ height: 34, padding: "0 12px", borderRadius: 9, border: "1px solid #F2D29B", background: "#FFFDF8", color: "#865C1B", fontWeight: 700, cursor: "pointer" }}>Discard</button>
               </div>
             )}
             {rows.length === 0 && !parsing && shelfStatements.length > 0 && showShelf && (
               <section id="bi-shelf" aria-label="Statements on your Shelf" style={{ margin: "0 0 1rem", padding: "14px 16px", borderRadius: 14, background: "#FFFDF8", border: "1px solid #E6DFD0" }}>
                 <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 8, flexWrap: "wrap", marginBottom: 10 }}>
                   <b style={{ fontSize: "0.98rem" }}>📥 Statements on your Shelf</b>
-                  <Link href="/finance/shelf" style={{ fontSize: "0.8rem", color: "#9A6B22" }}>See all on the Shelf →</Link>
+                  <Link href="/finance/shelf" style={{ fontSize: "0.8rem", color: "#865C1B" }}>See all on the Shelf →</Link>
                 </div>
                 <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                   {shelfStatements.map(s => (
@@ -744,7 +744,7 @@ export default function BankingPage() {
                       <span aria-hidden="true" style={{ fontSize: 18 }}>{/\.pdf$/i.test(s.file_name ?? "") ? "📄" : "📊"}</span>
                       <span style={{ flex: 1, minWidth: 0 }}>
                         <span style={{ display: "block", fontWeight: 700, fontSize: "0.88rem", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{s.file_name || s.title}</span>
-                        <span style={{ fontSize: "0.76rem", color: "#6B7570" }}>Added {new Date(s.created_at).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span>
+                        <span style={{ fontSize: "0.76rem", color: "#5E6B66" }}>Added {new Date(s.created_at).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span>
                       </span>
                       <button onClick={() => void loadFromShelf(s.id, s.file_name)} style={{ height: 32, padding: "0 14px", borderRadius: 999, border: "none", background: "#12352D", color: "#FFFFFF", fontWeight: 800, cursor: "pointer" }}>Book</button>
                     </div>
@@ -756,7 +756,7 @@ export default function BankingPage() {
             <div>
             <div style={{ display: "none" }}>
               <h1>Bank Statement Import</h1>
-              <p style={{ margin: 0, color: "#6B7570", fontSize: "0.88rem" }}>Upload your bank statement (PDF or Excel). Assign ledger accounts and push directly to Journal Entries → Ledger → Trial Balance → Financial Statements.</p>
+              <p style={{ margin: 0, color: "#5E6B66", fontSize: "0.88rem" }}>Upload your bank statement (PDF or Excel). Assign ledger accounts and push directly to Journal Entries → Ledger → Trial Balance → Financial Statements.</p>
             </div>
 
             <div style={{ background: HT.paper, border: `1px solid ${HT.line}`, borderRadius: 26, padding: 18 }}>
@@ -872,7 +872,7 @@ export default function BankingPage() {
                   <span aria-hidden="true">⠿</span>
                   <button onClick={() => { acctChosen.current = !!bankAccountId; setAcctAsk(null); }} aria-label="Close" className="bi-ask-x" onPointerDown={e => e.stopPropagation()}>×</button>
                 </div>
-                <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.18em", color: "#9A6B22" }}>{rows.length} LINES READ{acctAsk.hint ? ` · LOOKS LIKE ${acctAsk.hint.toUpperCase()}` : ""}</div>
+                <div style={{ fontSize: 12, fontWeight: 800, letterSpacing: "0.18em", color: "#865C1B" }}>{rows.length} LINES READ{acctAsk.hint ? ` · LOOKS LIKE ${acctAsk.hint.toUpperCase()}` : ""}</div>
                 <h2 id="bi-ask-t">Which account is this statement for?</h2>
                 <div className="bi-ask-kind" role="radiogroup" aria-label="Statement type">
                   {(["bank", "loan"] as const).map(k => (
@@ -912,7 +912,7 @@ export default function BankingPage() {
                 .bi-ask h2{margin:0;font-family:'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif;font-size:26px;color:#0B2C25}
                 .bi-ask-kind{display:grid;grid-template-columns:1fr 1fr;gap:10px}
                 .bi-ask-kind button{text-align:left;padding:12px 14px;border-radius:16px;border:1.5px solid #E6DFD0;background:#fff;cursor:pointer;font:inherit;display:flex;flex-direction:column;gap:3px;color:#0B2C25}
-                .bi-ask-kind button small{font-size:11.5px;color:#5E6B66}
+                .bi-ask-kind button small{font-size: 12px;color:#5E6B66}
                 .bi-ask-kind button.on{border-color:#0B2C25;background:#0B2C25;color:#fff}.bi-ask-kind button.on small{color:#B9D0C7}
                 .bi-ask-list{display:flex;flex-direction:column;gap:6px;max-height:min(300px,40vh);overflow-y:auto;padding:2px}
                 .bi-ask-grip{display:flex;align-items:center;justify-content:space-between;cursor:grab;user-select:none;touch-action:none;color:#C9B98F;font-size:18px;padding:6px 0 2px;position:sticky;top:-10px;background:#FFFDF8;z-index:1}
@@ -1069,7 +1069,7 @@ export default function BankingPage() {
                   </button>
                 ))}
 
-                <span style={{ marginLeft: "auto", fontSize: "0.74rem", color: "#6B7570" }}>{filtered.length} shown</span>
+                <span style={{ marginLeft: "auto", fontSize: "0.75rem", color: "#5E6B66" }}>{filtered.length} shown</span>
               </div>
 
               {/* Suggest + saved */}
@@ -1078,8 +1078,8 @@ export default function BankingPage() {
                   style={{ height: 38, padding: "0 18px", borderRadius: 999, border: "none", background: rows.some(r => !r.pushed && !r.ledger_id) ? "linear-gradient(135deg,#F3D9A2,#E9C27A)" : "#E6E2D8", color: "#10241F", fontWeight: 800, fontSize: "0.84rem", cursor: "pointer", fontFamily: "inherit" }}>
                   {suggesting ? "Suggesting…" : `✨ Suggest ledgers${rows.some(r => !r.pushed && !r.ledger_id) ? ` for ${rows.filter(r => !r.pushed && !r.ledger_id).length}` : ""}`}
                 </button>
-                <span style={{ fontSize: "0.76rem", color: "#6B7570", flex: 1, minWidth: 200 }}>{suggestMsg || "Reads each description (rent, salary, electricity, bank charges, party names…) and creates any missing ledger under the right group."}</span>
-                {savedAt && <span title="Saved on this device — come back any time" style={{ fontSize: "0.74rem", fontWeight: 700, color: "#0B7A55" }}>💾 Saved {new Date(savedAt).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}</span>}
+                <span style={{ fontSize: "0.76rem", color: "#5E6B66", flex: 1, minWidth: 200 }}>{suggestMsg || "Reads each description (rent, salary, electricity, bank charges, party names…) and creates any missing ledger under the right group."}</span>
+                {savedAt && <span title="Saved on this device — come back any time" style={{ fontSize: "0.75rem", fontWeight: 700, color: "#0B7A55" }}>💾 Saved {new Date(savedAt).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}</span>}
               </div>
 
               {/* Select by Dr / Cr, see the totals, assign one ledger to all of them */}
@@ -1120,14 +1120,14 @@ export default function BankingPage() {
                       .bi-dock-as:disabled,.bi-dock-push:disabled{opacity:.5;cursor:default}
                       .bi-dock-x{width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:transparent;color:#FFFFFF;font-size:20px;cursor:pointer}
                       .bi-bulk-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-                      .bi-bulk-lbl{font-size:10.5px;font-weight:800;letter-spacing:.16em;color:#9A6B22;margin-right:4px}
+                      .bi-bulk-lbl{font-size: 12px;font-weight:800;letter-spacing:.16em;color:#865C1B;margin-right:4px}
                       .bi-pick{height:36px;padding:0 12px;border-radius:999px;border:1px solid #E6DFD0;background:#fff;color:#12352D;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
-                      .bi-pick b{font-size:11px;background:#F4EEDF;border-radius:999px;padding:1px 7px}
-                      .bi-pick small{font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:#6B7570}
+                      .bi-pick b{font-size: 12px;background:#F4EEDF;border-radius:999px;padding:1px 7px}
+                      .bi-pick small{font-family:'IBM Plex Mono',monospace;font-size: 12px;color:#5E6B66}
                       .bi-pick.dr small{color:#B4321F}.bi-pick.cr small{color:#0B7A55}
                       .bi-pick.on{background:#12352D;color:#fff;border-color:#12352D}.bi-pick.on b{background:#E9C27A;color:#12352D}.bi-pick.on small{color:#E9C27A}
                       .bi-pick:disabled{opacity:.45;cursor:default}
-                      .bi-clear{background:none;border:none;color:#6B7570;font:inherit;font-size:12.5px;cursor:pointer;text-decoration:underline}
+                      .bi-clear{background:none;border:none;color:#5E6B66;font:inherit;font-size:12.5px;cursor:pointer;text-decoration:underline}
                       .bi-bulk-sel{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:#12352D}
                       .bi-amt{font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px}
                       .bi-amt.dr{background:#FDECEA;color:#B4321F}.bi-amt.cr{background:#E3F6EE;color:#0B7A55}
@@ -1147,7 +1147,7 @@ export default function BankingPage() {
           const amt = (r: { debit: number; credit: number }) => `${r.debit ? "−" : "+"}₹${Math.round(r.debit || r.credit).toLocaleString("en-IN")}`;
           const line = (f: { id: string; error: string }, act?: React.ReactNode) => { const r = byId.get(f.id)!; return (
             <div key={f.id} style={{ display: "grid", gridTemplateColumns: "90px minmax(0,1fr) 110px auto", gap: 10, alignItems: "center", padding: "8px 0", borderTop: "1px solid #EFE6D3", fontSize: 13 }}>
-              <span style={{ color: "#6B7570" }}>{r.date}</span>
+              <span style={{ color: "#5E6B66" }}>{r.date}</span>
               <span style={{ minWidth: 0 }}><span style={{ display: "block", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{r.description}</span><span style={{ fontSize: 12, color: "#8A5A00" }}>{f.error.replace(/^Possible duplicate — not posted\.\s*/, "Looks like ")}</span></span>
               <span style={{ textAlign: "right", fontVariantNumeric: "tabular-nums", color: r.debit ? "#B4321F" : "#0B7A55" }}>{amt(r)}</span>
               {act ?? <span />}
@@ -1183,12 +1183,12 @@ export default function BankingPage() {
                         <th style={{ padding: "0.6rem 0.75rem", width: 36, textAlign: "center" }}>
                           <input type="checkbox" className="bs-sel" checked={allFilteredSelected} onChange={toggleAll} />
                         </th>
-                        <th style={{ padding: "0.6rem 0.75rem", textAlign: "left", color: "#6B7570", fontWeight: 800, fontSize: "0.62rem", textTransform: "uppercase", letterSpacing: "0.08em", whiteSpace: "nowrap" }}>Date</th>
-                        <th style={{ padding: "0.6rem 0.75rem", textAlign: "left", color: "#6B7570", fontWeight: 800, fontSize: "0.62rem", textTransform: "uppercase", letterSpacing: "0.08em" }}>Description</th>
-                        <th style={{ padding: "0.6rem 0.75rem", textAlign: "right", color: "#6B7570", fontWeight: 800, fontSize: "0.62rem", textTransform: "uppercase", letterSpacing: "0.08em", whiteSpace: "nowrap" }}>Debit (Dr)</th>
-                        <th style={{ padding: "0.6rem 0.75rem", textAlign: "right", color: "#6B7570", fontWeight: 800, fontSize: "0.62rem", textTransform: "uppercase", letterSpacing: "0.08em", whiteSpace: "nowrap" }}>Credit (Cr)</th>
-                        <th style={{ padding: "0.6rem 0.75rem", textAlign: "right", color: "#6B7570", fontWeight: 800, fontSize: "0.62rem", textTransform: "uppercase", letterSpacing: "0.08em", whiteSpace: "nowrap" }}>Balance</th>
-                        <th style={{ padding: "0.6rem 0.75rem", textAlign: "left", color: "#6B7570", fontWeight: 800, fontSize: "0.62rem", textTransform: "uppercase", letterSpacing: "0.08em" }}>Ledger Account</th>
+                        <th style={{ padding: "0.6rem 0.75rem", textAlign: "left", color: "#5E6B66", fontWeight: 800, fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.08em", whiteSpace: "nowrap" }}>Date</th>
+                        <th style={{ padding: "0.6rem 0.75rem", textAlign: "left", color: "#5E6B66", fontWeight: 800, fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.08em" }}>Description</th>
+                        <th style={{ padding: "0.6rem 0.75rem", textAlign: "right", color: "#5E6B66", fontWeight: 800, fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.08em", whiteSpace: "nowrap" }}>Debit (Dr)</th>
+                        <th style={{ padding: "0.6rem 0.75rem", textAlign: "right", color: "#5E6B66", fontWeight: 800, fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.08em", whiteSpace: "nowrap" }}>Credit (Cr)</th>
+                        <th style={{ padding: "0.6rem 0.75rem", textAlign: "right", color: "#5E6B66", fontWeight: 800, fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.08em", whiteSpace: "nowrap" }}>Balance</th>
+                        <th style={{ padding: "0.6rem 0.75rem", textAlign: "left", color: "#5E6B66", fontWeight: 800, fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.08em" }}>Ledger Account</th>
                         <th style={{ padding: "0.6rem 0.75rem", width: 32 }}></th>
                       </tr>
                     </thead>
@@ -1202,7 +1202,7 @@ export default function BankingPage() {
                             <td style={{ padding: "0.5rem 0.75rem", textAlign: "center" }}>
                               <input type="checkbox" className="bs-sel" checked={selected.has(row.id)} onChange={() => toggleRow(row.id)} />
                             </td>
-                            <td style={{ padding: "0.5rem 0.75rem", whiteSpace: "nowrap", color: "#6E88A8", fontFamily: "'IBM Plex Mono',monospace", fontSize: "0.72rem" }}>
+                            <td style={{ padding: "0.5rem 0.75rem", whiteSpace: "nowrap", color: "#6E88A8", fontFamily: "'IBM Plex Mono',monospace", fontSize: "0.75rem" }}>
                               {fmtDate(row.date)}
                             </td>
                             <td className="bi-desc" style={{ padding: "0.6rem 0.75rem", color: "#10241F" }} title={row.description}>
@@ -1214,26 +1214,26 @@ export default function BankingPage() {
                             <td style={{ padding: "0.5rem 0.75rem", textAlign: "right", fontFamily: "'IBM Plex Mono',monospace", color: row.credit ? "#0B7A55" : "#E6DFD0", fontWeight: row.credit ? 600 : 400 }}>
                               {row.credit ? `${cur()}${fmt(row.credit)}` : ""}
                             </td>
-                            <td style={{ padding: "0.5rem 0.75rem", textAlign: "right", fontFamily: "'IBM Plex Mono',monospace", color: "#6B7570", fontSize: "0.7rem" }}>
+                            <td style={{ padding: "0.5rem 0.75rem", textAlign: "right", fontFamily: "'IBM Plex Mono',monospace", color: "#5E6B66", fontSize: "0.75rem" }}>
                               {row.balance ? `${cur()}${fmt(row.balance)}` : ""}
                             </td>
                             <td style={{ padding: "0.5rem 0.75rem" }}>
-                              {row.suggested && !row.pushed && addLedgerRow !== row.id && <span title="Suggested from the description — change it if wrong" style={{ display: "inline-block", fontSize: 10.5, fontWeight: 800, color: "#9A6B22", background: "#FFF4DB", borderRadius: 999, padding: "1px 7px", marginBottom: 4 }}>✨ Suggested</span>}
+                              {row.suggested && !row.pushed && addLedgerRow !== row.id && <span title="Suggested from the description — change it if wrong" style={{ display: "inline-block", fontSize: 12, fontWeight: 800, color: "#865C1B", background: "#FFF4DB", borderRadius: 999, padding: "1px 7px", marginBottom: 4 }}>✨ Suggested</span>}
                               {row.pushed ? (
                                 <span className="bs-chip" style={{ background: "rgba(11,122,85,0.12)", color: "#0B7A55" }}>✓ Pushed</span>
                               ) : addLedgerRow === row.id ? (
                                 <div style={{ display: "flex", flexDirection: "column", gap: 10, padding: 12, borderRadius: 14, background: "#FFFDF8", border: "1px solid rgba(18,53,45,0.16)", boxShadow: "0 12px 28px -18px rgba(16,36,31,0.45)", minWidth: 300, maxWidth: 380 }}>
                                   <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                                    <span style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.12em", textTransform: "uppercase", color: "#8A90AE" }}>New ledger</span>
-                                    <span style={{ fontSize: 11, color: "#6B7570" }}>· money {row.debit ? "paid out" : "received"}</span>
-                                    <button onClick={() => setAddLedgerRow(null)} aria-label="Cancel" style={{ marginLeft: "auto", background: "none", border: "none", color: "#6B7570", cursor: "pointer", fontSize: 15, lineHeight: 1 }}>×</button>
+                                    <span style={{ fontSize: 12, fontWeight: 800, letterSpacing: "0.12em", textTransform: "uppercase", color: "#8A90AE" }}>New ledger</span>
+                                    <span style={{ fontSize: 12, color: "#5E6B66" }}>· money {row.debit ? "paid out" : "received"}</span>
+                                    <button onClick={() => setAddLedgerRow(null)} aria-label="Cancel" style={{ marginLeft: "auto", background: "none", border: "none", color: "#5E6B66", cursor: "pointer", fontSize: 15, lineHeight: 1 }}>×</button>
                                   </div>
                                   <input autoFocus value={newLedgerName} placeholder={row.debit ? "e.g. Office Rent, Purchases, Supplier name" : "e.g. Sales, Customer name, Interest Received"}
                                     onChange={e => { const v = e.target.value; setNewLedgerName(v); if (!groupTouched) setNewLedgerType(guessGroup(v, row.debit ? "out" : "in")); }}
                                     onKeyDown={e => { if (e.key === "Enter" && newLedgerName.trim()) addLedger(row.id); if (e.key === "Escape") setAddLedgerRow(null); }}
                                     style={{ height: 36, borderRadius: 10, border: "1px solid rgba(16,36,31,0.16)", padding: "0 12px", fontSize: 13.5, fontWeight: 600, color: "#10241F", fontFamily: "inherit" }} />
                                   <div>
-                                    <div style={{ fontSize: 12, fontWeight: 700, color: "#6B7570", marginBottom: 6 }}>Group</div>
+                                    <div style={{ fontSize: 12, fontWeight: 700, color: "#5E6B66", marginBottom: 6 }}>Group</div>
                                     <GroupChips compact value={newLedgerType} onChange={k => { setGroupTouched(true); setNewLedgerType(k); }} />
                                   </div>
                                   <button onClick={() => addLedger(row.id)} disabled={addingLedger || !newLedgerName.trim()}
@@ -1266,7 +1266,7 @@ export default function BankingPage() {
                     {/* Footer totals */}
                     <tfoot>
                       <tr style={{ borderTop: "1px solid #FFFFFF", background: "#FFFDF8" }}>
-                        <td colSpan={3} style={{ padding: "0.55rem 0.75rem", fontSize: "0.72rem", fontWeight: 700, color: "#6B7570" }}>
+                        <td colSpan={3} style={{ padding: "0.55rem 0.75rem", fontSize: "0.75rem", fontWeight: 700, color: "#5E6B66" }}>
                           Total ({rows.length} transactions)
                         </td>
                         <td style={{ padding: "0.55rem 0.75rem", textAlign: "right", fontFamily: "'IBM Plex Mono',monospace", fontWeight: 700, color: "#B4321F", fontSize: "0.78rem" }}>
@@ -1283,7 +1283,7 @@ export default function BankingPage() {
               </div>
 
               {filtered.length > showN && (
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 14, flexWrap: "wrap", padding: "18px 0 6px", fontSize: 15.5, color: "#6B7570" }}>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 14, flexWrap: "wrap", padding: "18px 0 6px", fontSize: 15.5, color: "#5E6B66" }}>
                   Showing {showN} of {filtered.length} lines
                   <button onClick={() => setShowN(n => n + PAGE)} style={{ height: 46, padding: "0 22px", borderRadius: 999, border: "1px solid #D9C79A", background: "#FFFDF8", color: "#10241F", fontFamily: "inherit", fontSize: 16, cursor: "pointer" }}>Show {Math.min(PAGE, filtered.length - showN)} more</button>
                   <button onClick={() => setShowN(filtered.length)} style={{ height: 46, padding: "0 22px", borderRadius: 999, border: "none", background: "transparent", color: "#10241F", fontFamily: "inherit", fontSize: 16, cursor: "pointer", textDecoration: "underline" }}>Show all {filtered.length} (slower)</button>

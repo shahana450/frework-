@@ -167,7 +167,7 @@ const CSS = `
 `;
 
 const chip = (bg: string, fg: string): React.CSSProperties => ({ background: bg, color: fg });
-const tone = { bad: chip("#FBE9E4", "#B23A20"), warn: chip("#FBF0D9", "#8A5A00"), good: chip("#E6F1EC", "#245E48"), plain: chip("#F1EADB", "#6B7570") };
+const tone = { bad: chip("#FBE9E4", "#B23A20"), warn: chip("#FBF0D9", "#8A5A00"), good: chip("#E6F1EC", "#245E48"), plain: chip("#F1EADB", "#5E6B66") };
 
 /* ───────────────────────── Overview: stock in the P&L ───────────────────────── */
 function Overview({ items, stock, period, from, to, setFrom, setTo, reorder, bats, jw, mov, setTab }: {

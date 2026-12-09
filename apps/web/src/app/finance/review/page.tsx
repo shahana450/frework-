@@ -64,7 +64,7 @@ export default function ReviewQueue() {
             <section key={e.id} style={{ background: C.card, border: `1px solid ${C.line}`, borderRadius: 16, padding: 18, display: "flex", flexDirection: "column", gap: 10 }}>
               <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "baseline" }}>
                 <b style={{ fontFamily: MONO, fontSize: 13 }}>{e.date}</b>
-                <span style={{ fontSize: 11.5, fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.08em", color: C.muted }}>{e.type.replace(/_/g, " ")}</span>
+                <span style={{ fontSize: 12, fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.08em", color: C.muted }}>{e.type.replace(/_/g, " ")}</span>
                 <span style={{ flex: 1, minWidth: 160 }}>{e.narration || e.party_name || "—"}</span>
                 <b style={{ fontFamily: MONO, fontVariantNumeric: "tabular-nums" }}>{inr(e.amount)}</b>
               </div>

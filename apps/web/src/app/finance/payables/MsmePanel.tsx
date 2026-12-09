@@ -4,7 +4,7 @@
 import Link from "next/link";
 import type { MsmeReport } from "@/lib/msme43bh";
 
-const C = { ink: "#10241F", muted: "#6B7570", line: "#E1E4EE", neg: "#B4321F", negSoft: "#FDECEA", warn: "#9A6B22", warnSoft: "#FFF4DB", pos: "#0B7A55", posSoft: "#E3F6EE" };
+const C = { ink: "#10241F", muted: "#5E6B66", line: "#E1E4EE", neg: "#B4321F", negSoft: "#FDECEA", warn: "#865C1B", warnSoft: "#FFF4DB", pos: "#0B7A55", posSoft: "#E3F6EE" };
 const inr = (n: number) => "₹" + Math.round(n).toLocaleString("en-IN");
 const dt = (iso: string) => new Date(iso + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short" });
 
@@ -36,7 +36,7 @@ export default function MsmePanel({ report, setupNeeded, marked, vendors }: { re
           { l: `Disallowed if unpaid on ${dt(report.fyEnd)}`, v: report.atRiskAtFyEnd, bg: "#F8F3E8", fg: C.ink },
         ].map(k => (
           <div key={k.l} style={{ flex: "1 1 160px", padding: "0.6rem 0.8rem", borderRadius: 10, background: k.bg }}>
-            <div style={{ fontSize: "0.72rem", fontWeight: 700, color: C.muted }}>{k.l}</div>
+            <div style={{ fontSize: "0.75rem", fontWeight: 700, color: C.muted }}>{k.l}</div>
             <div style={{ fontSize: "1.1rem", fontWeight: 800, color: k.fg, fontVariantNumeric: "tabular-nums" }}>{inr(k.v)}</div>
           </div>
         ))}
@@ -51,7 +51,7 @@ export default function MsmePanel({ report, setupNeeded, marked, vendors }: { re
                 <td style={{ padding: "6px" }}>{dt(b.billDate)}</td>
                 <td style={{ padding: "6px", textAlign: "right" }}>{inr(b.unpaid)}</td>
                 <td style={{ padding: "6px" }}>{dt(b.dueDate)}</td>
-                <td style={{ padding: "6px" }}><span style={{ fontSize: "0.7rem", fontWeight: 800, padding: "2px 7px", borderRadius: 999, background: b.status === "overdue" ? C.negSoft : C.warnSoft, color: b.status === "overdue" ? C.neg : C.warn }}>{b.status === "overdue" ? `${-b.daysLeft}d late` : b.daysLeft === 0 ? "Today" : `${b.daysLeft}d left`}</span></td>
+                <td style={{ padding: "6px" }}><span style={{ fontSize: "0.75rem", fontWeight: 800, padding: "2px 7px", borderRadius: 999, background: b.status === "overdue" ? C.negSoft : C.warnSoft, color: b.status === "overdue" ? C.neg : C.warn }}>{b.status === "overdue" ? `${-b.daysLeft}d late` : b.daysLeft === 0 ? "Today" : `${b.daysLeft}d left`}</span></td>
               </tr>
             ))}</tbody>
           </table>

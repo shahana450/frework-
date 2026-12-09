@@ -96,7 +96,7 @@ export default function FinancialYearPage() {
     setSaving(false);
   }
   const inputStyle = { background: "rgba(20,26,58,0.08)", border: "1px solid rgba(20,26,58,0.17)", color: "#141A3A", padding: "7px 10px", borderRadius: 6, fontSize: "0.85rem", outline: "none", width: "100%", boxSizing: "border-box" as const };
-  const labelStyle = { display: "block", fontSize: "0.68rem", color: "rgba(20,26,58,0.65)", textTransform: "uppercase" as const, letterSpacing: "0.05em", marginBottom: "0.3rem" };
+  const labelStyle = { display: "block", fontSize: "0.75rem", color: "rgba(20,26,58,0.65)", textTransform: "uppercase" as const, letterSpacing: "0.05em", marginBottom: "0.3rem" };
 
   return (
     <div style={{ minHeight: "100vh", background: "#F5F6FA", color: "#141A3A", fontFamily: "'Manrope',system-ui,sans-serif" }}>
@@ -117,7 +117,7 @@ export default function FinancialYearPage() {
               <div>
                 <label style={labelStyle}>Start Date</label>
                 <input type="date" value={newStart} onChange={e => setNewStart(e.target.value)} style={inputStyle} />
-                <div style={{ fontSize: "0.68rem", color: "rgba(20,26,58,0.55)", marginTop: "0.25rem" }}>Usually April 1 for Indian FY</div>
+                <div style={{ fontSize: "0.75rem", color: "rgba(20,26,58,0.55)", marginTop: "0.25rem" }}>Usually April 1 for Indian FY</div>
               </div>
               <div>
                 <label style={labelStyle}>Label</label>
@@ -150,8 +150,8 @@ export default function FinancialYearPage() {
               <div style={{ flex: 1 }}>
                 <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", marginBottom: "0.3rem" }}>
                   <span style={{ fontWeight: 800, fontSize: "0.95rem", color: fy.is_current ? "#232A63" : "#141A3A" }}>{fy.label}</span>
-                  {fy.is_current && <span style={{ fontSize: "0.65rem", background: "rgba(35,42,99,0.2)", color: "#232A63", padding: "2px 8px", borderRadius: 8, fontWeight: 700 }}>ACTIVE</span>}
-                  {(fy.is_locked || fy.is_closed) && <span title={fy.locked_at ? `Locked ${new Date(fy.locked_at).toLocaleString("en-IN")}` : undefined} style={{ fontSize: "0.65rem", background: fy.is_locked ? "rgba(194,50,31,0.1)" : "rgba(20,26,58,0.08)", color: fy.is_locked ? "#C2321F" : "rgba(20,26,58,0.60)", padding: "2px 8px", borderRadius: 8, fontWeight: 700 }}>{fy.is_locked ? "🔒 LOCKED" : "CLOSED (not locked)"}</span>}
+                  {fy.is_current && <span style={{ fontSize: "0.75rem", background: "rgba(35,42,99,0.2)", color: "#232A63", padding: "2px 8px", borderRadius: 8, fontWeight: 700 }}>ACTIVE</span>}
+                  {(fy.is_locked || fy.is_closed) && <span title={fy.locked_at ? `Locked ${new Date(fy.locked_at).toLocaleString("en-IN")}` : undefined} style={{ fontSize: "0.75rem", background: fy.is_locked ? "rgba(194,50,31,0.1)" : "rgba(20,26,58,0.08)", color: fy.is_locked ? "#C2321F" : "rgba(20,26,58,0.60)", padding: "2px 8px", borderRadius: 8, fontWeight: 700 }}>{fy.is_locked ? "🔒 LOCKED" : "CLOSED (not locked)"}</span>}
                 </div>
                 <div style={{ fontSize: "0.78rem", color: "rgba(20,26,58,0.65)" }}>
                   {new Date(fy.start_date).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}

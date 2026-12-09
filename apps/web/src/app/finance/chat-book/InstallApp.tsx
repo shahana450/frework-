@@ -42,7 +42,7 @@ export default function InstallApp() {
           <span style={row}><b>iPhone</b><span>Open it in Safari → Share ⬆ → <b>Add to Home Screen</b>.</span></span>
           {evt
             ? <button onClick={async () => { await evt.prompt(); await evt.userChoice; setEvt(null); }} style={{ height: 38, borderRadius: 9, border: "1px solid #232A63", background: "#FFFFFF", color: "#232A63", fontWeight: 700, fontSize: "0.8rem", cursor: "pointer" }}>Install on this computer</button>
-            : <span style={{ fontSize: "0.74rem", color: "#5A6080" }}>On this computer it&apos;s already installed or not supported — look for <b>Open in app</b> in the address bar.</span>}
+            : <span style={{ fontSize: "0.75rem", color: "#5A6080" }}>On this computer it&apos;s already installed or not supported — look for <b>Open in app</b> in the address bar.</span>}
         </span>
       )}
     </span>

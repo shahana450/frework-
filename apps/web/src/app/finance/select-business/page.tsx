@@ -109,7 +109,7 @@ export default function SelectBusinessPage() {
 
             return (
               <Fragment key={biz.id}>
-              {firstTest && <div style={{ fontSize: "0.72rem", fontWeight: 800, letterSpacing: "0.12em", textTransform: "uppercase", color: "#8A5A00", margin: "0.5rem 0 0" }}>Test companies</div>}
+              {firstTest && <div style={{ fontSize: "0.75rem", fontWeight: 800, letterSpacing: "0.12em", textTransform: "uppercase", color: "#8A5A00", margin: "0.5rem 0 0" }}>Test companies</div>}
               <div className="biz-card" onClick={() => enter(biz)} style={{ borderColor: isSelecting ? "#232A63" : undefined, background: isSelecting ? "rgba(37,99,235,0.06)" : undefined }}>
                 {/* Icon */}
                 <div style={{ width: 48, height: 48, borderRadius: 13, background: bg, border: `1px solid ${color}30`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: "1.4rem", flexShrink: 0 }}>{icon}</div>
@@ -118,12 +118,12 @@ export default function SelectBusinessPage() {
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontWeight: 800, fontSize: "1rem", marginBottom: "0.15rem", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{biz.name}</div>
                   {biz.legal_name && biz.legal_name !== biz.name && (
-                    <div style={{ fontSize: "0.72rem", color: "#5A6080", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", marginBottom: "0.2rem" }}>{biz.legal_name}</div>
+                    <div style={{ fontSize: "0.75rem", color: "#5A6080", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", marginBottom: "0.2rem" }}>{biz.legal_name}</div>
                   )}
                   <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", alignItems: "center" }}>
-                    <span style={{ fontSize: "0.62rem", fontWeight: 700, color, background: bg, padding: "2px 8px", borderRadius: 20 }}>{btype}</span>
-                    {biz.gstin && <span style={{ fontSize: "0.62rem", color: "#C9CEDF", fontFamily: "monospace" }}>GST: {biz.gstin}</span>}
-                    {!biz.is_active && <span style={{ fontSize: "0.62rem", color: "#C2321F", background: "rgba(194,50,31,0.1)", padding: "2px 7px", borderRadius: 20 }}>Inactive</span>}
+                    <span style={{ fontSize: "0.75rem", fontWeight: 700, color, background: bg, padding: "2px 8px", borderRadius: 20 }}>{btype}</span>
+                    {biz.gstin && <span style={{ fontSize: "0.75rem", color: "#C9CEDF", fontFamily: "monospace" }}>GST: {biz.gstin}</span>}
+                    {!biz.is_active && <span style={{ fontSize: "0.75rem", color: "#C2321F", background: "rgba(194,50,31,0.1)", padding: "2px 7px", borderRadius: 20 }}>Inactive</span>}
                   </div>
                 </div>
 

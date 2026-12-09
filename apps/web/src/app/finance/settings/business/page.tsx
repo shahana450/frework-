@@ -13,7 +13,7 @@ const TYPES = [["proprietorship", "Proprietorship"], ["partnership", "Partnershi
 const REG = [["regular", "Regular"], ["composition", "Composition"], ["unregistered", "Not registered"]];
 
 type P = Record<string, string>;
-const C = { bg: "#F4EFE4", surface: "#FFFDF8", line: "#E6DFD0", strong: "#D9CDB4", ink: "#10241F", muted: "#6B7570", primary: "#12352D", pos: "#0B7A55", posSoft: "#E3F6EE", neg: "#B4321F", negSoft: "#FDECEA" };
+const C = { bg: "#F4EFE4", surface: "#FFFDF8", line: "#E6DFD0", strong: "#D9CDB4", ink: "#10241F", muted: "#5E6B66", primary: "#12352D", pos: "#0B7A55", posSoft: "#E3F6EE", neg: "#B4321F", negSoft: "#FDECEA" };
 
 export default function BusinessDetailsPage() {
   const router = useRouter();

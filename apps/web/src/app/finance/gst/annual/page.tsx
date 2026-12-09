@@ -74,7 +74,7 @@ export default function AnnualPage() {
   const card: React.CSSProperties = { background: C.card, border: `1px solid ${C.line}`, borderRadius: 18, padding: "16px 18px" };
   const btn = (primary: boolean): React.CSSProperties => ({ height: 40, padding: "0 16px", borderRadius: 999, border: primary ? "none" : "1px solid #D9CDB2", background: primary ? C.forest : "#FFFFFF", color: primary ? "#FFFFFF" : C.ink, fontWeight: 800, fontSize: 13.5, cursor: "pointer", fontFamily: "inherit" });
   const td: React.CSSProperties = { padding: "7px 10px", textAlign: "right", fontFamily: MONO, fontSize: 13 };
-  const th: React.CSSProperties = { ...td, fontFamily: "inherit", fontSize: 11.5, color: C.muted, letterSpacing: "0.06em", textTransform: "uppercase", borderBottom: `1px solid ${C.line}` };
+  const th: React.CSSProperties = { ...td, fontFamily: "inherit", fontSize: 12, color: C.muted, letterSpacing: "0.06em", textTransform: "uppercase", borderBottom: `1px solid ${C.line}` };
 
   return (
     <div style={{ minHeight: "100vh", background: C.bg, color: C.ink, fontFamily: "'Manrope',system-ui,sans-serif" }}>

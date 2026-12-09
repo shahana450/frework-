@@ -20,7 +20,7 @@ type PastItem = { desc: string; hsn: string; rate: number; gst: number };
 type Paid = "credit" | "cash" | "bank";
 
 const GST_RATES = ["0", "5", "12", "18", "28"];
-const C = { ink: "#10241F", muted: "#6B7570", line: "#E6DFD0", navy: "#12352D", navySoft: "#EFE6D3", ground: "#F4EFE4", card: "#FFFDF8", good: "#0B7A55", goodSoft: "#E3F6EE", bad: "#B4321F", badSoft: "#FBECE8", gold: "#C9A24A", goldInk: "#9A6B22" };
+const C = { ink: "#10241F", muted: "#5E6B66", line: "#E6DFD0", navy: "#12352D", navySoft: "#EFE6D3", ground: "#F4EFE4", card: "#FFFDF8", good: "#0B7A55", goodSoft: "#E3F6EE", bad: "#B4321F", badSoft: "#FBECE8", gold: "#C9A24A", goldInk: "#865C1B" };
 const SERIF = "'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif";
 const blankLine = (gst = "18"): BillLine => ({ description: "", hsn: "", qty: "1", rate: "", gst, priceIncludesGst: false });
 const money = (n: number) => cur() + n.toLocaleString(activeMoney().locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -231,7 +231,7 @@ export default function NewSalesInvoicePage() {
         .bill-top{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}.bill-top>:first-child{grid-column:1/-1}
         .inv-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:24px;align-items:start}
         @media (max-width:1000px){.inv-two{grid-template-columns:minmax(0,1fr)}}
-        .inv-pv th{font-weight:400;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:#4A5651;padding:6px 0;border-bottom:1px solid #6B7570}
+        .inv-pv th{font-weight:400;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:#4A5651;padding:6px 0;border-bottom:1px solid #5E6B66}
         .inv-pv td{padding:8px 0;border-bottom:1px solid #EFE8DA;font-size:13px}
         .bill-row{display:grid;grid-template-columns:minmax(0,2.4fr) 64px 110px 86px 28px;gap:8px;align-items:center}
         .bill-head{font-size:12px;font-weight:700;color:${C.muted};text-transform:uppercase;letter-spacing:.05em}

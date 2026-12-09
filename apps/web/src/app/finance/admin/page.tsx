@@ -109,17 +109,17 @@ export default function AdminPortal() {
           <div style={{ fontWeight: 700, fontSize: "0.88rem", color: "#1F5EFF", marginBottom: "1rem" }}>Grant Access to a User</div>
           <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap", alignItems: "flex-end" }}>
             <div>
-              <label style={{ display: "block", fontSize: "0.65rem", color: "rgba(20,26,58,0.60)", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: "0.3rem" }}>User ID (from Supabase auth)</label>
+              <label style={{ display: "block", fontSize: "0.75rem", color: "rgba(20,26,58,0.60)", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: "0.3rem" }}>User ID (from Supabase auth)</label>
               <input value={newUserId} onChange={e => setNewUserId(e.target.value)} placeholder="uuid or email" style={{ ...inp, width: 280 }} />
             </div>
             <div>
-              <label style={{ display: "block", fontSize: "0.65rem", color: "rgba(20,26,58,0.60)", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: "0.3rem" }}>Plan</label>
+              <label style={{ display: "block", fontSize: "0.75rem", color: "rgba(20,26,58,0.60)", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: "0.3rem" }}>Plan</label>
               <select value={newPlan} onChange={e => setNewPlan(e.target.value)} style={{ ...inp, cursor: "pointer" }}>
                 {PLANS.map(p => <option key={p} value={p}>{planLabel(p)}</option>)}
               </select>
             </div>
             <div>
-              <label style={{ display: "block", fontSize: "0.65rem", color: "rgba(20,26,58,0.60)", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: "0.3rem" }}>Trial Days</label>
+              <label style={{ display: "block", fontSize: "0.75rem", color: "rgba(20,26,58,0.60)", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: "0.3rem" }}>Trial Days</label>
               <select value={trialDays} onChange={e => setTrialDays(Number(e.target.value))} style={{ ...inp, cursor: "pointer" }}>
                 {[1, 3, 7, 14, 30].map(d => <option key={d} value={d}>{d} days</option>)}
               </select>
@@ -150,17 +150,17 @@ export default function AdminPortal() {
                 <thead>
                   <tr style={{ background: "#FFFFFF" }}>
                     {["User ID", "Plan", "Status", "Amount", "Expires", "Source", "Actions"].map(h => (
-                      <th key={h} style={{ padding: "0.55rem 1rem", textAlign: "left", fontSize: "0.62rem", color: "rgba(20,26,58,0.55)", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.07em", whiteSpace: "nowrap" }}>{h}</th>
+                      <th key={h} style={{ padding: "0.55rem 1rem", textAlign: "left", fontSize: "0.75rem", color: "rgba(20,26,58,0.55)", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.07em", whiteSpace: "nowrap" }}>{h}</th>
                     ))}
                   </tr>
                 </thead>
                 <tbody>
                   {subs.map((s, i) => (
                     <tr key={s.id} style={{ borderTop: i === 0 ? "none" : "1px solid rgba(20,26,58,0.08)" }}>
-                      <td style={{ padding: "0.65rem 1rem", fontFamily: "monospace", fontSize: "0.72rem", color: "rgba(20,26,58,0.75)", maxWidth: 160, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{s.user_id}</td>
+                      <td style={{ padding: "0.65rem 1rem", fontFamily: "monospace", fontSize: "0.75rem", color: "rgba(20,26,58,0.75)", maxWidth: 160, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{s.user_id}</td>
                       <td style={{ padding: "0.65rem 1rem", fontWeight: 700, }}>{planLabel(s.plan)}</td>
                       <td style={{ padding: "0.65rem 1rem" }}>
-                        <span style={{ fontSize: "0.72rem", fontWeight: 700, color: statusColor(s.status), background: `${statusColor(s.status)}18`, padding: "2px 8px", borderRadius: 20 }}>{s.status}</span>
+                        <span style={{ fontSize: "0.75rem", fontWeight: 700, color: statusColor(s.status), background: `${statusColor(s.status)}18`, padding: "2px 8px", borderRadius: 20 }}>{s.status}</span>
                       </td>
                       <td style={{ padding: "0.65rem 1rem", fontVariantNumeric: "tabular-nums" }}>
                         {s.amount ? `${cur()}${s.amount.toLocaleString(activeMoney().locale)}` : <span style={{ color: "rgba(20,26,58,0.55)" }}>—</span>}
@@ -168,23 +168,23 @@ export default function AdminPortal() {
                       <td style={{ padding: "0.65rem 1rem", whiteSpace: "nowrap", color: "rgba(20,26,58,0.75)", fontSize: "0.78rem" }}>
                         {s.subscription_ends_at ? new Date(s.subscription_ends_at).toLocaleDateString("en-IN") : "—"}
                       </td>
-                      <td style={{ padding: "0.65rem 1rem", fontSize: "0.72rem", color: "rgba(20,26,58,0.65)" }}>
+                      <td style={{ padding: "0.65rem 1rem", fontSize: "0.75rem", color: "rgba(20,26,58,0.65)" }}>
                         {s.granted_by_admin ? "Admin" : "Razorpay"}
                       </td>
                       <td style={{ padding: "0.65rem 1rem" }}>
                         <div style={{ display: "flex", gap: "0.5rem" }}>
                           {s.status !== "active" && (
-                            <button onClick={() => act("activate", s.user_id, { plan: s.plan })} disabled={working} style={{ background: "rgba(11,122,85,0.12)", border: "none", color: "#0B7A55", padding: "3px 10px", borderRadius: 5, cursor: "pointer", fontSize: "0.72rem", fontWeight: 700 }}>
+                            <button onClick={() => act("activate", s.user_id, { plan: s.plan })} disabled={working} style={{ background: "rgba(11,122,85,0.12)", border: "none", color: "#0B7A55", padding: "3px 10px", borderRadius: 5, cursor: "pointer", fontSize: "0.75rem", fontWeight: 700 }}>
                               Activate
                             </button>
                           )}
                           {s.status !== "trial" && (
-                            <button onClick={() => act("grant_trial", s.user_id, { plan: s.plan, trial_days: 7 })} disabled={working} style={{ background: "rgba(31,94,255,0.12)", border: "none", color: "#1F5EFF", padding: "3px 10px", borderRadius: 5, cursor: "pointer", fontSize: "0.72rem", fontWeight: 700 }}>
+                            <button onClick={() => act("grant_trial", s.user_id, { plan: s.plan, trial_days: 7 })} disabled={working} style={{ background: "rgba(31,94,255,0.12)", border: "none", color: "#1F5EFF", padding: "3px 10px", borderRadius: 5, cursor: "pointer", fontSize: "0.75rem", fontWeight: 700 }}>
                               +7d Trial
                             </button>
                           )}
                           {s.status !== "cancelled" && (
-                            <button onClick={() => act("revoke", s.user_id)} disabled={working} style={{ background: "rgba(194,50,31,0.1)", border: "none", color: "#C2321F", padding: "3px 10px", borderRadius: 5, cursor: "pointer", fontSize: "0.72rem", fontWeight: 700 }}>
+                            <button onClick={() => act("revoke", s.user_id)} disabled={working} style={{ background: "rgba(194,50,31,0.1)", border: "none", color: "#C2321F", padding: "3px 10px", borderRadius: 5, cursor: "pointer", fontSize: "0.75rem", fontWeight: 700 }}>
                               Revoke
                             </button>
                           )}
@@ -200,7 +200,7 @@ export default function AdminPortal() {
 
         {/* How to find user ID */}
         <div style={{ marginTop: "1.5rem", background: "#FFFFFF", border: "1px solid rgba(20,26,58,0.08)", borderRadius: 10, padding: "1rem 1.25rem" }}>
-          <div style={{ fontSize: "0.72rem", fontWeight: 700, color: "rgba(20,26,58,0.65)", textTransform: "uppercase", letterSpacing: "0.07em", marginBottom: "0.5rem" }}>How to find a User ID</div>
+          <div style={{ fontSize: "0.75rem", fontWeight: 700, color: "rgba(20,26,58,0.65)", textTransform: "uppercase", letterSpacing: "0.07em", marginBottom: "0.5rem" }}>How to find a User ID</div>
           <div style={{ fontSize: "0.8rem", color: "rgba(20,26,58,0.65)", lineHeight: 1.7 }}>
             Go to <strong style={{ color: "rgba(20,26,58,0.85)" }}>supabase.com → your project → Authentication → Users</strong>. Find the user by email and copy their UUID.
             The User ID looks like: <code style={{ background: "rgba(20,26,58,0.08)", padding: "1px 6px", borderRadius: 4, fontSize: "0.75rem" }}>a1b2c3d4-e5f6-...</code>

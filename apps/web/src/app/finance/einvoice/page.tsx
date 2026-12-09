@@ -131,9 +131,9 @@ export default function EInvoicePage() {
     nav: { borderBottom: "1px solid #E1E4EE", padding: "0 2rem", display: "flex", alignItems: "center", gap: "1rem", height: 52 },
     main: { maxWidth: 900, margin: "0 auto", padding: "2rem 1rem" },
     card: { background: "#FFFFFF", border: "1px solid #E1E4EE", borderRadius: 12, padding: "1.5rem", marginBottom: "1rem" },
-    label: { fontSize: "0.72rem", color: "#6B7280", marginBottom: "0.3rem", display: "block", textTransform: "uppercase" as const, letterSpacing: "0.04em" },
+    label: { fontSize: "0.75rem", color: "#5F6673", marginBottom: "0.3rem", display: "block", textTransform: "uppercase" as const, letterSpacing: "0.04em" },
     input: { width: "100%", background: "#F5F6FA", border: "1px solid #5A6080", color: "#141A3A", padding: "0.5rem 0.75rem", borderRadius: 8, fontSize: "0.85rem", fontFamily: "inherit", boxSizing: "border-box" as const },
-    tabBtn: (a: boolean) => ({ padding: "0.45rem 1rem", borderRadius: 6, border: "none", cursor: "pointer", fontSize: "0.84rem", fontFamily: "inherit", background: a ? "#232A63" : "transparent", color: a ? "#F5F6FA" : "#9CA3AF", fontWeight: a ? 700 : 400 }),
+    tabBtn: (a: boolean) => ({ padding: "0.45rem 1rem", borderRadius: 6, border: "none", cursor: "pointer", fontSize: "0.84rem", fontFamily: "inherit", background: a ? "#232A63" : "transparent", color: a ? "#F5F6FA" : "#5F6673", fontWeight: a ? 700 : 400 }),
     btnPrimary: { padding: "0.55rem 1.3rem", borderRadius: 8, border: "none", background: "#232A63", color: "#F5F6FA", fontWeight: 700, cursor: "pointer", fontSize: "0.85rem", fontFamily: "inherit" },
   };
 
@@ -263,7 +263,7 @@ export default function EInvoicePage() {
                   { label: "Grand Total", value: fmtR(d.GrandTotal), highlight: true },
                 ].map(({ label, value, highlight }) => (
                   <div key={label}>
-                    <div style={{ color: "#6B7280", fontSize: "0.72rem", marginBottom: "0.25rem" }}>{label}</div>
+                    <div style={{ color: "#5F6673", fontSize: "0.75rem", marginBottom: "0.25rem" }}>{label}</div>
                     <div style={{ fontWeight: 700, fontSize: "1rem", color: highlight ? "#232A63" : "#141A3A", fontVariantNumeric: "tabular-nums" }}>{value}</div>
                   </div>
                 ))}
@@ -283,7 +283,7 @@ export default function EInvoicePage() {
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem" }}>
               <div>
                 <div style={{ fontWeight: 600 }}>IRP-ready JSON Payload</div>
-                <div style={{ fontSize: "0.78rem", color: "#6B7280" }}>Send this to the Invoice Registration Portal (IRP) or your GSP.</div>
+                <div style={{ fontSize: "0.78rem", color: "#5F6673" }}>Send this to the Invoice Registration Portal (IRP) or your GSP.</div>
               </div>
               <button style={S.btnPrimary} onClick={() => copy(jsonStr)}>
                 {copied ? "Copied!" : "Copy JSON"}
@@ -304,7 +304,7 @@ export default function EInvoicePage() {
                   <div style={{ width: 36, height: 36, borderRadius: "50%", background: "rgba(11,122,85,0.15)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "1rem" }}>✓</div>
                   <div>
                     <div style={{ fontWeight: 700, color: "#0B7A55" }}>IRN Generated Successfully</div>
-                    <div style={{ fontSize: "0.78rem", color: "#6B7280" }}>Note: This is a demo IRN. Connect to NIC/GSTN IRP for production use.</div>
+                    <div style={{ fontSize: "0.78rem", color: "#5F6673" }}>Note: This is a demo IRN. Connect to NIC/GSTN IRP for production use.</div>
                   </div>
                 </div>
                 <div style={{ marginBottom: "1rem" }}>
@@ -324,13 +324,13 @@ export default function EInvoicePage() {
                     { k: "Grand Total", v: fmtR(d.GrandTotal) },
                   ].map(({ k, v }) => (
                     <div key={k} style={{ display: "flex", justifyContent: "space-between", padding: "0.4rem 0", borderBottom: "1px solid #E1E4EE" }}>
-                      <span style={{ color: "#6B7280" }}>{k}</span>
+                      <span style={{ color: "#5F6673" }}>{k}</span>
                       <span style={{ fontWeight: 600 }}>{v}</span>
                     </div>
                   ))}
                 </div>
               </div>
-              <div style={{ ...S.card, fontSize: "0.8rem", color: "#6B7280" }}>
+              <div style={{ ...S.card, fontSize: "0.8rem", color: "#5F6673" }}>
                 <strong style={{ color: "#8A5A00" }}>Production Integration:</strong> To get real IRNs, you need to:
                 <ol style={{ margin: "0.5rem 0 0 1rem", lineHeight: 2 }}>
                   <li>Register on <strong>einvoice1.gst.gov.in</strong> (NIC IRP)</li>
@@ -341,7 +341,7 @@ export default function EInvoicePage() {
               </div>
             </div>
           ) : (
-            <div style={{ ...S.card, textAlign: "center", padding: "3rem", color: "#6B7280" }}>
+            <div style={{ ...S.card, textAlign: "center", padding: "3rem", color: "#5F6673" }}>
               Fill the invoice details and click <strong style={{ color: "#232A63" }}>Generate IRN</strong> first.
             </div>
           )

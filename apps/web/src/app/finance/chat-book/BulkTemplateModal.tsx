@@ -166,7 +166,7 @@ export default function BulkTemplateModal({ fileName, fileKey, sentences, bizId,
       error: ["Error", C.negSoft, C.neg], posting: ["Posting…", C.soft, C.primary], posted: [`✓ ${r.entryNo ?? "Posted"}`, C.posSoft, C.pos], failed: ["Failed", C.negSoft, C.neg],
     };
     const [t, bg, fg] = s[r.state];
-    return <span style={{ fontSize: 11.5, fontWeight: 800, padding: "4px 11px", borderRadius: 999, background: bg, color: fg, whiteSpace: "nowrap" }}>{t}</span>;
+    return <span style={{ fontSize: 12, fontWeight: 800, padding: "4px 11px", borderRadius: 999, background: bg, color: fg, whiteSpace: "nowrap" }}>{t}</span>;
   };
 
   const total = (tx?: ParsedTransaction) => tx ? tx.lines.reduce((s, l) => s + (l.debit || 0), 0) : 0;
@@ -196,14 +196,14 @@ export default function BulkTemplateModal({ fileName, fileKey, sentences, bizId,
         <header style={{ padding: "18px 22px", background: "linear-gradient(120deg,#12352D,#0B1F1A)", color: "#F6F1E7", display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
           <span aria-hidden="true" style={{ width: 46, height: 46, borderRadius: "50%", display: "grid", placeItems: "center", background: "rgba(217,181,111,0.16)", border: "1px solid rgba(217,181,111,0.45)", color: "#D9B56F", fontFamily: SERIF, fontWeight: 700, fontSize: 18 }}>Fb</span>
           <div style={{ minWidth: 0 }}>
-            <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.22em", textTransform: "uppercase", color: "#D9B56F" }}>Review &amp; post</div>
+            <div style={{ fontSize: 12, fontWeight: 800, letterSpacing: "0.22em", textTransform: "uppercase", color: "#D9B56F" }}>Review &amp; post</div>
             <div style={{ fontFamily: SERIF, fontSize: 21, color: "#FFFFFF", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", maxWidth: "60vw" }}>{fileName}</div>
           </div>
           <div style={{ flex: 1 }} />
           {[[counts.ready, "Ready", "#A8F0CF"], [counts.question, "Need detail", "#F3D99C"], [counts.error, "Errors", "#F6B8AA"], [counts.posted, "Posted", "#D9B56F"]].map(([n, l, c]) => (
             <div key={l as string} style={{ textAlign: "center", minWidth: 64 }}>
               <div style={{ fontFamily: SERIF, fontSize: 22, color: c as string, lineHeight: 1 }}>{n as number}</div>
-              <div style={{ fontSize: 11, color: "#B9C7C1", marginTop: 3 }}>{l as string}</div>
+              <div style={{ fontSize: 12, color: "#B9C7C1", marginTop: 3 }}>{l as string}</div>
             </div>
           ))}
           <button className="br-btn" onClick={onClose} disabled={posting} aria-label="Close" style={{ width: 40, height: 40, borderRadius: "50%", border: "1px solid rgba(255,255,255,0.25)", background: "transparent", color: "#FFFFFF", fontSize: 18, cursor: "pointer" }}>×</button>
@@ -255,11 +255,11 @@ export default function BulkTemplateModal({ fileName, fileKey, sentences, bizId,
                     <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
                       {r.tx.lines.map((l, li) => (
                         <div key={li} style={{ display: "grid", gridTemplateColumns: "38px minmax(0,320px) 110px 30px", gap: 8, alignItems: "center", paddingLeft: l.debit ? 0 : 18 }}>
-                          <button type="button" className="br-btn" disabled={!editable(r)} onClick={() => flipSide(r.i, li)} title={editable(r) ? "Switch between debit and credit" : undefined} aria-label={`Line ${li + 1} is a ${l.debit ? "debit" : "credit"} — switch`} style={{ display: "inline-grid", placeItems: "center", height: 22, border: "none", borderRadius: 6, fontSize: 10.5, fontWeight: 900, letterSpacing: "0.04em", background: l.debit ? "#12352D" : "#F3E8D2", color: l.debit ? "#D9B56F" : "#8A6420", cursor: editable(r) ? "pointer" : "default", fontFamily: "inherit" }}>{l.debit ? "DR" : "CR"}</button>
+                          <button type="button" className="br-btn" disabled={!editable(r)} onClick={() => flipSide(r.i, li)} title={editable(r) ? "Switch between debit and credit" : undefined} aria-label={`Line ${li + 1} is a ${l.debit ? "debit" : "credit"} — switch`} style={{ display: "inline-grid", placeItems: "center", height: 22, border: "none", borderRadius: 6, fontSize: 12, fontWeight: 900, letterSpacing: "0.04em", background: l.debit ? "#12352D" : "#F3E8D2", color: l.debit ? "#D9B56F" : "#8A6420", cursor: editable(r) ? "pointer" : "default", fontFamily: "inherit" }}>{l.debit ? "DR" : "CR"}</button>
                           <span style={{ display: "flex", alignItems: "center", gap: 6, minWidth: 0 }}>
                             <input className="br-led" list="bulk-ledgers" value={l.account} disabled={!editable(r)} onChange={e => setAccount(r.i, li, e.target.value)} aria-label={`Ledger for entry ${r.i + 1} line ${li + 1}`}
                               style={{ flex: 1, minWidth: 0, height: 32, border: `1px solid ${C.line}`, borderRadius: 9, padding: "0 10px", fontSize: 13, background: editable(r) ? "#FFFFFF" : "transparent", color: C.ink, fontFamily: "inherit" }} />
-                            {l.is_new_account && <span style={{ fontSize: 10.5, fontWeight: 800, padding: "2px 7px", borderRadius: 999, background: "#EEE8FB", color: C.purple }}>new</span>}
+                            {l.is_new_account && <span style={{ fontSize: 12, fontWeight: 800, padding: "2px 7px", borderRadius: 999, background: "#EEE8FB", color: C.purple }}>new</span>}
                           </span>
                           {editable(r)
                             ? <input key={`${li}-${l.debit || l.credit}`} className="br-led" inputMode="decimal" defaultValue={(l.debit || l.credit) ? String(l.debit || l.credit) : ""} placeholder="0.00" onBlur={e => setAmount(r.i, li, Math.round((parseFloat(e.target.value.replace(/[^\d.]/g, "")) || 0) * 100) / 100)} onKeyDown={e => { if (e.key === "Enter") (e.target as HTMLInputElement).blur(); }} aria-label={`Amount for entry ${r.i + 1} line ${li + 1}`}

@@ -124,7 +124,7 @@ export default function ExpensesPage() {
   }
 
   const inputStyle = { background: "rgba(16,36,31,0.08)", border: "1px solid rgba(16,36,31,0.17)", color: "#10241F", padding: "7px 10px", borderRadius: 6, fontSize: "0.82rem", outline: "none", width: "100%", boxSizing: "border-box" as const };
-  const labelStyle = { display: "block", fontSize: "0.68rem", color: "rgba(16,36,31,0.65)", textTransform: "uppercase" as const, letterSpacing: "0.05em", marginBottom: "0.3rem" };
+  const labelStyle = { display: "block", fontSize: "0.75rem", color: "rgba(16,36,31,0.65)", textTransform: "uppercase" as const, letterSpacing: "0.05em", marginBottom: "0.3rem" };
   const fmt = (n: number) => n.toLocaleString(activeMoney().locale, { minimumFractionDigits: 2 });
 
   return (
@@ -268,7 +268,7 @@ export default function ExpensesPage() {
               <div key={e.id} style={{ background: "#FFFDF8", border: "1px solid rgba(16,36,31,0.08)", borderRadius: 8, padding: "0.7rem 0.85rem" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "0.2rem" }}>
                   <span style={{ fontSize: "0.75rem", fontFamily: "monospace", color: "rgba(16,36,31,0.5)" }}>{e.entry_no}</span>
-                  <span style={{ fontSize: "0.72rem", color: "rgba(16,36,31,0.55)" }}>{new Date(e.date).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}</span>
+                  <span style={{ fontSize: "0.75rem", color: "rgba(16,36,31,0.55)" }}>{new Date(e.date).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}</span>
                 </div>
                 <div style={{ fontSize: "0.82rem", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{e.narration}</div>
                 <div style={{ fontSize: "0.82rem", color: "#B4321F", fontVariantNumeric: "tabular-nums", marginTop: "0.2rem" }}>{cur()}{fmt(e.total_debit)}</div>

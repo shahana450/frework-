@@ -27,8 +27,8 @@ export default function RecentStrip({ pages, current }: { pages: RecentPage[]; c
         .fw-recent{display:flex;align-items:center;gap:8px;margin:10px 22px 0;overflow-x:auto;scrollbar-width:none}
         .fw-recent::-webkit-scrollbar{display:none}
         .fw-recent>span{flex:none;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#6B5A2E}
-        .fw-recent a{flex:none;display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px 0 9px;border-radius:999px;border:1px solid #E6DFD0;background:#FFFDF8;color:#12352D;font-size:13px;font-weight:600;text-decoration:none;white-space:nowrap}
-        .fw-recent a svg{color:#9A6B22}
+        .fw-recent a{flex:none;display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 13px 0 10px;border-radius:999px;border:1px solid #E6DFD0;background:#FFFDF8;color:#12352D;font-size:13px;font-weight:600;text-decoration:none;white-space:nowrap}
+        .fw-recent a svg{color:#865C1B}
         .fw-recent a:hover{border-color:#E9C27A;background:#FFFFFF}
         .fw-recent a:focus-visible{outline:3px solid #E9C27A;outline-offset:2px}
         @media (max-width:760px),(pointer:coarse){.fw-recent{margin:8px 14px 0}.fw-recent a{height:40px}}

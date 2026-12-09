@@ -6,7 +6,7 @@ import Link from "next/link";
 import type { Gstr1 } from "@/lib/gstr1";
 import type { Gstr1Summary } from "@/lib/gstTaxpayer";
 
-const C = { line: "#E6DFD0", ink: "#10241F", muted: "#6B7570", primary: "#12352D", pos: "#0B7A55", posSoft: "#E3F6EE", neg: "#B4321F", negSoft: "#FDECEA", warn: "#9A6B22", warnSoft: "#FFF4DB" };
+const C = { line: "#E6DFD0", ink: "#10241F", muted: "#5E6B66", primary: "#12352D", pos: "#0B7A55", posSoft: "#E3F6EE", neg: "#B4321F", negSoft: "#FDECEA", warn: "#865C1B", warnSoft: "#FFF4DB" };
 const MONO = "'IBM Plex Mono',ui-monospace,monospace";
 const fmt = (n: number | undefined) => (n ?? 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 type Step = "start" | "preparing" | "review" | "otp" | "filing" | "filed";
@@ -76,7 +76,7 @@ export default function Gstr1FilePanel({ bizId, month, monthLabel, ours, blocked
           <div style={{ fontSize: 13.5, fontWeight: 700 }}>2. Check the portal&apos;s summary — this is what will be filed</div>
           <div style={{ overflowX: "auto" }}>
             <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13, fontVariantNumeric: "tabular-nums" }}>
-              <thead><tr style={{ background: "#F8F3E8", color: C.muted, fontSize: 11.5, textTransform: "uppercase", letterSpacing: "0.06em" }}>
+              <thead><tr style={{ background: "#F8F3E8", color: C.muted, fontSize: 12, textTransform: "uppercase", letterSpacing: "0.06em" }}>
                 {["Section", "Docs", "Portal value", "Portal tax", "FreBook value", ""].map((h, i) => <th key={i} style={{ padding: "8px 12px", textAlign: i < 2 ? "left" : "right" }}>{h}</th>)}
               </tr></thead>
               <tbody>
@@ -91,7 +91,7 @@ export default function Gstr1FilePanel({ bizId, month, monthLabel, ours, blocked
                         <td style={{ padding: "8px 12px", textAlign: "right", fontFamily: MONO }}>{fmt(s.ttl_val)}</td>
                         <td style={{ padding: "8px 12px", textAlign: "right", fontFamily: MONO }}>{fmt(s.ttl_tax ?? (s.ttl_igst ?? 0) + (s.ttl_cgst ?? 0) + (s.ttl_sgst ?? 0))}</td>
                         <td style={{ padding: "8px 12px", textAlign: "right", fontFamily: MONO, color: C.muted }}>{ourT ? fmt(ourT.taxable) : "—"}</td>
-                        <td style={{ padding: "8px 12px", textAlign: "right" }}>{ourT && <span style={{ fontSize: 11, fontWeight: 800, padding: "2px 7px", borderRadius: 999, background: match ? C.posSoft : C.warnSoft, color: match ? C.pos : C.warn }}>{match ? "Matches" : "Differs"}</span>}</td>
+                        <td style={{ padding: "8px 12px", textAlign: "right" }}>{ourT && <span style={{ fontSize: 12, fontWeight: 800, padding: "2px 7px", borderRadius: 999, background: match ? C.posSoft : C.warnSoft, color: match ? C.pos : C.warn }}>{match ? "Matches" : "Differs"}</span>}</td>
                       </tr>
                     );
                   })}
@@ -120,7 +120,7 @@ export default function Gstr1FilePanel({ bizId, month, monthLabel, ours, blocked
       {err && (
         <div role="alert" style={{ padding: "10px 12px", borderRadius: 10, background: C.negSoft, color: C.neg, fontSize: 13.5, fontWeight: 600 }}>
           {err} {reconnect && <Link href="/finance/shelf?rack=gst" style={{ color: C.primary }}>Connect the portal →</Link>}
-          {portalErrors != null && <pre style={{ marginTop: 8, whiteSpace: "pre-wrap", fontSize: 11.5, fontWeight: 400, color: C.ink, maxHeight: 220, overflow: "auto" }}>{JSON.stringify(portalErrors, null, 2)}</pre>}
+          {portalErrors != null && <pre style={{ marginTop: 8, whiteSpace: "pre-wrap", fontSize: 12, fontWeight: 400, color: C.ink, maxHeight: 220, overflow: "auto" }}>{JSON.stringify(portalErrors, null, 2)}</pre>}
         </div>
       )}
     </section>

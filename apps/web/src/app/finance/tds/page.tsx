@@ -90,7 +90,7 @@ export default function TDSTrackerPage() {
 
   const fmt = (n: number) => n.toLocaleString("en-IN", { minimumFractionDigits: 2 });
   const inputStyle = { background: "rgba(20,26,58,0.08)", border: "1px solid rgba(20,26,58,0.17)", color: "#141A3A", padding: "7px 10px", borderRadius: 6, fontSize: "0.82rem", outline: "none", width: "100%", boxSizing: "border-box" as const };
-  const labelStyle = { display: "block", fontSize: "0.68rem", color: "rgba(20,26,58,0.65)", textTransform: "uppercase" as const, letterSpacing: "0.05em", marginBottom: "0.3rem" };
+  const labelStyle = { display: "block", fontSize: "0.75rem", color: "rgba(20,26,58,0.65)", textTransform: "uppercase" as const, letterSpacing: "0.05em", marginBottom: "0.3rem" };
 
   const today = new Date();
   const currentMonth = today.toLocaleString("en-IN", { month: "long" });
@@ -117,7 +117,7 @@ export default function TDSTrackerPage() {
             <div key={k.label} style={{ background: "#FFFFFF", border: "1px solid rgba(20,26,58,0.10)", borderRadius: 10, padding: "1rem" }}>
               <div style={{ fontSize: "1.2rem", marginBottom: "0.35rem" }}>{k.icon}</div>
               <div style={{ fontSize: "1.3rem", fontWeight: 800, color: k.color }}>{k.value}</div>
-              <div style={{ fontSize: "0.7rem", color: "rgba(20,26,58,0.60)", textTransform: "uppercase", letterSpacing: "0.05em", marginTop: "0.2rem" }}>{k.label}</div>
+              <div style={{ fontSize: "0.75rem", color: "rgba(20,26,58,0.60)", textTransform: "uppercase", letterSpacing: "0.05em", marginTop: "0.2rem" }}>{k.label}</div>
             </div>
           ))}
         </div>
@@ -149,7 +149,7 @@ export default function TDSTrackerPage() {
                 <thead>
                   <tr style={{ background: "#FFFFFF" }}>
                     {["Date", "Entry No", "Narration", "TDS Amount"].map(h => (
-                      <th key={h} style={{ padding: "0.6rem 1rem", textAlign: h === "TDS Amount" ? "right" : "left", fontSize: "0.65rem", color: "rgba(20,26,58,0.60)", fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase" }}>{h}</th>
+                      <th key={h} style={{ padding: "0.6rem 1rem", textAlign: h === "TDS Amount" ? "right" : "left", fontSize: "0.75rem", color: "rgba(20,26,58,0.60)", fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase" }}>{h}</th>
                     ))}
                   </tr>
                 </thead>
@@ -186,7 +186,7 @@ export default function TDSTrackerPage() {
                   <thead>
                     <tr style={{ background: "#FFFFFF", position: "sticky", top: 0 }}>
                       {["Section", "Nature", "Threshold", "Rate"].map(h => (
-                        <th key={h} style={{ padding: "0.5rem 0.85rem", textAlign: h === "Rate" || h === "Threshold" ? "right" : "left", fontSize: "0.62rem", color: "rgba(20,26,58,0.60)", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.06em" }}>{h}</th>
+                        <th key={h} style={{ padding: "0.5rem 0.85rem", textAlign: h === "Rate" || h === "Threshold" ? "right" : "left", fontSize: "0.75rem", color: "rgba(20,26,58,0.60)", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.06em" }}>{h}</th>
                       ))}
                     </tr>
                   </thead>
@@ -195,7 +195,7 @@ export default function TDSTrackerPage() {
                       <tr key={s.section} style={{ borderTop: "1px solid rgba(20,26,58,0.08)", cursor: "pointer" }} onClick={() => { setCalcSection(s.section); }}>
                         <td style={{ padding: "0.55rem 0.85rem" }}>
                           <span style={{ fontWeight: 700, fontSize: "0.8rem", color: "#232A63" }}>{s.ref}</span>
-                          <span style={{ display: "block", fontSize: "0.65rem", color: "rgba(20,26,58,0.5)" }}>old {s.section.replace("-T", "")}</span>
+                          <span style={{ display: "block", fontSize: "0.75rem", color: "rgba(20,26,58,0.5)" }}>old {s.section.replace("-T", "")}</span>
                         </td>
                         <td style={{ padding: "0.55rem 0.85rem", fontSize: "0.75rem", color: "rgba(20,26,58,0.85)", maxWidth: 160, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{s.description}</td>
                         <td style={{ padding: "0.55rem 0.85rem", textAlign: "right", fontSize: "0.75rem", color: "rgba(20,26,58,0.65)", fontVariantNumeric: "tabular-nums" }}>
@@ -269,10 +269,10 @@ export default function TDSTrackerPage() {
                 <div key={d.month} style={{ background: isCurrentMonth ? "rgba(35,42,99,0.1)" : "#FFFFFF", border: `1px solid ${isCurrentMonth ? "rgba(35,42,99,0.3)" : "rgba(20,26,58,0.10)"}`, borderRadius: 10, padding: "0.85rem 1rem" }}>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                     <span style={{ fontWeight: 700, fontSize: "0.88rem", color: isCurrentMonth ? "#232A63" : "#141A3A" }}>{d.month}</span>
-                    {isCurrentMonth && <span style={{ fontSize: "0.65rem", background: "#232A63", color: "#F5F6FA", padding: "2px 6px", borderRadius: 6, fontWeight: 800 }}>CURRENT</span>}
+                    {isCurrentMonth && <span style={{ fontSize: "0.75rem", background: "#232A63", color: "#F5F6FA", padding: "2px 6px", borderRadius: 6, fontWeight: 800 }}>CURRENT</span>}
                   </div>
                   <div style={{ fontSize: "1rem", fontWeight: 800, marginTop: "0.25rem", color: isCurrentMonth ? "#232A63" : "rgba(20,26,58,0.95)" }}>Due: {d.date}</div>
-                  <div style={{ fontSize: "0.68rem", color: "rgba(20,26,58,0.55)", marginTop: "0.2rem" }}>Deposit TDS for {d.month} payments</div>
+                  <div style={{ fontSize: "0.75rem", color: "rgba(20,26,58,0.55)", marginTop: "0.2rem" }}>Deposit TDS for {d.month} payments</div>
                 </div>
               );
             })}

@@ -117,11 +117,11 @@ export default function Reminders() {
           {!pays.length && <div style={{ padding: 24, textAlign: "center", color: HT.muted }}>No payment reminders yet.</div>}
           {pays.map(p => {
             const left = days(p.due_date);
-            const tone = p.status !== "active" ? HT.muted : left < 0 ? "#B4321F" : left <= p.remind_before ? "#9A6B22" : "#0B7A55";
+            const tone = p.status !== "active" ? HT.muted : left < 0 ? "#B4321F" : left <= p.remind_before ? "#865C1B" : "#0B7A55";
             return (
               <div key={p.id} style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) auto", gap: 12, alignItems: "center", padding: "14px 0", borderTop: `1px solid ${HT.line}` }}>
                 <div style={{ minWidth: 0 }}>
-                  <div style={{ fontSize: 16 }}>{p.kind === "emi" && <span style={{ fontSize: 11, fontWeight: 800, padding: "2px 8px", borderRadius: 999, background: "#E8EEF6", color: "#3C5A85", marginRight: 8 }}>EMI</span>}<b>{p.title}</b>{p.party ? ` · ${p.party}` : ""}{p.amount ? ` · ${inr(p.amount)}` : ""}</div>
+                  <div style={{ fontSize: 16 }}>{p.kind === "emi" && <span style={{ fontSize: 12, fontWeight: 800, padding: "2px 8px", borderRadius: 999, background: "#E8EEF6", color: "#3C5A85", marginRight: 8 }}>EMI</span>}<b>{p.title}</b>{p.party ? ` · ${p.party}` : ""}{p.amount ? ` · ${inr(p.amount)}` : ""}</div>
                   <div style={{ fontSize: 13, color: tone, marginTop: 3 }}>
                     {p.status === "paid" ? "Paid" : `${left === 0 ? "Due today" : left > 0 ? `Due in ${left} day${left > 1 ? "s" : ""}` : `${-left} day${left < -1 ? "s" : ""} overdue`} · ${new Date(p.due_date + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}`}
                     <span style={{ color: HT.muted }}> · {p.repeat === "once" ? "one-time" : p.repeat} · reminds {p.remind_before} day{p.remind_before === 1 ? "" : "s"} before, {p.every_days === 1 ? "daily" : `every ${p.every_days} days`}{p.last_sent ? ` · last sent ${p.last_sent}` : ""}</span>

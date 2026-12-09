@@ -85,7 +85,7 @@ export default function ExceptionsPanel({ tallyUrl, company, from, to, connected
         .tx-k{border-radius:16px;padding:14px 16px;background:#FFFFFF;border:1px solid #EAE1CF;cursor:pointer;text-align:left;font:inherit;color:inherit;transition:transform .15s,box-shadow .15s}
         .tx-k:hover{transform:translateY(-2px);box-shadow:0 12px 22px -16px rgba(16,36,31,.6)}
         .tx-k.on{box-shadow:0 0 0 2px #0F2B25}
-        .tx-k small{display:block;font-size:11.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#5E6B66}
+        .tx-k small{display:block;font-size: 12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#5E6B66}
         .tx-k b{display:block;font-family:'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif;font-size:28px;font-weight:400}
         .tx-chips{display:flex;gap:6px;flex-wrap:wrap}
         .tx-chip{height:32px;padding:0 12px;border-radius:999px;border:1px solid #E6DFD0;background:#fff;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;color:#10241F}
@@ -131,7 +131,7 @@ export default function ExceptionsPanel({ tallyUrl, company, from, to, connected
                     <span style={{ minWidth: 0 }}>
                       <span style={{ display: "block", fontWeight: 800, fontSize: "0.95rem" }}>{r.ledger}</span>
                       <span style={{ display: "block", fontSize: "0.8rem", color: "#5E6B66" }}>{r.group}</span>
-                      <span style={{ display: "inline-block", marginTop: 6, fontSize: 11.5, fontWeight: 800, padding: "3px 9px", borderRadius: 999, background: SEV[r.severity].bg, color: SEV[r.severity].fg }}>{KIND_LABEL[r.kind] ?? r.kind}</span>
+                      <span style={{ display: "inline-block", marginTop: 6, fontSize: 12, fontWeight: 800, padding: "3px 9px", borderRadius: 999, background: SEV[r.severity].bg, color: SEV[r.severity].fg }}>{KIND_LABEL[r.kind] ?? r.kind}</span>
                     </span>
                     <span className="tx-fix" style={{ fontSize: "0.84rem", color: "#33433E", lineHeight: 1.5 }}>
                       {r.note}<span style={{ display: "block", color: "#8A6420", marginTop: 4 }}>→ {r.fix}</span>

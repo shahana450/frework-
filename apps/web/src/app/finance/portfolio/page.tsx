@@ -174,7 +174,7 @@ export default function Portfolio() {
                     <div style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 15 }}>
                       {b.next && <span>Next: <b>{b.next.title} {b.next.period}</b> <span style={{ color: HT.muted }}>· {b.next.daysLeft === 0 ? "due today" : `in ${b.next.daysLeft} day${b.next.daysLeft === 1 ? "" : "s"} (${day(b.next.due)})`}</span></span>}
                       <span style={{ color: HT.muted }}>{b.gstin ? <>Last filed: GSTR-1 {b.gstr1 ? mon(b.gstr1.period) : "—"} · GSTR-3B {b.gstr3b ? mon(b.gstr3b.period) : "—"} · </> : null}{b.lastEntry ? `last entry ${day(b.lastEntry)}` : "no entries yet"}</span>
-                      {(b.drafts || b.pendingReview) ? <span style={{ color: "#9A6B22", fontWeight: 700 }}>{b.drafts ? `${b.drafts} draft${b.drafts > 1 ? "s" : ""} not posted` : ""}{b.drafts && b.pendingReview ? " · " : ""}{b.pendingReview ? `${b.pendingReview} to review` : ""}</span> : null}
+                      {(b.drafts || b.pendingReview) ? <span style={{ color: "#865C1B", fontWeight: 700 }}>{b.drafts ? `${b.drafts} draft${b.drafts > 1 ? "s" : ""} not posted` : ""}{b.drafts && b.pendingReview ? " · " : ""}{b.pendingReview ? `${b.pendingReview} to review` : ""}</span> : null}
                     </div>
                   </>}
                   <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: "auto" }}>

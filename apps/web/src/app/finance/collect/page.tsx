@@ -10,7 +10,7 @@ import PageHero, { HeroAction, SERIF } from "@/components/finance/PageHero";
 
 type Data = { total: number; buckets: Record<"0-30" | "31-60" | "60+", number>; collectedThisMonth: number; debtors: Debtor[]; business: string; currency: string; locale: string };
 
-const C = { bg: "#F4EFE4", surface: "#FFFDF8", line: "#E6DFD0", strong: "#D9CDB4", ink: "#10241F", muted: "#6B7570", primary: "#12352D", soft: "#EFE6D3", pos: "#0B7A55", posSoft: "#E3F6EE", neg: "#B4321F", negSoft: "#FBECE8", warn: "#9A6B22", warnSoft: "#FFF4DB", wa: "#0B7A55" };
+const C = { bg: "#F4EFE4", surface: "#FFFDF8", line: "#E6DFD0", strong: "#D9CDB4", ink: "#10241F", muted: "#5E6B66", primary: "#12352D", soft: "#EFE6D3", pos: "#0B7A55", posSoft: "#E3F6EE", neg: "#B4321F", negSoft: "#FBECE8", warn: "#865C1B", warnSoft: "#FFF4DB", wa: "#0B7A55" };
 const BUCKET = { "0-30": { label: "0–30 days", color: "#8FB5A6" }, "31-60": { label: "31–60 days", color: "#C9A24A" }, "60+": { label: "60+ days", color: C.neg } } as const;
 
 export default function CollectPage() {

@@ -15,7 +15,7 @@ type Acc = { id: string; name: string };
 const inr = (n: number) => `${n < 0 ? "−" : ""}₹${Math.abs(n).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const dt = (d: string) => new Date(d + "T00:00:00").toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "2-digit" });
 const card: React.CSSProperties = { background: HT.paper, border: `1px solid ${HT.line}`, borderRadius: 16, overflow: "hidden" };
-const th: React.CSSProperties = { textAlign: "left", padding: "9px 12px", fontSize: 11.5, letterSpacing: "0.06em", textTransform: "uppercase", color: HT.muted, fontWeight: 500, borderBottom: `1px solid ${HT.line}` };
+const th: React.CSSProperties = { textAlign: "left", padding: "9px 12px", fontSize: 12, letterSpacing: "0.06em", textTransform: "uppercase", color: HT.muted, fontWeight: 500, borderBottom: `1px solid ${HT.line}` };
 const td: React.CSSProperties = { padding: "8px 12px", borderBottom: `1px solid ${HT.line}`, fontSize: 13.5, verticalAlign: "top" };
 const num: React.CSSProperties = { ...td, textAlign: "right", fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" };
 const btn: React.CSSProperties = { border: `1px solid ${HT.line}`, background: HT.paper, borderRadius: 999, padding: "8px 16px", fontSize: 14, cursor: "pointer", color: HT.ink, fontFamily: "inherit" };
@@ -176,7 +176,7 @@ export default function BankReconPage() {
         <div className="rc-trays">
           {([
             { k: "matched" as const, ic: "✓", bg: "#E5F3EC", fg: "#2F7A57", t: "Matched", d: "On the statement and in your books, same date window and amount. Nothing to do.", n: res?.matched.length },
-            { k: "bank" as const, ic: "!", bg: "#FBEFD9", fg: "#9A6B22", t: "Missing in FreBook", d: "In the bank, not in your books. Assign a ledger and post in one click.", n: res?.bankOnly.length },
+            { k: "bank" as const, ic: "!", bg: "#FBEFD9", fg: "#865C1B", t: "Missing in FreBook", d: "In the bank, not in your books. Assign a ledger and post in one click.", n: res?.bankOnly.length },
             { k: "book" as const, ic: "◷", bg: "#E8EEF8", fg: "#3C5A8C", t: "Not yet cleared", d: "In your books, not yet on the statement: cheques issued, deposits in transit.", n: res?.bookOnly.length },
           ]).map(x => {
             const body = <>

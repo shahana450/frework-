@@ -100,13 +100,13 @@ export default function TeamPage() {
           <div style={{ fontWeight: 700, marginBottom: "1rem", fontSize: "0.9rem" }}>Invite Team Member</div>
           <div style={{ display: "grid", gridTemplateColumns: "1fr auto auto", gap: "0.75rem", alignItems: "end" }}>
             <div>
-              <div style={{ fontSize: "0.68rem", color: "rgba(16,36,31,0.65)", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.3rem" }}>Email Address</div>
+              <div style={{ fontSize: "0.75rem", color: "rgba(16,36,31,0.65)", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.3rem" }}>Email Address</div>
               <input type="email" value={inviteEmail} onChange={e => setInviteEmail(e.target.value)}
                 onKeyDown={e => e.key === "Enter" && invite()}
                 placeholder="colleague@example.com" style={{ ...inputStyle, width: "100%" }} />
             </div>
             <div>
-              <div style={{ fontSize: "0.68rem", color: "rgba(16,36,31,0.65)", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.3rem" }}>Role</div>
+              <div style={{ fontSize: "0.75rem", color: "rgba(16,36,31,0.65)", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.3rem" }}>Role</div>
               <select value={inviteRole} onChange={e => setInviteRole(e.target.value)} style={{ ...inputStyle, minWidth: 160 }}>
                 {ROLES.map(r => <option key={r.value} value={r.value}>{r.label}</option>)}
               </select>
@@ -124,7 +124,7 @@ export default function TeamPage() {
               <span style={{ display: "inline-block", width: 8, height: 8, borderRadius: "50%", background: roleColor(r.value), flexShrink: 0, marginTop: 5 }} />
               <div>
                 <div style={{ fontWeight: 700, fontSize: "0.82rem", color: roleColor(r.value) }}>{r.label}</div>
-                <div style={{ fontSize: "0.73rem", color: "rgba(16,36,31,0.65)", marginTop: "0.15rem", lineHeight: 1.5 }}>{r.desc}</div>
+                <div style={{ fontSize: "0.75rem", color: "rgba(16,36,31,0.65)", marginTop: "0.15rem", lineHeight: 1.5 }}>{r.desc}</div>
               </div>
             </div>
           ))}
@@ -134,7 +134,7 @@ export default function TeamPage() {
         <div style={{ background: "#FFFDF8", border: "1px solid rgba(16,36,31,0.10)", borderRadius: 12, overflow: "hidden" }}>
           <div style={{ padding: "0.85rem 1rem", borderBottom: "1px solid rgba(16,36,31,0.08)", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
             <span style={{ fontWeight: 700, fontSize: "0.88rem" }}>Team Members</span>
-            <span style={{ fontSize: "0.72rem", color: "rgba(16,36,31,0.60)" }}>{members.length} member{members.length !== 1 ? "s" : ""}</span>
+            <span style={{ fontSize: "0.75rem", color: "rgba(16,36,31,0.60)" }}>{members.length} member{members.length !== 1 ? "s" : ""}</span>
           </div>
           {members.length === 0 ? (
             <div style={{ padding: "3rem", textAlign: "center", color: "rgba(16,36,31,0.55)" }}>
@@ -146,7 +146,7 @@ export default function TeamPage() {
               <thead>
                 <tr style={{ background: "#FFFDF8" }}>
                   {["Email", "Role", "Status", "Invited On", "Actions"].map(h => (
-                    <th key={h} style={{ padding: "0.6rem 1rem", textAlign: "left", fontSize: "0.65rem", color: "rgba(16,36,31,0.60)", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.08em" }}>{h}</th>
+                    <th key={h} style={{ padding: "0.6rem 1rem", textAlign: "left", fontSize: "0.75rem", color: "rgba(16,36,31,0.60)", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.08em" }}>{h}</th>
                   ))}
                 </tr>
               </thead>
@@ -161,7 +161,7 @@ export default function TeamPage() {
                       </select>
                     </td>
                     <td style={{ padding: "0.75rem 1rem" }}>
-                      <span style={{ fontSize: "0.72rem", padding: "2px 8px", borderRadius: 8, background: `${statusColor(m.status)}18`, color: statusColor(m.status), fontWeight: 600, textTransform: "capitalize" }}>
+                      <span style={{ fontSize: "0.75rem", padding: "2px 8px", borderRadius: 8, background: `${statusColor(m.status)}18`, color: statusColor(m.status), fontWeight: 600, textTransform: "capitalize" }}>
                         {m.status}
                       </span>
                     </td>

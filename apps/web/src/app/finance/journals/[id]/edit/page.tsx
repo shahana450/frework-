@@ -162,22 +162,22 @@ export default function EditJournalPage({ params }: { params: Promise<{ id: stri
         {/* Header fields */}
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "1rem", marginBottom: "1rem" }}>
           <div>
-            <label style={{ display: "block", fontSize: "0.68rem", color: "rgba(20,26,58,0.65)", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: "0.3rem" }}>Date *</label>
+            <label style={{ display: "block", fontSize: "0.75rem", color: "rgba(20,26,58,0.65)", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: "0.3rem" }}>Date *</label>
             <input type="date" value={date} onChange={e => setDate(e.target.value)} style={inp} />
           </div>
           <div>
-            <label style={{ display: "block", fontSize: "0.68rem", color: "rgba(20,26,58,0.65)", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: "0.3rem" }}>Voucher Type</label>
+            <label style={{ display: "block", fontSize: "0.75rem", color: "rgba(20,26,58,0.65)", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: "0.3rem" }}>Voucher Type</label>
             <select value={type} onChange={e => setType(e.target.value)} style={{ ...inp, cursor: "pointer" }}>
               {VOUCHER_TYPES.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
             </select>
           </div>
           <div>
-            <label style={{ display: "block", fontSize: "0.68rem", color: "rgba(20,26,58,0.65)", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: "0.3rem" }}>Reference No</label>
+            <label style={{ display: "block", fontSize: "0.75rem", color: "rgba(20,26,58,0.65)", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: "0.3rem" }}>Reference No</label>
             <input value={refNo} onChange={e => setRefNo(e.target.value)} placeholder="Invoice / Bill no." style={inp} />
           </div>
         </div>
         <div style={{ marginBottom: "1.25rem" }}>
-          <label style={{ display: "block", fontSize: "0.68rem", color: "rgba(20,26,58,0.65)", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: "0.3rem" }}>Narration</label>
+          <label style={{ display: "block", fontSize: "0.75rem", color: "rgba(20,26,58,0.65)", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: "0.3rem" }}>Narration</label>
           <input value={narration} onChange={e => setNarration(e.target.value)} placeholder="Description of transaction" style={inp} />
         </div>
 
@@ -187,7 +187,7 @@ export default function EditJournalPage({ params }: { params: Promise<{ id: stri
             <thead>
               <tr style={{ background: "#FFFFFF" }}>
                 {["Account / Ledger", "DR (" + cur() + ")", "CR (" + cur() + ")", "Narration", ""].map(h => (
-                  <th key={h} style={{ padding: "0.6rem 0.75rem", textAlign: "left", fontSize: "0.65rem", color: "rgba(20,26,58,0.60)", fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase" }}>{h}</th>
+                  <th key={h} style={{ padding: "0.6rem 0.75rem", textAlign: "left", fontSize: "0.75rem", color: "rgba(20,26,58,0.60)", fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase" }}>{h}</th>
                 ))}
               </tr>
             </thead>
@@ -208,7 +208,7 @@ export default function EditJournalPage({ params }: { params: Promise<{ id: stri
                           <div key={acc.id} onMouseDown={() => selectAccount(i, acc)} style={{ padding: "0.45rem 0.75rem", cursor: "pointer", fontSize: "0.8rem", color: "#141A3A" }}
                             onMouseEnter={e => (e.currentTarget.style.background = "rgba(35,42,99,0.1)")}
                             onMouseLeave={e => (e.currentTarget.style.background = "")}>
-                            <span style={{ color: "rgba(20,26,58,0.65)", fontSize: "0.72rem", marginRight: 8 }}>{acc.code}</span>{acc.name}
+                            <span style={{ color: "rgba(20,26,58,0.65)", fontSize: "0.75rem", marginRight: 8 }}>{acc.code}</span>{acc.name}
                           </div>
                         ))}
                         {filteredAccounts(i).length === 0 && <div style={{ padding: "0.5rem 0.75rem", color: "rgba(20,26,58,0.55)", fontSize: "0.78rem" }}>No accounts found</div>}

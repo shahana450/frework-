@@ -91,7 +91,7 @@ export default function ClientAccess() {
               {ms.map(m => (
                 <div key={m.id} style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", fontSize: 14, padding: "8px 12px", borderRadius: 10, background: "#F7F2E7" }}>
                   <span style={{ flex: 1, minWidth: 180 }}>{m.invited_email}</span>
-                  <span style={{ fontSize: 12, fontWeight: 800, padding: "2px 9px", borderRadius: 999, background: m.status === "active" ? "#E3F3EC" : "#FBF1DA", color: m.status === "active" ? "#0B7A55" : "#9A6B22" }}>{m.status === "active" ? "Signed in" : "Invited"}</span>
+                  <span style={{ fontSize: 12, fontWeight: 800, padding: "2px 9px", borderRadius: 999, background: m.status === "active" ? "#E3F3EC" : "#FBF1DA", color: m.status === "active" ? "#0B7A55" : "#865C1B" }}>{m.status === "active" ? "Signed in" : "Invited"}</span>
                   <button type="button" onClick={() => copy(m, b)} style={{ ...btn, height: 30, background: "#FFFFFF", color: HT.ink, border: `1px solid ${HT.line}`, fontSize: 13 }}>{copied === m.id ? "✓ Copied" : "Copy invite"}</button>
                   <button type="button" onClick={() => remove(m, b)} style={{ ...btn, height: 30, background: "transparent", color: "#B4321F", border: "1px solid rgba(180,50,31,0.3)", fontSize: 13 }}>Remove</button>
                 </div>

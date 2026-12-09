@@ -17,7 +17,7 @@ function Player({ v, onClose }: { v: DemoVideo; onClose: () => void }) {
     <div role="dialog" aria-modal="true" aria-label={v.title} onClick={onClose} style={{ position: "fixed", inset: 0, zIndex: 9800, background: "rgba(6,20,17,.78)", display: "grid", placeItems: "center", padding: 16 }}>
       <div onClick={e => e.stopPropagation()} style={{ width: "min(960px, 100%)", background: "#0B2C25", borderRadius: 20, overflow: "hidden", boxShadow: "0 40px 90px -30px rgba(0,0,0,.8)" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 12px 10px 18px", color: "#fff" }}>
-          <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: ".18em", textTransform: "uppercase", color: "#E9C27A" }}>FreBook demo</span>
+          <span style={{ fontSize: 12, fontWeight: 800, letterSpacing: ".18em", textTransform: "uppercase", color: "#E9C27A" }}>FreBook demo</span>
           <b style={{ flex: 1, fontFamily: SERIF, fontSize: 18, fontWeight: 400, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{v.title}</b>
           <a href={youtubeUrl(v.id)} target="_blank" rel="noopener noreferrer" style={{ color: "#E9C27A", fontSize: 13, fontWeight: 700, textDecoration: "none", whiteSpace: "nowrap" }}>Open on YouTube ↗</a>
           <button type="button" onClick={onClose} aria-label="Close video" style={{ width: 34, height: 34, borderRadius: 10, border: "none", background: "rgba(255,255,255,.1)", color: "#fff", fontSize: 18, cursor: "pointer" }}>×</button>
@@ -48,7 +48,7 @@ function Card({ v, onPlay, compact }: { v: DemoVideo; onPlay: () => void; compac
 const CSS = `
   .dv{font-family:'Manrope',system-ui,sans-serif;color:#0B2C25}
   .dv-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
-  .dv-head .eb{font-size:11px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:#9A6B22}
+  .dv-head .eb{font-size: 12px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:#865C1B}
   .dv-head h2{margin:0;font-family:${SERIF};font-size:22px;font-weight:700;color:#0B2C25}
   .dv-head p{margin:0;font-size:13.5px;color:#5E6B66}
   .dv-tog{margin-left:auto;height:30px;padding:0 12px;border-radius:999px;border:1px solid #E6D6AE;background:#fff;color:#0B2C25;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
@@ -61,7 +61,7 @@ const CSS = `
   .dv-th{position:relative;display:block;aspect-ratio:16/9;border-radius:11px;overflow:hidden;background:linear-gradient(140deg,#12352D,#0B241F)}
   .dv-th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   .dv-fb{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;padding:12px;color:#fff}
-  .dv-fb span{font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#E9C27A}
+  .dv-fb span{font-size: 12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#E9C27A}
   .dv-fb b{font-family:${SERIF};font-size:18px;font-weight:400;line-height:1.15}
   .dv-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:rgba(233,194,122,.95);color:#0B2C25;box-shadow:0 8px 20px -6px rgba(0,0,0,.6);transition:transform .15s}
   .dv-play svg{margin-left:3px}
@@ -75,7 +75,7 @@ const CSS = `
   .dv-chip i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#0B2C25;color:#E9C27A;font-style:normal}
   .dv-chip:hover{border-color:#E9C27A;background:#FFFBF1}
   .dv-grp{display:flex;flex-direction:column;gap:10px}
-  .dv-gh{font-size:11.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#9A6B22;display:flex;align-items:center;gap:10px}
+  .dv-gh{font-size: 12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#865C1B;display:flex;align-items:center;gap:10px}
   .dv-gh::after{content:"";flex:1;height:1px;background:#E6DFD0}
   @media (prefers-reduced-motion:reduce){.dv-card,.dv-play{transition:none}.dv-card:hover{transform:none}}
 `;
@@ -109,7 +109,7 @@ export function DemoLibrary() {
     <section className="dv" id="videos" aria-label="Demo videos" style={{ display: "flex", flexDirection: "column", gap: 18, scrollMarginTop: 20 }}>
       <style>{CSS}</style>
       <div>
-        <div style={{ fontSize: 13, letterSpacing: "0.24em", color: "#9A6B22", fontFamily: SERIF }}>VIDEO GUIDES</div>
+        <div style={{ fontSize: 13, letterSpacing: "0.24em", color: "#865C1B", fontFamily: SERIF }}>VIDEO GUIDES</div>
         <h2 style={{ margin: "6px 0 6px", fontFamily: SERIF, fontSize: 28, fontWeight: 400, fontStyle: "italic" }}>Watch it done, step by step</h2>
         <p style={{ margin: 0, color: "#5E6B66", fontSize: 15, fontFamily: SERIF }}>Short screen recordings of real FreBook work. Click one to play it here.</p>
       </div>

@@ -20,7 +20,7 @@ import UploadProgress from "@/components/finance/UploadProgress";
 
 type Kind = "sales" | "purchases";
 type Recent = { id: string; entry_no: string; date: string; type: string; narration: string | null; party_name: string | null; total_debit: number | null; reference_no?: string | null };
-const C = { ink: "#10241F", muted: "#5E6B66", line: "#E6DFD0", paper: "#FFFDF8", cream: "#F4EFE4", forest: "#12352D", gold: "#C9A24A", goldInk: "#9A6B22", pos: "#0B7A55", neg: "#B4321F" };
+const C = { ink: "#10241F", muted: "#5E6B66", line: "#E6DFD0", paper: "#FFFDF8", cream: "#F4EFE4", forest: "#12352D", gold: "#C9A24A", goldInk: "#865C1B", pos: "#0B7A55", neg: "#B4321F" };
 const SERIF = "'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif";
 const inr = (n: number) => "₹" + (n || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
@@ -174,7 +174,7 @@ function TradeInner() {
         .td-arrow{color:#C9A24A}
         .td-dc{display:grid;grid-template-columns:54px minmax(0,1fr) auto;align-items:center;padding:15px 22px;border-top:1px solid #EFE7D6;font-size:18px}
         .td-dc:first-child{border-top:none;background:#F8F3EA}
-        .td-dc .s{font-family:system-ui,sans-serif;font-size:13px;font-weight:800;color:#12352D}.td-dc .s.cr{color:#9A6B22}
+        .td-dc .s{font-family:system-ui,sans-serif;font-size:13px;font-weight:800;color:#12352D}.td-dc .s.cr{color:#865C1B}
         .td-dc .n.cr{padding-left:20px}.td-dc .a{font-variant-numeric:tabular-nums}
         .td-note{display:flex;gap:10px;align-items:center;color:#5E6B66;font-size:16px}
         .td-rt{width:100%;border-collapse:collapse;font-size:16.5px}
@@ -184,7 +184,7 @@ function TradeInner() {
         .td-rt .amt{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
         .td-pill{font-family:system-ui,sans-serif;font-size:12.5px;font-weight:600;padding:4px 11px;border-radius:999px;background:#E9F1EC;color:#12352D}
         .td-empty{border:1.5px dashed #E3D7BF;border-radius:20px;padding:44px 20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
-        .td-eico{width:62px;height:62px;border-radius:16px;background:#F3ECDD;color:#9A6B22;display:grid;place-items:center;margin-bottom:6px}
+        .td-eico{width:62px;height:62px;border-radius:16px;background:#F3ECDD;color:#865C1B;display:grid;place-items:center;margin-bottom:6px}
         @media (max-width:960px){.td-hero,.td-grid{grid-template-columns:minmax(0,1fr)}.td-hero{padding:28px 22px}.td-card{padding:22px}}
         @media (max-width:560px){.td-tpls{grid-template-columns:minmax(0,1fr)}.td-tab{padding:0 12px;font-size:14.5px}.td-row{grid-template-columns:minmax(0,1fr);gap:4px}.td-arrow{display:none}.td-rt th:nth-child(3),.td-rt td:nth-child(3){display:none}}
         @media (prefers-reduced-motion:reduce){.td-drop{transition:none}}

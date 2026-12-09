@@ -6,7 +6,7 @@ import Link from "next/link";
 export type TLine = { account: string; dr: number; cr: number };
 export type TJournal = { id: string; entry_no: string; date: string; narration: string; type: string; status: string; total_debit: number; ai_generated: boolean; party_name?: string | null };
 
-const T = { ink: "#10241F", green: "#12352D", gold: "#C9A24A", goldInk: "#9A6B22", cream: "#F4EFE4", paper: "#FFFDF8", line: "#E6DFD0", pos: "#0B7A55", neg: "#B4321F", muted: "#6B7570", look: "#FFF7E3" };
+const T = { ink: "#10241F", green: "#12352D", gold: "#C9A24A", goldInk: "#865C1B", cream: "#F4EFE4", paper: "#FFFDF8", line: "#E6DFD0", pos: "#0B7A55", neg: "#B4321F", muted: "#5E6B66", look: "#FFF7E3" };
 const SERIF = "'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif";
 const OUT = new Set(["payment", "purchase", "expense", "debit_note"]);
 const IN = new Set(["receipt", "sales", "credit_note"]);
@@ -24,7 +24,7 @@ type Props<J extends TJournal> = {
 export function JournalTimeline<J extends TJournal>({ journals, lines, labelOf, dupCount, tallyState, selected, toggle, selectable, onOpen, incomeIds }: Props<J>) {
   const weeks = new Map<string, J[]>();
   for (const j of journals) { const w = weekOf(j.date); weeks.set(w, [...(weeks.get(w) ?? []), j]); }
-  const pill = (bg: string, fg: string, border?: string): React.CSSProperties => ({ fontSize: "0.72rem", padding: "2px 10px", borderRadius: 999, background: bg, color: fg, border: `1px solid ${border ?? fg}`, whiteSpace: "nowrap" });
+  const pill = (bg: string, fg: string, border?: string): React.CSSProperties => ({ fontSize: "0.75rem", padding: "2px 10px", borderRadius: 999, background: bg, color: fg, border: `1px solid ${border ?? fg}`, whiteSpace: "nowrap" });
   const btn = (dark = false, danger = false): React.CSSProperties => ({ height: 34, padding: "0 14px", borderRadius: 999, border: `1px solid ${danger ? T.neg : dark ? T.green : T.line}`, background: danger ? T.neg : dark ? T.green : "#FFFFFF", color: danger || dark ? "#FFFFFF" : T.ink, fontFamily: SERIF, fontSize: "0.84rem", cursor: "pointer", textDecoration: "none", display: "inline-flex", alignItems: "center" });
 
   return (
@@ -48,7 +48,7 @@ export function JournalTimeline<J extends TJournal>({ journals, lines, labelOf, 
               <div key={j.id} style={{ display: "grid", gridTemplateColumns: "64px minmax(0,1fr)", gap: 14 }}>
                 <div style={{ textAlign: "center", position: "relative" }}>
                   <div style={{ fontSize: "1.6rem", lineHeight: 1 }}>{d.getDate()}</div>
-                  <div style={{ fontSize: "0.66rem", letterSpacing: "0.14em", color: T.muted }}>{d.toLocaleDateString("en-IN", { weekday: "short" }).toUpperCase()}</div>
+                  <div style={{ fontSize: "0.75rem", letterSpacing: "0.14em", color: T.muted }}>{d.toLocaleDateString("en-IN", { weekday: "short" }).toUpperCase()}</div>
                   <span aria-hidden="true" style={{ position: "absolute", top: 4, right: -9, width: 11, height: 11, borderRadius: "50%", border: `2px solid ${typeColor}`, background: T.cream }} />
                   <span aria-hidden="true" style={{ position: "absolute", top: 18, right: -4, bottom: -14, width: 1, background: "#E2D5B8" }} />
                 </div>
@@ -56,7 +56,7 @@ export function JournalTimeline<J extends TJournal>({ journals, lines, labelOf, 
                   <div style={{ display: "flex", gap: 12, alignItems: "flex-start", flexWrap: "wrap" }}>
                     {selectable(j) && <input type="checkbox" aria-label={`Select ${j.entry_no}`} checked={selected.has(j.id)} onChange={() => toggle(j.id)} style={{ marginTop: 4 }} />}
                     <div style={{ flex: "1 1 220px", minWidth: 0 }}>
-                      <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", fontSize: "0.72rem", letterSpacing: "0.12em" }}>
+                      <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", fontSize: "0.75rem", letterSpacing: "0.12em" }}>
                         <span style={{ color: typeColor }}>{labelOf(j.type).toUpperCase()}</span>
                         <span style={{ color: T.muted, letterSpacing: 0, fontFamily: "'IBM Plex Mono',ui-monospace,monospace" }}>{j.entry_no}</span>
                         {dup && <span style={{ ...pill("#FDECEA", T.neg, "#F3C6BF"), letterSpacing: 0 }}>Duplicate no.</span>}
@@ -65,14 +65,14 @@ export function JournalTimeline<J extends TJournal>({ journals, lines, labelOf, 
                     </div>
                     <div style={{ textAlign: "right", flexShrink: 0, marginLeft: "auto" }}>
                       <div style={{ fontSize: "1.3rem", fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>₹{money(Number(j.total_debit))}</div>
-                      {dir && <div style={{ fontSize: "0.72rem", fontStyle: "italic", color: typeColor }}>{dir === "out" ? "↑ money out" : "↓ money in"}</div>}
+                      {dir && <div style={{ fontSize: "0.75rem", fontStyle: "italic", color: typeColor }}>{dir === "out" ? "↑ money out" : "↓ money in"}</div>}
                     </div>
                   </div>
                   <div style={{ borderTop: `1px solid ${T.line}`, borderBottom: `1px solid ${T.line}`, padding: "8px 0", display: "flex", flexDirection: "column", gap: 4, fontSize: "0.92rem" }}>
                     {!ls ? <span style={{ fontStyle: "italic", color: T.muted, fontSize: "0.82rem" }}>Loading lines…</span>
                       : ls.map((l, k) => (
                         <div key={k} style={{ display: "grid", gridTemplateColumns: "30px minmax(90px,1fr) minmax(0,auto) minmax(0,auto)", columnGap: 12, alignItems: "baseline" }}>
-                          <span style={{ fontSize: "0.68rem", letterSpacing: "0.12em", color: T.muted }}>{l.dr > 0 ? "DR" : "CR"}</span>
+                          <span style={{ fontSize: "0.75rem", letterSpacing: "0.12em", color: T.muted }}>{l.dr > 0 ? "DR" : "CR"}</span>
                           <span style={{ paddingLeft: l.cr > 0 ? 22 : 0, fontStyle: l.cr > 0 ? "italic" : "normal", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{l.cr > 0 ? "To " : ""}{l.account}</span>
                           <span style={{ textAlign: "right", fontVariantNumeric: "tabular-nums" }}>{l.dr > 0 ? money(l.dr) : ""}</span>
                           <span style={{ textAlign: "right", fontVariantNumeric: "tabular-nums" }}>{l.cr > 0 ? money(l.cr) : ""}</span>
@@ -110,8 +110,8 @@ export function TimelineSide({ journals, all, dupNos, readyN, inTallyN, failedN,
   const rec = journals.filter(j => IN.has(j.type)).reduce((s, j) => s + (Number(j.total_debit) || 0), 0);
   const pay = journals.filter(j => OUT.has(j.type)).reduce((s, j) => s + (Number(j.total_debit) || 0), 0);
   const box: React.CSSProperties = { background: T.paper, border: `1px solid ${T.line}`, borderRadius: 12, padding: "14px 18px", display: "flex", flexDirection: "column", gap: 10 };
-  const eyebrow: React.CSSProperties = { fontSize: "0.66rem", letterSpacing: "0.18em", color: T.goldInk };
-  const dot = (n: number, c: string) => <span style={{ minWidth: 24, height: 24, borderRadius: "50%", background: c, color: "#FFFFFF", display: "grid", placeItems: "center", fontSize: "0.72rem", flexShrink: 0 }}>{n}</span>;
+  const eyebrow: React.CSSProperties = { fontSize: "0.75rem", letterSpacing: "0.18em", color: T.goldInk };
+  const dot = (n: number, c: string) => <span style={{ minWidth: 24, height: 24, borderRadius: "50%", background: c, color: "#FFFFFF", display: "grid", placeItems: "center", fontSize: "0.75rem", flexShrink: 0 }}>{n}</span>;
   return (
     <aside style={{ display: "flex", flexDirection: "column", gap: 14, fontFamily: SERIF, color: T.ink }}>
       {(dupNos > 0 || gatewayN > 0 || readyN > 0) && (
@@ -123,12 +123,12 @@ export function TimelineSide({ journals, all, dupNos, readyN, inTallyN, failedN,
         </div>
       )}
       <div style={{ ...box, background: T.green, border: "none", color: "#F4EFE4" }}>
-        <div style={{ display: "flex", alignItems: "center" }}><span style={{ fontSize: "1.1rem" }}>Tally Bridge</span><span style={{ marginLeft: "auto", fontSize: "0.72rem", padding: "2px 10px", borderRadius: 999, background: tallyOnline ? "rgba(11,122,85,0.5)" : "rgba(180,50,31,0.55)" }}>● {tallyOnline ? "Online" : "Offline"}</span></div>
+        <div style={{ display: "flex", alignItems: "center" }}><span style={{ fontSize: "1.1rem" }}>Tally Bridge</span><span style={{ marginLeft: "auto", fontSize: "0.75rem", padding: "2px 10px", borderRadius: 999, background: tallyOnline ? "rgba(11,122,85,0.5)" : "rgba(180,50,31,0.55)" }}>● {tallyOnline ? "Online" : "Offline"}</span></div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 8 }}>
           {[[inTallyN, "in Tally"], [readyN, "ready"], [failedN, "failed"]].map(([n, l]) => (
             <div key={String(l)} style={{ background: "rgba(255,255,255,0.07)", borderRadius: 8, padding: "8px 4px", textAlign: "center" }}>
               <div style={{ fontSize: "1.3rem", color: l === "ready" ? T.gold : l === "failed" ? "#F3A58F" : "#FFFFFF" }}>{n}</div>
-              <div style={{ fontSize: "0.7rem", color: "#C9D3CE" }}>{l}</div>
+              <div style={{ fontSize: "0.75rem", color: "#C9D3CE" }}>{l}</div>
             </div>
           ))}
         </div>

@@ -839,14 +839,14 @@ export default function FreBookPage() {
               </button>
             </div>
             <div style={{ flex: 1, overflowY: "auto", padding: "0 0.5rem 0.5rem" }}>
-              {sessions.length === 0 && <div style={{ fontSize: "0.72rem", color: MUTED, padding: "0.5rem 0.5rem" }}>No sessions yet</div>}
+              {sessions.length === 0 && <div style={{ fontSize: "0.75rem", color: MUTED, padding: "0.5rem 0.5rem" }}>No sessions yet</div>}
               {sessions.map(s => (
                 <button key={s.id} onClick={() => loadSession(s.id)} style={{ width: "100%", textAlign: "left", background: currentSession === s.id ? "rgba(35,42,99,0.1)" : "transparent", border: `1px solid ${currentSession === s.id ? "rgba(35,42,99,0.25)" : "transparent"}`, color: currentSession === s.id ? GOLD : TEXT, padding: "7px 8px", borderRadius: 8, cursor: "pointer", fontFamily: "inherit", fontSize: "0.76rem", marginBottom: 2, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                   {s.title || "Untitled session"}
                 </button>
               ))}
             </div>
-            <div style={{ padding: "0.5rem 0.75rem", borderTop: `1px solid ${BORDER}`, fontSize: "0.65rem", color: MUTED }}>
+            <div style={{ padding: "0.5rem 0.75rem", borderTop: `1px solid ${BORDER}`, fontSize: "0.75rem", color: MUTED }}>
               AI-generated entries require confirmation before posting.
             </div>
             <div style={{ padding: "0.5rem 0.75rem 0.75rem", display: "flex", flexDirection: "column", gap: 6 }}>
@@ -894,7 +894,7 @@ export default function FreBookPage() {
                           );
                         })}
                       </div>
-                      <span className="fb-more" style={{ marginLeft: "auto", fontSize: "0.78rem", color: "#6B7570" }}>Nothing posts until you confirm</span>
+                      <span className="fb-more" style={{ marginLeft: "auto", fontSize: "0.78rem", color: "#5E6B66" }}>Nothing posts until you confirm</span>
                     </div>
                     <textarea
                       ref={inputRef}
@@ -948,8 +948,8 @@ export default function FreBookPage() {
                   <div className="fb-quick" style={{ borderTop: "1px solid #E7DDC8", padding: "14px 14px 16px", display: "flex", flexDirection: "column", gap: 12 }}>
                     <input ref={stmtRef} type="file" accept=".pdf,.xlsx,.xls,.csv" style={{ display: "none" }} onChange={e => { const f = e.target.files?.[0]; if (f) setStatementFile(f); e.target.value = ""; }} />
                     <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}>
-                      <span style={{ fontSize: "0.72rem", fontWeight: 800, letterSpacing: "0.12em", color: "#8A6420" }}>MANY ENTRIES AT ONCE</span>
-                      <span style={{ fontSize: "0.74rem", color: "#6B7570" }}>Fill in Excel → attach with 📎 → review → post</span>
+                      <span style={{ fontSize: "0.75rem", fontWeight: 800, letterSpacing: "0.12em", color: "#8A6420" }}>MANY ENTRIES AT ONCE</span>
+                      <span style={{ fontSize: "0.75rem", color: "#5E6B66" }}>Fill in Excel → attach with 📎 → review → post</span>
                     </div>
                     {/* Templates in three groups — each a column with a coloured header, each template one row with its download */}
                     <div className="tpl-groups">
@@ -958,7 +958,7 @@ export default function FreBookPage() {
                           ["Journal entries", "One row per ledger · Dr / Cr", downloadTemplate],
                           ["Receipts & payments", "Cash or bank in / out · one row each", downloadCashBankTemplate],
                         ] },
-                        { title: "Sales", tag: "GSTR-1 ready", tone: "#9A6B22", tint: "#FBF0D9", icon: "M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6", items: [
+                        { title: "Sales", tag: "GSTR-1 ready", tone: "#865C1B", tint: "#FBF0D9", icon: "M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6", items: [
                           ["Invoice-wise", "One row per invoice · taxable + GST %", () => downloadTradeTemplate("sales", false)],
                           ["Item-wise", "One row per item · qty, rate, HSN", () => downloadTradeTemplate("sales", true)],
                         ] },
@@ -989,19 +989,19 @@ export default function FreBookPage() {
                       .tpl-head{display:flex;align-items:center;gap:10px;padding:12px 14px;background:linear-gradient(180deg,var(--tint),#FFFFFF);border-bottom:1px solid #EFE7D6}
                       .tpl-ic{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:var(--tone);color:#FFFFFF;flex-shrink:0}
                       .tpl-title{flex:1;font-family:'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif;font-size:1.05rem;font-weight:700;color:#10241F}
-                      .tpl-tag{font-size:.66rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:var(--tint);color:var(--tone);white-space:nowrap}
+                      .tpl-tag{font-size: 0.75rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:var(--tint);color:var(--tone);white-space:nowrap}
                       .tpl-row{display:flex;align-items:center;gap:12px;width:100%;padding:11px 14px;border:none;border-top:1px solid #F3EDE0;background:transparent;text-align:left;font-family:inherit;cursor:pointer;transition:background .15s}
                       .tpl-row:first-of-type{border-top:none}
                       .tpl-row:hover,.tpl-row:focus-visible{background:#FBF7EE;outline:none}
                       .tpl-txt{flex:1;min-width:0}
                       .tpl-txt b{display:block;font-size:.9rem;color:#10241F}
-                      .tpl-txt small{display:block;font-size:.74rem;color:#6B7570;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-                      .tpl-dl{flex-shrink:0;display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 12px;border-radius:999px;background:var(--tone);color:#FFFFFF;font-size:.72rem;font-weight:800;transition:transform .15s,box-shadow .15s}
+                      .tpl-txt small{display:block;font-size: 0.75rem;color:#5E6B66;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+                      .tpl-dl{flex-shrink:0;display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 12px;border-radius:999px;background:var(--tone);color:#FFFFFF;font-size: 0.75rem;font-weight:800;transition:transform .15s,box-shadow .15s}
                       .tpl-row:hover .tpl-dl{transform:translateY(-1px);box-shadow:0 6px 14px -8px var(--tone)}
                       @media (prefers-reduced-motion:reduce){.tpl-row,.tpl-dl{transition:none}.tpl-row:hover .tpl-dl{transform:none}}
                     `}</style>
                     <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                      <span style={{ fontSize: "0.72rem", fontWeight: 800, letterSpacing: "0.12em", color: "#8A6420", marginRight: 2 }}>OR</span>
+                      <span style={{ fontSize: "0.75rem", fontWeight: 800, letterSpacing: "0.12em", color: "#8A6420", marginRight: 2 }}>OR</span>
                       {([
                         ["🏦", "Bank statement", "PDF or Excel — every row, ready to book", () => stmtRef.current?.click()],
                         ["📷", "Snap a bill", "Photo → purchase entry", () => cameraRef.current?.click()],
@@ -1013,7 +1013,7 @@ export default function FreBookPage() {
                         </button>
                       ))}
                       {pendingDrafts.length > 0 && (
-                        <span style={{ marginLeft: "auto", display: "inline-flex", alignItems: "center", gap: 6, height: 30, padding: "0 12px", borderRadius: 999, background: "#FFF4DB", color: "#8A5A00", fontSize: "0.74rem", fontWeight: 800 }}>📝 {pendingDrafts.length} unfinished import{pendingDrafts.length > 1 ? "s" : ""} — see above</span>
+                        <span style={{ marginLeft: "auto", display: "inline-flex", alignItems: "center", gap: 6, height: 30, padding: "0 12px", borderRadius: 999, background: "#FFF4DB", color: "#8A5A00", fontSize: "0.75rem", fontWeight: 800 }}>📝 {pendingDrafts.length} unfinished import{pendingDrafts.length > 1 ? "s" : ""} — see above</span>
                       )}
                     </div>
                   </div>
@@ -1023,7 +1023,7 @@ export default function FreBookPage() {
 
               {/* Your books, one tap away */}
               <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", margin: "10px 0" }}>
-                <span style={{ fontSize: "0.72rem", fontWeight: 800, letterSpacing: "0.12em", color: "#8A6420", marginRight: 2 }}>OPEN</span>
+                <span style={{ fontSize: "0.75rem", fontWeight: 800, letterSpacing: "0.12em", color: "#8A6420", marginRight: 2 }}>OPEN</span>
                 {([["/finance/books", "Books", "M4 5a2 2 0 012-2h5v18H6a2 2 0 01-2-2zM13 3h5a2 2 0 012 2v14a2 2 0 01-2 2h-5z"], ["/finance/journals", "Journal", "M6 3h12v18H6zM9 8h6M9 12h6M9 16h4"], ["/finance/reports?tab=balance_sheet", "Financial Statements", "M4 20V10M10 20V4M16 20v-7M22 20H2"]] as const).map(([href, label, d]) => (
                   <Link key={href} href={href} className="fb-qchip"
                     style={{ height: 34, padding: "0 14px", borderRadius: 999, border: "1px solid #0F2B25", background: "#0F2B25", color: "#FFFFFF", fontSize: "0.8rem", fontWeight: 700, textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 7 }}>
@@ -1044,7 +1044,7 @@ export default function FreBookPage() {
                   const d = deskDash;
                   const neg = "#F3A58F";
                   const darkCard: React.CSSProperties = { background: "#10241F", border: "1px solid #24403A", borderRadius: 24, padding: "26px 26px 24px", display: "flex", flexDirection: "column", gap: 14, minWidth: 0, textDecoration: "none", color: "#F6F1E7" };
-                  const label: React.CSSProperties = { fontSize: 11.5, fontWeight: 700, letterSpacing: "0.22em", textTransform: "uppercase" };
+                  const label: React.CSSProperties = { fontSize: 12, fontWeight: 700, letterSpacing: "0.22em", textTransform: "uppercase" };
                   const big: React.CSSProperties = { fontFamily: SERIF_F, fontSize: "clamp(2rem, 3.6vw, 3rem)", lineHeight: 1.05, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap", maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis" };
                   const fit = (txt: string, rem: number, vw: number) => { const k = Math.min(1, 9 / Math.max(9, txt.length)); return `clamp(1.4rem, ${(vw * k).toFixed(2)}vw, ${(rem * k).toFixed(2)}rem)`; };
                   const profitTxt = d ? `${(d.profit ?? 0) < 0 ? "(" : ""}₹${Math.round(Math.abs(d.profit ?? 0)).toLocaleString("en-IN")}${(d.profit ?? 0) < 0 ? ")" : ""}` : "—";
@@ -1057,7 +1057,7 @@ export default function FreBookPage() {
                           <span style={{ marginTop: "auto", display: "flex", justifyContent: "space-between", borderTop: "1px solid rgba(16,36,31,0.18)", paddingTop: 12, fontSize: "0.88rem" }}><span>Income {n(d?.revenue)}</span><span>Expenses {n(d?.expenses)}</span></span>
                         </Link>
                         <Link href="/finance/banking" style={darkCard}>
-                          <span style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}><span style={{ ...label, color: "#B9C7C1" }}>Cash &amp; bank</span>{(d?.cash ?? 0) < 0 && <span style={{ fontSize: 11, fontWeight: 800, padding: "3px 10px", borderRadius: 999, background: neg, color: "#3A120A" }}>Overdrawn</span>}</span>
+                          <span style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}><span style={{ ...label, color: "#B9C7C1" }}>Cash &amp; bank</span>{(d?.cash ?? 0) < 0 && <span style={{ fontSize: 12, fontWeight: 800, padding: "3px 10px", borderRadius: 999, background: neg, color: "#3A120A" }}>Overdrawn</span>}</span>
                           <span style={{ ...big, fontSize: fit(String(n(d?.cash)), 3, 3.6), color: (d?.cash ?? 0) < 0 ? neg : "#F6F1E7", margin: "auto 0" }}>{n(d?.cash)}</span>
                           <span style={{ fontSize: "0.88rem", color: "#D9B56F", fontWeight: 600 }}>Check bank balances →</span>
                         </Link>
@@ -1082,7 +1082,7 @@ export default function FreBookPage() {
                           </div>
                           {(allNeeds ? d!.alerts : d!.alerts.slice(0, 2)).map((a, i) => (
                             <div key={i} style={{ display: "grid", gridTemplateColumns: "56px minmax(0,1fr) auto", gap: 12, alignItems: "center", padding: "18px 0", borderBottom: i < (allNeeds ? d!.alerts.length : Math.min(2, d!.alerts.length)) - 1 ? "1px solid #E4D9C2" : "none" }}>
-                              <span aria-hidden="true" style={{ fontFamily: SERIF_F, fontSize: "1.9rem", color: "#9A6B22" }}>{["I", "II", "III", "IV", "V", "VI", "VII", "VIII"][i] ?? i + 1}</span>
+                              <span aria-hidden="true" style={{ fontFamily: SERIF_F, fontSize: "1.9rem", color: "#865C1B" }}>{["I", "II", "III", "IV", "V", "VI", "VII", "VIII"][i] ?? i + 1}</span>
                               <span style={{ display: "flex", flexDirection: "column", gap: 4, minWidth: 0 }}>
                                 <span style={{ fontWeight: 700, fontSize: "0.98rem", lineHeight: 1.45 }}>{a.text.split(/(?<=[.—])\s+/)[0].replace(/[.—]$/, "")}</span>
                                 <span style={{ fontSize: "0.86rem", color: "#5E6B66" }}>{a.text.split(/(?<=[.—])\s+/).slice(1).join(" ")}</span>
@@ -1212,7 +1212,7 @@ export default function FreBookPage() {
                       {([["Record", "M4 20h4L19 9l-4-4L4 16zM14 6l4 4", ["Paid office rent ₹25,000 from the bank", "Sold goods to ABC Ltd for ₹1,18,000 incl. 18% GST on credit", "Received ₹50,000 from Rahul against INV-101"]],
                          ["Ask your books", "M12 3a9 9 0 100 18 9 9 0 000-18zM9.5 9a2.5 2.5 0 015 .5c0 1.5-2.5 2-2.5 3.5M12 17h.01", ["How much am I owed?", "Expenses above ₹10,000 this month", "GST collected last month"]]] as const).map(([title, d, items], gi) => (
                         <div key={title} style={{ padding: "16px 20px 18px", borderLeft: gi ? "1px solid #EFE8D9" : "none", display: "flex", flexDirection: "column", gap: 10 }}>
-                          <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 11.5, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: "#8A6420" }}>
+                          <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: "#8A6420" }}>
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>{title}
                           </div>
                           {items.map(ex).map(t => (
@@ -1255,7 +1255,7 @@ export default function FreBookPage() {
                       <div className="fb-shelf">
                         <div className="l"><b>{twoB[1].replace("GSTR-", "")}</b><small>{(twoB[2] ?? "").toUpperCase()}</small></div>
                         <div className="r">
-                          <div className="fb-ceye" style={{ color: "#9A6B22" }}>Saved on the Shelf · GST rack</div>
+                          <div className="fb-ceye" style={{ color: "#865C1B" }}>Saved on the Shelf · GST rack</div>
                           <h3>{twoB[1]}{twoB[2] ? ` for ${twoB[2]}` : ""}</h3>
                           <p>It isn&apos;t a voucher, so nothing was booked. Open ITC vs 2B and press “2B from the Shelf” to match it with your purchase bills.</p>
                           <Link href="/finance/gst/itc" className="fb-dark">Open ITC vs 2B →</Link>
@@ -1311,7 +1311,7 @@ export default function FreBookPage() {
                       {/* Clarification question */}
                       {msg.transaction?.status === "needs_clarification" && (
                         <div style={{ alignSelf: "flex-start", background: "#FFFFFF", border: "1px solid #E6DFD0", borderRadius: "6px 18px 18px 18px", padding: "12px 16px", boxShadow: "0 10px 24px -20px rgba(15,43,37,0.6)" }}>
-                          <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.12em", textTransform: "uppercase", color: "#8A6420", marginBottom: 4 }}>One quick question</div>
+                          <div style={{ fontSize: 12, fontWeight: 800, letterSpacing: "0.12em", textTransform: "uppercase", color: "#8A6420", marginBottom: 4 }}>One quick question</div>
                           <div style={{ fontSize: "0.98rem", color: "#10241F", lineHeight: 1.55 }}>{msg.text ?? msg.transaction.needs_clarification[0]}</div>
                         </div>
                       )}
@@ -1436,7 +1436,7 @@ export default function FreBookPage() {
             .fb-file small{font-family:${SERIF_F};font-style:italic;color:#B9C8C2}
             .fb-shelf{flex:1;min-width:0;display:grid;grid-template-columns:140px minmax(0,1fr);border-radius:22px;overflow:hidden;background:#FFFDF8;border:1px solid #EAE1CF;box-shadow:0 18px 40px -30px rgba(15,43,37,.5)}
             .fb-shelf .l{background:#12352D;color:#E9C27A;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:18px 10px}
-            .fb-shelf .l b{font-family:${SERIF_F};font-style:italic;font-size:2rem;font-weight:400}.fb-shelf .l small{letter-spacing:.22em;font-size:.72rem;color:#C9D3CE}
+            .fb-shelf .l b{font-family:${SERIF_F};font-style:italic;font-size:2rem;font-weight:400}.fb-shelf .l small{letter-spacing:.22em;font-size: 0.75rem;color:#C9D3CE}
             .fb-shelf .r{padding:18px 22px;display:flex;flex-direction:column;gap:8px}
             .fb-shelf h3{margin:0;font-family:${SERIF_F};font-weight:400;font-size:1.45rem;color:#10241F}
             .fb-shelf p{margin:0;font-family:${SERIF_F};color:#5E6B66;line-height:1.6}
@@ -1444,7 +1444,7 @@ export default function FreBookPage() {
             .fb-sheet{flex:1;min-width:0;display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#FFFDF8;border:1px solid #EAE1CF;border-radius:18px;padding:12px 18px}
             .fb-sheet .n{flex:1;min-width:200px;font-family:${SERIF_F};font-size:1.05rem;color:#10241F}.fb-sheet .n small{display:block;color:#5E6B66;font-size:.9rem}
             .fb-sheet .tag{font-family:${SERIF_F};font-size:.88rem;padding:5px 12px;border-radius:999px;background:#F7EBCB;color:#7A5A12}
-            .fb-ceye{font-family:${SERIF_F};font-size:.74rem;letter-spacing:.32em;text-transform:uppercase;color:#9A6B22}
+            .fb-ceye{font-family:${SERIF_F};font-size: 0.75rem;letter-spacing:.32em;text-transform:uppercase;color:#865C1B}
             @media (min-width: 1100px) {
               .fb-conv { display: grid !important; grid-template-columns: minmax(380px, 440px) minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); grid-template-areas: "compose head" "compose banner" "compose thread"; background:#F3EEE5 }
               .fb-conv > .fb-composer { grid-area: compose; background: #0F2B25 !important; overflow-y: auto; padding: 22px !important; display: flex; flex-direction: column; }
@@ -1463,7 +1463,7 @@ export default function FreBookPage() {
               .fb-lhead { display:flex; flex-direction:column; gap:10px; color:#F6F1E7 }
               .fb-brand { display:flex; align-items:center; gap:12px; margin-bottom:10px }
               .fb-brand b { display:block; font-family:${SERIF_F}; font-size:1.5rem; color:#FFFFFF }
-              .fb-brand small { display:block; font-family:${SERIF_F}; letter-spacing:.24em; text-transform:uppercase; font-size:.66rem; color:#D9B56F }
+              .fb-brand small { display:block; font-family:${SERIF_F}; letter-spacing:.24em; text-transform:uppercase; font-size: 0.75rem; color:#D9B56F }
               .fb-ready { margin-left:auto; display:inline-flex; align-items:center; gap:7px; font-family:${SERIF_F}; font-style:italic; font-size:.85rem; color:#C9D3CE }
               .fb-ready i { width:8px; height:8px; border-radius:50%; background:#5BD39B; box-shadow:0 0 0 3px rgba(91,211,155,.2) }
               .fb-newl { display:flex; align-items:center; gap:12px; color:#D9B56F } .fb-newl::before { content:""; width:34px; height:1px; background:#D9B56F }
@@ -1474,7 +1474,7 @@ export default function FreBookPage() {
               .fb-conv .fb-composer .fb-input { min-height: 120px !important; max-height: 34vh !important; font-family:${SERIF_F}; font-style:italic; font-size:1.12rem !important }
               .fb-conv .fb-hint { display:none }
               .fb-qs,.fb-tpl2 { display:flex; flex-direction:column; gap:0 }
-              .fb-sec { display:flex; align-items:center; gap:12px; font-family:${SERIF_F}; letter-spacing:.3em; text-transform:uppercase; font-size:.72rem; color:#D9B56F; margin:4px 0 8px }
+              .fb-sec { display:flex; align-items:center; gap:12px; font-family:${SERIF_F}; letter-spacing:.3em; text-transform:uppercase; font-size: 0.75rem; color:#D9B56F; margin:4px 0 8px }
               .fb-sec::after { content:""; flex:1; height:1px; background:rgba(217,181,111,.35) }
               .fb-qs .row { display:grid; grid-template-columns:34px minmax(0,1fr) 20px; align-items:center; gap:6px; padding:12px 4px; border:none; border-bottom:1px solid rgba(255,255,255,.08); background:transparent; color:#F6F1E7; font-family:${SERIF_F}; font-size:1.02rem; text-align:left; cursor:pointer }
               .fb-qs .row:hover { background:rgba(255,255,255,.04) }
@@ -1483,16 +1483,16 @@ export default function FreBookPage() {
               .fb-tpl2 button { display:flex; flex-direction:column; align-items:flex-start; gap:8px; text-align:left; padding:16px; border-radius:18px; border:1px solid rgba(217,181,111,.3); background:transparent; color:#FFFFFF; cursor:pointer; font-family:${SERIF_F} }
               .fb-tpl2 button:hover { background:rgba(255,255,255,.05) }
               .fb-tpl2 .d { width:34px; height:34px; border-radius:50%; border:1px solid #D9B56F; color:#D9B56F; display:grid; place-items:center }
-              .fb-tpl2 b { font-weight:400; font-size:1.08rem } .fb-tpl2 small { letter-spacing:.22em; text-transform:uppercase; font-size:.66rem; color:#C9D3CE }
+              .fb-tpl2 b { font-weight:400; font-size:1.08rem } .fb-tpl2 small { letter-spacing:.22em; text-transform:uppercase; font-size: 0.75rem; color:#C9D3CE }
               .fb-ububble { font-family:${SERIF_F}; font-size:1.12rem !important; border-radius:22px 22px 8px 22px !important; padding:14px 22px !important }
               .fb-note > div { background:transparent !important; font-family:${SERIF_F}; font-style:italic; color:#5E6B66 !important; position:relative; padding:4px 26px !important }
-              .fb-note { align-items:center; gap:14px } .fb-note::before,.fb-note::after { content:"◆"; color:#C9A24A; font-size:.7rem }
+              .fb-note { align-items:center; gap:14px } .fb-note::before,.fb-note::after { content:"◆"; color:#C9A24A; font-size: 0.75rem }
             }
             `}</style>
             <style>{`.fb-box{transition:border-color .15s,box-shadow .15s}.fb-box:focus-within{border-color:#C9A24A !important;box-shadow:0 0 0 4px rgba(201,162,74,.16),0 26px 60px -34px rgba(15,43,37,.6) !important}.fb-input:focus,.fb-input:focus-visible{outline:none !important;box-shadow:none !important}.fb-input::placeholder{color:#9AA39F}.fb-ico:hover{background:#F4EFE4 !important;color:#12352D !important}`}</style>
             <div className="fb-box" style={{ position: "relative", background: "linear-gradient(180deg,#FFFFFF 0%,#FFFDF8 100%)", border: "1px solid #D9CDB2", borderRadius: 24, boxShadow: "0 22px 50px -32px rgba(15,43,37,0.55)", padding: "14px 10px 10px 20px", overflow: "hidden" }}>
               <div aria-hidden="true" style={{ position: "absolute", left: 0, right: 0, top: 0, height: 3, background: "linear-gradient(90deg,#12352D,#C9A24A,#12352D)" }} />
-              <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "0.7rem", fontWeight: 800, letterSpacing: "0.12em", textTransform: "uppercase", color: "#9A7A2E", marginBottom: 2 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "0.75rem", fontWeight: 800, letterSpacing: "0.12em", textTransform: "uppercase", color: "#9A7A2E", marginBottom: 2 }}>
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" /></svg>
                 {messages[messages.length - 1]?.transaction?.status === "needs_clarification" ? "FreBook is waiting for your answer" : "Record a transaction or ask your books"}
               </div>
@@ -1519,7 +1519,7 @@ export default function FreBookPage() {
                     <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={b.d} /></svg>
                   </button>
                 ))}
-                <span className="fb-hint" style={{ flex: 1, textAlign: "right", fontSize: "0.74rem", color: "#7A847F", paddingRight: 10 }}>Enter ↵ to send · nothing posts until you confirm</span>
+                <span className="fb-hint" style={{ flex: 1, textAlign: "right", fontSize: "0.75rem", color: "#7A847F", paddingRight: 10 }}>Enter ↵ to send · nothing posts until you confirm</span>
                 <span className="fb-hint-sp" style={{ flex: 1 }} />
                 <button onClick={() => sendMessage(input)} disabled={loading || !input.trim()} aria-label="Send" style={{ display: "flex", alignItems: "center", gap: 10, background: "#0F2B25", border: "none", color: "#FFFFFF", padding: "0 6px 0 18px", height: 44, borderRadius: 999, cursor: loading ? "wait" : input.trim() ? "pointer" : "default", fontWeight: 800, fontSize: "0.9rem", fontFamily: "inherit", opacity: loading || !input.trim() ? 0.55 : 1, flexShrink: 0 }}>
                   Send <span aria-hidden="true" style={{ width: 32, height: 32, borderRadius: "50%", background: "#D9B56F", color: "#0F2B25", display: "flex", alignItems: "center", justifyContent: "center" }}><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5M6 11l6-6 6 6" /></svg></span>
@@ -1652,9 +1652,9 @@ export default function FreBookPage() {
         .fb-dshort { display: none; }
         @media (max-width: 640px) {
           .fb-dlong { display: none; } .fb-dshort { display: inline; }
-          .fb-date { letter-spacing: 0.22em !important; font-size: 11.5px !important; gap: 10px !important; } .fb-dline { width: 22px !important; }
+          .fb-date { letter-spacing: 0.22em !important; font-size: 12px !important; gap: 10px !important; } .fb-dline { width: 22px !important; }
           .fb-tallybox { display: none !important; }
-          .fb-bizpill { max-width: 46vw; margin-left: auto !important; font-size: 0.74rem !important; padding: 6px 10px !important; }
+          .fb-bizpill { max-width: 46vw; margin-left: auto !important; font-size: 0.75rem !important; padding: 6px 10px !important; }
           .fb-top { overflow: hidden !important; padding: 0 0.6rem !important; }
           .fb-night { padding-top: 22px !important; }
         }
@@ -1685,7 +1685,7 @@ function HeadPicker({ needs, willCreate, busy, onSubmit }: {
         ))}
       </div>
       {willCreate.length > 0 && (
-        <div style={{ fontSize: "0.72rem", color: MUTED, marginTop: 8 }}>Also creating: {willCreate.map(w => `${w.account} → ${w.head}`).join(", ")}</div>
+        <div style={{ fontSize: "0.75rem", color: MUTED, marginTop: 8 }}>Also creating: {willCreate.map(w => `${w.account} → ${w.head}`).join(", ")}</div>
       )}
       <button onClick={() => onSubmit(heads)} disabled={busy} style={{ marginTop: 10, background: GREEN, color: "#F5F6FA", border: "none", padding: "7px 18px", borderRadius: 8, fontWeight: 800, cursor: busy ? "wait" : "pointer", fontFamily: "inherit", fontSize: "0.82rem" }}>
         {busy ? "Posting…" : "✓ Create ledger & Post"}
@@ -1755,10 +1755,10 @@ function TransactionCard({ msg, editing, editLines, editDate, editNarration, onE
         {msg.verdict && !isPosted && !isCancelled && (() => {
           const st = msg.verdict.status;
           const [bg, fg, label] = st === "ready" ? ["#A8F0CF", "#0B4A34", "✓ Ready"] : st === "blocked" ? ["#F6B8AA", "#6E1A0E", "⛔ Can't post"] : ["#F3D99C", "#5A3B00", "Needs review"];
-          return <span style={{ fontSize: "0.72rem", fontWeight: 800, padding: "4px 12px", borderRadius: 999, background: bg, color: fg }}>{label}</span>;
+          return <span style={{ fontSize: "0.75rem", fontWeight: 800, padding: "4px 12px", borderRadius: 999, background: bg, color: fg }}>{label}</span>;
         })()}
-        {isPosted && <span style={{ fontSize: "0.72rem", fontWeight: 800, padding: "4px 12px", borderRadius: 999, background: "#A8F0CF", color: "#0B4A34" }}>✓ Posted</span>}
-        {isCancelled && <span style={{ fontSize: "0.72rem", color: "#B9C7C1" }}>Cancelled</span>}
+        {isPosted && <span style={{ fontSize: "0.75rem", fontWeight: 800, padding: "4px 12px", borderRadius: 999, background: "#A8F0CF", color: "#0B4A34" }}>✓ Posted</span>}
+        {isCancelled && <span style={{ fontSize: "0.75rem", color: "#B9C7C1" }}>Cancelled</span>}
       </div>
 
       {msg.verdict && !isPosted && (msg.verdict.blocked.length > 0 || msg.verdict.questions.length > 0 || msg.verdict.assumptions.length > 0) && (
@@ -1788,15 +1788,15 @@ function TransactionCard({ msg, editing, editLines, editDate, editNarration, onE
       )}
 
       {/* Meta row */}
-      <div style={{ padding: editing ? "0.7rem 1.2rem" : "0.7rem 1.2rem 0.2rem", display: "flex", gap: "0.5rem", flexWrap: "wrap", fontSize: "0.74rem" }}>
+      <div style={{ padding: editing ? "0.7rem 1.2rem" : "0.7rem 1.2rem 0.2rem", display: "flex", gap: "0.5rem", flexWrap: "wrap", fontSize: "0.75rem" }}>
         {editing ? (
           <div style={{ display: "flex", gap: "0.75rem", flex: 1, flexWrap: "wrap" }}>
             <div style={{ minWidth: 120 }}>
-              <div style={{ color: MUTED, marginBottom: 3, fontSize: "0.68rem", textTransform: "uppercase" }}>Date</div>
+              <div style={{ color: MUTED, marginBottom: 3, fontSize: "0.75rem", textTransform: "uppercase" }}>Date</div>
               <input type="date" value={editDate} onChange={e => onEditDate(e.target.value)} style={inputS} />
             </div>
             <div style={{ flex: 1, minWidth: 200 }}>
-              <div style={{ color: MUTED, marginBottom: 3, fontSize: "0.68rem", textTransform: "uppercase" }}>Narration</div>
+              <div style={{ color: MUTED, marginBottom: 3, fontSize: "0.75rem", textTransform: "uppercase" }}>Narration</div>
               <input value={editNarration} onChange={e => onEditNarration(e.target.value)} style={inputS} />
             </div>
           </div>
@@ -1817,7 +1817,7 @@ function TransactionCard({ msg, editing, editLines, editDate, editNarration, onE
           {tx.gst.cgst > 0 && <span style={{ color: MUTED }}>CGST: <strong style={{ color: TEXT }}>{fmt(tx.gst.cgst)}</strong></span>}
           {tx.gst.sgst > 0 && <span style={{ color: MUTED }}>SGST: <strong style={{ color: TEXT }}>{fmt(tx.gst.sgst)}</strong></span>}
           {tx.gst.igst > 0 && <span style={{ color: MUTED }}>IGST: <strong style={{ color: TEXT }}>{fmt(tx.gst.igst)}</strong></span>}
-          <span style={{ fontSize: "0.66rem", color: tx.gst.transaction_type === "inter" ? PURPLE : BLUE, background: "rgba(31,94,255,0.1)", padding: "1px 7px", borderRadius: 10 }}>{tx.gst.transaction_type === "inter" ? "Inter-state" : "Intra-state"}</span>
+          <span style={{ fontSize: "0.75rem", color: tx.gst.transaction_type === "inter" ? PURPLE : BLUE, background: "rgba(31,94,255,0.1)", padding: "1px 7px", borderRadius: 10 }}>{tx.gst.transaction_type === "inter" ? "Inter-state" : "Intra-state"}</span>
         </div>
       )}
 
@@ -1836,9 +1836,9 @@ function TransactionCard({ msg, editing, editLines, editDate, editNarration, onE
         <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.86rem" }}>
           <thead>
             <tr style={{ borderBottom: `1px solid ${BORDER}` }}>
-              <th style={{ padding: "0.55rem 0", textAlign: "left", color: "#9A7A2E", fontWeight: 800, fontSize: "0.64rem", textTransform: "uppercase", letterSpacing: "0.16em" }}>Account</th>
-              <th style={{ padding: "0.55rem 0", textAlign: "right", color: "#9A7A2E", fontWeight: 800, fontSize: "0.64rem", textTransform: "uppercase", letterSpacing: "0.16em" }}>{editing ? "Debit" : "Amount"}</th>
-              {editing && <th style={{ padding: "0.55rem 0", textAlign: "right", color: "#9A7A2E", fontWeight: 800, fontSize: "0.64rem", textTransform: "uppercase", letterSpacing: "0.16em" }}>Credit</th>}
+              <th style={{ padding: "0.55rem 0", textAlign: "left", color: "#9A7A2E", fontWeight: 800, fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.16em" }}>Account</th>
+              <th style={{ padding: "0.55rem 0", textAlign: "right", color: "#9A7A2E", fontWeight: 800, fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.16em" }}>{editing ? "Debit" : "Amount"}</th>
+              {editing && <th style={{ padding: "0.55rem 0", textAlign: "right", color: "#9A7A2E", fontWeight: 800, fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.16em" }}>Credit</th>}
               {editing && <th style={{ width: 40 }} />}
             </tr>
           </thead>
@@ -1846,7 +1846,7 @@ function TransactionCard({ msg, editing, editLines, editDate, editNarration, onE
             {lines.map((line, i) => (
               <tr key={i} style={{ borderBottom: "1px dashed #EADFC8" }}>
                 <td style={{ padding: "0.6rem 0", paddingLeft: !editing && line.credit > 0 ? "1.6rem" : 0 }}>
-                  {!editing && <span style={{ display: "inline-grid", placeItems: "center", width: 28, height: 20, marginRight: 8, borderRadius: 6, fontSize: "0.62rem", fontWeight: 900, letterSpacing: "0.04em", background: line.debit > 0 ? "#12352D" : "#F3E8D2", color: line.debit > 0 ? "#D9B56F" : "#8A6420", verticalAlign: "middle" }}>{line.debit > 0 ? "DR" : "CR"}</span>}
+                  {!editing && <span style={{ display: "inline-grid", placeItems: "center", width: 28, height: 20, marginRight: 8, borderRadius: 6, fontSize: "0.75rem", fontWeight: 900, letterSpacing: "0.04em", background: line.debit > 0 ? "#12352D" : "#F3E8D2", color: line.debit > 0 ? "#D9B56F" : "#8A6420", verticalAlign: "middle" }}>{line.debit > 0 ? "DR" : "CR"}</span>}
                   {editing ? (
                     <LedgerPicker value={line.account} ledgers={ledgers} isNew={line.is_new_account} head={heads[line.account]}
                       onPick={(name, o) => { const l = [...editLines]; l[i] = { ...l[i], account: name, is_new_account: o.isNew }; onEditLines(l); }} />
@@ -1904,7 +1904,7 @@ function TransactionCard({ msg, editing, editLines, editDate, editNarration, onE
       {/* Why — rule applied, AI reason, evidence from earlier entries, account choice */}
       {!editing && (tx.rule || tx.reason || tx.history_evidence) && (
         <details style={{ padding: "0.55rem 1.2rem", borderTop: `1px solid ${BORDER}`, fontSize: "0.78rem" }}>
-          <summary style={{ cursor: "pointer", fontSize: "0.68rem", color: "#9A7A2E", fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase" }}>Why this entry</summary>
+          <summary style={{ cursor: "pointer", fontSize: "0.75rem", color: "#9A7A2E", fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase" }}>Why this entry</summary>
           <div style={{ display: "flex", flexDirection: "column", gap: 5, marginTop: 6 }}>
           {tx.rule && <div><span style={{ color: MUTED }}>Accounting rule: </span><span style={{ color: TEXT }}>{tx.rule}</span></div>}
           {tx.reason && <div><span style={{ color: MUTED }}>Reading: </span><span style={{ color: TEXT }}>{tx.reason}</span></div>}
@@ -1914,13 +1914,13 @@ function TransactionCard({ msg, editing, editLines, editDate, editNarration, onE
               <span style={{ color: MUTED }}>Account:</span>
               <strong>{tx.counter_account}</strong>
               {typeof window !== "undefined" && /[?&]debug=1/.test(window.location.search) && typeof tx.account_confidence === "number" && (
-                <span style={{ fontSize: "0.66rem", padding: "1px 7px", borderRadius: 10, color: tx.account_confidence >= 0.85 ? GREEN : tx.account_confidence >= 0.7 ? AMBER : RED, background: tx.account_confidence >= 0.85 ? "rgba(11,122,85,0.1)" : tx.account_confidence >= 0.7 ? "rgba(184,120,0,0.1)" : "rgba(194,50,31,0.1)" }}>
+                <span style={{ fontSize: "0.75rem", padding: "1px 7px", borderRadius: 10, color: tx.account_confidence >= 0.85 ? GREEN : tx.account_confidence >= 0.7 ? AMBER : RED, background: tx.account_confidence >= 0.85 ? "rgba(11,122,85,0.1)" : tx.account_confidence >= 0.7 ? "rgba(184,120,0,0.1)" : "rgba(194,50,31,0.1)" }}>
                   {tx.account_confidence < 0.7 ? "⚠ Needs review · " : ""}{Math.round(tx.account_confidence * 100)}%
                 </span>
               )}
               {(tx.alternatives ?? []).length > 0 && <span style={{ color: MUTED, marginLeft: 6 }}>Or:</span>}
               {(tx.alternatives ?? []).map(alt => (
-                <button key={alt} onClick={() => onSwapAccount(alt)} style={{ fontSize: "0.7rem", padding: "2px 9px", borderRadius: 12, border: `1px solid rgba(91,75,196,0.35)`, background: "rgba(91,75,196,0.08)", color: PURPLE, cursor: "pointer", fontFamily: "inherit" }}>{alt}</button>
+                <button key={alt} onClick={() => onSwapAccount(alt)} style={{ fontSize: "0.75rem", padding: "2px 9px", borderRadius: 12, border: `1px solid rgba(91,75,196,0.35)`, background: "rgba(91,75,196,0.08)", color: PURPLE, cursor: "pointer", fontFamily: "inherit" }}>{alt}</button>
               ))}
             </div>
           )}
@@ -1932,7 +1932,7 @@ function TransactionCard({ msg, editing, editLines, editDate, editNarration, onE
       {/* Once posted the entry is final: draft-time warnings ("will be created", "check…") no longer apply */}
       {tx.warnings.length > 0 && !isPosted && !isCancelled && (
         <div style={{ padding: "0.4rem 1rem", borderTop: `1px solid ${BORDER}`, display: "flex", flexDirection: "column", gap: 3 }}>
-          {tx.warnings.map((w, i) => <div key={i} style={{ fontSize: "0.74rem", color: AMBER }}>⚠ {w}</div>)}
+          {tx.warnings.map((w, i) => <div key={i} style={{ fontSize: "0.75rem", color: AMBER }}>⚠ {w}</div>)}
         </div>
       )}
 
@@ -1947,7 +1947,7 @@ function TransactionCard({ msg, editing, editLines, editDate, editNarration, onE
       {isPosted && (
         <div style={{ padding: "0.6rem 1rem", borderTop: `1px solid rgba(11,122,85,0.2)`, background: "rgba(11,122,85,0.05)", display: "flex", alignItems: "center", gap: "1rem" }}>
           <span style={{ color: GREEN, fontWeight: 700 }}>✓ Posted — {msg.entryNo}</span>
-          {msg.createdLedgers?.length ? <span style={{ fontSize: "0.72rem", color: AMBER }}>New ledger{msg.createdLedgers.length > 1 ? "s" : ""}: {msg.createdLedgers.map(c => `${c.name} (${c.head})`).join(", ")}</span> : null}
+          {msg.createdLedgers?.length ? <span style={{ fontSize: "0.75rem", color: AMBER }}>New ledger{msg.createdLedgers.length > 1 ? "s" : ""}: {msg.createdLedgers.map(c => `${c.name} (${c.head})`).join(", ")}</span> : null}
           <Link href="/finance/books?filter=chat" style={{ fontSize: "0.75rem", color: GOLD, textDecoration: "none" }}>Books / Push to Tally →</Link>
           {msg.journalId && <Link href={`/finance/entry/${msg.journalId}`} style={{ fontSize: "0.75rem", color: BLUE, textDecoration: "none" }}>Journal →</Link>}
           {msg.ledgerAccountIds?.map((a, i) => (
@@ -1980,7 +1980,7 @@ function TransactionCard({ msg, editing, editLines, editDate, editNarration, onE
               <button onClick={() => { onStartEdit(); setTimeout(() => document.dispatchEvent(new CustomEvent("fb-add-line", { detail: msg.id })), 0); }} title="Add a line to this entry" style={{ background: "transparent", border: "1px dashed #C9A24A", color: "#8A6420", padding: "0 16px", height: 44, borderRadius: 999, fontWeight: 700, cursor: "pointer", fontFamily: "inherit", fontSize: "0.82rem" }}>+ Add line</button>
               <button onClick={onStartEdit} style={{ background: "#FFFFFF", border: "1px solid #D9CBAA", color: TEXT, padding: "0 18px", height: 44, borderRadius: 999, fontWeight: 700, cursor: "pointer", fontFamily: "inherit", fontSize: "0.82rem" }}>✏ Edit</button>
               <button onClick={onCancel} title="Cancel this draft" aria-label="Cancel this draft" style={{ background: "transparent", border: "1px solid rgba(194,50,31,0.3)", color: RED, width: 44, height: 44, borderRadius: "50%", cursor: "pointer", fontFamily: "inherit", fontSize: "0.82rem" }}>✕</button>
-              {msg.status === "edited" && <span style={{ fontSize: "0.7rem", color: AMBER, marginLeft: 4 }}>● Edited</span>}
+              {msg.status === "edited" && <span style={{ fontSize: "0.75rem", color: AMBER, marginLeft: 4 }}>● Edited</span>}
             </>
           )}
         </div>

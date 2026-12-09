@@ -126,15 +126,15 @@ export default function DuplicatesPanel({ bizId, tallyUrl, company, from, to, co
         .td-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
         @media(max-width:700px){.td-kpis{grid-template-columns:1fr}}
         .td-k{border-radius:16px;padding:14px 16px;background:#FFFFFF;border:1px solid #EAE1CF}
-        .td-k small{display:block;font-size:11.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#5E6B66}
+        .td-k small{display:block;font-size: 12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#5E6B66}
         .td-k b{display:block;font-family:'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif;font-size:26px;font-weight:400;margin-top:2px}
         .td-g{border:1px solid #EAE1CF;border-radius:18px;background:#FFFFFF;overflow:hidden}
         .td-gh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px;background:linear-gradient(90deg,#FBF4E4,#FFFDF8);border-bottom:1px solid #EFE6D3}
-        .td-tag{font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:999px}
+        .td-tag{font-size: 12px;font-weight:800;padding:3px 9px;border-radius:999px}
         .td-v{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 16px;border-top:1px solid #F2ECDF}
         .td-v:first-of-type{border-top:none}
         .td-v.keep{background:#F3FAF6}
-        .td-chip{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;font-size:11.5px;font-weight:700;margin-right:6px}
+        .td-chip{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;font-size: 12px;font-weight:700;margin-right:6px}
         .td-bar{position:sticky;bottom:12px;z-index:5;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;border-radius:18px;background:#0F2B25;color:#fff;box-shadow:0 20px 40px -20px rgba(0,0,0,.6),0 0 0 1px rgba(233,194,122,.3)}
         .td-bar label{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;cursor:pointer}
         .td-bar input[type=text]{height:36px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;padding:0 10px;font:inherit;font-size:13.5px;min-width:180px}

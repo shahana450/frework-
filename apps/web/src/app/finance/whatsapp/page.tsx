@@ -9,7 +9,7 @@ import QRCode from "qrcode";
 type LinkRow = { id: string; phone: string; verified: boolean; code: string | null; code_expires: string | null };
 type Data = { links: LinkRow[]; bot_number?: string | null; live?: boolean; setup_needed?: string };
 
-const C = { ground: "#F4EFE4", tile: "#FFFDF8", grey: "#F3ECDD", line: "#E6DFD0", ink: "#10241F", muted: "#6B7570", navy: "#12352D", pos: "#0B7A55", posSoft: "#E3F6EE", neg: "#B4321F", warn: "#9A6B22", warnSoft: "#FFF4DB", wa: "#0E7A43" };
+const C = { ground: "#F4EFE4", tile: "#FFFDF8", grey: "#F3ECDD", line: "#E6DFD0", ink: "#10241F", muted: "#5E6B66", navy: "#12352D", pos: "#0B7A55", posSoft: "#E3F6EE", neg: "#B4321F", warn: "#865C1B", warnSoft: "#FFF4DB", wa: "#0E7A43" };
 const MONO = "'IBM Plex Mono',ui-monospace,monospace";
 const pretty = (p: string) => p.startsWith("91") && p.length === 12 ? `+91 ${p.slice(2, 7)} ${p.slice(7)}` : `+${p}`;
 

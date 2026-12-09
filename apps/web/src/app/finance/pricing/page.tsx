@@ -161,7 +161,7 @@ export default function PricingPage() {
               { h: "Books & reports", items: ["Ledgers, receivables and payables", "P&L, Balance Sheet, TB — Schedule III", "Styled Excel exports", "Tally push and import"] },
             ].map(g => (
               <div key={g.h} style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                <div style={{ fontSize: 11.5, fontWeight: 900, letterSpacing: "0.12em", textTransform: "uppercase", color: C.navy }}>{g.h}</div>
+                <div style={{ fontSize: 12, fontWeight: 900, letterSpacing: "0.12em", textTransform: "uppercase", color: C.navy }}>{g.h}</div>
                 {g.items.map(it => <div key={it} style={{ display: "flex", gap: 8, fontSize: 13.5, lineHeight: 1.45 }}><span style={{ color: C.pos, fontWeight: 900 }}>✓</span>{it}</div>)}
               </div>
             ))}
@@ -171,7 +171,7 @@ export default function PricingPage() {
         {/* Referral */}
         <section style={{ background: "#FFFFFF", border: `1px solid ${C.line}`, borderRadius: 20, padding: 20, display: "grid", gap: 16, gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", alignItems: "center" }}>
           <div>
-            <div style={{ fontSize: 11, fontWeight: 900, letterSpacing: "0.14em", textTransform: "uppercase", color: C.gold }}>Refer & save</div>
+            <div style={{ fontSize: 12, fontWeight: 900, letterSpacing: "0.14em", textTransform: "uppercase", color: C.gold }}>Refer & save</div>
             <h2 style={{ margin: "4px 0 6px", fontSize: 20 }}>{REFERRAL_DISCOUNT_PCT}% off for your friend — and {REFERRAL_DISCOUNT_PCT}% off for you</h2>
             <p style={{ margin: 0, color: C.muted, fontSize: 14, lineHeight: 1.55 }}>A new account made with your link gets the free trial, then half off its first month. When they pay, you get half a month off your next payment too.</p>
           </div>

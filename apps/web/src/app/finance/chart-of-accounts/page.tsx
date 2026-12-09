@@ -21,7 +21,7 @@ type Account = {
 
 const TYPE_ORDER = ["asset", "liability", "equity", "income", "expense"];
 const TYPE_LABEL: Record<string, { label: string; color: string }> = {
-  asset: { label: "Assets", color: "#9A6B22" },
+  asset: { label: "Assets", color: "#865C1B" },
   liability: { label: "Liabilities", color: "#B4321F" },
   equity: { label: "Capital & Equity", color: "#5B4BC4" },
   income: { label: "Income", color: "#0B7A55" },
@@ -127,7 +127,7 @@ export default function ChartOfAccountsPage() {
               <thead>
                 <tr style={{ background: "#FFFFFF" }}>
                   {["Code", "Account Name", "Sub Type", "System", ""].map(h => (
-                    <th key={h} style={{ padding: "0.6rem 1rem", textAlign: "left", fontSize: "0.7rem", color: "rgba(16,36,31,0.65)", fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase" }}>{h}</th>
+                    <th key={h} style={{ padding: "0.6rem 1rem", textAlign: "left", fontSize: "0.75rem", color: "rgba(16,36,31,0.65)", fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase" }}>{h}</th>
                   ))}
                 </tr>
               </thead>
@@ -135,7 +135,7 @@ export default function ChartOfAccountsPage() {
                 {Object.entries(grouped).map(([subType, accs]) => (
                   <>
                     <tr key={`h-${subType}`} style={{ background: "#FFFFFF" }}>
-                      <td colSpan={5} style={{ padding: "0.5rem 1rem", fontSize: "0.72rem", color: "rgba(16,36,31,0.60)", fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase" }}>
+                      <td colSpan={5} style={{ padding: "0.5rem 1rem", fontSize: "0.75rem", color: "rgba(16,36,31,0.60)", fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase" }}>
                         {SUB_TYPE_LABELS[subType] ?? subType}
                       </td>
                     </tr>
@@ -143,18 +143,18 @@ export default function ChartOfAccountsPage() {
                       <tr key={acc.id} style={{ borderTop: "1px solid rgba(16,36,31,0.08)" }}>
                         <td style={{ padding: "0.65rem 1rem", fontSize: "0.8rem", color: "rgba(16,36,31,0.75)", fontVariantNumeric: "tabular-nums", fontFamily: "monospace" }}>{acc.code}</td>
                         <td style={{ padding: "0.65rem 1rem", fontSize: "0.85rem", fontWeight: acc.is_group ? 700 : 400, color: acc.is_group ? "#12352D" : "#10241F" }}>
-                          {acc.is_group && <span style={{ marginRight: "0.4rem", fontSize: "0.7rem", opacity: 0.7 }}>▾</span>}
+                          {acc.is_group && <span style={{ marginRight: "0.4rem", fontSize: "0.75rem", opacity: 0.7 }}>▾</span>}
                           {acc.name}
                         </td>
                         <td style={{ padding: "0.65rem 1rem" }}>
                           {acc.sub_type && (
-                            <span style={{ fontSize: "0.72rem", color: "rgba(16,36,31,0.65)", background: "rgba(16,36,31,0.08)", padding: "2px 8px", borderRadius: 4 }}>
+                            <span style={{ fontSize: "0.75rem", color: "rgba(16,36,31,0.65)", background: "rgba(16,36,31,0.08)", padding: "2px 8px", borderRadius: 4 }}>
                               {SUB_TYPE_LABELS[acc.sub_type] ?? acc.sub_type}
                             </span>
                           )}
                         </td>
                         <td style={{ padding: "0.65rem 1rem" }}>
-                          {acc.is_system && <span style={{ fontSize: "0.68rem", color: "rgba(16,36,31,0.6)", background: "rgba(18,53,45,0.08)", padding: "2px 6px", borderRadius: 3 }}>System</span>}
+                          {acc.is_system && <span style={{ fontSize: "0.75rem", color: "rgba(16,36,31,0.6)", background: "rgba(18,53,45,0.08)", padding: "2px 6px", borderRadius: 3 }}>System</span>}
                         </td>
                         <td style={{ padding: "0.65rem 1rem", textAlign: "right" }}>
                           {!acc.is_system && (
@@ -183,7 +183,7 @@ export default function ChartOfAccountsPage() {
                 { label: "Account Name *", key: "name", placeholder: "e.g. Repair & Maintenance" },
               ].map(f => (
                 <div key={f.key} style={{ marginBottom: "1rem" }}>
-                  <label style={{ display: "block", fontSize: "0.72rem", color: "rgba(16,36,31,0.65)", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.3rem" }}>{f.label}</label>
+                  <label style={{ display: "block", fontSize: "0.75rem", color: "rgba(16,36,31,0.65)", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.3rem" }}>{f.label}</label>
                   <input value={newAcc[f.key as "code" | "name"]} onChange={e => setNewAcc(p => ({ ...p, [f.key]: e.target.value }))}
                     placeholder={f.placeholder}
                     style={{ width: "100%", background: "rgba(16,36,31,0.08)", border: "1px solid rgba(16,36,31,0.21)", color: "#10241F", padding: "9px 12px", borderRadius: 7, fontSize: "0.88rem", boxSizing: "border-box" }} />
@@ -191,14 +191,14 @@ export default function ChartOfAccountsPage() {
               ))}
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem", marginBottom: "1rem" }}>
                 <div>
-                  <label style={{ display: "block", fontSize: "0.72rem", color: "rgba(16,36,31,0.65)", textTransform: "uppercase", marginBottom: "0.3rem" }}>Type</label>
+                  <label style={{ display: "block", fontSize: "0.75rem", color: "rgba(16,36,31,0.65)", textTransform: "uppercase", marginBottom: "0.3rem" }}>Type</label>
                   <select value={newAcc.type} onChange={e => setNewAcc(p => ({ ...p, type: e.target.value }))}
                     style={{ width: "100%", background: "rgba(16,36,31,0.08)", border: "1px solid rgba(16,36,31,0.21)", color: "#10241F", padding: "9px 12px", borderRadius: 7, fontSize: "0.88rem" }}>
                     {TYPE_ORDER.map(t => <option key={t} value={t}>{TYPE_LABEL[t].label}</option>)}
                   </select>
                 </div>
                 <div>
-                  <label style={{ display: "block", fontSize: "0.72rem", color: "rgba(16,36,31,0.65)", textTransform: "uppercase", marginBottom: "0.3rem" }}>Sub Type</label>
+                  <label style={{ display: "block", fontSize: "0.75rem", color: "rgba(16,36,31,0.65)", textTransform: "uppercase", marginBottom: "0.3rem" }}>Sub Type</label>
                   <select value={newAcc.sub_type} onChange={e => setNewAcc(p => ({ ...p, sub_type: e.target.value }))}
                     style={{ width: "100%", background: "rgba(16,36,31,0.08)", border: "1px solid rgba(16,36,31,0.21)", color: "#10241F", padding: "9px 12px", borderRadius: 7, fontSize: "0.88rem" }}>
                     {Object.entries(SUB_TYPE_LABELS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}

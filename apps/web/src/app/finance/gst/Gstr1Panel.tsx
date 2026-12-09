@@ -5,7 +5,7 @@ import { downloadApiFile } from "@/lib/apiAuthClient";
 import type { Gstr1 } from "@/lib/gstr1";
 import Gstr1FilePanel from "./Gstr1FilePanel";
 
-const C = { line: "#E6DFD0", ink: "#10241F", muted: "#6B7570", primary: "#12352D", pos: "#0B7A55", posSoft: "#E3F6EE", neg: "#B4321F", negSoft: "#FDECEA", warn: "#9A6B22", warnSoft: "#FFF4DB" };
+const C = { line: "#E6DFD0", ink: "#10241F", muted: "#5E6B66", primary: "#12352D", pos: "#0B7A55", posSoft: "#E3F6EE", neg: "#B4321F", negSoft: "#FDECEA", warn: "#865C1B", warnSoft: "#FFF4DB" };
 const MONO = "'IBM Plex Mono',ui-monospace,monospace";
 const fmt = (n: number) => n.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
@@ -58,7 +58,7 @@ export default function Gstr1Panel({ bizId, month, monthLabel }: { bizId: string
         <div style={{ padding: "12px 16px", borderBottom: `1px solid ${C.line}`, fontWeight: 700, fontSize: 14 }}>GSTR-1 · {monthLabel} · GSTIN {data.gstin || "—"}</div>
         <div style={{ overflowX: "auto" }}>
           <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13.5, fontVariantNumeric: "tabular-nums" }}>
-            <thead><tr style={{ background: "#F8F3E8", color: C.muted, fontSize: 11.5, letterSpacing: "0.06em", textTransform: "uppercase" }}>
+            <thead><tr style={{ background: "#F8F3E8", color: C.muted, fontSize: 12, letterSpacing: "0.06em", textTransform: "uppercase" }}>
               {["Section", "Docs", "Taxable value", "IGST", "CGST", "SGST"].map((h, i) => <th key={h} style={{ padding: "9px 14px", textAlign: i < 2 ? "left" : "right", fontWeight: 700 }}>{h}</th>)}
             </tr></thead>
             <tbody>
@@ -75,7 +75,7 @@ export default function Gstr1Panel({ bizId, month, monthLabel }: { bizId: string
                     <tr key={t.section + "-docs"}><td colSpan={6} style={{ padding: "0 14px 14px", background: "#FBF7EE" }}>
                       <div style={{ maxHeight: 420, overflow: "auto", border: `1px solid ${C.line}`, borderRadius: 10, background: "#FFFFFF" }}>
                         <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
-                          <thead><tr style={{ position: "sticky", top: 0, background: "#F8F3E8", color: C.muted, fontSize: 11, textTransform: "uppercase", letterSpacing: "0.05em" }}>
+                          <thead><tr style={{ position: "sticky", top: 0, background: "#F8F3E8", color: C.muted, fontSize: 12, textTransform: "uppercase", letterSpacing: "0.05em" }}>
                             {["Invoice", "Date", "Party", "GSTIN", "Rate", "Taxable", "IGST", "CGST", "SGST", "Value"].map((h, i) => <th key={h} style={{ padding: "8px 10px", textAlign: i < 4 ? "left" : "right" }}>{h}</th>)}
                           </tr></thead>
                           <tbody>{docs.map((d, i) => (

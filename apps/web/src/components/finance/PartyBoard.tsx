@@ -8,7 +8,7 @@ import { cur, activeMoney } from "@/lib/money";
 export type PartyCard = { id: string | null; name: string; count: number; billed: number; settled: number; outstanding: number; oldest: string; days: number };
 
 const SERIF = "'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif";
-const T = { ink: "#10241F", green: "#16342D", gold: "#C9A24A", goldInk: "#9A6B22", cream: "#F2EDE4", paper: "#FFFDF8", line: "#E8E0D0", pos: "#0B7A55", neg: "#B23A20", muted: "#6B7570", head: "#8A6A2A" };
+const T = { ink: "#10241F", green: "#16342D", gold: "#C9A24A", goldInk: "#865C1B", cream: "#F2EDE4", paper: "#FFFDF8", line: "#E8E0D0", pos: "#0B7A55", neg: "#B23A20", muted: "#5E6B66", head: "#8A6A2A" };
 
 const fyLabel = () => { const d = new Date(); const y = d.getMonth() >= 3 ? d.getFullYear() : d.getFullYear() - 1; return `${y}-${String(y + 1).slice(2)}`; };
 

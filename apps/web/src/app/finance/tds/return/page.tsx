@@ -73,7 +73,7 @@ export default function TdsReturnPage() {
   const certFor = (party: string) => data?.deductions.filter(d => d.party === party) ?? [];
   const parties = data ? [...new Set(data.deductions.map(d => d.party))] : [];
   const card: React.CSSProperties = { background: C.card, border: `1px solid ${C.line}`, borderRadius: 14, padding: 16 };
-  const th: React.CSSProperties = { padding: "8px 10px", textAlign: "left", fontSize: 11.5, color: C.muted, textTransform: "uppercase", letterSpacing: "0.05em" };
+  const th: React.CSSProperties = { padding: "8px 10px", textAlign: "left", fontSize: 12, color: C.muted, textTransform: "uppercase", letterSpacing: "0.05em" };
   const td: React.CSSProperties = { padding: "8px 10px", borderTop: `1px solid ${C.line}` };
 
   return (
@@ -102,7 +102,7 @@ export default function TdsReturnPage() {
             {[{ l: "Deductees", v: String(parties.length) }, { l: "TDS deducted", v: inr(data.totalTds) }, { l: "Deposited (challans)", v: inr(data.deposited) },
               { l: "Balance to deposit", v: inr(Math.max(0, data.totalTds - data.deposited)), bad: data.totalTds - data.deposited > 1 }].map(k => (
               <div key={k.l} style={{ ...card, padding: 14 }}>
-                <div style={{ fontSize: 11.5, fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", color: C.muted }}>{k.l}</div>
+                <div style={{ fontSize: 12, fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", color: C.muted }}>{k.l}</div>
                 <div style={{ fontSize: 20, fontWeight: 800, fontFamily: MONO, color: k.bad ? C.neg : C.ink }}>{k.v}</div>
               </div>
             ))}

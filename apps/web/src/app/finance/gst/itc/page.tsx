@@ -134,7 +134,7 @@ export default function ItcMatchPage() {
   }
 
   const card: React.CSSProperties = { background: C.card, border: `1px solid ${C.line}`, borderRadius: 18, padding: "16px 18px" };
-  const pill = (bg: string, fg: string): React.CSSProperties => ({ fontSize: 11.5, fontWeight: 800, padding: "3px 9px", borderRadius: 999, background: bg, color: fg, whiteSpace: "nowrap" });
+  const pill = (bg: string, fg: string): React.CSSProperties => ({ fontSize: 12, fontWeight: 800, padding: "3px 9px", borderRadius: 999, background: bg, color: fg, whiteSpace: "nowrap" });
   const btn = (primary: boolean): React.CSSProperties => ({ height: 42, padding: "0 18px", borderRadius: 999, border: primary ? "none" : "1px solid #D9CDB2", background: primary ? C.forest : "#FFFFFF", color: primary ? "#FFFFFF" : C.ink, fontWeight: 800, fontSize: 14, cursor: "pointer", fontFamily: "inherit" });
   const STATUS: Record<ItcRow["status"], { label: string; bg: string; fg: string }> = {
     matched: { label: "Matched", bg: C.posSoft, fg: C.pos }, mismatch: { label: "Amount differs", bg: C.amberSoft, fg: C.amber },
@@ -212,7 +212,7 @@ export default function ItcMatchPage() {
               </div>
               <div style={{ overflowX: "auto" }}>
                 <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13.5, minWidth: 640 }}>
-                  <thead><tr>{["Details", ...KEYS.map(k => LABEL[k])].map(h => <th key={h} style={{ textAlign: h === "Details" ? "left" : "right", padding: "8px 10px", fontSize: 11.5, color: C.muted, letterSpacing: "0.06em", textTransform: "uppercase", borderBottom: `1px solid ${C.line}` }}>{h}</th>)}</tr></thead>
+                  <thead><tr>{["Details", ...KEYS.map(k => LABEL[k])].map(h => <th key={h} style={{ textAlign: h === "Details" ? "left" : "right", padding: "8px 10px", fontSize: 12, color: C.muted, letterSpacing: "0.06em", textTransform: "uppercase", borderBottom: `1px solid ${C.line}` }}>{h}</th>)}</tr></thead>
                   <tbody>
                     {([["4(A)(3) Inward supplies liable to reverse charge", t4.a3, null], ["4(A)(5) All other ITC (from GSTR-2B)", t4.a5, null],
                       ["4(B)(1) Reversed — Section 17(5) blocked, Rules 38/42/43", t4.b1, "b1"], ["4(B)(2) Reversed — Others", t4.b2, "b2"], ["4(C) Net ITC available", t4.c, null]] as const).map(([label, t, edit]) => (
@@ -242,11 +242,11 @@ export default function ItcMatchPage() {
                     {r.note && <span style={{ fontSize: 12.5, color: STATUS[r.status].fg, fontWeight: 600 }}>{r.note}</span>}
                   </div>
                   <div style={{ fontSize: 13 }}>
-                    <div style={{ fontSize: 11, fontWeight: 800, color: C.muted, letterSpacing: "0.08em" }}>GSTR-2B</div>
+                    <div style={{ fontSize: 12, fontWeight: 800, color: C.muted, letterSpacing: "0.08em" }}>GSTR-2B</div>
                     {r.b2b ? <>{r.b2b.docNo}{r.b2b.note ? " (note)" : ""} · {r.b2b.date} · {r.b2b.gstin}<br /><span style={{ fontFamily: MONO }}>Taxable {inr(r.b2b.taxable)} · Tax {inr(taxOf(r.b2b))}</span>{r.b2b.rcm && <span style={{ ...pill(C.amberSoft, C.amber), marginLeft: 6 }}>RCM</span>}{!r.b2b.itcAvailable && <span style={{ ...pill(C.negSoft, C.neg), marginLeft: 6 }}>ITC not available</span>}</> : <span style={{ color: C.muted }}>—</span>}
                   </div>
                   <div style={{ fontSize: 13 }}>
-                    <div style={{ fontSize: 11, fontWeight: 800, color: C.muted, letterSpacing: "0.08em" }}>YOUR BOOKS</div>
+                    <div style={{ fontSize: 12, fontWeight: 800, color: C.muted, letterSpacing: "0.08em" }}>YOUR BOOKS</div>
                     {r.book ? <><Link href={`/finance/entry/${r.book.id}`} style={{ color: C.blue, fontWeight: 700 }}>{r.book.entryNo}</Link> · {r.book.docNo || "no invoice no"} · {r.book.date}<br /><span style={{ fontFamily: MONO }}>Taxable {inr(r.book.taxable)} · Tax {inr(taxOf(r.book))}</span></>
                       : <Link href="/finance/inbox" style={{ color: C.blue, fontWeight: 700 }}>Book this bill in Smart Inbox →</Link>}
                   </div>

@@ -55,17 +55,17 @@ export default function ReviewChecks({ bizId, date, lines, onResult }: { bizId: 
     )}
     {bad.length > 0 && (
       <section role="alert" aria-label="Compliance problems" style={{ background: "#FDECEA", border: "1.5px solid #E8A59B", borderRadius: 14, padding: "12px 14px", display: "flex", flexDirection: "column", gap: 10 }}>
-        <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.12em", color: "#C2321F" }}>⚠ COMPLIANCE — FIX BEFORE POSTING</div>
+        <div style={{ fontSize: 12, fontWeight: 800, letterSpacing: "0.12em", color: "#C2321F" }}>⚠ COMPLIANCE — FIX BEFORE POSTING</div>
         {bad.map((c, i) => (
           <div key={i} style={{ fontSize: 13.5, lineHeight: 1.5, color: "#141A3A" }}><b style={{ color: "#C2321F" }}>{c.title}.</b> {c.detail}</div>
         ))}
         {[...new Set(bad.map(c => c.fix).filter(Boolean))].map(f => <div key={f} style={{ fontSize: 12, color: "#5A6080" }}>{f}</div>)}
-        <div style={{ fontSize: 11.5, color: "#5A6080" }}>Flagged from the Income-tax Act 2025 rules — check special cases with your CA.</div>
+        <div style={{ fontSize: 12, color: "#5A6080" }}>Flagged from the Income-tax Act 2025 rules — check special cases with your CA.</div>
       </section>
     )}
     <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 10 }}>
       <section aria-label="Smart checks" style={{ background: "#FFFFFF", border: "1px solid #E1E4EE", borderRadius: 14, padding: "12px 14px", display: "flex", flexDirection: "column", gap: 10 }}>
-        <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.12em", color: "#5A6080" }}>SMART CHECKS</div>
+        <div style={{ fontSize: 12, fontWeight: 800, letterSpacing: "0.12em", color: "#5A6080" }}>SMART CHECKS</div>
         {res.checks.filter(c => c.tone !== "bad").map((c, i) => (
           <div key={i} style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
             <span style={{ flexShrink: 0, width: 22, height: 22, borderRadius: 7, background: TONE[c.tone].bg, color: TONE[c.tone].fg, display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 800, fontSize: 12 }}>{TONE[c.tone].mark}</span>
@@ -75,7 +75,7 @@ export default function ReviewChecks({ bizId, date, lines, onResult }: { bizId: 
       </section>
       {res.impact.length > 0 && (
         <section aria-label="After you post" style={{ background: "#FFFFFF", border: "1px solid #E1E4EE", borderRadius: 14, padding: "12px 14px", display: "flex", flexDirection: "column", gap: 10 }}>
-          <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.12em", color: "#5A6080" }}>AFTER YOU POST</div>
+          <div style={{ fontSize: 12, fontWeight: 800, letterSpacing: "0.12em", color: "#5A6080" }}>AFTER YOU POST</div>
           {res.impact.map(i => (
             <div key={i.account}>
               <div style={{ fontSize: 12.5, color: "#5A6080" }}>{i.account} balance</div>

@@ -277,12 +277,12 @@ export default function SimpleTemplateModal({ fileName, fileKey, entries: initia
                   <div key={nd.account} style={{ display: "grid", gridTemplateColumns: "minmax(110px,160px) minmax(0,0.8fr) minmax(0,1.6fr)", gap: 8, alignItems: "center", fontSize: 13, background: "#FFFFFF", borderRadius: 10, padding: "8px 10px" }}>
                     <b style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={nd.account}>{nd.account}</b>
                     <label style={{ display: "flex", flexDirection: "column", gap: 3 }}>
-                      <span style={{ fontSize: 11, fontWeight: 700, color: C.muted }}>Ledger to use{parent ? " · in Tally ✓" : ""}</span>
+                      <span style={{ fontSize: 12, fontWeight: 700, color: C.muted }}>Ledger to use{parent ? " · in Tally ✓" : ""}</span>
                       <input list="tally-ledgers" value={rename[nd.account] ?? nd.account} onChange={e => { const v = e.target.value; setRename(r => ({ ...r, [nd.account]: v })); const p = tallyLedgers?.[v]; const h = p ? headForTallyGroup(p) : null; if (h) setHeads(x => ({ ...x, [nd.account]: h.key })); }}
                         placeholder={tallyLedgers ? "Type to search Tally ledgers" : nd.account} style={{ height: 38, borderRadius: 8, border: `1px solid ${parent ? "rgba(11,122,85,0.45)" : C.line}`, padding: "0 10px", fontSize: 13.5, fontFamily: "inherit", color: C.ink }} />
                     </label>
                     <label style={{ display: "flex", flexDirection: "column", gap: 3 }}>
-                      <span style={{ fontSize: 11, fontWeight: 700, color: C.muted }}>Group{parent ? ` · Tally: ${parent}` : ""}</span>
+                      <span style={{ fontSize: 12, fontWeight: 700, color: C.muted }}>Group{parent ? ` · Tally: ${parent}` : ""}</span>
                       <GroupSelect label={`Group for ${nd.account}`} value={heads[nd.account] ?? ""} onChange={k => setHeads(h => ({ ...h, [nd.account]: k }))} />
                     </label>
                   </div>
@@ -303,7 +303,7 @@ export default function SimpleTemplateModal({ fileName, fileKey, entries: initia
                 <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", fontSize: 13.5 }}>
                   <input type="checkbox" aria-label={`Select row ${e.row}`} disabled={!!e.error || !!posted} checked={sel.has(e.row) && !e.error} onChange={() => setSel(s => { const n = new Set(s); if (n.has(e.row)) n.delete(e.row); else n.add(e.row); return n; })} />
                   <span style={{ fontFamily: MONO, color: C.muted }}>{e.date}</span>
-                  <span title={e.voucherType ? "Chosen by you" : "From the nature of the transaction"} style={{ fontSize: 11, fontWeight: 900, padding: "3px 9px", borderRadius: 999, background: tone[0], color: tone[1], whiteSpace: "nowrap" }}>{VOUCHER_LABEL[vt] ?? vt}{e.voucherType ? " ✓" : ""}</span>
+                  <span title={e.voucherType ? "Chosen by you" : "From the nature of the transaction"} style={{ fontSize: 12, fontWeight: 900, padding: "3px 9px", borderRadius: 999, background: tone[0], color: tone[1], whiteSpace: "nowrap" }}>{VOUCHER_LABEL[vt] ?? vt}{e.voucherType ? " ✓" : ""}</span>
                   <b style={{ flex: 1, minWidth: 160 }}>{e.narration}</b>
                   <span style={{ fontFamily: MONO, fontWeight: 600 }}>{cur()}{inr(e.debit)}</span>
                   <span style={{ fontSize: 12, color: C.muted }}>row {e.row}</span>
@@ -387,7 +387,7 @@ export default function SimpleTemplateModal({ fileName, fileKey, entries: initia
 export const VTYPES: [string, string][] = [["", "As read from the file"], ["sales", "Sales"], ["purchase", "Purchase"], ["journal", "Journal"], ["payment", "Payment"], ["receipt", "Receipt"], ["contra", "Contra"], ["debit_note", "Debit note"], ["credit_note", "Credit note"]];
 
 const field: React.CSSProperties = { height: 36, borderRadius: 8, border: "1px solid #D8CDB4", padding: "0 9px", fontSize: 13.5, fontFamily: "inherit", color: "#10241F", background: "#FFFFFF", width: "100%", minWidth: 0 };
-const lab: React.CSSProperties = { display: "flex", flexDirection: "column", gap: 3, fontSize: 11, fontWeight: 700, color: "#5E6B66", minWidth: 0 };
+const lab: React.CSSProperties = { display: "flex", flexDirection: "column", gap: 3, fontSize: 12, fontWeight: 700, color: "#5E6B66", minWidth: 0 };
 const num = (v: string) => { const n = Number(String(v).replace(/[,\s₹%]/g, "")); return isFinite(n) ? n : 0; };
 const r2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
@@ -437,7 +437,7 @@ function TradeEditor({ entry, onSave, onCancel }: { entry: TradeEntry; onSave: (
         <label style={lab}>Voucher type<select value={vtype} onChange={x => setVtype(x.target.value)} style={field}>{VTYPES.map(([k, l]) => <option key={k} value={k}>{k ? l : `${l} (${entry.kind === "sales" ? "Sales" : "Purchase"})`}</option>)}</select></label>
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: 6, padding: 8, borderRadius: 10, background: "#FFFFFF" }}>
-        <div style={{ fontSize: 11, fontWeight: 800, color: "#5E6B66" }}>LEDGERS ON THIS ENTRY — type another name to use a different ledger (a new name is created)</div>
+        <div style={{ fontSize: 12, fontWeight: 800, color: "#5E6B66" }}>LEDGERS ON THIS ENTRY — type another name to use a different ledger (a new name is created)</div>
         {entry.lines.filter(l => l.ledger !== entry.party && l.ledger !== entry.settledIn && l.ledger !== (entry.ledger ?? "")).map(l => (
           <label key={l.ledger} style={{ ...lab, flexDirection: "row", alignItems: "center", gap: 8 }}>
             <span style={{ minWidth: 120, fontSize: 12.5, color: "#10241F" }}>{l.debit ? "Dr" : "Cr"} {l.ledger}</span>

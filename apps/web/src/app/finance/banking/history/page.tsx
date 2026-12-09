@@ -90,9 +90,9 @@ export default function BankHistoryPage() {
             { label: "Total Payments (Out)", value: `${cur()}${fmt(totalOut)}`, color: "#B4321F", sub: `${journals.filter(j => j.type === "payment").length} entries` },
           ].map(s => (
             <div key={s.label} style={{ background: "#FFFDF8", border: "1px solid #E6DFD0", borderRadius: 20, padding: "22px 24px" }}>
-              <div style={{ fontSize: "0.62rem", fontWeight: 700, color: "#6B7570", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: "0.4rem" }}>{s.label}</div>
+              <div style={{ fontSize: "0.75rem", fontWeight: 700, color: "#5E6B66", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: "0.4rem" }}>{s.label}</div>
               <div style={{ fontSize: "1.2rem", fontWeight: 800, color: s.color, fontFamily: typeof s.value === "string" && s.value.startsWith("₹") ? "'IBM Plex Mono',monospace" : "inherit", letterSpacing: "-0.01em" }}>{s.value}</div>
-              <div style={{ fontSize: "0.68rem", color: "#E6DFD0", marginTop: "0.2rem" }}>{s.sub}</div>
+              <div style={{ fontSize: "0.75rem", color: "#E6DFD0", marginTop: "0.2rem" }}>{s.sub}</div>
             </div>
           ))}
         </div>
@@ -105,18 +105,18 @@ export default function BankHistoryPage() {
               {t === "all" ? "All" : t === "receipt" ? "💰 Receipts" : "💸 Payments"}
             </button>
           ))}
-          <span style={{ marginLeft: "auto", fontSize: "0.74rem", color: "#6B7570" }}>{filtered.length} entries</span>
+          <span style={{ marginLeft: "auto", fontSize: "0.75rem", color: "#5E6B66" }}>{filtered.length} entries</span>
         </div>
 
         {/* Table */}
         <div style={{ background: "#FFFFFF", border: "1px solid #FFFFFF", borderRadius: 12, overflow: "hidden" }}>
           {loading ? (
-            <div style={{ padding: "3rem", textAlign: "center", color: "#6B7570" }}>Loading…</div>
+            <div style={{ padding: "3rem", textAlign: "center", color: "#5E6B66" }}>Loading…</div>
           ) : filtered.length === 0 ? (
             <div style={{ padding: "3rem", textAlign: "center" }}>
               <div style={{ fontSize: "2rem", marginBottom: "0.75rem" }}>📭</div>
               <div style={{ fontWeight: 700, marginBottom: "0.3rem" }}>No bank transactions yet</div>
-              <div style={{ color: "#6B7570", fontSize: "0.84rem", marginBottom: "1rem" }}>Import a bank statement to get started.</div>
+              <div style={{ color: "#5E6B66", fontSize: "0.84rem", marginBottom: "1rem" }}>Import a bank statement to get started.</div>
               <Link href="/finance/banking/import" style={{ background: "#12352D", color: "#fff", padding: "10px 24px", borderRadius: 9, fontWeight: 700, fontSize: "0.88rem", textDecoration: "none" }}>
                 ⬆ Import Statement
               </Link>
@@ -127,20 +127,20 @@ export default function BankHistoryPage() {
                 <thead>
                   <tr style={{ background: "#FFFFFF", borderBottom: "1px solid #FFFFFF" }}>
                     {["Entry No", "Date", "Narration", "Type", "Debit (" + cur() + ")", "Credit (" + cur() + ")", ""].map(h => (
-                      <th key={h} style={{ padding: "0.6rem 0.85rem", textAlign: h.includes(cur()) ? "right" : "left", color: "#E6DFD0", fontWeight: 700, fontSize: "0.6rem", textTransform: "uppercase", letterSpacing: "0.08em", whiteSpace: "nowrap" }}>{h}</th>
+                      <th key={h} style={{ padding: "0.6rem 0.85rem", textAlign: h.includes(cur()) ? "right" : "left", color: "#E6DFD0", fontWeight: 700, fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.08em", whiteSpace: "nowrap" }}>{h}</th>
                     ))}
                   </tr>
                 </thead>
                 <tbody>
                   {filtered.map((j, i) => (
                     <tr key={j.id} className="bh-row" style={{ borderTop: i === 0 ? "none" : "1px solid #FFFFFF" }}>
-                      <td style={{ padding: "0.55rem 0.85rem", fontVariantNumeric: "tabular-nums", fontSize: "0.7rem", color: "#6B7570", whiteSpace: "nowrap" }}>{j.entry_no}</td>
-                      <td style={{ padding: "0.55rem 0.85rem", color: "#6B7570", whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums", fontSize: "0.72rem" }}>
+                      <td style={{ padding: "0.55rem 0.85rem", fontVariantNumeric: "tabular-nums", fontSize: "0.75rem", color: "#5E6B66", whiteSpace: "nowrap" }}>{j.entry_no}</td>
+                      <td style={{ padding: "0.55rem 0.85rem", color: "#5E6B66", whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums", fontSize: "0.75rem" }}>
                         {new Date(j.date).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}
                       </td>
                       <td style={{ padding: "0.55rem 0.85rem", color: "#10241F", maxWidth: 320, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={j.narration}>{j.narration}</td>
                       <td style={{ padding: "0.55rem 0.85rem" }}>
-                        <span style={{ fontSize: "0.62rem", fontWeight: 700, padding: "2px 8px", borderRadius: 12, background: j.type === "receipt" ? "rgba(11,122,85,0.12)" : "rgba(194,50,31,0.1)", color: j.type === "receipt" ? "#0B7A55" : "#B4321F" }}>
+                        <span style={{ fontSize: "0.75rem", fontWeight: 700, padding: "2px 8px", borderRadius: 12, background: j.type === "receipt" ? "rgba(11,122,85,0.12)" : "rgba(194,50,31,0.1)", color: j.type === "receipt" ? "#0B7A55" : "#B4321F" }}>
                           {j.type === "receipt" ? "💰 Receipt" : "💸 Payment"}
                         </span>
                       </td>
@@ -151,7 +151,7 @@ export default function BankHistoryPage() {
                         {j.total_credit ? `${cur()}${fmt(Number(j.total_credit))}` : ""}
                       </td>
                       <td style={{ padding: "0.55rem 0.75rem" }}>
-                        <Link href={`/finance/journals/${j.id}/edit`} style={{ fontSize: "0.7rem", color: "#6B7570", textDecoration: "none", fontWeight: 600 }}>✏</Link>
+                        <Link href={`/finance/journals/${j.id}/edit`} style={{ fontSize: "0.75rem", color: "#5E6B66", textDecoration: "none", fontWeight: 600 }}>✏</Link>
                       </td>
                     </tr>
                   ))}

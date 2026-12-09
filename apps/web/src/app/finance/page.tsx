@@ -572,7 +572,7 @@ export default function FinanceDashboard() {
         .we-nav-active { display:flex;align-items:center;gap:10px;padding:8px 10px;border-left:3px solid ${WE.accent};background:${WE.surface};color:${WE.accent};font-size:13.5px;font-weight:600;text-decoration:none; }
         .we-kpi { padding:22px;cursor:pointer;text-decoration:none;display:block;transition:background 0.15s; }
         .we-kpi:hover { background:${WE.surface}; }
-        .we-quick { background:${WE.surface};border-right:1px solid ${WE.rule};border-bottom:1px solid ${WE.rule};padding:16px 8px;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:11.5px;font-weight:600;color:${WE.ink};text-decoration:none;transition:background 0.15s; }
+        .we-quick { background:${WE.surface};border-right:1px solid ${WE.rule};border-bottom:1px solid ${WE.rule};padding:16px 8px;display:flex;flex-direction:column;align-items:center;gap:8px;font-size: 12px;font-weight:600;color:${WE.ink};text-decoration:none;transition:background 0.15s; }
         .we-quick:hover { background:${WE.surfaceAlt}; }
         .we-mod { background:${WE.surface};border-right:1px solid ${WE.rule};border-bottom:1px solid ${WE.rule};padding:16px 18px;display:flex;align-items:flex-start;gap:12px;text-decoration:none;transition:background 0.15s; }
         .we-mod:hover { background:${WE.surfaceAlt}; }
@@ -628,7 +628,7 @@ export default function FinanceDashboard() {
               {/* Tally: the same status as every other page; import and push happen on the Tally page */}
               {tallySyncMsg && <div style={{ fontSize: 12, color: tallySyncMsg.ok ? WE.green : "#8A6D3B" }}>{tallySyncMsg.msg}</div>}
 
-              <div style={{ fontSize: 11, color: WE.rule, textAlign: "center", paddingTop: 8 }}>
+              <div style={{ fontSize: 12, color: WE.rule, textAlign: "center", paddingTop: 8 }}>
                 FreBook AI · FY {fyLabel} · {activeBiz.name}
               </div>
             </>

@@ -9,7 +9,7 @@ type Link = { portal: "gst" | "it"; identifier: string; provider: string; status
 type Row = { portal: string; kind: string; form: string; period: string; status: string; arn: string | null; filed_on: string | null; amount: number | null; details: Record<string, unknown>; demo: boolean; fetched_at: string };
 type Data = { links: Link[]; statuses: Row[]; defaults?: { gstin: string; pan: string }; providers?: { gst: { id: string; demo: boolean; credential?: "otp" | "password" }; it: { id: string; demo: boolean; credential?: "otp" | "password" } }; setup_needed?: string };
 
-const C = { ground: "#F4EFE4", tile: "#FFFDF8", grey: "#F3ECDD", line: "#E6DFD0", ink: "#10241F", muted: "#6B7570", navy: "#12352D", navySoft: "#E6DFD0", orange: "#C2410C", orangeSoft: "#FFF0E8", pos: "#0B7A55", posSoft: "#E3F6EE", neg: "#B4321F", negSoft: "#FDECEA", warn: "#9A6B22", warnSoft: "#FFF4DB" };
+const C = { ground: "#F4EFE4", tile: "#FFFDF8", grey: "#F3ECDD", line: "#E6DFD0", ink: "#10241F", muted: "#5E6B66", navy: "#12352D", navySoft: "#E6DFD0", orange: "#C2410C", orangeSoft: "#FFF0E8", pos: "#0B7A55", posSoft: "#E3F6EE", neg: "#B4321F", negSoft: "#FDECEA", warn: "#865C1B", warnSoft: "#FFF4DB" };
 const MONO = "'IBM Plex Mono',ui-monospace,monospace";
 const day = (d: string | null) => d ? new Date(d.length > 10 ? d : d + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "—";
 const monthLabel = (p: string) => /^\d{4}-\d{2}$/.test(p) ? new Date(p + "-01T00:00:00").toLocaleDateString("en-IN", { month: "short", year: "numeric" }) : p;
@@ -21,7 +21,7 @@ function Chip({ s }: { s: string }) {
     not_filed: [C.warnSoft, C.warn, "Not filed"], pending: [C.warnSoft, C.warn, "Pending"], balance: [C.navySoft, C.navy, "Balance"],
   };
   const [bg, fg, t] = map[s] ?? [C.grey, C.muted, s.replace(/_/g, " ")];
-  return <span style={{ fontSize: 11.5, fontWeight: 800, padding: "3px 8px", borderRadius: 6, background: bg, color: fg, whiteSpace: "nowrap" }}>{t}</span>;
+  return <span style={{ fontSize: 12, fontWeight: 800, padding: "3px 8px", borderRadius: 6, background: bg, color: fg, whiteSpace: "nowrap" }}>{t}</span>;
 }
 
 function PortalCard({ portal, data, bizId, reload }: { portal: "gst" | "it"; data: Data; bizId: string; reload: () => void }) {
@@ -54,7 +54,7 @@ function PortalCard({ portal, data, bizId, reload }: { portal: "gst" | "it"; dat
         <h2 style={{ margin: 0, fontSize: 20 }}>{title}</h2>
         {link?.status === "linked" ? <Chip s="filed" /> : null}
         {link?.status === "linked" && <span style={{ fontSize: 12.5, color: C.muted }}>Linked {idLabel} <b style={{ fontFamily: MONO }}>{link.identifier}</b></span>}
-        {prov?.demo && <span style={{ marginLeft: "auto", fontSize: 11.5, fontWeight: 800, padding: "3px 9px", borderRadius: 6, background: C.orangeSoft, color: C.orange }}>DEMO DATA</span>}
+        {prov?.demo && <span style={{ marginLeft: "auto", fontSize: 12, fontWeight: 800, padding: "3px 9px", borderRadius: 6, background: C.orangeSoft, color: C.orange }}>DEMO DATA</span>}
       </div>
       {prov?.demo && <div style={{ fontSize: 13, color: C.warn, background: C.warnSoft, borderRadius: 10, padding: "8px 12px" }}>Demo mode — sample statuses, not from the real portal. Real data starts once a {portal === "gst" ? "GSP" : "ERI"} provider is connected.</div>}
 
@@ -125,7 +125,7 @@ function PortalCard({ portal, data, bizId, reload }: { portal: "gst" | "it"; dat
             )}
             <div style={{ overflowX: "auto" }}>
               <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13.5, minWidth: 560 }}>
-                <thead><tr style={{ color: C.muted, fontSize: 11, textTransform: "uppercase", letterSpacing: "0.08em" }}>
+                <thead><tr style={{ color: C.muted, fontSize: 12, textTransform: "uppercase", letterSpacing: "0.08em" }}>
                   <th style={{ textAlign: "left", padding: "8px 6px" }}>Month</th><th style={{ textAlign: "left", padding: "8px 6px" }}>GSTR-1</th><th style={{ textAlign: "left", padding: "8px 6px" }}>GSTR-3B</th>
                 </tr></thead>
                 <tbody>
@@ -134,7 +134,7 @@ function PortalCard({ portal, data, bizId, reload }: { portal: "gst" | "it"; dat
                       <td style={{ padding: "10px 6px", fontWeight: 700 }}>{monthLabel(p)}</td>
                       {["GSTR-1", "GSTR-3B"].map(f => { const r = cell(f, p); return (
                         <td key={f} style={{ padding: "10px 6px" }}>
-                          {r ? <span style={{ display: "flex", flexDirection: "column", gap: 3 }}><Chip s={r.status} />{r.filed_on && <span style={{ fontSize: 11.5, color: C.muted }}>{day(r.filed_on)}{r.arn ? <> · <span style={{ fontFamily: MONO }}>{r.arn}</span></> : null}</span>}</span> : <span style={{ color: C.muted }}>—</span>}
+                          {r ? <span style={{ display: "flex", flexDirection: "column", gap: 3 }}><Chip s={r.status} />{r.filed_on && <span style={{ fontSize: 12, color: C.muted }}>{day(r.filed_on)}{r.arn ? <> · <span style={{ fontFamily: MONO }}>{r.arn}</span></> : null}</span>}</span> : <span style={{ color: C.muted }}>—</span>}
                         </td>
                       ); })}
                     </tr>

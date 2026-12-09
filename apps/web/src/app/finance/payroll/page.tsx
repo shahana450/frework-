@@ -197,7 +197,7 @@ export default function PayrollPage() {
     card: { background: "#FFFDF8", border: "1px solid #E6DFD0", borderRadius: 22, padding: "26px 28px" },
     btn: { padding: "0 20px", height: 44, borderRadius: 999, border: "1px solid #D9C79A", background: "#FFFFFF", color: "#10241F", cursor: "pointer", fontSize: "0.84rem", fontFamily: "inherit" },
     btnPrimary: { padding: "0 24px", height: 46, borderRadius: 999, border: "none", background: "#12352D", color: "#FFFFFF", fontWeight: 700, cursor: "pointer", fontSize: "0.84rem", fontFamily: "inherit" },
-    label: { fontSize: "0.72rem", color: "#8A6A2A", textTransform: "uppercase" as const, letterSpacing: "0.14em", marginBottom: "0.45rem", display: "block" },
+    label: { fontSize: "0.75rem", color: "#8A6A2A", textTransform: "uppercase" as const, letterSpacing: "0.14em", marginBottom: "0.45rem", display: "block" },
     input: { width: "100%", background: "#FBF7EE", border: "1px solid #E6DFD0", color: "#10241F", padding: "0 14px", height: 44, borderRadius: 12, fontSize: "0.85rem", fontFamily: "inherit", boxSizing: "border-box" as const },
     tab: (active: boolean) => ({
       height: 40, padding: "0 18px", borderRadius: 999, border: active ? "none" : "1px solid rgba(255,255,255,0.28)", cursor: "pointer", fontSize: "0.92rem", fontFamily: "inherit",
@@ -221,12 +221,12 @@ export default function PayrollPage() {
         {tab === "employees" && (
           <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <span style={{ color: "#6B7570", fontSize: "0.84rem" }}>{employees.length} employees</span>
+              <span style={{ color: "#5E6B66", fontSize: "0.84rem" }}>{employees.length} employees</span>
               <button style={S.btnPrimary} onClick={openAdd}>+ Add Employee</button>
             </div>
 
             {employees.length === 0 ? (
-              <div style={{ ...S.card, textAlign: "center", padding: "3rem", color: "#6B7570" }}>
+              <div style={{ ...S.card, textAlign: "center", padding: "3rem", color: "#5E6B66" }}>
                 <div style={{ fontSize: "2rem", marginBottom: "0.5rem" }}>👤</div>
                 <div style={{ fontWeight: 600, marginBottom: "0.25rem" }}>No employees yet</div>
                 <div style={{ fontSize: "0.84rem" }}>Add employees to start running payroll</div>
@@ -237,7 +237,7 @@ export default function PayrollPage() {
                   <thead>
                     <tr style={{ background: "#F5F6FA", borderBottom: "1px solid #E6DFD0" }}>
                       {["Name", "Designation", "CTC/Month", "PF", "ESI", "PT", "Actions"].map(h => (
-                        <th key={h} style={{ padding: "0.75rem 1rem", textAlign: "left", color: "#6B7570", fontWeight: 600, fontSize: "0.72rem", textTransform: "uppercase" }}>{h}</th>
+                        <th key={h} style={{ padding: "0.75rem 1rem", textAlign: "left", color: "#5E6B66", fontWeight: 600, fontSize: "0.75rem", textTransform: "uppercase" }}>{h}</th>
                       ))}
                     </tr>
                   </thead>
@@ -246,22 +246,22 @@ export default function PayrollPage() {
                       <tr key={e.id} style={{ borderBottom: "1px solid #E6DFD0" }}>
                         <td style={{ padding: "0.75rem 1rem" }}>
                           <div style={{ fontWeight: 600 }}>{e.name}</div>
-                          {e.pan && <div style={{ fontSize: "0.72rem", color: "#6B7570", fontFamily: "monospace" }}>{e.pan}</div>}
+                          {e.pan && <div style={{ fontSize: "0.75rem", color: "#5E6B66", fontFamily: "monospace" }}>{e.pan}</div>}
                         </td>
                         <td style={{ padding: "0.75rem 1rem", color: "#8A938F" }}>{e.designation}</td>
                         <td style={{ padding: "0.75rem 1rem", fontWeight: 600, color: "#12352D", fontVariantNumeric: "tabular-nums" }}>{fmt(e.monthly_ctc)}</td>
                         <td style={{ padding: "0.75rem 1rem" }}>
-                          <span style={{ fontSize: "0.72rem", padding: "2px 8px", borderRadius: 4, background: e.pf_eligible ? "rgba(11,122,85,0.1)" : "#FFFFFF", color: e.pf_eligible ? "#0B7A55" : "#6B7570" }}>
+                          <span style={{ fontSize: "0.75rem", padding: "2px 8px", borderRadius: 4, background: e.pf_eligible ? "rgba(11,122,85,0.1)" : "#FFFFFF", color: e.pf_eligible ? "#0B7A55" : "#5E6B66" }}>
                             {e.pf_eligible ? "Yes" : "No"}
                           </span>
                         </td>
                         <td style={{ padding: "0.75rem 1rem" }}>
-                          <span style={{ fontSize: "0.72rem", padding: "2px 8px", borderRadius: 4, background: e.esi_eligible ? "rgba(201,162,74,0.1)" : "#FFFFFF", color: e.esi_eligible ? "#9A6B22" : "#6B7570" }}>
+                          <span style={{ fontSize: "0.75rem", padding: "2px 8px", borderRadius: 4, background: e.esi_eligible ? "rgba(201,162,74,0.1)" : "#FFFFFF", color: e.esi_eligible ? "#865C1B" : "#5E6B66" }}>
                             {e.esi_eligible ? "Yes" : "No"}
                           </span>
                         </td>
                         <td style={{ padding: "0.75rem 1rem" }}>
-                          <span style={{ fontSize: "0.72rem", padding: "2px 8px", borderRadius: 4, background: e.pt_applicable ? "rgba(91,75,196,0.1)" : "#FFFFFF", color: e.pt_applicable ? "#5B4BC4" : "#6B7570" }}>
+                          <span style={{ fontSize: "0.75rem", padding: "2px 8px", borderRadius: 4, background: e.pt_applicable ? "rgba(91,75,196,0.1)" : "#FFFFFF", color: e.pt_applicable ? "#5B4BC4" : "#5E6B66" }}>
                             {e.pt_applicable ? "₹200" : "No"}
                           </span>
                         </td>
@@ -292,14 +292,14 @@ export default function PayrollPage() {
               <div style={{ flex: 1 }} />
               {lines.length > 0 && (
                 <div style={{ display: "flex", gap: "2rem", fontSize: "0.84rem" }}>
-                  <div><span style={{ color: "#6B7570" }}>Total Gross </span><strong style={{ color: "#12352D" }}>{fmt(lines.reduce((s, l) => s + l.gross, 0))}</strong></div>
-                  <div><span style={{ color: "#6B7570" }}>Net Payable </span><strong style={{ color: "#0B7A55" }}>{fmt(lines.reduce((s, l) => s + l.net_pay, 0))}</strong></div>
+                  <div><span style={{ color: "#5E6B66" }}>Total Gross </span><strong style={{ color: "#12352D" }}>{fmt(lines.reduce((s, l) => s + l.gross, 0))}</strong></div>
+                  <div><span style={{ color: "#5E6B66" }}>Net Payable </span><strong style={{ color: "#0B7A55" }}>{fmt(lines.reduce((s, l) => s + l.net_pay, 0))}</strong></div>
                 </div>
               )}
             </div>
 
             {employees.length === 0 ? (
-              <div style={{ ...S.card, textAlign: "center", padding: "2rem", color: "#6B7570" }}>
+              <div style={{ ...S.card, textAlign: "center", padding: "2rem", color: "#5E6B66" }}>
                 Add employees first to run payroll.
               </div>
             ) : (
@@ -309,7 +309,7 @@ export default function PayrollPage() {
                     <thead>
                       <tr style={{ background: "#F5F6FA", borderBottom: "1px solid #E6DFD0" }}>
                         {["Employee", "Basic", "HRA", "Other Allow.", "Gross", "PF(E)", "ESI(E)", "PT", "TDS", "Net Pay", ""].map(h => (
-                          <th key={h} style={{ padding: "0.65rem 0.75rem", textAlign: h === "Employee" || h === "" ? "left" : "right", color: "#6B7570", fontWeight: 600, fontSize: "0.68rem", textTransform: "uppercase", whiteSpace: "nowrap" }}>{h}</th>
+                          <th key={h} style={{ padding: "0.65rem 0.75rem", textAlign: h === "Employee" || h === "" ? "left" : "right", color: "#5E6B66", fontWeight: 600, fontSize: "0.75rem", textTransform: "uppercase", whiteSpace: "nowrap" }}>{h}</th>
                         ))}
                       </tr>
                     </thead>
@@ -318,22 +318,22 @@ export default function PayrollPage() {
                         <tr key={l.employee.id} style={{ borderBottom: "1px solid #E6DFD0" }}>
                           <td style={{ padding: "0.65rem 0.75rem" }}>
                             <div style={{ fontWeight: 600 }}>{l.employee.name}</div>
-                            <div style={{ fontSize: "0.68rem", color: "#6B7570" }}>{l.employee.designation}</div>
+                            <div style={{ fontSize: "0.75rem", color: "#5E6B66" }}>{l.employee.designation}</div>
                           </td>
                           {[l.basic, l.hra, l.other_allowance, l.gross, l.pf_emp, l.esi_emp, l.pt, l.tds].map((v, i) => (
                             <td key={i} style={{ padding: "0.65rem 0.75rem", textAlign: "right", fontVariantNumeric: "tabular-nums", color: i === 3 ? "#12352D" : "#10241F" }}>
-                              {v > 0 ? fmt(v) : <span style={{ color: "#6B7570" }}>—</span>}
+                              {v > 0 ? fmt(v) : <span style={{ color: "#5E6B66" }}>—</span>}
                             </td>
                           ))}
                           <td style={{ padding: "0.65rem 0.75rem", textAlign: "right", fontWeight: 700, color: "#0B7A55", fontVariantNumeric: "tabular-nums" }}>{fmt(l.net_pay)}</td>
                           <td style={{ padding: "0.65rem 0.75rem" }}>
-                            <button style={{ ...S.btn, padding: "3px 10px", fontSize: "0.72rem" }} onClick={() => setSlipEmp(l)}>Slip</button>
+                            <button style={{ ...S.btn, padding: "3px 10px", fontSize: "0.75rem" }} onClick={() => setSlipEmp(l)}>Slip</button>
                           </td>
                         </tr>
                       ))}
                     </tbody>
                     <tfoot>
-                      <tr style={{ background: "rgba(18,53,45,0.06)", borderTop: "1px solid #6B7570" }}>
+                      <tr style={{ background: "rgba(18,53,45,0.06)", borderTop: "1px solid #5E6B66" }}>
                         <td style={{ padding: "0.65rem 0.75rem", fontWeight: 700, fontSize: "0.78rem" }}>TOTAL ({employees.length} employees)</td>
                         {[
                           lines.reduce((s, l) => s + l.basic, 0),
@@ -377,13 +377,13 @@ export default function PayrollPage() {
         {tab === "history" && (
           <div style={S.card}>
             {history.length === 0 ? (
-              <div style={{ textAlign: "center", padding: "2rem", color: "#6B7570" }}>No payroll runs yet.</div>
+              <div style={{ textAlign: "center", padding: "2rem", color: "#5E6B66" }}>No payroll runs yet.</div>
             ) : (
               <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.84rem" }}>
                 <thead>
                   <tr style={{ borderBottom: "1px solid #E6DFD0" }}>
                     {["Month", "Net Payable", "Entry No.", "Posted On"].map(h => (
-                      <th key={h} style={{ padding: "0.65rem 0", textAlign: "left", color: "#6B7570", fontWeight: 600, fontSize: "0.72rem", textTransform: "uppercase" }}>{h}</th>
+                      <th key={h} style={{ padding: "0.65rem 0", textAlign: "left", color: "#5E6B66", fontWeight: 600, fontSize: "0.75rem", textTransform: "uppercase" }}>{h}</th>
                     ))}
                   </tr>
                 </thead>
@@ -393,7 +393,7 @@ export default function PayrollPage() {
                       <td style={{ padding: "0.65rem 0", fontWeight: 600 }}>{h.month}</td>
                       <td style={{ padding: "0.65rem 0", color: "#0B7A55", fontVariantNumeric: "tabular-nums" }}>{fmt(h.total_net)}</td>
                       <td style={{ padding: "0.65rem 0", fontFamily: "monospace", color: "#12352D", fontSize: "0.8rem" }}>{h.entry_no}</td>
-                      <td style={{ padding: "0.65rem 0", color: "#6B7570", fontSize: "0.8rem" }}>{new Date(h.created_at).toLocaleDateString("en-IN")}</td>
+                      <td style={{ padding: "0.65rem 0", color: "#5E6B66", fontSize: "0.8rem" }}>{new Date(h.created_at).toLocaleDateString("en-IN")}</td>
                     </tr>
                   ))}
                 </tbody>

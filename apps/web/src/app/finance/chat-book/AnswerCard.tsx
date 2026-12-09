@@ -6,7 +6,7 @@ import { useState } from "react";
 import type { Answer } from "@/lib/bookQueries";
 import { formatMoney } from "@/lib/money";
 
-const INK = "#10241F", MUTED = "#5E6B66", LINE = "#EAE1CF", GREEN = "#0B7A55", RED = "#B4321F", GOLD = "#9A6B22";
+const INK = "#10241F", MUTED = "#5E6B66", LINE = "#EAE1CF", GREEN = "#0B7A55", RED = "#B4321F", GOLD = "#865C1B";
 const SERIF = "'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif";
 
 const ICON: Record<string, { d: string; label: string }> = {
@@ -76,7 +76,7 @@ export default function AnswerCard({ answer }: { answer: Answer & { tool: string
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={icon.d} /></svg>
         </span>
         <div style={{ minWidth: 0, flex: 1 }}>
-          <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: ".18em", textTransform: "uppercase", color: "#E9C27A" }}>{help ? "FreBook AI" : `From your books · ${icon.label}`}</div>
+          <div style={{ fontSize: 12, fontWeight: 800, letterSpacing: ".18em", textTransform: "uppercase", color: "#E9C27A" }}>{help ? "FreBook AI" : `From your books · ${icon.label}`}</div>
           <div style={{ fontFamily: SERIF, fontSize: 19, lineHeight: 1.25, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{answer.title}</div>
         </div>
         {answer.period && <span style={{ fontSize: 12, padding: "5px 10px", borderRadius: 999, background: "rgba(255,255,255,.1)", border: "1px solid rgba(233,194,122,.35)", whiteSpace: "nowrap" }}>{answer.period.label || `${day(answer.period.from)} – ${day(answer.period.to)}`}</span>}
@@ -90,7 +90,7 @@ export default function AnswerCard({ answer }: { answer: Answer & { tool: string
         <div style={{ display: "flex", flexWrap: "wrap", gap: 10, padding: "0 18px 16px" }}>
           {answer.metrics.map(m => (
             <div key={m.label} className="ac-m" style={m.tone === "good" ? { background: "#EEF7F2", borderColor: "#CDE7DA" } : m.tone === "bad" ? { background: "#FBEDE8", borderColor: "#F0CFC5" } : undefined}>
-              <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: ".14em", textTransform: "uppercase", color: MUTED }}>{m.label}</div>
+              <div style={{ fontSize: 12, fontWeight: 800, letterSpacing: ".14em", textTransform: "uppercase", color: MUTED }}>{m.label}</div>
               <div style={{ fontFamily: SERIF, fontSize: 26, marginTop: 2, color: m.tone === "good" ? GREEN : m.tone === "bad" ? RED : INK, fontVariantNumeric: "tabular-nums" }}>{m.label === "Entries" ? m.value : money(m.value)}</div>
             </div>
           ))}
@@ -103,7 +103,7 @@ export default function AnswerCard({ answer }: { answer: Answer & { tool: string
           <div style={{ overflowX: "auto" }}>
             <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 14 }}>
               <thead><tr style={{ background: "#F7F1E4" }}>
-                {answer.table.columns.map((c, i) => <th key={c} style={{ padding: "9px 14px", textAlign: i ? "right" : "left", color: GOLD, fontSize: 11, fontWeight: 800, textTransform: "uppercase", letterSpacing: ".12em", whiteSpace: "nowrap" }}>{c}</th>)}
+                {answer.table.columns.map((c, i) => <th key={c} style={{ padding: "9px 14px", textAlign: i ? "right" : "left", color: GOLD, fontSize: 12, fontWeight: 800, textTransform: "uppercase", letterSpacing: ".12em", whiteSpace: "nowrap" }}>{c}</th>)}
               </tr></thead>
               <tbody>
                 {answer.table.rows.map((r, i) => (
@@ -142,7 +142,7 @@ export default function AnswerCard({ answer }: { answer: Answer & { tool: string
               {tx.map(t => (
                 <Link key={t.id} href={`/finance/entry/${t.id}`} className="ac-tr" style={{ display: "flex", gap: 12, alignItems: "center", padding: "9px 14px", borderTop: `1px solid #F2ECDF`, textDecoration: "none", color: INK, fontSize: 13.5 }}>
                   <span style={{ color: MUTED, whiteSpace: "nowrap", minWidth: 84, fontSize: 12.5 }}>{day(t.date)}</span>
-                  <span style={{ fontSize: 11.5, fontWeight: 800, padding: "2px 8px", borderRadius: 6, background: "#F1EADB", color: GOLD, whiteSpace: "nowrap" }}>{t.entry_no}</span>
+                  <span style={{ fontSize: 12, fontWeight: 800, padding: "2px 8px", borderRadius: 6, background: "#F1EADB", color: GOLD, whiteSpace: "nowrap" }}>{t.entry_no}</span>
                   <span style={{ flex: 1, minWidth: 0 }}>
                     <span style={{ display: "block", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{t.narration || "—"}</span>
                     <span style={{ display: "block", color: MUTED, fontSize: 12, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{t.accounts}</span>

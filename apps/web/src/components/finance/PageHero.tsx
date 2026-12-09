@@ -4,7 +4,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 export const SERIF = "'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif";
-export const HT = { ink: "#10241F", green: "#16342D", tile: "#1F3F38", gold: "#C9A24A", goldInk: "#9A6B22", cream: "#F4EFE4", paper: "#FFFDF8", line: "#E6DFD0", mint: "#8FD9B6", rose: "#F0A792", sand: "#E9C987", muted: "#6B7570" };
+export const HT = { ink: "#10241F", green: "#16342D", tile: "#1F3F38", gold: "#C9A24A", goldInk: "#865C1B", cream: "#F4EFE4", paper: "#FFFDF8", line: "#E6DFD0", mint: "#8FD9B6", rose: "#F0A792", sand: "#E9C987", muted: "#5E6B66" };
 
 export type HeroTile = { label: string; value: ReactNode; sub?: ReactNode; tone?: "plain" | "good" | "bad" | "warn"; bar?: number };
 export type HeroTab = { label: string; href?: string; onClick?: () => void; active?: boolean; count?: number };
@@ -64,7 +64,7 @@ export default function PageHero({ eyebrow, title, accent, sub, actions, tiles, 
     <header className={className} style={{ background: `repeating-linear-gradient(180deg, transparent 0 43px, rgba(255,255,255,0.035) 43px 44px), linear-gradient(180deg, #0F2621, ${HT.green})`, color: "#FFFFFF", fontFamily: SERIF }}>
       <style>{`.ph-tiles{display:grid;gap:14px;grid-template-columns:repeat(${Math.max(cols, 1)},minmax(0,1fr))}
         @media(max-width:900px){.ph-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.ph-tiles{grid-template-columns:1fr}}
-        .ph-tab{height:36px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,0.28);background:transparent;color:#FFFFFF;font-family:${SERIF};font-size:14.5px;text-decoration:none;display:inline-flex;align-items:center;cursor:pointer;white-space:nowrap}
+        .ph-tab{height:40px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,0.28);background:transparent;color:#FFFFFF;font-family:${SERIF};font-size:14.5px;text-decoration:none;display:inline-flex;align-items:center;cursor:pointer;white-space:nowrap}
         .ph-tab.on{background:${HT.cream};color:${HT.ink};border-color:${HT.cream}}`}</style>
       <div style={{ maxWidth: 1240, margin: "0 auto", padding: `clamp(26px,4vw,44px) clamp(16px,3vw,28px) ${30 + (overlap ?? 0)}px`, display: "flex", flexDirection: "column", gap: 22 }}>
         <div style={{ display: "flex", alignItems: "flex-end", gap: 12, flexWrap: "wrap" }}>

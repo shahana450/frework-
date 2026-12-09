@@ -279,15 +279,15 @@ export default function JournalsPage() {
         .jrow-hl td { background: #EEF0FB !important; }
         .jrow-rev td { opacity: .62; }
         .jr-head th { background: #F9FAFD; border-bottom: 1px solid rgba(20,26,58,0.08); }
-        .jr-pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 0.7rem; font-weight: 800; white-space: nowrap; }
+        .jr-pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 800; white-space: nowrap; }
         .jr-pill i { width: 6px; height: 6px; border-radius: 999px; background: currentColor; display: inline-block; }
         .jr-seg { display: inline-flex; padding: 4px; gap: 2px; border-radius: 12px; background: #FFFFFF; border: 1px solid rgba(20,26,58,0.1); }
         .jr-seg button { border: none; background: transparent; padding: 7px 14px; border-radius: 9px; font-weight: 700; font-size: 0.8rem; color: rgba(20,26,58,0.7); cursor: pointer; font-family: inherit; display: inline-flex; gap: 6px; align-items: center; }
         .jr-seg button.on { background: #12352D; color: #FFFFFF; box-shadow: 0 6px 14px -8px rgba(18,53,45,.7); }
-        .jr-seg button span { font-size: 0.68rem; padding: 1px 7px; border-radius: 999px; background: rgba(20,26,58,0.07); }
+        .jr-seg button span { font-size: 0.75rem; padding: 1px 7px; border-radius: 999px; background: rgba(20,26,58,0.07); }
         .jr-seg button.on span { background: rgba(255,255,255,0.18); }
         .jr-chip { height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid rgba(20,26,58,0.12); background: #FFFFFF; color: #141A3A; font-weight: 700; font-size: 0.78rem; cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; gap: 6px; }
-        .jr-chip span { font-size: 0.68rem; padding: 1px 7px; border-radius: 999px; background: rgba(20,26,58,0.07); }
+        .jr-chip span { font-size: 0.75rem; padding: 1px 7px; border-radius: 999px; background: rgba(20,26,58,0.07); }
         .jr-chip[data-on] { background: var(--c); border-color: var(--c); color: #FFFFFF; }
         .jr-chip[data-on] span { background: rgba(255,255,255,0.22); }
         .jr-select { height: 32px; border-radius: 9px; border: 1px solid rgba(20,26,58,0.14); padding: 0 10px; font-size: 0.8rem; font-family: inherit; background: #FFFFFF; color: #141A3A; }
@@ -344,9 +344,9 @@ export default function JournalsPage() {
               { l: "Blocked", v: String(dupNos), c: dupNos ? "#B4321F" : "#0B7A55", top: dupNos ? "#B4321F" : "#E6DFD0", sub: "duplicate entry nos.", soft: !!dupNos },
             ].map(s => (
               <div key={s.l} className="jr-stat" style={{ borderTop: `3px solid ${s.top}`, background: s.dark ? "#12352D" : s.soft ? "#FBECE8" : "#FFFDF8", fontFamily: "'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif" }}>
-                <div style={{ fontSize: "0.64rem", letterSpacing: "0.16em", textTransform: "uppercase", color: s.dark ? "#C9A24A" : "#6B7570" }}>{s.l}</div>
+                <div style={{ fontSize: "0.75rem", letterSpacing: "0.16em", textTransform: "uppercase", color: s.dark ? "#C9A24A" : "#5E6B66" }}>{s.l}</div>
                 <div style={{ fontSize: "1.6rem", color: s.c, fontVariantNumeric: "tabular-nums", marginTop: 2 }}>{s.v}</div>
-                <div style={{ fontSize: "0.72rem", fontStyle: "italic", color: s.dark ? "#C9D3CE" : "#6B7570" }}>{s.sub}</div>
+                <div style={{ fontSize: "0.75rem", fontStyle: "italic", color: s.dark ? "#C9D3CE" : "#5E6B66" }}>{s.sub}</div>
               </div>
             ))}
           </div>
@@ -425,7 +425,7 @@ export default function JournalsPage() {
                       <button onClick={() => pushSelected([...selected])} disabled={pushing || tally.status !== "connected"} title={tally.status === "connected" ? "" : "Connect Tally first"} style={{ height: 34, padding: "0 16px", borderRadius: 999, border: "none", background: "#C9A24A", color: "#10241F", cursor: "pointer", fontFamily: "inherit", opacity: tally.status === "connected" ? 1 : 0.6 }}>{pushing ? "Pushing…" : "Push to Tally"}</button>
                     </div>
                   )}
-                  {filtered.length === 0 ? <div style={{ padding: "3rem", textAlign: "center", color: "#6B7570" }}>No entries match.</div>
+                  {filtered.length === 0 ? <div style={{ padding: "3rem", textAlign: "center", color: "#5E6B66" }}>No entries match.</div>
                     : <JournalTimeline journals={visible} lines={linesById} labelOf={t => TYPE_LABEL[t] ?? t} dupCount={no => noCount.get(no) ?? 0} tallyState={tState}
                         selected={selected} toggle={toggle} selectable={pushable} onOpen={openDrawer} incomeIds={incomeIds} />}
                   {filtered.length > visible.length && (
@@ -463,7 +463,7 @@ export default function JournalsPage() {
                         const on = (i === 0 && sort === "entry") || (i === 1 && sort.startsWith("date")) || (i === 4 && sort.startsWith("amount"));
                         const arrow = !on ? "" : sort.endsWith("asc") || sort === "entry" ? " ↑" : " ↓";
                         return (
-                          <th key={h} aria-sort={on ? (arrow === " ↑" ? "ascending" : "descending") : undefined} style={{ padding: "0.6rem 1rem", textAlign: i === 4 ? "right" : "left", fontSize: "0.68rem", color: on ? "#141A3A" : "rgba(20,26,58,0.60)", fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", whiteSpace: "nowrap" }}>
+                          <th key={h} aria-sort={on ? (arrow === " ↑" ? "ascending" : "descending") : undefined} style={{ padding: "0.6rem 1rem", textAlign: i === 4 ? "right" : "left", fontSize: "0.75rem", color: on ? "#141A3A" : "rgba(20,26,58,0.60)", fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", whiteSpace: "nowrap" }}>
                             {key ? <button onClick={() => { setSort(key); setShown(100); }} title="Sort by this column" style={{ all: "unset", cursor: "pointer" }}>{h}{arrow || <span style={{ opacity: 0.35 }}> ↕</span>}</button> : h}
                           </th>
                         );
@@ -487,28 +487,28 @@ export default function JournalsPage() {
                           </td>
                           <td style={{ padding: "0.8rem 1rem", whiteSpace: "nowrap" }}>
                             <span style={{ fontSize: "0.76rem", fontFamily: "'IBM Plex Mono',monospace", fontWeight: 500, color: "#232A63", background: "#F1F3FB", border: `1px solid ${(noCount.get(j.entry_no) ?? 0) > 1 ? "#E8A89E" : "#E1E5F5"}`, padding: "3px 8px", borderRadius: 7 }}>{j.entry_no}</span>
-                            {(noCount.get(j.entry_no) ?? 0) > 1 && <div style={{ fontSize: "0.64rem", fontWeight: 800, color: "#C2321F", marginTop: 3 }}>Duplicate no. ×{noCount.get(j.entry_no)}</div>}
+                            {(noCount.get(j.entry_no) ?? 0) > 1 && <div style={{ fontSize: "0.75rem", fontWeight: 800, color: "#C2321F", marginTop: 3 }}>Duplicate no. ×{noCount.get(j.entry_no)}</div>}
                           </td>
                           <td style={{ padding: "0.8rem 1rem", whiteSpace: "nowrap" }}>
                             <div style={{ fontSize: "0.82rem", fontWeight: 700 }}>{new Date(j.date).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "2-digit" })}</div>
-                            <div style={{ fontSize: "0.66rem", color: "rgba(20,26,58,0.45)" }}>{new Date(j.date).toLocaleDateString("en-IN", { weekday: "short" })}</div>
+                            <div style={{ fontSize: "0.75rem", color: "rgba(20,26,58,0.45)" }}>{new Date(j.date).toLocaleDateString("en-IN", { weekday: "short" })}</div>
                           </td>
                           <td style={{ padding: "0.8rem 1rem" }}>
                             <span className="jr-pill" style={{ color: TYPE_COLOR[j.type] ?? "#141A3A", background: `${TYPE_COLOR[j.type] ?? "#141A3A"}14` }}><i />{TYPE_LABEL[j.type] ?? j.type}</span>
                           </td>
                           <td style={{ padding: "0.8rem 1rem", fontSize: "0.84rem", fontWeight: 500, maxWidth: selectedJournal ? 160 : 280, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={j.narration}>
                             <div style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{j.narration}</div>
-                            {j.party_name && <div style={{ fontSize: "0.7rem", color: "rgba(20,26,58,0.55)", overflow: "hidden", textOverflow: "ellipsis" }}>{j.party_name}</div>}
+                            {j.party_name && <div style={{ fontSize: "0.75rem", color: "rgba(20,26,58,0.55)", overflow: "hidden", textOverflow: "ellipsis" }}>{j.party_name}</div>}
                           </td>
                           <td style={{ padding: "0.8rem 1rem", fontSize: "0.86rem", fontWeight: 700, fontFamily: "'IBM Plex Mono',monospace", textAlign: "right", color: "#141A3A", fontVariantNumeric: "tabular-nums" }}>
                             {j.total_debit ? j.total_debit.toLocaleString(activeMoney().locale, { minimumFractionDigits: 2 }) : "—"}
-                            {Math.abs((Number(j.total_debit) || 0) - (Number(j.total_credit) || 0)) > 0.01 && <div style={{ fontSize: "0.64rem", color: "#C2321F", fontWeight: 800 }}>Dr ≠ Cr</div>}
+                            {Math.abs((Number(j.total_debit) || 0) - (Number(j.total_credit) || 0)) > 0.01 && <div style={{ fontSize: "0.75rem", color: "#C2321F", fontWeight: 800 }}>Dr ≠ Cr</div>}
                           </td>
                           <td style={{ padding: "0.8rem 1rem" }}>
                             <span className="jr-pill" style={{ color: STATUS_COLOR[j.status] ?? "#141A3A", background: `${STATUS_COLOR[j.status] ?? "#141A3A"}16` }}><i />{j.status.charAt(0).toUpperCase() + j.status.slice(1)}</span>
                             {/* B13 — reversal pairs are linked both ways */}
-                            {(j as { reversed_by?: string | null }).reversed_by && <div style={{ fontSize: "0.68rem", color: "#C2321F", marginTop: 3 }}>Reversed by {journals.find(x => x.id === (j as { reversed_by?: string | null }).reversed_by)?.entry_no ?? "a reversal"}</div>}
-                            {(j as { reversal_of?: string | null }).reversal_of && <div style={{ fontSize: "0.68rem", color: "#5A6080", marginTop: 3 }}>Reverses {journals.find(x => x.id === (j as { reversal_of?: string | null }).reversal_of)?.entry_no ?? "an entry"}</div>}
+                            {(j as { reversed_by?: string | null }).reversed_by && <div style={{ fontSize: "0.75rem", color: "#C2321F", marginTop: 3 }}>Reversed by {journals.find(x => x.id === (j as { reversed_by?: string | null }).reversed_by)?.entry_no ?? "a reversal"}</div>}
+                            {(j as { reversal_of?: string | null }).reversal_of && <div style={{ fontSize: "0.75rem", color: "#5A6080", marginTop: 3 }}>Reverses {journals.find(x => x.id === (j as { reversal_of?: string | null }).reversal_of)?.entry_no ?? "an entry"}</div>}
                           </td>
                           <td style={{ padding: "0.8rem 1rem", whiteSpace: "nowrap" }}>
                             {j.entry_no?.startsWith("TLY-") ? <span className="jr-pill" style={{ color: "#5E6B66", background: "#EEF1EF" }}><i />From Tally</span>
@@ -520,7 +520,7 @@ export default function JournalsPage() {
                             {j.ai_generated && <span className="jr-pill" title="Drafted by FreBook AI" style={{ color: "#5B4BC4", background: "rgba(91,75,196,0.1)" }}>✦ AI</span>}
                             {incomeIds.has(j.id) && (
                               <Link href={`/finance/invoices/${j.id}`} onClick={e => e.stopPropagation()} title="Create an invoice for this sale"
-                                style={{ marginLeft: 6, fontSize: "0.72rem", fontWeight: 700, color: "#FFFFFF", background: "#232A63", padding: "4px 9px", borderRadius: 6, textDecoration: "none" }}>Invoice</Link>
+                                style={{ marginLeft: 6, fontSize: "0.75rem", fontWeight: 700, color: "#FFFFFF", background: "#232A63", padding: "4px 9px", borderRadius: 6, textDecoration: "none" }}>Invoice</Link>
                             )}
                           </td>
                         </tr>
@@ -556,32 +556,32 @@ export default function JournalsPage() {
 
               {/* Meta row */}
               <div style={{ padding: "0.75rem 1.1rem", borderBottom: "1px solid rgba(20,26,58,0.10)", display: "flex", flexWrap: "wrap", gap: "0.6rem" }}>
-                <span style={{ fontSize: "0.72rem", color: "rgba(20,26,58,0.75)" }}>
+                <span style={{ fontSize: "0.75rem", color: "rgba(20,26,58,0.75)" }}>
                   {new Date(selectedJournal.date).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}
                 </span>
-                <span style={{ fontSize: "0.72rem", fontWeight: 700, color: TYPE_COLOR[selectedJournal.type] ?? "#141A3A", background: `${TYPE_COLOR[selectedJournal.type] ?? "#141A3A"}15`, padding: "1px 8px", borderRadius: 4 }}>
+                <span style={{ fontSize: "0.75rem", fontWeight: 700, color: TYPE_COLOR[selectedJournal.type] ?? "#141A3A", background: `${TYPE_COLOR[selectedJournal.type] ?? "#141A3A"}15`, padding: "1px 8px", borderRadius: 4 }}>
                   {TYPE_LABEL[selectedJournal.type] ?? selectedJournal.type}
                 </span>
-                <span style={{ fontSize: "0.72rem", fontWeight: 700, color: STATUS_COLOR[selectedJournal.status], background: `${STATUS_COLOR[selectedJournal.status]}18`, padding: "1px 8px", borderRadius: 4 }}>
+                <span style={{ fontSize: "0.75rem", fontWeight: 700, color: STATUS_COLOR[selectedJournal.status], background: `${STATUS_COLOR[selectedJournal.status]}18`, padding: "1px 8px", borderRadius: 4 }}>
                   {selectedJournal.status}
                 </span>
                 {selectedJournal.reference_no && (
-                  <span style={{ fontSize: "0.72rem", color: "rgba(20,26,58,0.65)" }}>Ref: {selectedJournal.reference_no}</span>
+                  <span style={{ fontSize: "0.75rem", color: "rgba(20,26,58,0.65)" }}>Ref: {selectedJournal.reference_no}</span>
                 )}
               </div>
 
               {/* Totals */}
               <div style={{ padding: "0.75rem 1.1rem", borderBottom: "1px solid rgba(20,26,58,0.10)", display: "flex", gap: "1.5rem" }}>
                 <div>
-                  <div style={{ fontSize: "0.6rem", color: "rgba(20,26,58,0.55)", textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 3 }}>Total Debit</div>
+                  <div style={{ fontSize: "0.75rem", color: "rgba(20,26,58,0.55)", textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 3 }}>Total Debit</div>
                   <div style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: "1rem", fontWeight: 700, color: "#C2321F" }}>{fmt(selectedJournal.total_debit)}</div>
                 </div>
                 <div>
-                  <div style={{ fontSize: "0.6rem", color: "rgba(20,26,58,0.55)", textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 3 }}>Total Credit</div>
+                  <div style={{ fontSize: "0.75rem", color: "rgba(20,26,58,0.55)", textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 3 }}>Total Credit</div>
                   <div style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: "1rem", fontWeight: 700, color: "#0B7A55" }}>{fmt(selectedJournal.total_credit)}</div>
                 </div>
                 <div>
-                  <div style={{ fontSize: "0.6rem", color: "rgba(20,26,58,0.55)", textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 3 }}>Difference</div>
+                  <div style={{ fontSize: "0.75rem", color: "rgba(20,26,58,0.55)", textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 3 }}>Difference</div>
                   <div style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: "1rem", fontWeight: 700, color: Math.abs(selectedJournal.total_debit - selectedJournal.total_credit) < 1 ? "#0B7A55" : "#C2321F" }}>
                     {fmt(Math.abs(selectedJournal.total_debit - selectedJournal.total_credit))}
                   </div>
@@ -590,7 +590,7 @@ export default function JournalsPage() {
 
               {/* Journal lines */}
               <div style={{ padding: "0.75rem 1.1rem 0.5rem" }}>
-                <div style={{ fontSize: "0.65rem", color: "rgba(20,26,58,0.60)", textTransform: "uppercase", letterSpacing: "0.1em", fontWeight: 700, marginBottom: "0.6rem" }}>Double-Entry Lines</div>
+                <div style={{ fontSize: "0.75rem", color: "rgba(20,26,58,0.60)", textTransform: "uppercase", letterSpacing: "0.1em", fontWeight: 700, marginBottom: "0.6rem" }}>Double-Entry Lines</div>
                 {drawerLoading ? (
                   <div style={{ color: "rgba(20,26,58,0.55)", fontSize: "0.8rem", padding: "1rem 0" }}>Loading lines…</div>
                 ) : drawerLines.length === 0 ? (
@@ -599,17 +599,17 @@ export default function JournalsPage() {
                   <div>
                     {/* Header */}
                     <div style={{ display: "grid", gridTemplateColumns: "1fr 90px 90px", gap: "0.5rem", padding: "0.3rem 0", borderBottom: "1px solid rgba(20,26,58,0.11)", marginBottom: "0.3rem" }}>
-                      <span style={{ fontSize: "0.62rem", color: "rgba(20,26,58,0.55)", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.08em" }}>Account</span>
-                      <span style={{ fontSize: "0.62rem", color: "#C2321F", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.08em", textAlign: "right" }}>Debit</span>
-                      <span style={{ fontSize: "0.62rem", color: "#0B7A55", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.08em", textAlign: "right" }}>Credit</span>
+                      <span style={{ fontSize: "0.75rem", color: "rgba(20,26,58,0.55)", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.08em" }}>Account</span>
+                      <span style={{ fontSize: "0.75rem", color: "#C2321F", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.08em", textAlign: "right" }}>Debit</span>
+                      <span style={{ fontSize: "0.75rem", color: "#0B7A55", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.08em", textAlign: "right" }}>Credit</span>
                     </div>
                     {drawerLines.map((l, i) => (
                       <div key={l.id ?? i} style={{ display: "grid", gridTemplateColumns: "1fr 90px 90px", gap: "0.5rem", padding: "0.42rem 0", borderBottom: "1px solid rgba(20,26,58,0.10)" }}>
                         <div>
                           <div style={{ fontSize: "0.8rem", color: "#141A3A", fontWeight: 500 }}>{l.account?.name ?? l.account_id.slice(0, 8)}</div>
-                          {l.account?.type && <div style={{ fontSize: "0.65rem", color: "rgba(20,26,58,0.55)", marginTop: 1 }}>{l.account.type}</div>}
+                          {l.account?.type && <div style={{ fontSize: "0.75rem", color: "rgba(20,26,58,0.55)", marginTop: 1 }}>{l.account.type}</div>}
                           {l.narration && l.narration !== l.account?.name && (
-                            <div style={{ fontSize: "0.66rem", color: "rgba(20,26,58,0.60)", marginTop: 1, fontStyle: "italic" }}>{l.narration}</div>
+                            <div style={{ fontSize: "0.75rem", color: "rgba(20,26,58,0.60)", marginTop: 1, fontStyle: "italic" }}>{l.narration}</div>
                           )}
                         </div>
                         <div style={{ textAlign: "right", fontFamily: "'IBM Plex Mono',monospace", fontSize: "0.78rem", color: l.dr_amount > 0 ? "#C2321F" : "rgba(20,26,58,0.28)", fontWeight: l.dr_amount > 0 ? 600 : 400 }}>
@@ -622,7 +622,7 @@ export default function JournalsPage() {
                     ))}
                     {/* Totals footer */}
                     <div style={{ display: "grid", gridTemplateColumns: "1fr 90px 90px", gap: "0.5rem", padding: "0.5rem 0 0.25rem", borderTop: "1px solid rgba(20,26,58,0.15)", marginTop: "0.25rem" }}>
-                      <span style={{ fontSize: "0.72rem", fontWeight: 700, color: "rgba(20,26,58,0.75)" }}>Total</span>
+                      <span style={{ fontSize: "0.75rem", fontWeight: 700, color: "rgba(20,26,58,0.75)" }}>Total</span>
                       <span style={{ textAlign: "right", fontFamily: "'IBM Plex Mono',monospace", fontSize: "0.78rem", fontWeight: 700, color: "#C2321F" }}>
                         {drawerLines.reduce((s, l) => s + (l.dr_amount || 0), 0).toLocaleString(activeMoney().locale, { minimumFractionDigits: 2 })}
                       </span>

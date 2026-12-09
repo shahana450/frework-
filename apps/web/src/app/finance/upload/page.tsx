@@ -355,7 +355,7 @@ export default function UploadPage() {
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", marginBottom: "0.4rem" }}>
                         <span style={{ fontWeight: 600, fontSize: "0.88rem", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{doc.file.name}</span>
-                        <span style={{ fontSize: "0.72rem", color: "rgba(16,36,31,0.65)", flexShrink: 0 }}>{(doc.file.size / 1024).toFixed(0)} KB</span>
+                        <span style={{ fontSize: "0.75rem", color: "rgba(16,36,31,0.65)", flexShrink: 0 }}>{(doc.file.size / 1024).toFixed(0)} KB</span>
                       </div>
 
                       {/* Doc type selector */}
@@ -377,14 +377,14 @@ export default function UploadPage() {
                       {/* AI Result */}
                       {doc.status === "done" && doc.aiResult && (
                         <div style={{ marginTop: "0.75rem", background: "rgba(11,122,85,0.05)", border: "1px solid rgba(11,122,85,0.15)", borderRadius: 8, padding: "0.75rem" }}>
-                          <div style={{ fontSize: "0.72rem", color: "#0B7A55", fontWeight: 700, marginBottom: "0.5rem", letterSpacing: "0.06em" }}>
+                          <div style={{ fontSize: "0.75rem", color: "#0B7A55", fontWeight: 700, marginBottom: "0.5rem", letterSpacing: "0.06em" }}>
                             ✓ AI EXTRACTED · {Math.round((doc.aiResult.confidence ?? 0) * 100)}% confidence
                           </div>
                           <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem" }}>
-                            {doc.aiResult.vendor && <div><span style={{ fontSize: "0.68rem", color: "rgba(16,36,31,0.65)", textTransform: "uppercase" }}>Vendor</span><br /><span style={{ fontSize: "0.85rem", fontWeight: 600 }}>{doc.aiResult.vendor}</span></div>}
-                            {doc.aiResult.amount && <div><span style={{ fontSize: "0.68rem", color: "rgba(16,36,31,0.65)", textTransform: "uppercase" }}>Amount</span><br /><span style={{ fontSize: "0.85rem", fontWeight: 600 }}>{cur()}{doc.aiResult.amount.toLocaleString(activeMoney().locale)}</span></div>}
-                            {doc.aiResult.gst && <div><span style={{ fontSize: "0.68rem", color: "rgba(16,36,31,0.65)", textTransform: "uppercase" }}>GST</span><br /><span style={{ fontSize: "0.85rem", fontWeight: 600 }}>{cur()}{doc.aiResult.gst.toLocaleString(activeMoney().locale)}</span></div>}
-                            {doc.aiResult.date && <div><span style={{ fontSize: "0.68rem", color: "rgba(16,36,31,0.65)", textTransform: "uppercase" }}>Date</span><br /><span style={{ fontSize: "0.85rem", fontWeight: 600 }}>{doc.aiResult.date}</span></div>}
+                            {doc.aiResult.vendor && <div><span style={{ fontSize: "0.75rem", color: "rgba(16,36,31,0.65)", textTransform: "uppercase" }}>Vendor</span><br /><span style={{ fontSize: "0.85rem", fontWeight: 600 }}>{doc.aiResult.vendor}</span></div>}
+                            {doc.aiResult.amount && <div><span style={{ fontSize: "0.75rem", color: "rgba(16,36,31,0.65)", textTransform: "uppercase" }}>Amount</span><br /><span style={{ fontSize: "0.85rem", fontWeight: 600 }}>{cur()}{doc.aiResult.amount.toLocaleString(activeMoney().locale)}</span></div>}
+                            {doc.aiResult.gst && <div><span style={{ fontSize: "0.75rem", color: "rgba(16,36,31,0.65)", textTransform: "uppercase" }}>GST</span><br /><span style={{ fontSize: "0.85rem", fontWeight: 600 }}>{cur()}{doc.aiResult.gst.toLocaleString(activeMoney().locale)}</span></div>}
+                            {doc.aiResult.date && <div><span style={{ fontSize: "0.75rem", color: "rgba(16,36,31,0.65)", textTransform: "uppercase" }}>Date</span><br /><span style={{ fontSize: "0.85rem", fontWeight: 600 }}>{doc.aiResult.date}</span></div>}
                           </div>
                           <div style={{ marginTop: "0.5rem", fontSize: "0.78rem", color: "rgba(16,36,31,0.75)" }}>{doc.aiResult.narration}</div>
                         </div>
@@ -430,7 +430,7 @@ export default function UploadPage() {
                 <thead>
                   <tr style={{ background: "#FFFDF8", borderBottom: "1px solid rgba(16,36,31,0.10)" }}>
                     {["Document", "Type", "Vendor / Amount", "Date", "Status", ""].map(h => (
-                      <th key={h} style={{ padding: "0.6rem 1rem", textAlign: "left", fontSize: "0.65rem", color: "rgba(16,36,31,0.60)", fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase" }}>{h}</th>
+                      <th key={h} style={{ padding: "0.6rem 1rem", textAlign: "left", fontSize: "0.75rem", color: "rgba(16,36,31,0.60)", fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase" }}>{h}</th>
                     ))}
                   </tr>
                 </thead>
@@ -444,7 +444,7 @@ export default function UploadPage() {
                       <tr key={doc.id} style={{ borderTop: i === 0 ? "none" : "1px solid rgba(16,36,31,0.08)" }}>
                         <td style={{ padding: "0.65rem 1rem", maxWidth: 220 }}>
                           <div style={{ fontSize: "0.82rem", fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{doc.file_name}</div>
-                          {doc.file_size && <div style={{ fontSize: "0.68rem", color: "rgba(16,36,31,0.55)", marginTop: 2 }}>{(doc.file_size / 1024).toFixed(0)} KB</div>}
+                          {doc.file_size && <div style={{ fontSize: "0.75rem", color: "rgba(16,36,31,0.55)", marginTop: 2 }}>{(doc.file_size / 1024).toFixed(0)} KB</div>}
                         </td>
                         <td style={{ padding: "0.65rem 1rem", fontSize: "0.8rem", color: "rgba(16,36,31,0.80)", whiteSpace: "nowrap" }}>{docIcon} {docLabel}</td>
                         <td style={{ padding: "0.65rem 1rem" }}>
@@ -459,15 +459,15 @@ export default function UploadPage() {
                           {new Date(doc.created_at).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}
                         </td>
                         <td style={{ padding: "0.65rem 1rem" }}>
-                          <span style={{ fontSize: "0.72rem", fontWeight: 700, color: statusColor, background: `${statusColor}18`, padding: "2px 8px", borderRadius: 20, whiteSpace: "nowrap" }}>
+                          <span style={{ fontSize: "0.75rem", fontWeight: 700, color: statusColor, background: `${statusColor}18`, padding: "2px 8px", borderRadius: 20, whiteSpace: "nowrap" }}>
                             {statusLabel}
                           </span>
                         </td>
                         <td style={{ padding: "0.65rem 1rem" }}>
                           {doc.journal_id ? (
-                            <a href={`/finance/journals`} style={{ fontSize: "0.72rem", color: "#12352D", textDecoration: "none" }}>View Journal</a>
+                            <a href={`/finance/journals`} style={{ fontSize: "0.75rem", color: "#12352D", textDecoration: "none" }}>View Journal</a>
                           ) : doc.status === "reviewed" ? (
-                            <a href="/finance/ai-review" style={{ fontSize: "0.72rem", color: "#12352D", textDecoration: "none" }}>Review →</a>
+                            <a href="/finance/ai-review" style={{ fontSize: "0.75rem", color: "#12352D", textDecoration: "none" }}>Review →</a>
                           ) : null}
                         </td>
                       </tr>

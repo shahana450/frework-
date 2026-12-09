@@ -93,7 +93,7 @@ export default function Gstr3bPage() {
 
   const card: React.CSSProperties = { background: C.card, border: `1px solid ${C.line}`, borderRadius: 18, padding: "16px 18px" };
   const btn = (primary: boolean): React.CSSProperties => ({ height: 40, padding: "0 16px", borderRadius: 999, border: primary ? "none" : "1px solid #D9CDB2", background: primary ? C.forest : "#FFFFFF", color: primary ? "#FFFFFF" : C.ink, fontWeight: 800, fontSize: 13.5, cursor: "pointer", fontFamily: "inherit" });
-  const th: React.CSSProperties = { textAlign: "right", padding: "8px 10px", fontSize: 11.5, color: C.muted, letterSpacing: "0.06em", textTransform: "uppercase", borderBottom: `1px solid ${C.line}` };
+  const th: React.CSSProperties = { textAlign: "right", padding: "8px 10px", fontSize: 12, color: C.muted, letterSpacing: "0.06em", textTransform: "uppercase", borderBottom: `1px solid ${C.line}` };
   const td: React.CSSProperties = { padding: "7px 10px", textAlign: "right", fontFamily: MONO, fontSize: 13 };
   const editRow = (val: Tax, set: (t: Tax) => void) => KEYS.map(k => <td key={k} style={td}><input inputMode="decimal" aria-label={LABEL[k]} value={val[k] || ""} placeholder="0" onChange={e => set({ ...val, [k]: Number(e.target.value.replace(/[^0-9.]/g, "")) || 0 })} style={{ width: 110, height: 32, borderRadius: 8, border: `1px solid ${C.line}`, textAlign: "right", fontFamily: MONO, padding: "0 8px" }} /></td>);
 

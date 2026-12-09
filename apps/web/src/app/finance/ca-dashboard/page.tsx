@@ -19,7 +19,7 @@ type Client = {
 };
 
 // Theme: deep green + gold, cream cards (same as Home)
-const T = { ink: "#0B2C25", deep: "#0A1F1B", gold: "#E9C27A", goldInk: "#9A6B22", cream: "#FFFBF1", line: "#EFE2C4", muted: "#5E6B66", ok: "#0B7A55", warn: "#B4690E", bad: "#B42318" };
+const T = { ink: "#0B2C25", deep: "#0A1F1B", gold: "#E9C27A", goldInk: "#865C1B", cream: "#FFFBF1", line: "#EFE2C4", muted: "#5E6B66", ok: "#0B7A55", warn: "#B4690E", bad: "#B42318" };
 const SERIF = "'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif";
 
 const fmt = (n: number) => n >= 1e7
@@ -155,7 +155,7 @@ export default function CADashboardPage() {
         .cad-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
         .cad-kpi{border-radius:20px;padding:18px 20px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
         .cad-kpi.first{background:linear-gradient(145deg,#FFFBF1,#F6EAD0);color:${T.ink};border-color:transparent}
-        .cad-kpi small{display:block;font-size:11px;font-weight:800;letter-spacing:.16em;opacity:.75}
+        .cad-kpi small{display:block;font-size: 12px;font-weight:800;letter-spacing:.16em;opacity:.75}
         .cad-kpi b{display:block;font-family:${SERIF};font-size:30px;margin-top:6px;font-variant-numeric:tabular-nums}
         .cad-btn{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 18px;border-radius:999px;font-weight:800;font-size:14px;text-decoration:none;border:none;cursor:pointer;font-family:inherit}
         .cad-gold{background:linear-gradient(135deg,#F3D9A2,#E9C27A);color:${T.ink}}
@@ -163,13 +163,13 @@ export default function CADashboardPage() {
         .cad-dues{display:flex;gap:10px;flex-wrap:wrap}
         .cad-due{display:flex;align-items:center;gap:10px;padding:8px 14px 8px 8px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);font-size:13px}
         .cad-due .d{width:40px;height:40px;border-radius:12px;background:${T.cream};color:${T.ink};display:grid;place-items:center;line-height:1;text-align:center;font-weight:800;font-size:15px}
-        .cad-due .d i{display:block;font-style:normal;font-size:9.5px;letter-spacing:.1em;color:${T.goldInk}}
+        .cad-due .d i{display:block;font-style:normal;font-size: 12px;letter-spacing:.1em;color:${T.goldInk}}
         .cad-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
         .cad-search{flex:1 1 280px;height:44px;border-radius:999px;border:1px solid #E6DFD0;background:#fff;padding:0 18px;font:inherit;font-size:14px;color:${T.ink};outline:none}
         .cad-search:focus{border-color:${T.gold};box-shadow:0 0 0 3px rgba(233,194,122,.25)}
         .cad-sel{height:44px;border-radius:999px;border:1px solid #E6DFD0;background:#fff;padding:0 14px;font:inherit;font-size:13.5px;color:${T.ink}}
         .cad-chip{height:36px;padding:0 14px;border-radius:999px;border:1px solid #E6DFD0;background:#fff;color:${T.ink};font:inherit;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
-        .cad-chip span{font-size:11.5px;background:#F4EEDF;border-radius:999px;padding:1px 8px;font-variant-numeric:tabular-nums}
+        .cad-chip span{font-size: 12px;background:#F4EEDF;border-radius:999px;padding:1px 8px;font-variant-numeric:tabular-nums}
         .cad-chip.on{background:${T.ink};color:#fff;border-color:${T.ink}}.cad-chip.on span{background:${T.gold};color:${T.ink}}
         .cad-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
         .cad-card{border-radius:22px;background:#fff;border:1px solid ${T.line};padding:18px 20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 14px 30px -26px rgba(154,107,34,.6)}
@@ -177,13 +177,13 @@ export default function CADashboardPage() {
         .cad-av{width:44px;height:44px;border-radius:14px;background:${T.ink};color:${T.gold};display:grid;place-items:center;font-family:${SERIF};font-weight:700;font-size:18px;flex:none}
         .cad-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
         .cad-stats div{background:${T.cream};border-radius:14px;padding:10px 12px}
-        .cad-stats small{display:block;font-size:10.5px;font-weight:800;letter-spacing:.12em;color:${T.muted}}
+        .cad-stats small{display:block;font-size: 12px;font-weight:800;letter-spacing:.12em;color:${T.muted}}
         .cad-stats b{display:block;font-size:16px;margin-top:2px;font-variant-numeric:tabular-nums}
         .cad-acts{display:flex;gap:6px;flex-wrap:wrap}
         .cad-act{height:32px;padding:0 12px;border-radius:999px;border:1px solid #E6DFD0;background:#fff;color:${T.ink};font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
         .cad-act:hover{border-color:${T.gold};background:${T.cream}}
         .cad-act.main{background:${T.ink};color:#fff;border-color:${T.ink}}
-        .cad-flag{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px}
+        .cad-flag{font-size: 12px;font-weight:700;padding:3px 9px;border-radius:999px}
         .cad-btn:focus-visible,.cad-chip:focus-visible,.cad-act:focus-visible{outline:2px solid ${T.gold};outline-offset:2px}
         @media (max-width:860px){.cad-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
         @media (max-width:640px){.cad{padding:16px 14px 40px}.cad-hero{padding:20px}.cad-grid{grid-template-columns:1fr}}
@@ -209,7 +209,7 @@ export default function CADashboardPage() {
             <div className="cad-kpi"><small>NEED ATTENTION</small><b style={{ color: attention ? T.gold : "#7FE0B4" }}>{attention}</b></div>
           </div>
           <div>
-            <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.18em", color: "#B9D0C7", marginBottom: 8 }}>DUE DATES COMING UP</div>
+            <div style={{ fontSize: 12, fontWeight: 800, letterSpacing: "0.18em", color: "#B9D0C7", marginBottom: 8 }}>DUE DATES COMING UP</div>
             <div className="cad-dues">
               {dues.map(d => {
                 const left = Math.round((+d.date - +new Date(new Date().toDateString())) / 86400000);

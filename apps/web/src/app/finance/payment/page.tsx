@@ -109,7 +109,7 @@ export default function PaymentPage() {
   }
 
   const inputStyle = { background: "rgba(16,36,31,0.08)", border: "1px solid rgba(16,36,31,0.17)", color: "#10241F", padding: "7px 10px", borderRadius: 6, fontSize: "0.82rem", outline: "none", width: "100%", boxSizing: "border-box" as const };
-  const labelStyle = { display: "block", fontSize: "0.68rem", color: "rgba(16,36,31,0.65)", textTransform: "uppercase" as const, letterSpacing: "0.05em", marginBottom: "0.3rem" };
+  const labelStyle = { display: "block", fontSize: "0.75rem", color: "rgba(16,36,31,0.65)", textTransform: "uppercase" as const, letterSpacing: "0.05em", marginBottom: "0.3rem" };
   const fmt = (n: number) => n.toLocaleString(activeMoney().locale, { minimumFractionDigits: 2 });
 
   return (
@@ -201,7 +201,7 @@ export default function PaymentPage() {
             {/* Journal preview */}
             {parseFloat(amount) > 0 && (
               <div style={{ background: "rgba(16,36,31,0.08)", border: "1px solid rgba(16,36,31,0.08)", borderRadius: 8, padding: "0.75rem 1rem", marginBottom: "1rem", fontSize: "0.8rem" }}>
-                <div style={{ fontWeight: 700, marginBottom: "0.5rem", color: "rgba(16,36,31,0.75)", fontSize: "0.7rem", textTransform: "uppercase", letterSpacing: "0.06em" }}>Journal Preview</div>
+                <div style={{ fontWeight: 700, marginBottom: "0.5rem", color: "rgba(16,36,31,0.75)", fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.06em" }}>Journal Preview</div>
                 {paymentType === "receipt" ? (
                   <>
                     <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 3 }}><span>Dr Bank / Cash</span><span style={{ color: "#B4321F", fontVariantNumeric: "tabular-nums" }}>{cur()}{parseFloat(amount).toLocaleString(activeMoney().locale, { minimumFractionDigits: 2 })}</span></div>
@@ -227,17 +227,17 @@ export default function PaymentPage() {
 
         {/* Sidebar — Recent */}
         <div>
-          <div style={{ fontSize: "0.72rem", color: "rgba(16,36,31,0.60)", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: "0.75rem", marginTop: "3.8rem" }}>Recent Payments</div>
+          <div style={{ fontSize: "0.75rem", color: "rgba(16,36,31,0.60)", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: "0.75rem", marginTop: "3.8rem" }}>Recent Payments</div>
           <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
             {recent.map(r => (
               <div key={r.id} style={{ background: "#FFFDF8", border: "1px solid rgba(16,36,31,0.08)", borderRadius: 8, padding: "0.7rem 0.85rem" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "0.2rem" }}>
-                  <span style={{ fontSize: "0.72rem", fontFamily: "monospace", color: "rgba(16,36,31,0.5)" }}>{r.entry_no}</span>
-                  <span style={{ padding: "1px 6px", borderRadius: 8, background: r.type === "receipt" ? "rgba(11,122,85,0.12)" : "rgba(194,50,31,0.12)", color: r.type === "receipt" ? "#0B7A55" : "#B4321F", fontSize: "0.65rem" }}>{r.type}</span>
+                  <span style={{ fontSize: "0.75rem", fontFamily: "monospace", color: "rgba(16,36,31,0.5)" }}>{r.entry_no}</span>
+                  <span style={{ padding: "1px 6px", borderRadius: 8, background: r.type === "receipt" ? "rgba(11,122,85,0.12)" : "rgba(194,50,31,0.12)", color: r.type === "receipt" ? "#0B7A55" : "#B4321F", fontSize: "0.75rem" }}>{r.type}</span>
                 </div>
                 <div style={{ fontSize: "0.8rem", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{r.narration}</div>
                 <div style={{ display: "flex", justifyContent: "space-between", marginTop: "0.25rem" }}>
-                  <span style={{ fontSize: "0.7rem", color: "rgba(16,36,31,0.55)" }}>{new Date(r.date).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}</span>
+                  <span style={{ fontSize: "0.75rem", color: "rgba(16,36,31,0.55)" }}>{new Date(r.date).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}</span>
                   <span style={{ fontSize: "0.82rem", fontVariantNumeric: "tabular-nums", color: r.type === "receipt" ? "#0B7A55" : "#B4321F" }}>{cur()}{fmt(r.type === "receipt" ? r.total_credit : r.total_debit)}</span>
                 </div>
               </div>

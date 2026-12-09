@@ -32,7 +32,7 @@ const CSS = `
 .fbg-pill{position:fixed;right:104px;bottom:34px;z-index:149;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 16px 0 8px;border-radius:999px;border:1px solid #E6DFD0;background:#FFFDF8;color:#12352D;font:inherit;font-weight:800;font-size:14px;cursor:pointer;box-shadow:0 14px 30px -16px rgba(15,43,37,.55);transition:transform .15s}
 .fbg-pill:hover{transform:translateY(-2px)}
 .fbg-pill:focus-visible,.fbg-x:focus-visible,.fbg-tab:focus-visible,.fbg-btn:focus-visible,.fbg-chip:focus-visible{outline:3px solid #C9A24A;outline-offset:2px}
-.fbg-ring{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:900;color:#12352D}
+.fbg-ring{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size: 12px;font-weight:900;color:#12352D}
 .fbg-ring span{width:22px;height:22px;border-radius:50%;background:#FFFDF8;display:grid;place-items:center}
 .fbg-scrim{position:fixed;inset:0;z-index:300;background:rgba(10,24,20,.28)}
 .fbg{position:fixed;top:0;right:0;bottom:0;z-index:301;width:min(440px,100vw);display:flex;flex-direction:column;background:#FBF8F1;color:#10241F;box-shadow:-24px 0 60px -30px rgba(10,24,20,.6);animation:fbgIn .22s ease-out}
@@ -55,10 +55,10 @@ const CSS = `
 .fbg-step.done{opacity:.72}
 .fbg-tick{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:900;border:2px solid #C9C2B2;color:#5E6B66}
 .done .fbg-tick{background:#0B7A55;border-color:#0B7A55;color:#fff}
-.next .fbg-tick{border-color:#C9A24A;color:#9A6B22}
+.next .fbg-tick{border-color:#C9A24A;color:#865C1B}
 .fbg-step b{display:block;font-size:14px}
 .fbg-step p{margin:3px 0 7px;font-size:12.5px;color:#5E6B66;line-height:1.45}
-.fbg-opt{font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#9A6B22;margin-left:6px}
+.fbg-opt{font-size: 12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#865C1B;margin-left:6px}
 .fbg-btn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 13px;border-radius:10px;border:0;background:#12352D;color:#F7EFD9;font:inherit;font-weight:800;font-size:13px;text-decoration:none;cursor:pointer}
 .fbg-btn.ghost{background:transparent;color:#12352D;border:1px solid #12352D}
 .fbg-btn.gold{background:linear-gradient(160deg,#F0D392,#C9A24A);color:#10241F}
@@ -73,7 +73,7 @@ const CSS = `
 .fbg-msg.me{align-self:flex-end;background:#12352D;color:#fff;border-bottom-right-radius:4px}
 .fbg-msg.guide{align-self:flex-start;background:#FFFDF8;border:1px solid #E6DFD0;border-bottom-left-radius:4px}
 .fbg-msg ol{margin:8px 0 0;padding-left:20px;white-space:normal}.fbg-msg li{margin:3px 0}
-.fbg-src{display:inline-block;margin-top:8px;font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#9A6B22}
+.fbg-src{display:inline-block;margin-top:8px;font-size: 12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#865C1B}
 .fbg-ask{display:flex;gap:8px;padding:12px 18px 16px;border-top:1px solid #E6DFD0;background:#FBF8F1}
 .fbg-ask input{flex:1;min-width:0;height:44px;border-radius:12px;border:1px solid #D9D1BF;background:#fff;padding:0 13px;font:inherit;font-size:14px;color:#10241F}
 .fbg-topic{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;padding:12px;border-radius:14px;border:1px solid #E6DFD0;background:#FFFDF8;cursor:pointer;font:inherit;color:#10241F}
@@ -345,7 +345,7 @@ export default function FreBookGuide() {
                       {audit.findings.map(f => (
                         <div key={f.id} className={`fbg-find${f.level === "warn" ? " warn" : ""}`}>
                           <b>{f.level === "fail" ? "🔴" : "🟡"} {f.title}</b>
-                          <div className="fbg-muted" style={{ fontSize: 11.5 }}>{f.area}{f.count ? ` · ${f.count} entr${f.count === 1 ? "y" : "ies"}` : ""}</div>
+                          <div className="fbg-muted" style={{ fontSize: 12 }}>{f.area}{f.count ? ` · ${f.count} entr${f.count === 1 ? "y" : "ies"}` : ""}</div>
                           <p>{f.plain}</p>
                           {f.todo && <div className="fbg-todo">👉 {f.todo}</div>}
                           <Link href={f.href} onClick={go} className="fbg-btn ghost">Fix this →</Link>

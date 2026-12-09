@@ -199,7 +199,7 @@ export default function GSTPage() {
                     }}>
                       <div>
                         <span style={{ fontSize: row.bold ? "0.88rem" : "0.83rem", fontWeight: row.bold ? 700 : 400, color: row.indent ? "rgba(16,36,31,0.90)" : "#10241F" }}>{row.label}</span>
-                        {row.sub && <span style={{ marginLeft: "0.5rem", fontSize: "0.72rem", color: "rgba(16,36,31,0.60)" }}>({row.sub})</span>}
+                        {row.sub && <span style={{ marginLeft: "0.5rem", fontSize: "0.75rem", color: "rgba(16,36,31,0.60)" }}>({row.sub})</span>}
                       </div>
                       <span style={{
                         fontVariantNumeric: "tabular-nums", fontWeight: row.bold ? 700 : 400,

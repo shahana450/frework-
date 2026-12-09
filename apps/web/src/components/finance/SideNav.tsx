@@ -131,7 +131,7 @@ export default function SideNav({ pathname, search, accountant, onToggleMode, in
                 <b>Tally</b><span className="st">{tally.connected ? (tally.company ? tally.company : "connected") : tally.word.toLowerCase()}</span>
               </Link>
               <Link href="/finance/integrations" className="sn-crow" title="Zoho Books">
-                <span className="dot" style={{ background: zoho === "connected" ? "#5BD39B" : zoho === "error" ? "#F3A58F" : "#8FA39B" }} />
+                <span className="dot" style={{ background: zoho === "connected" ? "#5BD39B" : zoho === "error" ? "#F3A58F" : "#A3B5AE" }} />
                 <b>Zoho Books</b><span className="st">{zoho === "connected" ? "connected" : zoho === "error" ? "needs attention" : zoho === "off" ? "not connected" : "…"}</span>
               </Link>
             </>}
@@ -197,12 +197,12 @@ const CSS = `
 .sn-logo-img{width:50px;height:50px;object-fit:cover;border-radius:14px;background:#FFFFFF;flex-shrink:0}
 .sn-plus{width:46px;height:46px;border-radius:14px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#E9C27A;font-size:26px;line-height:1;cursor:pointer;display:grid;place-items:center}
 .sn-plus:hover{background:rgba(255,255,255,.14)}
-.sn-col{width:28px;height:28px;border:none;background:none;color:#8FA39B;cursor:pointer;font-size:15px;padding:0}
+.sn-col{width:28px;height:28px;border:none;background:none;color:#A3B5AE;cursor:pointer;font-size:15px;padding:0}
 .sn-col:hover{color:#E9C27A}
 .sn-menu{position:absolute;top:52px;right:0;z-index:80;width:250px;padding:8px;border-radius:16px;background:#FFFDF8;box-shadow:0 24px 50px -18px rgba(0,0,0,.6);display:flex;flex-direction:column}
 .sn-menu a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;color:#10241F;text-decoration:none;font-size:14.5px}
 .sn-menu a:hover,.sn-menu a:focus-visible{background:#F4EEE2;outline:none}
-.sn-menu a svg{color:#9A6B22}
+.sn-menu a svg{color:#865C1B}
 .sn-biz{width:100%;font:inherit;cursor:pointer;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:20px;text-decoration:none;color:#FFFFFF;background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
 .sn-biz:hover,.sn-biz.open{border-color:rgba(233,194,122,.5)}
 .sn-biz b{display:block;font-size:15.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -211,12 +211,12 @@ const CSS = `
 .sn-tally{display:flex;align-items:center;gap:6px;font-size:13.5px;color:#F3B8A6;margin-top:2px}
 .sn-tally span{width:8px;height:8px;border-radius:50%}
         .sn-conn{display:flex;flex-direction:column;gap:2px;margin:-4px 0 2px;padding:6px;border-radius:14px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08)}
-        .sn-crow{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:10px;color:#E8EFEB;text-decoration:none;font-size:13px;min-width:0}
+        .sn-crow{display:flex;align-items:center;gap:8px;min-height:40px;box-sizing:border-box;padding:6px 8px;border-radius:10px;color:#E8EFEB;text-decoration:none;font-size:13px;min-width:0}
         .sn-crow:hover{background:rgba(255,255,255,0.07)}
         .sn-crow .dot{width:8px;height:8px;border-radius:50%;flex:none}
         .sn-crow b{font-weight:800;flex:none}
         .sn-crow .st{margin-left:auto;color:#B9C8C2;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;max-width:60%}
-        .sn-stat{display:flex;align-items:center;gap:8px;width:100%;min-height:36px;padding:6px 8px;border:none;border-radius:10px;background:transparent;color:#E8EFEB;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+        .sn-stat{display:flex;align-items:center;gap:8px;width:100%;min-height:40px;padding:6px 8px;border:none;border-radius:10px;background:transparent;color:#E8EFEB;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
         .sn-stat:hover{background:rgba(255,255,255,0.07)}
         .sn-stat .dot{width:9px;height:9px;border-radius:50%;flex:none;box-shadow:0 0 8px currentColor}
         .sn-meter{display:flex;flex-direction:column;gap:5px;padding:6px 8px 8px;border-radius:10px;color:#DCE6E2;text-decoration:none;font-size:13px}
@@ -239,9 +239,9 @@ const CSS = `
 .sn-row{display:flex;align-items:center;gap:14px;padding:10px 10px;border-radius:12px;text-decoration:none;color:#EEF2F0;font-size:15px;font-weight:600}
 .sn-row:hover{background:rgba(255,255,255,.07)}
 .sn-row.on{background:#FFFDF8;color:#10241F}
-.sn-row.on .sn-ric{color:#9A6B22}
+.sn-row.on .sn-ric{color:#865C1B}
 .sn-ric{width:22px;display:grid;place-items:center;color:#DCE6E2;flex-shrink:0}
-.sn-badge{background:#E9C27A;color:#10241F;font-size:11px;font-weight:800;padding:1px 7px;border-radius:999px}
+.sn-badge{background:#E9C27A;color:#10241F;font-size: 12px;font-weight:800;padding:1px 7px;border-radius:999px}
 .sn-bottom{margin-top:auto;display:flex;flex-direction:column;gap:10px;padding-top:8px}
 .sn-mode{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:14px 16px;border-radius:20px;border:1px solid rgba(255,255,255,.14);background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.03));color:#FFFFFF;font:inherit;font-size:15.5px;font-weight:700;cursor:pointer}
 .sn-sw{width:46px;height:26px;border-radius:999px;background:rgba(255,255,255,.2);position:relative;flex-shrink:0;transition:background .15s}

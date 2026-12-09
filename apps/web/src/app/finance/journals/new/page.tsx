@@ -131,21 +131,21 @@ export default function NewJournalPage() {
         {/* Header Fields */}
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr 1fr", gap: "1rem", marginBottom: "1.5rem" }}>
           <div>
-            <label style={{ display: "block", fontSize: "0.72rem", color: "rgba(20,26,58,0.65)", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.35rem" }}>Date *</label>
+            <label style={{ display: "block", fontSize: "0.75rem", color: "rgba(20,26,58,0.65)", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.35rem" }}>Date *</label>
             <input type="date" value={date} onChange={e => setDate(e.target.value)} style={{ ...inp, width: "100%", boxSizing: "border-box" }} />
           </div>
           <div>
-            <label style={{ display: "block", fontSize: "0.72rem", color: "rgba(20,26,58,0.65)", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.35rem" }}>Voucher Type</label>
+            <label style={{ display: "block", fontSize: "0.75rem", color: "rgba(20,26,58,0.65)", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.35rem" }}>Voucher Type</label>
             <select value={type} onChange={e => setType(e.target.value)} style={{ ...inp, width: "100%", boxSizing: "border-box", cursor: "pointer" }}>
               {VOUCHER_TYPES.map(v => <option key={v.value} value={v.value}>{v.label}</option>)}
             </select>
           </div>
           <div>
-            <label style={{ display: "block", fontSize: "0.72rem", color: "rgba(20,26,58,0.65)", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.35rem" }}>Reference No.</label>
+            <label style={{ display: "block", fontSize: "0.75rem", color: "rgba(20,26,58,0.65)", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.35rem" }}>Reference No.</label>
             <input value={refNo} onChange={e => setRefNo(e.target.value)} placeholder="Bill/Invoice No." style={{ ...inp, width: "100%", boxSizing: "border-box" }} />
           </div>
           <div>
-            <label style={{ display: "block", fontSize: "0.72rem", color: "rgba(20,26,58,0.65)", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.35rem" }}>Narration</label>
+            <label style={{ display: "block", fontSize: "0.75rem", color: "rgba(20,26,58,0.65)", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.35rem" }}>Narration</label>
             <input value={narration} onChange={e => setNarration(e.target.value)} placeholder="Description of entry" style={{ ...inp, width: "100%", boxSizing: "border-box" }} />
           </div>
         </div>
@@ -155,10 +155,10 @@ export default function NewJournalPage() {
           <table style={{ width: "100%", borderCollapse: "collapse" }}>
             <thead>
               <tr style={{ background: "#FFFFFF" }}>
-                <th style={{ padding: "0.6rem 1rem", textAlign: "left", fontSize: "0.7rem", color: "rgba(20,26,58,0.65)", fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase", width: "40%" }}>Account</th>
-                <th style={{ padding: "0.6rem 1rem", textAlign: "right", fontSize: "0.7rem", color: "rgba(20,26,58,0.65)", fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase", width: "18%" }}>Debit (₹)</th>
-                <th style={{ padding: "0.6rem 1rem", textAlign: "right", fontSize: "0.7rem", color: "rgba(20,26,58,0.65)", fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase", width: "18%" }}>Credit (₹)</th>
-                <th style={{ padding: "0.6rem 1rem", textAlign: "left", fontSize: "0.7rem", color: "rgba(20,26,58,0.65)", fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase" }}>Narration</th>
+                <th style={{ padding: "0.6rem 1rem", textAlign: "left", fontSize: "0.75rem", color: "rgba(20,26,58,0.65)", fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase", width: "40%" }}>Account</th>
+                <th style={{ padding: "0.6rem 1rem", textAlign: "right", fontSize: "0.75rem", color: "rgba(20,26,58,0.65)", fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase", width: "18%" }}>Debit (₹)</th>
+                <th style={{ padding: "0.6rem 1rem", textAlign: "right", fontSize: "0.75rem", color: "rgba(20,26,58,0.65)", fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase", width: "18%" }}>Credit (₹)</th>
+                <th style={{ padding: "0.6rem 1rem", textAlign: "left", fontSize: "0.75rem", color: "rgba(20,26,58,0.65)", fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase" }}>Narration</th>
                 <th style={{ width: 36 }}></th>
               </tr>
             </thead>

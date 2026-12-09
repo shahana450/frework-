@@ -67,7 +67,7 @@ function SectionTable({ title, rows, drLabel = "Debit", crLabel = "Credit", netL
   const total = rows.reduce((s, r) => s + (r.dr - r.cr), 0);
   return (
     <div style={{ marginBottom: "1.5rem" }}>
-      <div style={{ fontSize: "0.72rem", color: "rgba(16,36,31,0.65)", textTransform: "uppercase", letterSpacing: "0.1em", fontWeight: 700, padding: "0.5rem 1rem", background: "#FFFDF8" }}>{title}</div>
+      <div style={{ fontSize: "0.75rem", color: "rgba(16,36,31,0.65)", textTransform: "uppercase", letterSpacing: "0.1em", fontWeight: 700, padding: "0.5rem 1rem", background: "#FFFDF8" }}>{title}</div>
       {rows.map(r => (
         <div key={r.name} style={{ display: "flex", justifyContent: "space-between", padding: "0.5rem 1rem", borderTop: "1px solid rgba(16,36,31,0.08)", fontSize: "0.85rem" }}>
           <Drill id={r.id} style={{ color: "rgba(16,36,31,0.95)" }}>{r.name}</Drill>
@@ -88,10 +88,10 @@ function SectionTable({ title, rows, drLabel = "Debit", crLabel = "Credit", netL
 function Section({ s }: { s: StmtSection }) {
   return (
     <div style={{ marginBottom: "1.5rem" }}>
-      <div style={{ fontSize: "0.72rem", color: "rgba(16,36,31,0.65)", textTransform: "uppercase", letterSpacing: "0.1em", fontWeight: 700, padding: "0.5rem 1rem", background: "#FFFDF8" }}>{s.title}</div>
+      <div style={{ fontSize: "0.75rem", color: "rgba(16,36,31,0.65)", textTransform: "uppercase", letterSpacing: "0.1em", fontWeight: 700, padding: "0.5rem 1rem", background: "#FFFDF8" }}>{s.title}</div>
       {s.lines.map(l => (
         <div key={l.id} style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "0.5rem 1rem", borderTop: "1px solid rgba(16,36,31,0.08)", fontSize: "0.85rem" }}>
-          <Drill id={l.id} style={{ color: "rgba(16,36,31,0.95)" }}>{l.name}{l.note && <span style={{ marginLeft: 8, fontSize: "0.72rem", color: "#9A6B22" }}>({l.note})</span>}</Drill>
+          <Drill id={l.id} style={{ color: "rgba(16,36,31,0.95)" }}>{l.name}{l.note && <span style={{ marginLeft: 8, fontSize: "0.75rem", color: "#865C1B" }}>({l.note})</span>}</Drill>
           <Drill id={l.id} style={{ fontVariantNumeric: "tabular-nums", color: l.amount < 0 ? "#B4321F" : undefined }}>{signedMoney(l.amount)}</Drill>
         </div>
       ))}
@@ -188,7 +188,7 @@ export default function ReportsPage() {
   const btn = (dark: boolean): React.CSSProperties => ({ height: 40, padding: "0 18px", borderRadius: 999, border: `1px solid ${dark ? "#12352D" : "#E6DFD0"}`, background: dark ? "#12352D" : "#FFFDF8", color: dark ? "#FFFFFF" : "#10241F", fontFamily: "inherit", fontSize: "0.9rem", cursor: "pointer" });
   return (
     <div className="rp-root" style={{ minHeight: "100vh", background: "#F4EFE4", color: "#10241F", fontFamily: "'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif" }}>
-      <style>{`.rp-drill{cursor:pointer}.rp-drill:hover{color:#9A6B22 !important;text-decoration:underline !important}@media print{.rp-top{display:none}}
+      <style>{`.rp-drill{cursor:pointer}.rp-drill:hover{color:#865C1B !important;text-decoration:underline !important}@media print{.rp-top{display:none}}
         /* Phones and touch screens: every button, tab, picker and link is at least 40px tall to tap */
         @media (max-width: 760px), (pointer: coarse) {
           .rp-root button, .rp-root select, .rp-root input, .rp-root [role=tab], .rp-root [role=button], .rp-root summary { min-height: 40px; }
@@ -198,7 +198,7 @@ export default function ReportsPage() {
       <div style={{ maxWidth: 1320, margin: "0 auto", padding: "32px 28px" }}>
         <div className="rp-top" style={{ display: "flex", alignItems: "flex-end", gap: 12, flexWrap: "wrap", marginBottom: 20 }}>
           <div style={{ flex: 1, minWidth: 280 }}>
-            <div style={{ fontSize: "0.74rem", letterSpacing: "0.3em", color: "#9A6B22" }}>REPORTS{period ? ` · FY ${period.label}` : ""}{tab === "profit_loss" || tab === "balance_sheet" ? " · SCHEDULE III" : ""}</div>
+            <div style={{ fontSize: "0.75rem", letterSpacing: "0.3em", color: "#865C1B" }}>REPORTS{period ? ` · FY ${period.label}` : ""}{tab === "profit_loss" || tab === "balance_sheet" ? " · SCHEDULE III" : ""}</div>
             <h1 style={{ margin: "4px 0 0", fontSize: "2.6rem", fontWeight: 400, fontStyle: "italic" }}>{TITLE[tab]}</h1>
           </div>
           <div role="tablist" style={{ display: "inline-flex", gap: 2, padding: 4, borderRadius: 999, background: "#EFE6D3" }}>
@@ -231,7 +231,7 @@ export default function ReportsPage() {
         {error && <div style={{ color: "#B4321F", background: "#FBECE8", padding: "1rem", borderRadius: 10, marginBottom: "1rem" }}>{error}</div>}
 
         {loading ? (
-          <div style={{ textAlign: "center", padding: "5rem", color: "#6B7570", fontStyle: "italic" }}>Calculating…</div>
+          <div style={{ textAlign: "center", padding: "5rem", color: "#5E6B66", fontStyle: "italic" }}>Calculating…</div>
         ) : (
           <div style={tab === "balance_sheet" || tab === "cash_flow" || (tab === "profit_loss" && !plData?.schedule3) ? { background: "#FFFDF8", borderTop: "6px solid #12352D", boxShadow: "0 24px 50px -30px rgba(16,36,31,0.45)", maxWidth: tab === "balance_sheet" ? undefined : 900, margin: "0 auto" } : undefined}>
             {/* Profit & Loss */}
@@ -274,7 +274,7 @@ export default function ReportsPage() {
             {tab === "balance_sheet" && bsData && (
               <>
                 <div style={{ padding: "36px 24px 22px", textAlign: "center" }}>
-                  <div style={{ fontSize: "0.74rem", letterSpacing: "0.3em", color: "#9A6B22" }}>BALANCE SHEET</div>
+                  <div style={{ fontSize: "0.75rem", letterSpacing: "0.3em", color: "#865C1B" }}>BALANCE SHEET</div>
                   <div style={{ fontSize: "2rem", fontStyle: "italic", marginTop: 4 }}>As at end of FY {financialYears.find(f => f.id === fyId)?.label}</div>
                 </div>
                 {bsData.presented && <FootingBanner problems={bsData.presented.problems} />}
@@ -329,15 +329,15 @@ export default function ReportsPage() {
 }
 
 const S3CSS = `
-        .s3-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 20px;font-size:13px;font-style:italic;color:#6B7570}
+        .s3-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 20px;font-size:13px;font-style:italic;color:#5E6B66}
         .s3-bar button{border:1px solid #E6DFD0;background:#FFFDF8;color:#10241F;font-family:inherit;font-size:13px;padding:7px 16px;border-radius:999px;cursor:pointer}
         .s3 table{width:100%;border-collapse:collapse}
-        .s3 th{padding:12px 20px;text-align:left;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#6B7570;font-weight:400;border-bottom:1px solid #9AA3A0;background:#FFFDF8}
+        .s3 th{padding:12px 20px;text-align:left;font-size: 12px;letter-spacing:.2em;text-transform:uppercase;color:#5E6B66;font-weight:400;border-bottom:1px solid #9AA3A0;background:#FFFDF8}
         .s3 th:nth-child(2){text-align:center;width:80px}.s3 th:nth-child(3){text-align:right;width:190px}
         .s3 td{padding:11px 20px;font-size:14.5px;border-top:1px solid #EFE8DA}
         .s3-num{text-align:right;white-space:nowrap}
         .s3-part td{padding:12px 20px;font-weight:700;color:#10241F;background:#F3ECDD}
-        .s3-roman{display:inline-block;min-width:50px;color:#9A6B22;font-style:italic;font-weight:400}
+        .s3-roman{display:inline-block;min-width:50px;color:#865C1B;font-style:italic;font-weight:400}
         .s3-block td{font-weight:700;color:#10241F;background:#F3ECDD}
         .s3-sub{color:#10241F}
         .s3-head{cursor:pointer;background:#FFFDF8}
@@ -345,31 +345,31 @@ const S3CSS = `
         .s3-head:hover,.s3-head.on{background:#F6EFDF}
         .s3-caret{display:none}
         .s3-note{text-align:center}
-        .s3-note span{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:999px;border:1px solid #C9A24A;color:#9A6B22;font-size:12px}
+        .s3-note span{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:999px;border:1px solid #C9A24A;color:#865C1B;font-size:12px}
         .s3-line td{font-size:13.5px;padding-top:7px;padding-bottom:7px;background:#FCF8EF;color:#3C4A45}
         .s3-line td:first-child{padding-left:94px}
-        .s3-flag{margin-left:8px;font-size:11px;color:#9A6B22;background:#FFF4DB;padding:1px 6px;border-radius:5px}
+        .s3-flag{margin-left:8px;font-size: 12px;color:#865C1B;background:#FFF4DB;padding:1px 6px;border-radius:5px}
         .s3-total td{font-weight:400;font-size:16px;background:#12352D;color:#FFFFFF;padding-top:14px;padding-bottom:14px}
         .s3-total .s3-roman{color:#C9A24A}
         .s3-total span{color:inherit !important}
         .s3-pl{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}
         .s3-card{background:#FFFDF8;border:1px solid #E6DFD0;border-radius:14px;overflow:hidden}
         .s3-nh{display:flex;justify-content:space-between;gap:10px;padding:12px 18px;background:#F3ECDD}
-        .s3-chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 18px;font-size:13px;color:#6B7570}
+        .s3-chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 18px;font-size:13px;color:#5E6B66}
         .s3-chip{padding:5px 12px;border-radius:999px;border:1px solid #E6DFD0;background:#FFFFFF;color:#10241F;text-decoration:none;font-size:13px}
         .s3-chip:hover{border-color:#C9A24A}
-        .bs-grid{display:grid;grid-template-columns:1fr 1fr;border:1px solid #6B7570}
-        .bs-col+.bs-col{border-left:1px solid #6B7570}
+        .bs-grid{display:grid;grid-template-columns:1fr 1fr;border:1px solid #5E6B66}
+        .bs-col+.bs-col{border-left:1px solid #5E6B66}
         .bs-h{display:flex;justify-content:space-between;padding:12px 20px;background:#12352D;color:#FFFFFF}
         .bs-h span:last-child{color:#C9A24A}
         .bs-r{display:flex;justify-content:space-between;gap:12px;padding:11px 20px;border-top:1px solid #EFE8DA;font-size:14.5px}
         .bs-r.blk{background:#F3ECDD;font-weight:700}
         .bs-r.hd{padding-left:36px;cursor:pointer}.bs-r.hd:hover{background:#F6EFDF}
         .bs-r.ln{padding-left:54px;font-size:13.5px;background:#FCF8EF}
-        .bs-n{color:#9A6B22;font-size:12px;margin-left:6px}
-        .bs-t{display:flex;justify-content:space-between;padding:14px 20px;border-top:1px solid #6B7570;font-weight:700;font-size:16px}
-        .bs-t span:last-child{border-bottom:3px double #6B7570}
-        @media(max-width:860px){.s3-pl,.bs-grid{grid-template-columns:1fr}.bs-col+.bs-col{border-left:none;border-top:1px solid #6B7570}}
+        .bs-n{color:#865C1B;font-size:12px;margin-left:6px}
+        .bs-t{display:flex;justify-content:space-between;padding:14px 20px;border-top:1px solid #5E6B66;font-weight:700;font-size:16px}
+        .bs-t span:last-child{border-bottom:3px double #5E6B66}
+        @media(max-width:860px){.s3-pl,.bs-grid{grid-template-columns:1fr}.bs-col+.bs-col{border-left:none;border-top:1px solid #5E6B66}}
         @media(max-width:640px){.s3 td{padding-left:12px;padding-right:12px}.s3-head td:first-child{padding-left:34px}.s3-line td:first-child{padding-left:48px}.s3 th:nth-child(3){width:auto}}
         @media print{.s3-bar{display:none}}
 `;
@@ -439,7 +439,7 @@ function Schedule3PLView({ s, fmt = "company" }: { s: FormattedPL; fmt?: EntityF
         {notes && (
           <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
             {heads.map(h => <NoteCard key={h.key} h={h} money={signedMoney} href={ledgerHref} />)}
-            <div style={{ fontSize: 13, fontStyle: "italic", color: "#6B7570" }}>Click a ledger to open it.</div>
+            <div style={{ fontSize: 13, fontStyle: "italic", color: "#5E6B66" }}>Click a ledger to open it.</div>
           </div>
         )}
       </div>
@@ -478,7 +478,7 @@ function Schedule3View({ s, netProfit, fmt = "company" }: { s: Schedule3BS & { s
         <div style={{ display: "flex", flexDirection: "column" }}>{col(s.sides?.[0] ?? "Equity & liabilities", s.equityLiabilities, s.totalEL)}</div>
         <div className="bs-col" style={{ display: "flex", flexDirection: "column" }}>{col(s.sides?.[1] ?? "Assets", s.assets, s.totalAssets)}</div>
       </div>
-      <div style={{ paddingTop: 18, textAlign: "center", fontSize: 13, fontStyle: "italic", color: "#6B7570" }}>Schedule III · click a line to see its ledgers · reserves include the {netProfit >= 0 ? "profit" : "loss"} for the year of {signedMoney(netProfit)}{Math.abs(s.totalEL - s.totalAssets) < 0.01 ? " · ✓ balanced" : ""}</div>
+      <div style={{ paddingTop: 18, textAlign: "center", fontSize: 13, fontStyle: "italic", color: "#5E6B66" }}>Schedule III · click a line to see its ledgers · reserves include the {netProfit >= 0 ? "profit" : "loss"} for the year of {signedMoney(netProfit)}{Math.abs(s.totalEL - s.totalAssets) < 0.01 ? " · ✓ balanced" : ""}</div>
     </div>
   );
 }
@@ -511,19 +511,19 @@ function TBGrouped({ data }: { data: TBData }) {
       </div>
       <div style={{ overflowX: "auto" }}>
         <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.95rem" }}>
-          <thead><tr style={{ borderBottom: "1px solid #9AA3A0" }}>{["Group / account", `Debit ${cur()}`, `Credit ${cur()}`].map((h, i) => <th key={h} style={{ padding: "14px 24px", textAlign: i ? "right" : "left", fontWeight: 400, fontSize: "0.72rem", letterSpacing: "0.2em", textTransform: "uppercase", color: "#4A5651" }}>{h}</th>)}</tr></thead>
+          <thead><tr style={{ borderBottom: "1px solid #9AA3A0" }}>{["Group / account", `Debit ${cur()}`, `Credit ${cur()}`].map((h, i) => <th key={h} style={{ padding: "14px 24px", textAlign: i ? "right" : "left", fontWeight: 400, fontSize: "0.75rem", letterSpacing: "0.2em", textTransform: "uppercase", color: "#4A5651" }}>{h}</th>)}</tr></thead>
           <tbody>
             {groups.map(g => {
               const dr = g.rows.reduce((s, a) => s + a.dr, 0), cr = g.rows.reduce((s, a) => s + a.cr, 0), open = !shut.has(g.k);
               return (
                 <Fragment key={g.k}>
                   <tr onClick={() => flip(g.k)} style={{ background: "#F3ECDD", cursor: "pointer", borderTop: "1px solid #E6DFD0" }}>
-                    <td style={{ padding: "11px 24px", fontWeight: 700 }}><span style={{ display: "inline-block", width: 16, fontSize: "0.7rem" }}>{open ? "▼" : "▶"}</span>{g.l}</td>
+                    <td style={{ padding: "11px 24px", fontWeight: 700 }}><span style={{ display: "inline-block", width: 16, fontSize: "0.75rem" }}>{open ? "▼" : "▶"}</span>{g.l}</td>
                     <td style={{ ...cell, fontWeight: 700 }}>{v(dr)}</td><td style={{ ...cell, fontWeight: 700 }}>{v(cr)}</td>
                   </tr>
                   {open && g.rows.map(a => (
                     <tr key={a.id ?? a.name} style={{ borderTop: "1px solid #EFE8DA" }}>
-                      <td style={{ padding: "11px 24px 11px 48px" }}><Drill id={a.id}>{a.name}</Drill>{a.code && <span style={{ marginLeft: 6, fontSize: "0.72rem", color: "#6B7570" }}>{a.code}</span>}</td>
+                      <td style={{ padding: "11px 24px 11px 48px" }}><Drill id={a.id}>{a.name}</Drill>{a.code && <span style={{ marginLeft: 6, fontSize: "0.75rem", color: "#5E6B66" }}>{a.code}</span>}</td>
                       <td style={cell}>{a.dr > 0 ? <Drill id={a.id}>{fmt(a.dr)}</Drill> : "—"}</td>
                       <td style={cell}>{a.cr > 0 ? <Drill id={a.id}>{fmt(a.cr)}</Drill> : "—"}</td>
                     </tr>
@@ -547,14 +547,14 @@ function TBGrouped({ data }: { data: TBData }) {
 
 // Trial balance with opening balance, this period's debits and credits, and closing balance (Dr / Cr)
 function TBDetail({ data }: { data: TBData }) {
-  const drcr = (n: number) => Math.abs(n) < 0.005 ? "—" : <>{fmt(n)} <span style={{ fontSize: "0.68rem", color: "rgba(16,36,31,0.55)" }}>{n > 0 ? "Dr" : "Cr"}</span></>;
+  const drcr = (n: number) => Math.abs(n) < 0.005 ? "—" : <>{fmt(n)} <span style={{ fontSize: "0.75rem", color: "rgba(16,36,31,0.55)" }}>{n > 0 ? "Dr" : "Cr"}</span></>;
   const tot = data.accounts.reduce((t, a) => ({ op: t.op + (a.opening ?? 0), dr: t.dr + (a.period_dr ?? 0), cr: t.cr + (a.period_cr ?? 0), cl: t.cl + (a.dr - a.cr) }), { op: 0, dr: 0, cr: 0, cl: 0 });
   const td: React.CSSProperties = { padding: "0.55rem 0.8rem", textAlign: "right", fontSize: "0.83rem", fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" };
   return (
     <div style={{ overflowX: "auto" }}>
       <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 640 }}>
         <thead>
-          <tr>{["Account", "Opening", "Debit", "Credit", "Closing"].map(h => <th key={h} style={{ padding: "0.6rem 0.8rem", textAlign: h === "Account" ? "left" : "right", fontSize: "0.7rem", color: "rgba(16,36,31,0.65)", fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase" }}>{h}</th>)}</tr>
+          <tr>{["Account", "Opening", "Debit", "Credit", "Closing"].map(h => <th key={h} style={{ padding: "0.6rem 0.8rem", textAlign: h === "Account" ? "left" : "right", fontSize: "0.75rem", color: "rgba(16,36,31,0.65)", fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase" }}>{h}</th>)}</tr>
         </thead>
         <tbody>
           {data.accounts.map(a => (
@@ -619,7 +619,7 @@ function CashFlowStatement({ bizId, from, to }: { bizId: string | null; from: st
           {row("Opening cash & bank balance", cf.opening, { bold: true })}
           {sections.map(s => (
             <Fragment key={s.key}>
-              <tr><td colSpan={2} style={{ padding: "0.7rem 1rem 0.3rem", fontSize: "0.68rem", fontWeight: 700, color: "#12352D", textTransform: "uppercase", letterSpacing: "0.1em" }}>{s.title}</td></tr>
+              <tr><td colSpan={2} style={{ padding: "0.7rem 1rem 0.3rem", fontSize: "0.75rem", fontWeight: 700, color: "#12352D", textTransform: "uppercase", letterSpacing: "0.1em" }}>{s.title}</td></tr>
               {cf.items.filter(i => i.section === s.key).map(i => row(i.amount >= 0 ? `Received — ${i.name}` : `Paid — ${i.name}`, i.amount, { indent: true, key: `${s.key}-${i.name}` }))}
               {row(`Net cash from ${s.title.toLowerCase()}`, s.total, { bold: true, key: `${s.key}-total` })}
             </Fragment>
@@ -642,8 +642,8 @@ function NoteCard({ h, money, href }: { h: { key: string; label: string; note: n
   return (
     <div className="s3-card">
       <button type="button" onClick={() => setShut(v => !v)} aria-expanded={!shut} className="s3-nh" style={{ width: "100%", border: "none", cursor: "pointer", font: "inherit", textAlign: "left" }}>
-        <span><span style={{ color: "#9A6B22" }}>Note {h.note}</span> · {h.label} <span style={{ fontSize: 12, color: "#6B7570" }}>({h.lines.length})</span></span>
-        <span style={{ fontVariantNumeric: "tabular-nums" }}>{money(h.total)} <span aria-hidden="true" style={{ color: "#9A6B22", fontSize: 12 }}>{shut ? "▸" : "▾"}</span></span>
+        <span><span style={{ color: "#865C1B" }}>Note {h.note}</span> · {h.label} <span style={{ fontSize: 12, color: "#5E6B66" }}>({h.lines.length})</span></span>
+        <span style={{ fontVariantNumeric: "tabular-nums" }}>{money(h.total)} <span aria-hidden="true" style={{ color: "#865C1B", fontSize: 12 }}>{shut ? "▸" : "▾"}</span></span>
       </button>
       {!shut && (
         <div style={{ padding: "4px 18px 12px" }}>
@@ -654,7 +654,7 @@ function NoteCard({ h, money, href }: { h: { key: string; label: string; note: n
                 <td style={{ padding: "5px 0", textAlign: "right", fontVariantNumeric: "tabular-nums", color: l.amount < 0 ? "#B4321F" : "#10241F" }}>{money(l.amount)}</td>
               </tr>); })}</tbody>
           </table>
-          {lines.length > 6 && <button type="button" onClick={() => setAll(v => !v)} style={{ marginTop: 6, border: "none", background: "none", padding: 0, color: "#9A6B22", fontWeight: 700, cursor: "pointer", fontSize: 13 }}>{all ? "Show fewer" : `Show all ${lines.length}`}</button>}
+          {lines.length > 6 && <button type="button" onClick={() => setAll(v => !v)} style={{ marginTop: 6, border: "none", background: "none", padding: 0, color: "#865C1B", fontWeight: 700, cursor: "pointer", fontSize: 13 }}>{all ? "Show fewer" : `Show all ${lines.length}`}</button>}
         </div>
       )}
     </div>

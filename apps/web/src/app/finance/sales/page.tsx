@@ -172,7 +172,7 @@ export default function SalesListPage() {
         .sl-bar:hover i{filter:brightness(1.08);transform:scaleY(1.02)}
         .sl-bar .tip{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);white-space:nowrap;background:#0B2C25;color:#fff;font-size:12px;padding:4px 8px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .12s;font-family:'Manrope',system-ui,sans-serif}
         .sl-bar:hover .tip,.sl-bar:focus-visible .tip{opacity:1}
-        .sl-ml{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px;padding:8px 20px 16px;font-size:11.5px;color:${HT.muted};text-align:center;font-family:'Manrope',system-ui,sans-serif}
+        .sl-ml{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px;padding:8px 20px 16px;font-size: 12px;color:${HT.muted};text-align:center;font-family:'Manrope',system-ui,sans-serif}
         .sl-top{display:flex;flex-direction:column;gap:4px;padding:0 12px 14px}
         .sl-tr{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px;border-radius:12px;border:none;background:none;text-align:left;cursor:pointer;font:inherit;color:inherit}
         .sl-tr:hover,.sl-tr.on{background:#F6EEDC}
@@ -195,7 +195,7 @@ export default function SalesListPage() {
         .sl-row:hover{background:#FBF7EE}.sl-row.sel{background:#FBF3E0}
         .sl-link{flex:1;min-width:0;display:flex;align-items:center;gap:14px;padding:13px 10px 13px 0;color:${HT.ink};text-decoration:none}
         .sl-date{width:58px;flex:none;text-align:center;line-height:1.1}
-        .sl-date b{display:block;font-size:20px;font-weight:400}.sl-date small{font-size:11.5px;color:${HT.muted};text-transform:uppercase;letter-spacing:.08em}
+        .sl-date b{display:block;font-size:20px;font-weight:400}.sl-date small{font-size: 12px;color:${HT.muted};text-transform:uppercase;letter-spacing:.08em}
         .sl-no{display:inline-block;padding:1px 8px;border-radius:6px;background:#F1EADB;color:#5E6B66;font-size:12px;font-family:'Manrope',system-ui,sans-serif;font-weight:700;margin-right:6px}
         .sl-st{font-size:12px;padding:4px 10px;border-radius:999px;font-family:'Manrope',system-ui,sans-serif;font-weight:700;text-transform:capitalize;white-space:nowrap}
         .sl-acts{display:flex;gap:6px;padding-right:16px;opacity:0;transition:opacity .12s}
@@ -205,7 +205,7 @@ export default function SalesListPage() {
         .sl-ib.wa{color:#128C4B}
         .sl-pill:focus-visible,.sl-bar:focus-visible,.sl-tr:focus-visible,.sl-ib:focus-visible,.sl-seg button:focus-visible{outline:3px solid #E9C27A;outline-offset:2px}
         @media(hover:none){.sl-acts{opacity:1}}
-        @media(max-width:700px){.sl-acts{display:none}.sl-bars{gap:4px;padding:0 12px}.sl-ml{gap:4px;padding:8px 12px 14px;font-size:10px}.sl-date{width:46px}}
+        @media(max-width:700px){.sl-acts{display:none}.sl-bars{gap:4px;padding:0 12px}.sl-ml{gap:4px;padding:8px 12px 14px;font-size: 12px}.sl-date{width:46px}}
         @media(prefers-reduced-motion:reduce){.sl-bar i{transition:none}}
       `}</style>
 
@@ -238,7 +238,7 @@ export default function SalesListPage() {
                       <span style={{ display: "block", fontSize: 15, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{name}</span>
                       <span className="sl-tb"><i style={{ width: `${(t.v / top[0][1].v) * 100}%` }} /></span>
                     </span>
-                    <span style={{ fontVariantNumeric: "tabular-nums", fontSize: 14.5, textAlign: "right" }}>{cur()}{short(t.v)}<span style={{ display: "block", fontSize: 11.5, color: HT.muted }}>{billed ? Math.round((t.v / billed) * 100) : 0}% · {t.n}</span></span>
+                    <span style={{ fontVariantNumeric: "tabular-nums", fontSize: 14.5, textAlign: "right" }}>{cur()}{short(t.v)}<span style={{ display: "block", fontSize: 12, color: HT.muted }}>{billed ? Math.round((t.v / billed) * 100) : 0}% · {t.n}</span></span>
                   </button>
                 ))}
               </div>

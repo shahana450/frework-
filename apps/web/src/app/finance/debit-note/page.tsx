@@ -108,7 +108,7 @@ export default function DebitNotePage() {
   }
 
   const inputStyle = { background: "#FBF7EE", border: "1px solid #E6DFD0", color: "#10241F", padding: "0 14px", height: 46, borderRadius: 12, fontSize: "1rem", fontFamily: "inherit", outline: "none", width: "100%", boxSizing: "border-box" as const };
-  const labelStyle = { display: "block", fontSize: "0.72rem", color: "#8A6A2A", textTransform: "uppercase" as const, letterSpacing: "0.16em", marginBottom: "0.45rem" };
+  const labelStyle = { display: "block", fontSize: "0.75rem", color: "#8A6A2A", textTransform: "uppercase" as const, letterSpacing: "0.16em", marginBottom: "0.45rem" };
   const fmt = (n: number) => n.toLocaleString(activeMoney().locale, { minimumFractionDigits: 2 });
 
   return (
@@ -196,13 +196,13 @@ export default function DebitNotePage() {
         </div>
 
         <div>
-          <div style={{ fontSize: "0.72rem", textTransform: "uppercase", marginBottom: "0.75rem", marginTop: 0, color: "#8A6A2A", letterSpacing: "0.18em" }}>Recent Debit Notes</div>
+          <div style={{ fontSize: "0.75rem", textTransform: "uppercase", marginBottom: "0.75rem", marginTop: 0, color: "#8A6A2A", letterSpacing: "0.18em" }}>Recent Debit Notes</div>
           <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
             {recent.map(r => (
               <div key={r.id} style={{ background: "#FFFDF8", border: "1px solid #E6DFD0", borderRadius: 16, padding: "14px 16px" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "0.2rem" }}>
-                  <span style={{ fontSize: "0.72rem", fontFamily: "monospace", color: "rgba(11,122,85,0.6)" }}>{r.entry_no}</span>
-                  <span style={{ fontSize: "0.68rem", color: "rgba(16,36,31,0.55)" }}>{new Date(r.date).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}</span>
+                  <span style={{ fontSize: "0.75rem", fontFamily: "monospace", color: "rgba(11,122,85,0.6)" }}>{r.entry_no}</span>
+                  <span style={{ fontSize: "0.75rem", color: "rgba(16,36,31,0.55)" }}>{new Date(r.date).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}</span>
                 </div>
                 <div style={{ fontSize: "0.8rem", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{r.narration}</div>
                 <div style={{ textAlign: "right", marginTop: "0.25rem", fontSize: "0.82rem", fontWeight: 700, color: "#0B7A55" }}>{cur()}{fmt(r.total_credit)}</div>

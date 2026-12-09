@@ -22,9 +22,9 @@ type SourceKey = "gstr1" | "gstr3b" | "gstr2b" | "tds26as";
 
 const TONE: Record<AuditStatus, { label: string; bg: string; fg: string; dot: string }> = {
   ok: { label: "Matched", bg: "#E3F3EC", fg: "#0B7A55", dot: "#12A06C" },
-  warn: { label: "Check", bg: "#FBF1DA", fg: "#9A6B22", dot: "#D9A441" },
+  warn: { label: "Check", bg: "#FBF1DA", fg: "#865C1B", dot: "#D9A441" },
   fail: { label: "Problem", bg: "#FBE3DE", fg: "#B4321F", dot: "#D2492F" },
-  na: { label: "Not checked", bg: "#EEF0EF", fg: "#6B7570", dot: "#A9B1AD" },
+  na: { label: "Not checked", bg: "#EEF0EF", fg: "#5E6B66", dot: "#A9B1AD" },
 };
 const SECTIONS: { key: AuditCheck["section"]; title: string; note: string }[] = [
   { key: "books", title: "Books integrity", note: "Do the books hold together — balanced, complete, nothing parked in suspense." },
@@ -312,7 +312,7 @@ export default function Audit360() {
         .a3-src{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;padding:22px 26px 26px}
         .a3-sc{border:1px solid ${HT.line};border-radius:18px;padding:18px 20px;display:flex;flex-direction:column;gap:12px;background:#FFFFFF}
         .a3-mm{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px}
-        .a3-mm span{height:24px;border-radius:6px;display:grid;place-items:center;font-size:10px;font-family:'Manrope',system-ui,sans-serif;font-weight:700;background:#F1EADB;color:#A79F8E}
+        .a3-mm span{height:24px;border-radius:6px;display:grid;place-items:center;font-size: 12px;font-family:'Manrope',system-ui,sans-serif;font-weight:700;background:#F1EADB;color:#A79F8E}
         .a3-mm span.y{background:linear-gradient(160deg,#2F7A57,#12352D);color:#E9F7F0;box-shadow:0 0 10px -2px rgba(47,122,87,.6)}
         .a3-prog{height:6px;border-radius:99px;background:#EFE8DA;overflow:hidden}.a3-prog i{display:block;height:100%;background:linear-gradient(90deg,#C9A24A,#2F7A57);border-radius:99px}
         .a3-b{height:42px;padding:0 18px;border-radius:999px;border:1px solid #D9C79A;background:#FFFFFF;cursor:pointer;font:inherit;font-size:15px;color:${HT.ink}}
@@ -345,7 +345,7 @@ export default function Audit360() {
               </div>
               <div style={{ fontSize: "clamp(22px,2.4vw,30px)" }}>{c.fail ? <>Fix the <i style={{ color: "#B23A20" }}>{c.fail} problem{c.fail === 1 ? "" : "s"}</i> first, then check the rest.</> : c.warn ? <>No problems. <i style={{ color: HT.goldInk }}>{c.warn} thing{c.warn === 1 ? "" : "s"} to check.</i></> : <>Everything <i style={{ color: "#2F7A57" }}>matches.</i></>}</div>
               <div className="a3-kp">
-                {([["ok", "Matched", c.ok, "#2F7A57", "#EEF6F1"], ["warn", "To check", c.warn, "#9A6B22", "#FBF3E2"], ["fail", "Problems", c.fail, "#B23A20", "#FBEDE8"]] as const).map(([k, l, v, fg, bg]) => (
+                {([["ok", "Matched", c.ok, "#2F7A57", "#EEF6F1"], ["warn", "To check", c.warn, "#865C1B", "#FBF3E2"], ["fail", "Problems", c.fail, "#B23A20", "#FBEDE8"]] as const).map(([k, l, v, fg, bg]) => (
                   <button key={k} type="button" className={"a3-k" + (show === k ? " on" : "")} aria-pressed={show === k} onClick={() => setShow(show === k ? "all" : k)} style={{ background: v ? bg : "#FFFFFF" }} title={`Show only: ${l}`}>
                     <div style={{ fontSize: 14.5, color: HT.muted }}>{l}</div><div style={{ fontSize: 32, color: v ? fg : HT.ink }}>{v}</div>
                   </button>

@@ -48,7 +48,7 @@ export default function MisPack() {
   const month = new Date().toLocaleDateString("en-IN", { month: "long", year: "numeric" });
   const kpi = (label: string, value: number, note?: string, tone?: "pos" | "neg") => (
     <div style={{ border: `1px solid ${C.line}`, borderRadius: 12, padding: "12px 14px" }}>
-      <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.12em", textTransform: "uppercase", color: C.muted }}>{label}</div>
+      <div style={{ fontSize: 12, fontWeight: 800, letterSpacing: "0.12em", textTransform: "uppercase", color: C.muted }}>{label}</div>
       <div style={{ fontSize: 22, fontWeight: 600, color: tone === "neg" ? C.neg : tone === "pos" ? C.pos : C.ink }}>{inr(value)}</div>
       {note && <div style={{ fontSize: 12, color: C.muted }}>{note}</div>}
     </div>
@@ -125,7 +125,7 @@ export default function MisPack() {
                     const dt = due ? new Date(due + (due.length === 10 ? "T00:00:00" : "")) : null;
                     return (
                       <div key={i} style={{ display: "flex", alignItems: "center", gap: 16, padding: "14px 22px", borderTop: i ? `1px solid ${HT.line}` : undefined }}>
-                        {dt && <span style={{ width: 50, flexShrink: 0, textAlign: "center", borderRadius: 10, background: "#FBF1DA", padding: "4px 0", lineHeight: 1.1 }}><span style={{ display: "block", fontSize: 11, color: HT.goldInk }}>{dt.toLocaleDateString("en-IN", { month: "short" }).toUpperCase()}</span><span style={{ fontSize: 20 }}>{dt.getDate()}</span></span>}
+                        {dt && <span style={{ width: 50, flexShrink: 0, textAlign: "center", borderRadius: 10, background: "#FBF1DA", padding: "4px 0", lineHeight: 1.1 }}><span style={{ display: "block", fontSize: 12, color: HT.goldInk }}>{dt.toLocaleDateString("en-IN", { month: "short" }).toUpperCase()}</span><span style={{ fontSize: 20 }}>{dt.getDate()}</span></span>}
                         <span style={{ flex: 1 }}><span style={{ display: "block", fontSize: 16 }}>{x.title ?? x.form ?? ""}</span><span style={{ fontSize: 13.5, color: C.muted }}>{x.period ?? x.note ?? ""}</span></span>
                         {due && <span style={{ fontSize: 13.5, color: C.muted, whiteSpace: "nowrap" }}>{days(due) <= 0 ? "due now" : `in ${days(due)} days`}</span>}
                       </div>

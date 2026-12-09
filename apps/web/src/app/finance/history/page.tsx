@@ -114,7 +114,7 @@ export default function HistoryPage() {
         .hs{font-family:'Manrope',system-ui,sans-serif}
         .hs-hero{background:radial-gradient(120% 140% at 0% 0%,#1E4A40 0%,#12352D 45%,#0B241F 100%);color:#fff;padding:26px clamp(16px,3vw,32px) 22px}
         .hs-hin{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
-        .hs-eye{font-size:11.5px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:${HT.gold}}
+        .hs-eye{font-size: 12px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:${HT.gold}}
         .hs-h1{margin:4px 0 0;font-family:${SERIF};font-weight:400;font-size:clamp(28px,3.4vw,40px);line-height:1.1;text-wrap:balance}
         .hs-h1 em{color:#E3C47E}
         .hs-sub{margin:6px 0 0;color:#C6D5CF;font-size:14px;max-width:62ch}
@@ -133,18 +133,18 @@ export default function HistoryPage() {
         .hs-search input{flex:1;border:none;outline:none;background:transparent;font:inherit;font-size:14px;color:${HT.ink}}
         .hs-count{margin-left:auto;font-size:13px;color:${HT.muted}}
         .hs-grp{display:flex;flex-direction:column;gap:8px}
-        .hs-gh{display:flex;align-items:center;gap:10px;font-size:11.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:${HT.goldInk};margin-top:6px}
+        .hs-gh{display:flex;align-items:center;gap:10px;font-size: 12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:${HT.goldInk};margin-top:6px}
         .hs-gh::after{content:"";flex:1;height:1px;background:${HT.line}}
         .hs-card{background:#FFFDF8;border:1px solid ${HT.line};border-radius:18px;overflow:hidden;box-shadow:0 14px 30px -28px rgba(11,44,37,.5)}
         .hs-row{display:flex;align-items:center;gap:14px;padding:12px 16px;border-top:1px solid ${HT.line};transition:background .12s}
         .hs-card>.hs-row:first-child,.hs-card>div:first-child>.hs-row{border-top:none}
         .hs-row:hover{background:#FBF6EA}
-        .hs-badge{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:11px;font-weight:800;letter-spacing:.06em;flex:none}
+        .hs-badge{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size: 12px;font-weight:800;letter-spacing:.06em;flex:none}
         .hs-ava{width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none;box-shadow:0 0 0 2px #9FE1CB}
         .hs-t{flex:1;min-width:0}
         .hs-t b{display:block;font-size:14.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
         .hs-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
-        .hs-chip{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:999px;background:#F2ECDF;color:#5E6B66;font-size:11.5px;font-weight:600}
+        .hs-chip{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:999px;background:#F2ECDF;color:#5E6B66;font-size: 12px;font-weight:600}
         .hs-chip.src{background:#E6F1EC;color:#0B6B47}
         .hs-time{font-size:12.5px;color:${HT.muted};white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
         .hs-acts{display:flex;gap:6px}
@@ -301,7 +301,7 @@ function Reply({ text }: { text: string }) {
       {q && <div style={{ padding: "10px 14px", fontSize: 14 }}>{q}</div>}
       {lines.length > 0 && (
         <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13.5, fontVariantNumeric: "tabular-nums" }}>
-          <thead><tr style={{ color: HT.muted, fontSize: 11.5, textTransform: "uppercase", letterSpacing: "0.06em" }}><th style={{ textAlign: "left", padding: "8px 14px 4px", fontWeight: 500 }}>Account</th><th style={{ textAlign: "right", padding: "8px 8px 4px", fontWeight: 500 }}>Debit</th><th style={{ textAlign: "right", padding: "8px 14px 4px", fontWeight: 500 }}>Credit</th></tr></thead>
+          <thead><tr style={{ color: HT.muted, fontSize: 12, textTransform: "uppercase", letterSpacing: "0.06em" }}><th style={{ textAlign: "left", padding: "8px 14px 4px", fontWeight: 500 }}>Account</th><th style={{ textAlign: "right", padding: "8px 8px 4px", fontWeight: 500 }}>Debit</th><th style={{ textAlign: "right", padding: "8px 14px 4px", fontWeight: 500 }}>Credit</th></tr></thead>
           <tbody>{lines.map((l, i) => <tr key={i} style={{ borderTop: `1px solid ${HT.line}` }}><td style={{ padding: "7px 14px" }}>{l.account}</td><td style={{ textAlign: "right", padding: "7px 8px" }}>{l.debit ? rs(l.debit) : ""}</td><td style={{ textAlign: "right", padding: "7px 14px" }}>{l.credit ? rs(l.credit) : ""}</td></tr>)}</tbody>
         </table>
       )}

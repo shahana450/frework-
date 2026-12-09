@@ -84,7 +84,7 @@ export default function GstDesk() {
     router.push(to);
   }
 
-  const TONE: Record<string, { bg: string; fg: string }> = { ok: { bg: "#E3F3EC", fg: "#0B7A55" }, due: { bg: "#FBF1DA", fg: "#9A6B22" }, late: { bg: "#FBE3DE", fg: "#B4321F" }, na: { bg: "#EEF0EF", fg: "#6B7570" } };
+  const TONE: Record<string, { bg: string; fg: string }> = { ok: { bg: "#E3F3EC", fg: "#0B7A55" }, due: { bg: "#FBF1DA", fg: "#865C1B" }, late: { bg: "#FBE3DE", fg: "#B4321F" }, na: { bg: "#EEF0EF", fg: "#5E6B66" } };
   const card: React.CSSProperties = { background: HT.paper, border: `1px solid ${HT.line}`, borderRadius: 18 };
   const input: React.CSSProperties = { height: 40, borderRadius: 10, border: `1px solid ${HT.line}`, padding: "0 12px", fontFamily: "inherit", fontSize: 14, background: "#FFFFFF" };
 
@@ -115,7 +115,7 @@ export default function GstDesk() {
         <section style={card} aria-label="Clients">
           <div style={{ overflowX: "auto" }}>
             <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 14, fontVariantNumeric: "tabular-nums", minWidth: 980 }}>
-              <thead><tr style={{ color: HT.muted, fontSize: 11.5, textTransform: "uppercase", letterSpacing: "0.06em", textAlign: "right" }}>
+              <thead><tr style={{ color: HT.muted, fontSize: 12, textTransform: "uppercase", letterSpacing: "0.06em", textAlign: "right" }}>
                 <th style={{ padding: "12px 18px", textAlign: "left" }}>Client</th><th style={{ padding: 10 }}>Taxable sales</th><th style={{ padding: 10 }}>Output tax</th><th style={{ padding: 10 }}>ITC</th><th style={{ padding: 10 }}>Net payable</th>
                 <th style={{ padding: 10, textAlign: "center" }}>GSTR-1</th><th style={{ padding: 10, textAlign: "center" }}>GSTR-3B</th><th style={{ padding: "10px 18px" }} />
               </tr></thead>
@@ -129,11 +129,11 @@ export default function GstDesk() {
                     <tr key={r.id} style={{ borderTop: `1px solid ${HT.line}`, textAlign: "right" }}>
                       <td style={{ padding: "11px 18px", textAlign: "left" }}><b>{r.name}</b><div style={{ fontSize: 12, color: HT.muted, fontFamily: "ui-monospace, monospace" }}>{r.gstin}{r.entries === 0 ? " · no entries this month" : ""}</div></td>
                       {r.error ? <td colSpan={4} style={{ padding: 10, color: "#B4321F", textAlign: "left" }}>{r.error}</td> : <>
-                        <td style={{ padding: 10 }}>{inr(r.taxable ?? 0)}{(r.exempt ?? 0) > 0 && <div style={{ fontSize: 11.5, color: HT.muted }}>+ {inr(r.exempt ?? 0)} exempt / non-GST</div>}</td>
+                        <td style={{ padding: 10 }}>{inr(r.taxable ?? 0)}{(r.exempt ?? 0) > 0 && <div style={{ fontSize: 12, color: HT.muted }}>+ {inr(r.exempt ?? 0)} exempt / non-GST</div>}</td>
                         <td style={{ padding: 10 }}>{inr(r.output ?? 0)}</td><td style={{ padding: 10 }}>{inr(r.itc ?? 0)}</td>
                         <td style={{ padding: 10, fontWeight: 700 }}>{inr(r.net ?? 0)}</td></>}
-                      <td style={{ padding: 10, textAlign: "center" }}>{pill(a)}<div title={r.last1?.arn ? `ARN ${r.last1.arn}` : undefined} style={{ fontSize: 11, color: HT.muted, marginTop: 4, whiteSpace: "nowrap" }}>{lastText(r.last1)}</div></td>
-                      <td style={{ padding: 10, textAlign: "center" }}>{pill(b)}<div title={r.last3?.arn ? `ARN ${r.last3.arn}` : undefined} style={{ fontSize: 11, color: HT.muted, marginTop: 4, whiteSpace: "nowrap" }}>{lastText(r.last3)}</div></td>
+                      <td style={{ padding: 10, textAlign: "center" }}>{pill(a)}<div title={r.last1?.arn ? `ARN ${r.last1.arn}` : undefined} style={{ fontSize: 12, color: HT.muted, marginTop: 4, whiteSpace: "nowrap" }}>{lastText(r.last1)}</div></td>
+                      <td style={{ padding: 10, textAlign: "center" }}>{pill(b)}<div title={r.last3?.arn ? `ARN ${r.last3.arn}` : undefined} style={{ fontSize: 12, color: HT.muted, marginTop: 4, whiteSpace: "nowrap" }}>{lastText(r.last3)}</div></td>
                       <td style={{ padding: "10px 18px", whiteSpace: "nowrap" }}>
                         <button type="button" onClick={() => open(r, "/finance/gst")} style={{ height: 32, padding: "0 12px", borderRadius: 999, border: `1px solid ${HT.line}`, background: "#FFFFFF", cursor: "pointer", fontFamily: "inherit", fontWeight: 700, marginRight: 6 }}>GSTR-1</button>
                         <button type="button" onClick={() => open(r, "/finance/gst/3b")} style={{ height: 32, padding: "0 12px", borderRadius: 999, border: "none", background: "#12352D", color: "#FFFFFF", cursor: "pointer", fontFamily: "inherit", fontWeight: 700 }}>3B</button>

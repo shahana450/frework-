@@ -103,7 +103,7 @@ export default function InsightsPage() {
   if (cashBalance < 0) notes.push({ tag: "Watch", text: <>Cash & bank is negative ({inr(cashBalance)}) — a receipt may be missing.</> });
   if (totalRevenue && margin > 0) notes.push({ tag: "Good", text: <>Year-to-date margin of {margin.toFixed(1)}%{monthlySpend > 0 && cashBalance > 0 ? `; cash covers about ${(cashBalance / monthlySpend).toFixed(1)} months of average spending` : ""}.</> });
   if (loadErr || loading) notes.length = 0;   // never advice from a failed or unfinished read
-  const TAG = { Watch: { bg: "#FBE3DE", c: "#B4321F" }, Check: { bg: "#FBF1DA", c: "#9A6B22" }, Good: { bg: "#E3F3EC", c: "#0B7A55" } };
+  const TAG = { Watch: { bg: "#FBE3DE", c: "#B4321F" }, Check: { bg: "#FBF1DA", c: "#865C1B" }, Good: { bg: "#E3F3EC", c: "#0B7A55" } };
 
   const goAsk = (q: string) => { if (q.trim()) router.push(`/finance/chat-book?q=${encodeURIComponent(q.trim())}`); };
   const card: React.CSSProperties = { background: HT.paper, border: `1px solid ${HT.line}`, borderRadius: 18 };
