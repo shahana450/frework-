@@ -9,6 +9,7 @@ import { tallyFetch, parseTallyVouchers, tallyVoucherTypeToFP, tallyParentToType
 import { readTallyLedgerGroups, importTallyVouchers, summaryText } from "@/lib/integrations/tallyClient";
 import { buildTrialBalance, buildPL, buildBS, loadBookLines, GROUP_LABEL, statementAmount, type TBRow, type BookLine, type Account as BookAccount } from "@/lib/books";
 import { readActiveBusiness } from "@/lib/activeBusiness";
+import FixedAssetsTab from "./FixedAssetsTab";
 
 type Journal = {
   id: string; entry_no: string; date: string; narration: string;
@@ -338,7 +339,7 @@ export default function AuditPage() {
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [bookLines, setBookLines] = useState<BookLine[]>([]);
   const [bookAccounts, setBookAccounts] = useState<BookAccount[]>([]);
-  const [tab, setTab] = useState<"overview" | "flags" | "trial_balance" | "pl" | "balance_sheet" | "ledger">("overview");
+  const [tab, setTab] = useState<"overview" | "flags" | "trial_balance" | "pl" | "balance_sheet" | "ledger" | "fixed_assets">("overview");
   const [selectedAccount, setSelectedAccount] = useState<string | null>(null);
   const [fyId, setFyId] = useState<string | null>(null);
   const [fys, setFys] = useState<{ id: string; label: string; start: string; end: string }[]>([]);
@@ -579,6 +580,7 @@ export default function AuditPage() {
     { key: "pl",             label: "P&L" },
     { key: "balance_sheet",  label: "Balance Sheet" },
     { key: "ledger",         label: "Ledger" },
+    { key: "fixed_assets",   label: "Fixed Assets" },
   ];
 
   const inp: React.CSSProperties = { background: "#FFFFFF", border: "1px solid rgba(16,36,31,0.15)", color: "#10241F", padding: "5px 10px", borderRadius: 7, fontSize: "0.8rem", fontFamily: "inherit", outline: "none", cursor: "pointer" };
@@ -1137,6 +1139,7 @@ export default function AuditPage() {
             )}
 
             {/* ══ LEDGER VIEW ═══════════════════════════════════════════════ */}
+            {tab === "fixed_assets" && (() => { const f = fys.find(x => x.id === fyId); return f ? <FixedAssetsTab bizId={bizId} from={f.start} to={f.end} fyLabel={f.label.startsWith("FY") ? f.label : `FY ${f.label}`} /> : <div style={{ padding: 20, color: "#5E6B66" }}>Choose a financial year above.</div>; })()}
             {tab === "ledger" && (
               <div>
                 <div style={{ marginBottom: "1rem" }}>
