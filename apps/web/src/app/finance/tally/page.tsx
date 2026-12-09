@@ -15,6 +15,8 @@ import DuplicatesPanel from "./DuplicatesPanel";
 import ExceptionsPanel from "./ExceptionsPanel";
 import { tallyAutoSyncOn, setTallyAutoSync, lastAutoSync } from "@/lib/tallyAutoSync";
 import { readActiveBusiness } from "@/lib/activeBusiness";
+import { useFinancialYear } from "@/lib/selectedFy";
+import { tallyCompanyMatches, confirmedTallyCompany, rememberTallyCompany } from "@/lib/tallyCompanyMatch";
 
 // Reaching Tally (direct, Tally Bridge or Chrome extension) is shared: lib/tallyUtils.ts — never a local copy.
 
@@ -224,6 +226,29 @@ export default function TallyPage() {
     const y = now.getMonth() >= 3 ? now.getFullYear() + 1 : now.getFullYear();
     return `${y}-03-31`;
   });
+  // The business's name and GSTIN, to check that the Tally company is really this business's (wrong company = wrong books)
+  const [biz, setBiz] = useState<{ name: string; gstin: string | null } | null>(null);
+  const [okTick, setOkTick] = useState(0);
+  useEffect(() => {
+    if (!bizId) return;
+    supabase.from("fw_fin_businesses").select("name,gstin").eq("id", bizId).maybeSingle().then(({ data }) => setBiz(data ? { name: String(data.name ?? ""), gstin: (data.gstin as string | null) ?? null } : null));
+  }, [bizId]);
+  const companyMismatch = (name: string) => !!(bizId && biz?.name && name && !tallyCompanyMatches(name, biz.name) && confirmedTallyCompany(bizId) !== name);
+  /** True when the open Tally company may be used for this business; asks once when the names don't match. */
+  const companyOk = (name: string = companyName): boolean => {
+    if (!companyMismatch(name)) return true;
+    const yes = window.confirm(`This Tally company doesn't match ${biz!.name}.\n\nTally company: ${name}\n\nChoose the right company in Tally (or in the Company list below), or press OK only if this really is ${biz!.name}'s books.`);
+    if (yes && bizId) { rememberTallyCompany(bizId, name); setOkTick(t => t + 1); }
+    return yes;
+  };
+  void okTick;
+  // Callbacks below are memoised: they read the latest check through this ref (the business name loads later)
+  const companyOkRef = useRef(companyOk); companyOkRef.current = companyOk;
+
+  // The year chosen on any FreBook page (shared, per business): the Tally period follows it
+  const { fy: sharedFy } = useFinancialYear(bizId);
+  const fyApplied = useRef("");
+  useEffect(() => { if (sharedFy && fyApplied.current !== sharedFy.id) { fyApplied.current = sharedFy.id; setFrom(sharedFy.start_date); setTo(sharedFy.end_date); } }, [sharedFy]);
   const [journalCount, setJournalCount] = useState<number | null>(null);
   const [journals, setJournals] = useState<{
     id: string; date: string; narration: string; type: string;
@@ -405,6 +430,7 @@ export default function TallyPage() {
 
   const importVouchers = useCallback(async () => {
     if (!bizId || connStatus !== "connected") return;
+    if (!companyOkRef.current()) return;
     setSyncing("importVouchers"); setImportVoucherResult(null); setSyncProgress(null);
 
     function monthsInRange(startIso: string, endIso: string): { from: string; to: string; label: string }[] {
@@ -561,6 +587,7 @@ export default function TallyPage() {
   // ── Clear all TLY imports and re-import fresh ───────────────────────────
   const clearAndReimport = useCallback(async () => {
     if (!bizId || connStatus !== "connected") return;
+    if (!companyOkRef.current()) return;
     if (!confirm("This will delete ALL existing Tally-imported entries (TLY-xxxx) and re-import fresh from Tally. Continue?")) return;
     setSyncing("importVouchers"); setImportVoucherResult(null); setSyncProgress("Clearing old Tally entries…");
     const cr = await fetch("/api/finance/tally-imports", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ business_id: bizId, action: "clear" }) }).catch(() => null);
@@ -713,6 +740,7 @@ export default function TallyPage() {
 
   const syncLedgers = useCallback(async () => {
     if (!bizId || connStatus !== "connected") return;
+    if (!companyOkRef.current()) return;
     setSyncing("ledgers"); setSyncResult(null);
     const { data: accounts } = await supabase
       .from("fw_fin_chart_of_accounts")
@@ -736,6 +764,7 @@ export default function TallyPage() {
 
   const importLedgers = useCallback(async () => {
     if (!bizId || connStatus !== "connected") return;
+    if (!companyOkRef.current()) return;
     setSyncing("import"); setSyncResult(null);
     try {
       // Tally Prime format: Collection export using VERSION + TYPE=Collection + DESC
@@ -811,6 +840,7 @@ export default function TallyPage() {
 
   const pushVouchers = useCallback(async () => {
     if (!bizId || connStatus !== "connected") return;
+    if (!companyOkRef.current()) return;
     setSyncing("vouchers"); setSyncResult(null);
 
     const previewIds = journals.map(j => j.id);
@@ -1037,7 +1067,7 @@ export default function TallyPage() {
                   <span className="tb-label">Company</span>
                   {/* No company linked yet: a real "choose" first option. Without it the browser shows the first company as
                       if it were chosen, and picking that one changes nothing, so it was never saved. */}
-                  <select value={companyName || ""} onChange={e => { if (!e.target.value) return; setCompanyName(e.target.value); chooseTallyCompany(e.target.value); }} className="tb-input"
+                  <select value={companyName || ""} onChange={e => { if (!e.target.value) return; if (!companyOk(e.target.value)) return; setCompanyName(e.target.value); chooseTallyCompany(e.target.value); }} className="tb-input"
                     style={!companyName ? { borderColor: "#C9A24A", boxShadow: "0 0 0 2px rgba(201,162,74,0.25)" } : undefined}>
                     {!companyName && <option value="">Choose this business&apos;s Tally company…</option>}
                     {allCompanies.map(c => <option key={c} value={c}>{c}</option>)}
@@ -1051,6 +1081,12 @@ export default function TallyPage() {
               </span>
             </div>
 
+            {connStatus === "connected" && companyName && companyMismatch(companyName) && (
+              <div role="alert" style={{ padding: "0.9rem 1rem", borderRadius: 12, fontSize: "0.9rem", color: "#8A2A1A", background: "#FDECEA", border: "1px solid #F2B8AC", lineHeight: 1.6, display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
+                <span style={{ flex: 1, minWidth: 240 }}>⚠ This Tally company — <b>{companyName}</b> — doesn&apos;t match <b>{biz?.name}</b>. Imports and pushes are blocked until you choose the right company or confirm it.</span>
+                <button className="tb-btn tb-btn-soft" style={{ padding: "0 14px" }} onClick={() => companyOk(companyName)}>It&apos;s the right company</button>
+              </div>
+            )}
             {(connStatus === "error" || (connStatus === "connected" && !shared.companies.length)) && connMsg && (
               <div style={{ padding: "0.8rem 1rem", borderRadius: 12, fontSize: "0.86rem", color: "#C2321F", background: "#FDECEA", lineHeight: 1.6 }}>
                 ⚠ {connMsg}

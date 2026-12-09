@@ -104,7 +104,8 @@ export function computeCfo(accounts: Account[], journals: QJournal[], from: stri
 
   // What a CFO would say
   const ins: Cfo["insights"] = [];
-  const gm = pct(gross, revenue), nm = pct(net, revenue);
+  // No direct-cost ledgers: a gross margin would read 100% and mislead — it is unknown until direct costs are mapped
+  const gm = Math.abs(cogs) >= 0.005 ? pct(gross, revenue) : null, nm = pct(net, revenue);
   if (revenue <= 0) ins.push({ tone: "warn", text: "No sales are posted in this period, so margins and break-even can't be worked out. Check that sales ledgers sit under Sales Accounts." });
   else {
     ins.push({ tone: net >= 0 ? "good" : "bad", text: `${net >= 0 ? "Profit" : "Loss"} of ${inr(net)} on revenue of ${inr(revenue)} — a net margin of ${nm}%${gm != null ? `, gross margin ${gm}%` : ""}.` });

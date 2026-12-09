@@ -1,5 +1,5 @@
 "use client";
-import { activeCountry, cur } from "@/lib/money";
+import { activeCountry, cur, formatINR } from "@/lib/money";
 import { dueChip } from "@/lib/dueText";
 // FreBook home — a desk, read top to bottom: the question, books at a glance, what needs you today, what's coming up.
 // Cream ground, deep green and gold. Every figure comes from /api/finance/dashboard.
@@ -13,6 +13,7 @@ import { setPendingFiles } from "@/lib/pendingFile";
 import NewsTicker from "@/components/finance/NewsTicker";
 import TypeLine from "@/components/finance/TypeLine";
 import type { Dashboard } from "@/lib/dashboard";
+import { periodLabel } from "@/lib/finance/fy";
 
 const LIGHT = {
   ground: "#F4EFE4", tile: "#FFFDF8", line: "#E6DFD0", ink: "#10241F", muted: "#5E6B66",
@@ -62,7 +63,7 @@ export default function HomeDesk({ dash, bizName, greeting, controls, dashErr, o
   // Figures as accountants write them: grouped, no symbol (the card says the unit), negatives in brackets
   const locale = dash?.locale ?? "en-IN";
   const num = (n: number | undefined | null) => n == null ? "—" : (() => { const s = `${cur()}${Math.round(Math.abs(n)).toLocaleString(locale)}`; return n < 0 ? `(${s})` : s; })();
-  const money = (n: number | undefined | null) => n == null ? "—" : `${n < 0 ? "−" : ""}${cur()}${Math.round(Math.abs(n)).toLocaleString(locale)}`;
+  const money = (n: number | undefined | null) => n == null ? "—" : formatINR(Math.round(n), { decimals: false });
 
   const income = dash?.revenue ?? 0, spent = dash?.expenses ?? 0, profit = dash?.profit ?? 0;
   const ratioNote = income > 0 && spent > 0
@@ -234,7 +235,7 @@ export default function HomeDesk({ dash, bizName, greeting, controls, dashErr, o
             <span style={{ fontSize: 12, color: "#5B4A2A" }}>{income === 0 && spent === 0 ? "No income or expenses posted yet" : ratioNote}</span>
           </Link>
           {([
-            ["Income", income, "Year to date", "/finance/reports?tab=profit_loss", 1, "linear-gradient(90deg,#3FD3A6,#7FE6C4)"],
+            ["Income", income, periodLabel((dash?.period as { to?: string } | undefined)?.to ?? "9999-12-31"), "/finance/reports?tab=profit_loss", 1, "linear-gradient(90deg,#3FD3A6,#7FE6C4)"],
             ["Expenses", spent, income > 0 ? `${spent > income ? "About " + (spent / income).toFixed(1).replace(/\.0$/, "") + "×" : Math.round((spent / income) * 100) + "% of"} income` : "This year", "/finance/reports?tab=profit_loss", income > 0 ? Math.min(1, spent / Math.max(income, spent)) : 1, "linear-gradient(90deg,#E9C27A,#F3D9A2)"],
             ["Cash & bank", dash?.cash ?? 0, "Position today", "/finance/banking", 1, "linear-gradient(90deg,#3FD3A6,#E9C27A)"],
           ] as [string, number, string, string, number, string][]).map(([label, v, chip, href, frac, bar]) => (

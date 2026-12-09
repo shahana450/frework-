@@ -1,5 +1,5 @@
 "use client";
-import { cur, activeMoney } from "@/lib/money";
+import { cur, activeMoney, formatINR } from "@/lib/money";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
@@ -43,80 +43,33 @@ export default function InsightsPage() {
   const { years, fy, setFy, loaded } = useFinancialYear(bizId);
   useEffect(() => { if (bizId && loaded) loadInsights(bizId, fy?.start_date); }, [bizId, fy, loaded]);
 
+  const [loadErr, setLoadErr] = useState("");
   async function loadInsights(bid: string, chosenStart?: string) {
-    setLoading(true);
+    setLoading(true); setLoadErr("");
     try {
-    // The current financial year — or, when it has no entries yet, the latest year that does (e.g. books just imported from Tally)
-    const now = new Date();
-    let y = now.getMonth() >= 3 ? now.getFullYear() : now.getFullYear() - 1;
-    const { data: last } = await supabase.from("fw_fin_journals").select("date").eq("business_id", bid).eq("status", "posted").order("date", { ascending: false }).limit(1).maybeSingle();
-    const lastDate = (last as { date?: string } | null)?.date ?? "";
-    if (chosenStart) y = +chosenStart.slice(0, 4);
-    else if (lastDate && lastDate < `${y}-04-01`) { const d = new Date(lastDate + "T00:00:00"); y = d.getMonth() >= 3 ? d.getFullYear() : d.getFullYear() - 1; }
-    setFyY(y);
-    const fyStart = `${y}-04-01`, fyEnd = `${y + 1}-03-31`;
-    type Line = {
-      dr_amount: number; cr_amount: number;
-      fw_fin_chart_of_accounts: { name: string; type: string; sub_type: string | null } | null;
-      fw_fin_journals: { date: string } | null;
-    };
-    const lList: Line[] = [];
-    for (let from = 0; ; from += 1000) {
-      const { data } = await supabase
-        .from("fw_fin_journal_lines")
-        .select("dr_amount, cr_amount, fw_fin_chart_of_accounts!inner(name, type, sub_type), fw_fin_journals!inner(status, business_id, date)")
-        .eq("fw_fin_journals.business_id", bid)
-        .eq("fw_fin_journals.status", "posted")
-        .gte("fw_fin_journals.date", fyStart).lte("fw_fin_journals.date", fyEnd)
-        .order("id").range(from, from + 999);
-      const got = (data as unknown as Line[]) ?? [];
-      lList.push(...got);
-      if (got.length < 1000) break;
-    }
-    const inYear = lList.filter(l => (l.fw_fin_journals?.date ?? "") >= fyStart);
-
-    // Monthly P&L: income = credits less debits on income ledgers, expenses = debits less credits on expense ledgers
-    const monthMap = new Map<string, { revenue: number; expenses: number }>();
-    const expByAcc = new Map<string, number>();
-    const revByAcc = new Map<string, number>();
-    for (const l of inYear) {
-      const t = l.fw_fin_chart_of_accounts?.type ?? "";
-      if (t !== "income" && t !== "expense") continue;
-      const month = (l.fw_fin_journals?.date ?? "").slice(0, 7);
-      if (!monthMap.has(month)) monthMap.set(month, { revenue: 0, expenses: 0 });
-      const m = monthMap.get(month)!;
-      const name = l.fw_fin_chart_of_accounts?.name ?? "Unknown";
-      if (t === "income") { const v = (l.cr_amount || 0) - (l.dr_amount || 0); m.revenue += v; revByAcc.set(name, (revByAcc.get(name) ?? 0) + v); }
-      else { const v = (l.dr_amount || 0) - (l.cr_amount || 0); m.expenses += v; expByAcc.set(name, (expByAcc.get(name) ?? 0) + v); }
-    }
-    const months: MonthData[] = Array.from(monthMap.entries())
-      .map(([month, d]) => ({ month, revenue: d.revenue, expenses: d.expenses, profit: d.revenue - d.expenses }))
-      .sort((x, y) => x.month.localeCompare(y.month))
-      ;
-    setMonthlyData(months);
-
-    const rev = [...monthMap.values()].reduce((s, m) => s + m.revenue, 0);
-    const exp = [...monthMap.values()].reduce((s, m) => s + m.expenses, 0);
-    setTotalRevenue(rev);
-    setTotalExpenses(exp);
-    setNetProfit(rev - exp);
-    setTopExpenses(Array.from(expByAcc.entries()).filter(([, v]) => v > 0).map(([name, amount]) => ({ name, amount, type: "expense" })).sort((x, y) => y.amount - x.amount).slice(0, 5));
-    setTopRevenue(Array.from(revByAcc.entries()).filter(([, v]) => v > 0).map(([name, amount]) => ({ name, amount, type: "income" })).sort((x, y) => y.amount - x.amount).slice(0, 5));
-
-    // GST payable: output GST ledgers (liabilities) less input GST ledgers (assets), all time
-    const gstName = (l: Line) => (l.fw_fin_chart_of_accounts?.name ?? "").toLowerCase();
-    const isGst = (l: Line) => /\b(c|s|i|ut)?gst\b/.test(gstName(l));
-    const gstOut = lList.filter(l => isGst(l) && l.fw_fin_chart_of_accounts?.type === "liability").reduce((s, l) => s + (l.cr_amount || 0) - (l.dr_amount || 0), 0);
-    const gstIn = lList.filter(l => isGst(l) && l.fw_fin_chart_of_accounts?.type === "asset").reduce((s, l) => s + (l.dr_amount || 0) - (l.cr_amount || 0), 0);
-    setGstPayable(Math.max(0, gstOut - gstIn));
-
-    // Cash & bank: asset ledgers that are cash or bank
-    const isCash = (l: Line) => l.fw_fin_chart_of_accounts?.type === "asset" && (["cash", "bank"].includes(l.fw_fin_chart_of_accounts?.sub_type ?? "") || /\b(cash|bank)\b/i.test(l.fw_fin_chart_of_accounts?.name ?? ""));
-    setCashBalance(lList.filter(isCash).reduce((s, l) => s + (l.dr_amount || 0) - (l.cr_amount || 0), 0));
-    } finally { setLoading(false); }
+      // The chosen year — or, with none chosen and no entries yet this year, the latest year that has entries
+      const now = new Date();
+      let y = now.getMonth() >= 3 ? now.getFullYear() : now.getFullYear() - 1;
+      if (chosenStart) y = +chosenStart.slice(0, 4);
+      else {
+        const { data: last } = await supabase.from("fw_fin_journals").select("date").eq("business_id", bid).eq("status", "posted").order("date", { ascending: false }).limit(1).maybeSingle();
+        const lastDate = (last as { date?: string } | null)?.date ?? "";
+        if (lastDate && lastDate < `${y}-04-01`) { const d = new Date(lastDate + "T00:00:00"); y = d.getMonth() >= 3 ? d.getFullYear() : d.getFullYear() - 1; }
+      }
+      setFyY(y);
+      // Worked out on the server with the same engine as every report; a failure is shown as a failure, never as ₹0
+      const r = await fetch(`/api/finance/insights?business_id=${bid}&from=${y}-04-01&to=${y + 1}-03-31`);
+      const d = await r.json().catch(() => null);
+      if (!r.ok || !d?.pnl) { setLoadErr(d?.error ?? "Couldn't load your books."); return; }
+      setMonthlyData(d.months ?? []);
+      setTotalRevenue(d.pnl.totalIncome); setTotalExpenses(d.pnl.totalExpenses); setNetProfit(d.pnl.netProfit);
+      setTopExpenses(d.topExpenses ?? []); setTopRevenue(d.topRevenue ?? []);
+      setGstPayable(d.gstPayable ?? 0); setCashBalance(d.cashBalance ?? 0);
+    } catch { setLoadErr("Couldn't load your books."); }
+    finally { setLoading(false); }
   }
 
-  const inr = (n: number) => `${n < 0 ? "−" : ""}${cur()}${Math.abs(Math.round(n)).toLocaleString(activeMoney().locale)}`;
+  const inr = (n: number) => formatINR(Math.round(n), { decimals: false });
   const [ask, setAsk] = useState("");
 
   // Every month of the financial year up to now, so gaps show
@@ -136,7 +89,7 @@ export default function InsightsPage() {
   const margin = totalRevenue ? (netProfit / totalRevenue) * 100 : 0;
   const monthlySpend = active.length ? totalExpenses / active.length : 0;
 
-  const headline = loading ? "Reading your books…"
+  const headline = loading ? "Reading your books…" : loadErr ? "Couldn't load your books"
     : !totalRevenue && !totalExpenses ? "No entries yet this year"
     : `${netProfit >= 0 ? "A healthy year" : "A loss-making year"}, ${cur0 && cur0.profit < 0 ? `a soft ${mName(cur0.month, true)}` : cur0 && cur0.profit > 0 ? `a good ${mName(cur0.month, true)}` : "so far"}`;
 
@@ -148,6 +101,7 @@ export default function InsightsPage() {
   if (!gstin) notes.push({ tag: "Check", text: <>GST payable can’t be worked out without a GSTIN. <Link href="/finance/settings/business" style={{ color: HT.ink }}>Add it</Link>.</> });
   if (cashBalance < 0) notes.push({ tag: "Watch", text: <>Cash & bank is negative ({inr(cashBalance)}) — a receipt may be missing.</> });
   if (totalRevenue && margin > 0) notes.push({ tag: "Good", text: <>Year-to-date margin of {margin.toFixed(1)}%{monthlySpend > 0 && cashBalance > 0 ? `; cash covers about ${(cashBalance / monthlySpend).toFixed(1)} months of average spending` : ""}.</> });
+  if (loadErr || loading) notes.length = 0;   // never advice from a failed or unfinished read
   const TAG = { Watch: { bg: "#FBE3DE", c: "#B4321F" }, Check: { bg: "#FBF1DA", c: "#9A6B22" }, Good: { bg: "#E3F3EC", c: "#0B7A55" } };
 
   const goAsk = (q: string) => { if (q.trim()) router.push(`/finance/chat-book?q=${encodeURIComponent(q.trim())}`); };
@@ -157,10 +111,12 @@ export default function InsightsPage() {
   return (
     <div style={{ minHeight: "100vh", background: HT.cream, color: HT.ink, fontFamily: SERIF }}>
       <style>{`.in-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}@media(max-width:900px){.in-two{grid-template-columns:minmax(0,1fr)}}`}</style>
-      <PageHero eyebrow={`AI insights · FY ${fyLabel} to date`} title={headline}
+      <PageHero eyebrow={`AI insights · FY ${fyLabel} ${new Date().toLocaleDateString("en-CA") > `${fyY + 1}-03-31` ? "· full year" : "to date"}`} title={headline}
         actions={<span style={{ display: "inline-flex", gap: 10 }}><HeroFyPicker years={years} value={fy?.id ?? ""} onChange={setFy} /><HeroAction onClick={() => document.getElementById("in-ask")?.focus()}>✦ Ask your books</HeroAction></span>}
-        tiles={[
-          { label: "Revenue", value: inr(totalRevenue) },
+        tiles={loadErr || loading ? [
+          { label: "Revenue", value: "—" }, { label: "Expenses", value: "—" }, { label: "Net profit", value: "—" }, { label: "Cash & bank", value: "—" }, { label: "GST payable", value: "—" },
+        ] : [
+          { label: "Income", value: inr(totalRevenue) },
           { label: "Expenses", value: inr(totalExpenses) },
           { label: netProfit < 0 ? "Net loss" : "Net profit", value: inr(netProfit), sub: totalRevenue ? `margin ${margin.toFixed(1)}%` : undefined, tone: netProfit < 0 ? "bad" : "good" },
           { label: "Cash & bank", value: inr(cashBalance), tone: cashBalance < 0 ? "bad" : "plain" },
@@ -168,6 +124,12 @@ export default function InsightsPage() {
         ]} />
 
       <div style={{ maxWidth: 1240, margin: "0 auto", padding: "28px 28px 60px", display: "flex", flexDirection: "column", gap: 22 }}>
+        {loadErr && !loading && (
+          <div role="alert" style={{ ...card, padding: "18px 22px", display: "flex", gap: 14, alignItems: "center", flexWrap: "wrap", background: "#FBE3DE", borderColor: "#EDB7AA" }}>
+            <span style={{ flex: 1, color: "#8A2A1A" }}>Couldn&apos;t load your books — nothing is wrong with them; the request failed.</span>
+            <button onClick={() => bizId && loadInsights(bizId, fy?.start_date)} style={{ height: 40, padding: "0 20px", borderRadius: 999, border: "none", background: HT.green, color: "#fff", fontFamily: SERIF, fontWeight: 700, cursor: "pointer" }}>Retry</button>
+          </div>
+        )}
         <div className="in-two">
           <section style={{ ...card, padding: "22px 24px" }}>
             <div style={{ display: "flex", alignItems: "baseline", gap: 12, marginBottom: 14 }}>

@@ -8,10 +8,12 @@ import { readActiveBusiness } from "@/lib/activeBusiness";
 import type { Dashboard } from "@/lib/dashboard";
 import { useFinancialYear } from "@/lib/selectedFy";
 import PageHero, { HeroAction, HeroFyPicker, HT } from "@/components/finance/PageHero";
+import { formatINR } from "@/lib/money";
+import { periodLabel } from "@/lib/finance/fy";
 
 const C = { ink: "#10241F", muted: "#5E6B66", line: "#E6DFD0", forest: "#0F2B25", gold: "#C99A4E", pos: "#0B7A55", neg: "#B4321F" };
 const SERIF = "'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif";
-const inr = (n: number) => (n < 0 ? "−" : "") + cur() + Math.abs(Math.round(n || 0)).toLocaleString(activeMoney().locale);
+const inr = (n: number) => formatINR(Math.round(n || 0), { decimals: false });
 const pct = (a: number, b: number) => b ? `${a >= b ? "▲" : "▼"} ${Math.abs(Math.round(((a - b) / Math.abs(b)) * 100))}%` : "";
 
 export default function MisPack() {
@@ -81,7 +83,7 @@ export default function MisPack() {
         {err && <div style={{ color: C.neg }}>{err}</div>}
         {dash && <>
           <section>
-            <h2 style={h2}>Year to date · {dash.period.label}</h2>
+            <h2 style={h2}>{periodLabel(fy?.end_date ?? "9999-12-31")} · {dash.period.label}</h2>
             <div className="mis-grid">
               {[
                 { l: "Income", v: dash.revenue },

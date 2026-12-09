@@ -60,12 +60,19 @@ export default function Detective() {
   const load = useCallback(async () => {
     if (!bizId) return;
     const r = await fetch(`/api/finance/detective?business_id=${bizId}`); const d = await r.json().catch(() => ({}));
-    if (!r.ok) setErr(d.error ?? "Couldn't load."); else setData(d);
+    // Every list defaults to [] — the API can answer without some of them (setup not run, nothing scanned yet)
+    if (!r.ok) { setErr(d.error ?? "Couldn't load the Detective. Please retry."); return; }
+    setErr("");
+    setData({
+      ...d, summary: d.summary ?? {}, requests: d.requests ?? [], corrections: d.corrections ?? [], rules: d.rules ?? [], team: d.team ?? [],
+      reminders: d.reminders ?? { due: 0, overdue: 0 },
+      exceptions: ((d.exceptions ?? []) as Ex[]).map(e => ({ ...e, journal_ids: e.journal_ids ?? [], evidence: e.evidence ?? [], history: e.history ?? [] })),
+    });
   }, [bizId]);
   useEffect(() => { load(); }, [load]);
   useEffect(() => {
     if (!bizId) return;
-    if (tab === "bank" && !recon) fetch(`/api/finance/detective?business_id=${bizId}&view=recon`).then(r => r.json()).then(d => d.error ? setErr(d.error) : setRecon(d)).catch(() => setErr("Couldn't load reconciliation."));
+    if (tab === "bank" && !recon) fetch(`/api/finance/detective?business_id=${bizId}&view=recon`).then(r => r.json()).then(d => d.error ? setErr(d.error) : setRecon({ suggestions: d.suggestions ?? [], counts: d.counts ?? {}, matched: d.matched ?? [] })).catch(() => setErr("Couldn't load reconciliation."));
     if (tab === "docs" && !groups) fetch(`/api/finance/detective?business_id=${bizId}&view=followup`).then(r => r.json()).then(d => setGroups(d.groups ?? [])).catch(() => null);
   }, [tab, bizId, recon, groups]);
 
@@ -115,6 +122,9 @@ export default function Detective() {
         {data?.needsMigration && <div role="alert" style={{ ...card, background: "#FBF1DA", borderColor: "#E8CF95" }}><b>One-time setup:</b> run <code>2026-11-09_assurance.sql</code> in Supabase → SQL editor. It adds five new tables and changes nothing in your books.</div>}
         {err && <div role="alert" style={{ ...card, background: "#FBE3DE", borderColor: "#EDB7AA", color: "#8A2A1A" }}>{err}</div>}
         {msg && <div role="status" style={{ ...card, background: "#E3F3EC", borderColor: "#B9DFCC", color: "#0B5E42" }}>{msg}</div>}
+
+        {!data && !err && <div role="status" style={{ ...card, color: HT.muted, fontStyle: "italic" }}>Loading the Detective…</div>}
+        {!data && err && <div style={{ ...card, display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}><span>Couldn&apos;t load the Detective.</span><button style={btn(true)} onClick={() => { setErr(""); void load(); }}>Retry</button></div>}
 
         {tab === "issues" && <>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>

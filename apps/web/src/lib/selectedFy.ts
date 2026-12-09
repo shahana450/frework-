@@ -3,6 +3,7 @@
 // Kept per business on this device; changing it on one tab changes it on all.
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
+import { getFinancialYear } from "@/lib/finance/fy";
 
 export type FyOption = { id: string; label: string; start_date: string; end_date: string };
 
@@ -23,8 +24,8 @@ export function writeSelectedFy(bizId: string | null | undefined, fyId: string) 
 /** The saved year if it still exists, else the year containing today, else the latest. */
 export function pickFy(list: FyOption[], bizId: string | null | undefined): FyOption | null {
   const saved = readSelectedFy(bizId);
-  const today = new Date().toLocaleDateString("en-CA");
-  return list.find(f => f.id === saved) ?? list.find(f => f.start_date <= today && f.end_date >= today) ?? list[0] ?? null;
+  const cur = getFinancialYear();
+  return list.find(f => f.id === saved) ?? list.find(f => f.start_date <= cur.end && f.end_date >= cur.start) ?? list[0] ?? null;
 }
 
 /** Years of the business plus the chosen one; setFy saves the choice for every tab. */

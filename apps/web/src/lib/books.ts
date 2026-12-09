@@ -1,6 +1,7 @@
 // One accounting engine for every report: Journal → Ledger → Trial Balance → P&L / Balance Sheet
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { inferHead } from "./ledgerHeads";
+import { pnlFromBalances } from "./finance/pnl";
 
 export type Group =
   | "current_asset" | "fixed_asset"                       // assets
@@ -104,9 +105,9 @@ const sum = (rows: TBRow[]) => rows.reduce((s, r) => s + natural(r), 0);
 export function buildPL(tb: TBRow[]): PL {
   const by = (g: Group) => tb.filter(r => r.group === g);
   const sales = by("sales"), indirectIncome = by("indirect_income"), purchases = by("purchase"), indirectExpenses = by("indirect_expense");
-  const revenue = sum(sales), cogs = sum(purchases), otherIncome = sum(indirectIncome), expenses = sum(indirectExpenses);
-  const grossProfit = revenue - cogs;
-  return { sales, indirectIncome, purchases, indirectExpenses, revenue, cogs, grossProfit, otherIncome, expenses, netProfit: grossProfit + otherIncome - expenses };
+  // The figures come from the one shared P&L helper (income = Cr − Dr, expenses = Dr − Cr)
+  const p = pnlFromBalances([...sales, ...indirectIncome, ...purchases, ...indirectExpenses].map(r => ({ group: r.group, dr: r.dr, cr: r.cr })));
+  return { sales, indirectIncome, purchases, indirectExpenses, revenue: p.revenue, cogs: p.directCosts, grossProfit: p.grossProfit, otherIncome: p.otherIncome, expenses: p.indirectExpenses, netProfit: p.netProfit };
 }
 
 export type BS = {

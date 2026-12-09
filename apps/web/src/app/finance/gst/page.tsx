@@ -57,7 +57,7 @@ export default function GSTPage() {
   const { years, fy, setFy } = useFinancialYear(bizId);
   const thisMonth = new Date().toISOString().slice(0, 7);
   const monthOptions = fy ? monthsOfYear(fy.start_date, fy.end_date).filter(m => m.value <= thisMonth) : getMonthOptions();
-  if (!monthOptions.length) monthOptions.push(...getMonthOptions());
+  if (!monthOptions.length) monthOptions.push(...(fy ? monthsOfYear(fy.start_date, fy.end_date) : getMonthOptions()));
   const [selectedMonth, setSelectedMonth] = useState(getMonthOptions()[0].value);
   useEffect(() => { if (monthOptions.length && !monthOptions.some(m => m.value === selectedMonth)) setSelectedMonth(monthOptions[0].value); },
     // eslint-disable-next-line react-hooks/exhaustive-deps

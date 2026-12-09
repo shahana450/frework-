@@ -2,14 +2,16 @@
 export type MoneyFormat = { currency: string; locale: string };
 export const DEFAULT_MONEY: MoneyFormat = { currency: "INR", locale: "en-IN" };
 
-export function formatMoney(n: number, f: MoneyFormat = DEFAULT_MONEY, opts: { decimals?: boolean } = {}): string {
+export type NegativeStyle = "brackets" | "minus";
+/** Money in the business's currency. Negatives in brackets by default — (₹8,46,902) — the accounting convention used across FreBook. */
+export function formatMoney(n: number, f: MoneyFormat = DEFAULT_MONEY, opts: { decimals?: boolean; negativeStyle?: NegativeStyle } = {}): string {
   const v = Number(n) || 0;
   const decimals = opts.decimals ?? Math.abs(v) % 1 !== 0;
-  try {
-    return new Intl.NumberFormat(f.locale, { style: "currency", currency: f.currency, minimumFractionDigits: decimals ? 2 : 0, maximumFractionDigits: 2 }).format(v).replace("-", "−");
-  } catch {
-    return `${v < 0 ? "−" : ""}${f.currency} ${Math.abs(v).toFixed(decimals ? 2 : 0)}`;
-  }
+  let abs: string;
+  try { abs = new Intl.NumberFormat(f.locale, { style: "currency", currency: f.currency, minimumFractionDigits: decimals ? 2 : 0, maximumFractionDigits: 2 }).format(Math.abs(v)); }
+  catch { abs = `${f.currency} ${Math.abs(v).toFixed(decimals ? 2 : 0)}`; }
+  if (v >= 0 || Math.abs(v) < (decimals ? 0.005 : 0.5)) return abs;
+  return (opts.negativeStyle ?? "brackets") === "brackets" ? `(${abs})` : `\u2212${abs}`;
 }
 
 // The open business's currency in the browser. The finance layout sets it when the business loads,
@@ -28,4 +30,9 @@ export const activeCountry = (): string => activeCountryCode;
 export function cur(): string {
   try { return new Intl.NumberFormat(active.locale, { style: "currency", currency: active.currency }).formatToParts(0).find(p => p.type === "currency")?.value ?? "₹"; }
   catch { return active.currency; }
+}
+
+/** One formatter for money on every page: the open business's currency, negatives in brackets. */
+export function formatINR(n: number, opts: { decimals?: boolean; negativeStyle?: NegativeStyle } = {}): string {
+  return formatMoney(n, active, opts);
 }

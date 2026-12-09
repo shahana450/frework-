@@ -9,9 +9,10 @@ import { readActiveBusiness } from "@/lib/activeBusiness";
 import { useFinancialYear } from "@/lib/selectedFy";
 import PageHero, { HeroFyPicker, HT, SERIF } from "@/components/finance/PageHero";
 import type { Cfo } from "@/lib/cfo";
+import { formatINR } from "@/lib/money";
 
-const inr = (n: number | null | undefined) => n == null ? "—" : `${n < 0 ? "−" : ""}₹${Math.round(Math.abs(n)).toLocaleString("en-IN")}`;
-const short = (n: number) => { const a = Math.abs(n), s = n < 0 ? "−" : ""; return a >= 1e7 ? `${s}₹${(a / 1e7).toFixed(2)} Cr` : a >= 1e5 ? `${s}₹${(a / 1e5).toFixed(2)} L` : `${s}₹${Math.round(a).toLocaleString("en-IN")}`; };
+const inr = (n: number | null | undefined) => n == null ? "—" : formatINR(Math.round(n), { decimals: false });
+const short = (n: number) => { const a = Math.abs(n), s = ""; const wrap = (x: string) => (n < 0 ? `(${x})` : x); return wrap((() => { return a >= 1e7 ? `${s}₹${(a / 1e7).toFixed(2)} Cr` : a >= 1e5 ? `${s}₹${(a / 1e5).toFixed(2)} L` : `${s}₹${Math.round(a).toLocaleString("en-IN")}`; })()); };
 const mon = (m: string) => new Date(m + "-01T00:00:00").toLocaleDateString("en-IN", { month: "short" });
 const card: React.CSSProperties = { background: HT.paper, border: `1px solid ${HT.line}`, borderRadius: 18, padding: 20 };
 const h2: React.CSSProperties = { margin: "0 0 4px", fontSize: 22, fontWeight: 400 };
@@ -50,14 +51,15 @@ export default function CfoPage() {
         sub="Margins, break-even, the expenses worth questioning, cash and runway — worked out from your posted entries."
         actions={<HeroFyPicker years={years} value={fy?.id ?? ""} onChange={setFy} />}
         tiles={d ? [
-          { label: "Revenue", value: short(d.revenue), sub: `${d.period.months} month${d.period.months === 1 ? "" : "s"}` },
-          { label: "Gross margin", value: d.grossMargin != null ? `${d.grossMargin}%` : "—", sub: `Gross profit ${short(d.gross)}`, tone: (d.grossMargin ?? 0) > 0 ? "good" : "bad" },
+          { label: "Revenue (sales)", value: short(d.revenue), sub: d.otherIncome ? `+ other income ${short(d.otherIncome)} = income ${short(d.revenue + d.otherIncome)}` : `${d.period.months} month${d.period.months === 1 ? "" : "s"}` },
+          { label: "Gross margin", value: d.grossMargin != null ? `${d.grossMargin}%` : "—", sub: d.cogs ? `Gross profit ${short(d.gross)}` : "Map your direct costs to see gross margin", tone: (d.grossMargin ?? 0) > 0 ? "good" : "bad" },
           { label: "Net margin", value: d.netMargin != null ? `${d.netMargin}%` : "—", sub: `${d.net >= 0 ? "Profit" : "Loss"} ${short(d.net)}`, tone: d.net >= 0 ? "good" : "bad" },
           { label: "Break-even / month", value: d.breakEvenMonth != null ? short(d.breakEvenMonth) : "—", sub: `You average ${short(d.avgMonthRevenue)}`, tone: d.breakEvenMonth != null && d.avgMonthRevenue >= d.breakEvenMonth ? "good" : "warn" },
           { label: "Cash today", value: short(d.cash.balance), sub: d.cash.runwayMonths != null ? `~${d.cash.runwayMonths} months runway` : d.cash.operating >= 0 ? "Operations bring cash in" : "", tone: d.cash.balance < 0 ? "bad" : "plain" },
         ] : undefined} />
 
       <main style={{ maxWidth: 1240, margin: "0 auto", padding: "22px clamp(14px,3vw,28px) 60px", display: "flex", flexDirection: "column", gap: 16 }}>
+        {d && !d.cogs && d.revenue > 0 && <div role="note" style={{ padding: "12px 16px", borderRadius: 14, background: "#FBF1DA", border: "1px solid #E8CF95", color: "#6E4F17", fontSize: 14.5 }}>No direct-cost ledgers are mapped, so gross margin can&apos;t be worked out yet. <Link href="/finance/chart-of-accounts" style={{ color: "#12352D", fontWeight: 700 }}>Map your direct costs in Chart of Accounts →</Link></div>}
         {err && <div role="alert" style={{ ...card, background: "#FBE3DE", color: "#8A2A1A" }}>{err}</div>}
         {!d && !err && <div style={{ ...card, color: HT.muted, fontStyle: "italic" }}>Reading the year&apos;s books…</div>}
         {d && <>

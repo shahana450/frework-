@@ -1,5 +1,5 @@
 "use client";
-import { cur, activeMoney } from "@/lib/money";
+import { cur, activeMoney, formatINR } from "@/lib/money";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useTally, tallyCompanyNow } from "@/lib/tallyConnection";
 import { useRouter } from "next/navigation";
@@ -10,6 +10,7 @@ import { readTallyLedgerGroups, importTallyVouchers, summaryText } from "@/lib/i
 import { buildTrialBalance, buildPL, buildBS, loadBookLines, GROUP_LABEL, statementAmount, type TBRow, type BookLine, type Account as BookAccount } from "@/lib/books";
 import { readActiveBusiness } from "@/lib/activeBusiness";
 import FixedAssetsTab from "./FixedAssetsTab";
+import { readSelectedFy, writeSelectedFy } from "@/lib/selectedFy";
 
 type Journal = {
   id: string; entry_no: string; date: string; narration: string;
@@ -50,8 +51,8 @@ const CAT_META: Record<FlagCategory, { label: string; icon: string; color: strin
   review:        { label: "Review",         icon: "🔍", color: "#0B7A55", bg: "rgba(11,122,85,0.07)",  border: "rgba(11,122,85,0.25)"  },
 };
 
-const fmt = (n: number) => cur() + Math.abs(n).toLocaleString(activeMoney().locale, { minimumFractionDigits: 0, maximumFractionDigits: 0 });
-const fmtDec = (n: number) => cur() + Math.abs(n).toLocaleString(activeMoney().locale, { minimumFractionDigits: 2 });
+const fmt = (n: number) => formatINR(n, { decimals: false });   // negatives in brackets
+const fmtDec = (n: number) => formatINR(n, { decimals: true });
 
 function isRoundNumber(n: number) { return n >= 10000 && n % 1000 === 0; }
 function isWeekend(d: string) { const day = new Date(d).getDay(); return day === 0 || day === 6; }
@@ -402,7 +403,8 @@ export default function AuditPage() {
       // Open the year containing today; fall back to the one marked current
       const todayIso = now.toISOString().slice(0, 10);
       const markedCurrent = fysData?.find(f => f.is_current);
-      const cur = fyList.find(f => f.start <= todayIso && f.end >= todayIso)
+      const savedFy = readSelectedFy(saved);
+      const cur = fyList.find(f => f.id === savedFy) ?? fyList.find(f => f.start <= todayIso && f.end >= todayIso)
         ?? (markedCurrent && fyList.find(f => f.id === markedCurrent.id)) ?? fyList[0];
       setFyId(cur.id);
       await loadDataByRange(saved, cur.start, cur.end);
@@ -525,6 +527,7 @@ export default function AuditPage() {
 
   const switchFy = useCallback(async (fid: string) => {
     setFyId(fid);
+    if (!fid.startsWith("fy_cur_")) writeSelectedFy(bizId, fid);
     const fy = fys.find(f => f.id === fid);
     if (bizId && fy) await loadDataByRange(bizId, fy.start, fy.end);
   }, [bizId, fys]);
@@ -756,7 +759,7 @@ export default function AuditPage() {
                   <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: "0.75rem", marginBottom: "1.25rem" }}>
                     {[
                       { label: "Revenue",      value: fmt(pl.revenue),   color: "#0B7A55" },
-                      { label: "Net Profit",   value: (pl.netProfit < 0 ? "−" : "") + fmt(pl.netProfit), color: pl.netProfit >= 0 ? "#0B7A55" : "#C2321F" },
+                      { label: "Net Profit",   value: fmt(pl.netProfit), color: pl.netProfit >= 0 ? "#0B7A55" : "#C2321F" },
                       { label: "Total Entries",value: String(journals.length), color: "#12352D" },
                       { label: "Open Findings",value: String(unreviewedCount), color: unreviewedCount > 0 ? (criticalCount > 0 ? "#C2321F" : "#8A5A00") : "#0B7A55" },
                     ].map(k => (
@@ -783,7 +786,7 @@ export default function AuditPage() {
                     ].map(r => (
                       <div key={r.label} style={{ display: "flex", justifyContent: "space-between", padding: "0.38rem 0", borderTop: "1px solid rgba(16,36,31,0.10)", fontWeight: r.bold ? 700 : 400, fontSize: r.bold ? "0.88rem" : "0.83rem" }}>
                         <span style={{ color: "rgba(16,36,31,0.85)" }}>{r.label}</span>
-                        <span className="au-mono" style={{ color: r.color }}>{r.val < 0 ? "−" : ""}{fmt(r.val)}</span>
+                        <span className="au-mono" style={{ color: r.color }}>{fmt(r.val)}</span>
                       </div>
                     ))}
                   </div>
@@ -1019,7 +1022,7 @@ export default function AuditPage() {
                           <td><span style={{ fontSize: "0.62rem", color: "rgba(16,36,31,0.60)", background: "#FFFFFF", padding: "1px 7px", borderRadius: 20 }}>{r.type}</span></td>
                           <td className="au-mono" style={{ textAlign: "right", color: r.dr > 0 ? "#10241F" : "rgba(16,36,31,0.28)" }}>{r.dr > 0 ? fmt(r.dr) : "—"}</td>
                           <td className="au-mono" style={{ textAlign: "right", color: r.cr > 0 ? "#10241F" : "rgba(16,36,31,0.28)" }}>{r.cr > 0 ? fmt(r.cr) : "—"}</td>
-                          <td className="au-mono" style={{ textAlign: "right", color: r.balance >= 0 ? "#0B7A55" : "#C2321F", fontWeight: 600 }}>{r.balance < 0 ? "−" : ""}{fmt(r.balance)}</td>
+                          <td className="au-mono" style={{ textAlign: "right", color: r.balance >= 0 ? "#0B7A55" : "#C2321F", fontWeight: 600 }}>{fmt(r.balance)}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -1054,7 +1057,7 @@ export default function AuditPage() {
                     {sec.rows.map(r => (
                       <div key={r.name} onClick={() => { const id = accounts.find(a => a.name === r.name)?.id; if (id) { setSelectedAccount(id); setTab("ledger"); } }} style={{ display: "flex", justifyContent: "space-between", padding: "0.38rem 0", fontSize: "0.84rem", cursor: "pointer" }}>
                         <span style={{ color: "rgba(16,36,31,0.90)" }}>{r.name}</span>
-                        <span className="au-mono" style={{ color: r.balance < 0 ? "#C2321F" : undefined }}>{r.balance < 0 ? "−" : ""}{fmtDec(r.balance)}</span>
+                        <span className="au-mono" style={{ color: r.balance < 0 ? "#C2321F" : undefined }}>{fmtDec(r.balance)}</span>
                       </div>
                     ))}
                     <div style={{ display: "flex", justifyContent: "space-between", padding: "0.4rem 0", borderTop: "1px solid rgba(16,36,31,0.12)", fontWeight: 700, fontSize: "0.85rem" }}>
@@ -1070,7 +1073,7 @@ export default function AuditPage() {
                   ].map(r => (
                     <div key={r.label} style={{ display: "flex", justifyContent: "space-between", padding: "0.5rem 0", fontWeight: 800, fontSize: "0.92rem" }}>
                       <span>{r.label}</span>
-                      <span className="au-mono" style={{ color: r.val >= 0 ? "#0B7A55" : "#C2321F" }}>{r.val < 0 ? "−" : ""}{fmtDec(r.val)}</span>
+                      <span className="au-mono" style={{ color: r.val >= 0 ? "#0B7A55" : "#C2321F" }}>{fmtDec(r.val)}</span>
                     </div>
                   ))}
                 </div>
@@ -1091,14 +1094,14 @@ export default function AuditPage() {
                       {sec.rows.map(r => (
                         <div key={r.name} style={{ display: "flex", justifyContent: "space-between", padding: "0.35rem 0", fontSize: "0.83rem" }}>
                           <span style={{ color: "rgba(16,36,31,0.85)" }}>{r.name}</span>
-                          <span className="au-mono" style={{ color: r.balance < 0 ? "#C2321F" : undefined }}>{r.balance < 0 ? "−" : ""}{fmtDec(r.balance)}</span>
+                          <span className="au-mono" style={{ color: r.balance < 0 ? "#C2321F" : undefined }}>{fmtDec(r.balance)}</span>
                         </div>
                       ))}
                     </div>
                   ))}
                   <div style={{ borderTop: "2px solid rgba(16,36,31,0.15)", paddingTop: "0.75rem", display: "flex", justifyContent: "space-between", fontWeight: 800 }}>
                     <span>Total Assets</span>
-                    <span className="au-mono" style={{ color: "#0B7A55" }}>{bs.totalAssets < 0 ? "−" : ""}{fmtDec(bs.totalAssets)}</span>
+                    <span className="au-mono" style={{ color: "#0B7A55" }}>{fmtDec(bs.totalAssets)}</span>
                   </div>
                 </div>
                 <div className="au-card">
@@ -1114,7 +1117,7 @@ export default function AuditPage() {
                       {sec.rows.map(r => (
                         <div key={r.name} style={{ display: "flex", justifyContent: "space-between", padding: "0.35rem 0", fontSize: "0.83rem" }}>
                           <span style={{ color: "rgba(16,36,31,0.85)" }}>{r.name}</span>
-                          <span className="au-mono" style={{ color: r.balance < 0 ? "#C2321F" : undefined }}>{r.balance < 0 ? "−" : ""}{fmtDec(r.balance)}</span>
+                          <span className="au-mono" style={{ color: r.balance < 0 ? "#C2321F" : undefined }}>{fmtDec(r.balance)}</span>
                         </div>
                       ))}
                     </div>
@@ -1122,12 +1125,12 @@ export default function AuditPage() {
                   {pl.netProfit !== 0 && (
                     <div style={{ display: "flex", justifyContent: "space-between", padding: "0.35rem 0", fontSize: "0.83rem" }}>
                       <span style={{ color: "rgba(16,36,31,0.85)" }}>{pl.netProfit >= 0 ? "Profit" : "Loss"} for the year (from P&amp;L)</span>
-                      <span className="au-mono" style={{ color: pl.netProfit >= 0 ? "#0B7A55" : "#C2321F" }}>{pl.netProfit < 0 ? "−" : ""}{fmtDec(pl.netProfit)}</span>
+                      <span className="au-mono" style={{ color: pl.netProfit >= 0 ? "#0B7A55" : "#C2321F" }}>{fmtDec(pl.netProfit)}</span>
                     </div>
                   )}
                   <div style={{ borderTop: "2px solid rgba(16,36,31,0.15)", paddingTop: "0.75rem", display: "flex", justifyContent: "space-between", fontWeight: 800 }}>
                     <span>Total Liab. + Equity</span>
-                    <span className="au-mono" style={{ color: "#12352D" }}>{bs.totalLiabEq < 0 ? "−" : ""}{fmtDec(bs.totalLiabEq)}</span>
+                    <span className="au-mono" style={{ color: "#12352D" }}>{fmtDec(bs.totalLiabEq)}</span>
                   </div>
                   {Math.abs(bs.totalAssets - bs.totalLiabEq) > 1 && (
                     <div style={{ marginTop: "0.75rem", fontSize: "0.72rem", color: "#8A5A00", background: "rgba(184,120,0,0.08)", padding: "0.5rem 0.75rem", borderRadius: 7, lineHeight: 1.6 }}>

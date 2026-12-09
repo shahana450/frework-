@@ -39,6 +39,7 @@ export default function TDSTrackerPage() {
   const [calcSection, setCalcSection] = useState("194C");
   const [calcAmount, setCalcAmount] = useState("");
   const [calcPartyType, setCalcPartyType] = useState<"individual" | "company">("individual");
+  const [tdsErr, setTdsErr] = useState("");
   const [calcResult, setCalcResult] = useState<{ tds: number; net: number; rate: number } | null>(null);
 
   useEffect(() => {
@@ -48,29 +49,25 @@ export default function TDSTrackerPage() {
       if (!saved) { router.push("/finance/setup"); return; }
       setBizId(saved);
 
-      // Find TDS-related journal lines
-      const { data: lines } = await supabase
-        .from("fw_fin_journal_lines")
-        .select(`
-          dr_amount, cr_amount, narration,
-          fw_fin_chart_of_accounts!inner(name),
-          fw_fin_journals!inner(date, narration, entry_no, status, business_id)
-        `)
-        .eq("fw_fin_journals.business_id", saved)
-        .eq("fw_fin_journals.status", "posted");
-
-      type Line = {
-        dr_amount: number; cr_amount: number; narration: string | null;
-        fw_fin_chart_of_accounts: { name: string } | null;
-        fw_fin_journals: { date: string; narration: string; entry_no: string; status: string; business_id: string } | null;
-      };
-
-      const lList = (lines as unknown as Line[]) ?? [];
-      const tdsLines = lList.filter(l => l.fw_fin_chart_of_accounts?.name.toLowerCase().includes("tds"));
-      const total = tdsLines.reduce((s, l) => s + l.cr_amount, 0);
+      // TDS ledgers first, then only their lines — reading every line of the books timed out on large businesses
+      const { data: accs, error: accErr } = await supabase.from("fw_fin_chart_of_accounts").select("id,name").eq("business_id", saved).ilike("name", "%tds%");
+      if (accErr) { setTdsErr("Couldn't load your TDS entries."); return; }
+      const ids = (accs ?? []).map(a => a.id as string);
+      type Line = { dr_amount: number; cr_amount: number; narration: string | null; fw_fin_journals: { date: string; narration: string; entry_no: string; status: string; business_id: string } | null };
+      const lList: Line[] = [];
+      for (let from = 0; ids.length; from += 1000) {
+        const { data, error } = await supabase.from("fw_fin_journal_lines")
+          .select("dr_amount, cr_amount, narration, fw_fin_journals!inner(date, narration, entry_no, status, business_id)")
+          .in("account_id", ids).eq("fw_fin_journals.business_id", saved).eq("fw_fin_journals.status", "posted")
+          .order("id").range(from, from + 999);
+        if (error) { setTdsErr("Couldn't load your TDS entries."); return; }
+        lList.push(...((data ?? []) as unknown as Line[]));
+        if ((data ?? []).length < 1000) break;
+      }
+      setTdsErr("");
+      const total = lList.reduce((s, l) => s + (l.cr_amount || 0), 0);
       setTotalTdsDeducted(total);
-
-      const journals = tdsLines.map(l => ({
+      const journals = lList.filter(l => (l.cr_amount || 0) > 0).map(l => ({
         date: l.fw_fin_journals?.date ?? "",
         narration: l.fw_fin_journals?.narration ?? l.narration ?? "",
         total_debit: l.cr_amount,
@@ -117,11 +114,12 @@ export default function TDSTrackerPage() {
         <p style={{ margin: "0 0 0.8rem", color: "rgba(20,26,58,0.65)", fontSize: "0.82rem" }}>Tax Deducted at Source — rates, calculator, deduction history</p>
         <Link href="/finance/tds/return" style={{ display: "inline-block", marginBottom: "1.5rem", padding: "8px 14px", borderRadius: 8, background: "#232A63", color: "#FFFFFF", fontWeight: 700, fontSize: "0.82rem", textDecoration: "none" }}>Quarterly TDS return (Form 140) →</Link>
 
+        {tdsErr && <div role="alert" style={{ marginBottom: "1rem", padding: "12px 16px", borderRadius: 12, background: "#FBE3DE", color: "#8A2A1A", display: "flex", gap: 12, alignItems: "center" }}><span style={{ flex: 1 }}>{tdsErr} Your books are fine — the request failed.</span><button onClick={() => window.location.reload()} style={{ height: 36, padding: "0 16px", borderRadius: 999, border: "none", background: "#232A63", color: "#fff", fontWeight: 700, cursor: "pointer" }}>Retry</button></div>}
         {/* KPI */}
         <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: "1rem", marginBottom: "1.5rem" }}>
           {[
-            { label: "Total TDS Deducted", value: `₹${fmt(totalTdsDeducted)}`, color: "#232A63", icon: "🔖" },
-            { label: "TDS Entries Found", value: tdsJournals.length, color: "#1F5EFF", icon: "📋" },
+            { label: "Total TDS Deducted", value: tdsErr ? "—" : `₹${fmt(totalTdsDeducted)}`, color: "#232A63", icon: "🔖" },
+            { label: "TDS Entries Found", value: tdsErr ? "—" : tdsJournals.length, color: "#1F5EFF", icon: "📋" },
             { label: "Next Deposit Due", value: nextDue?.date ?? "—", color: "#C2321F", icon: "📅" },
           ].map(k => (
             <div key={k.label} style={{ background: "#FFFFFF", border: "1px solid rgba(20,26,58,0.10)", borderRadius: 10, padding: "1rem" }}>

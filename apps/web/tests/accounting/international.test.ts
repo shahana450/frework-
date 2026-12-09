@@ -60,6 +60,8 @@ test("an entry in the base currency is not treated as foreign", () => {
 test("money follows the business currency and locale", () => {
   assert.equal(formatMoney(1234567.5, { currency: "INR", locale: "en-IN" }), "₹12,34,567.50");
   assert.equal(formatMoney(1234567.5, { currency: "USD", locale: "en-US" }), "$1,234,567.50");
-  assert.equal(formatMoney(-500, { currency: "INR", locale: "en-IN" }), "−₹500");
+  assert.equal(formatMoney(-500, { currency: "INR", locale: "en-IN" }), "(₹500)");   // negatives in brackets
+  assert.equal(formatMoney(-500, { currency: "INR", locale: "en-IN" }, { negativeStyle: "minus" }), "−₹500");
+  assert.equal(formatMoney(-846902, { currency: "INR", locale: "en-IN" }), "(₹8,46,902)");
   assert.match(formatMoney(2500, { currency: "AED", locale: "en-AE" }), /AED|د\.إ/);
 });
