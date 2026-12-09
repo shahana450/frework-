@@ -36,11 +36,20 @@ export async function GET(req: NextRequest) {
       if ((data ?? []).length < 1000) break;
     }
 
+    // Credits that are depreciation (the entry debits a Depreciation ledger — e.g. booked in Tally and imported) are not sales
+    const creditJournals = [...new Set(lines.filter(l => Number(l.cr_amount ?? 0) > 0 && String(l.fw_fin_journals.date).slice(0, 10) >= from).map(l => l.fw_fin_journals.id))];
+    const depJournals = new Set<string>();
+    for (let i = 0; i < creditJournals.length; i += 200) {
+      const { data } = await sb.from("fw_fin_journal_lines").select("journal_id,dr_amount,fw_fin_chart_of_accounts(name)").in("journal_id", creditJournals.slice(i, i + 200)).gt("dr_amount", 0);
+      for (const r of (data ?? []) as unknown as { journal_id: string; fw_fin_chart_of_accounts: { name: string } | null }[])
+        if (/depreciation|amorti[sz]ation/i.test(r.fw_fin_chart_of_accounts?.name ?? "")) depJournals.add(r.journal_id);
+    }
+    for (const l of lines) if (/depreciation/i.test(l.fw_fin_journals.narration ?? "") && Number(l.cr_amount ?? 0) > 0) depJournals.add(l.fw_fin_journals.id);
     const posted = new Map<string, { id: string; entry_no: string; date: string }>();
     const out = assets.map(a => {
       let opening = 0, fromTally = false;
       const additions: { date: string; amount: number; entry_no: string }[] = [], sales: { date: string; amount: number; entry_no: string }[] = [];
-      let depThisYear = 0;
+      let depThisYear = 0; const booked: string[] = [];
       for (const l of lines.filter(x => x.account_id === a.id)) {
         const j = l.fw_fin_journals, date = String(j.date).slice(0, 10), net = Number(l.dr_amount ?? 0) - Number(l.cr_amount ?? 0);
         if ((j.metadata as { tally?: unknown } | null)?.tally) fromTally = true;
@@ -48,11 +57,11 @@ export async function GET(req: NextRequest) {
         const dep = (j.metadata as { depreciation?: { from?: string } } | null)?.depreciation;
         if (date < from || (isOpening && date <= from)) { opening += net; continue; }
         // Depreciation already posted for this year (and not cancelled)
-        if (dep && dep.from === from) { if (!j.reversed_by && !j.reversal_of) { depThisYear += -net; posted.set(j.id, { id: j.id, entry_no: j.entry_no, date }); } continue; }
+        if ((dep && dep.from === from) || (net < 0 && depJournals.has(j.id))) { if (!j.reversed_by && !j.reversal_of) { depThisYear += -net; if (dep) posted.set(j.id, { id: j.id, entry_no: j.entry_no, date }); else booked.push(j.entry_no); } continue; }
         if (net > 0) additions.push({ date, amount: Math.round(net * 100) / 100, entry_no: j.entry_no });
         else if (net < 0) sales.push({ date, amount: Math.round(-net * 100) / 100, entry_no: j.entry_no });
       }
-      return { id: a.id, name: a.name, source: fromTally ? "tally" : "frebook", opening: Math.round(opening * 100) / 100, additions, sales, depreciation_posted: Math.round(depThisYear * 100) / 100 };
+      return { id: a.id, name: a.name, source: fromTally ? "tally" : "frebook", opening: Math.round(opening * 100) / 100, additions, sales, depreciation_posted: Math.round(depThisYear * 100) / 100, booked_in: [...new Set(booked)] };
     }).sort((x, y) => x.name.localeCompare(y.name));
     return NextResponse.json({ assets: out, posted: [...posted.values()] });
   } catch (e) { return serverError("fixed-assets", e, "Couldn't read the fixed assets."); }

@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { IT_BLOCKS, blockByKey, guessBlock, itDepreciation, daysUsed } from "@/lib/itDepreciation";
 
-type Asset = { id: string; name: string; source: "tally" | "frebook"; opening: number; additions: { date: string; amount: number; entry_no: string }[]; sales: { date: string; amount: number; entry_no: string }[]; depreciation_posted: number };
+type Asset = { id: string; name: string; source: "tally" | "frebook"; opening: number; additions: { date: string; amount: number; entry_no: string }[]; sales: { date: string; amount: number; entry_no: string }[]; depreciation_posted: number; booked_in?: string[] };
 const inr = (n: number) => (n < 0 ? "−" : "") + "₹" + Math.abs(n).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const day = (iso: string) => new Date(iso + "T00:00:00").toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
 const C = { ink: "#10241F", muted: "#5E6B66", line: "#EAE1CF", paper: "#FFFDF8", green: "#12352D", gold: "#9A6B22", pos: "#0B7A55", neg: "#B4321F" };
@@ -100,7 +100,30 @@ export default function FixedAssetsTab({ bizId, from, to, fyLabel }: { bizId: st
         .fa-k{flex:1 1 170px;padding:14px 16px;border-radius:16px;background:#fff;border:1px solid ${C.line}}
         .fa-k small{display:block;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:${C.muted}}
         .fa-k b{display:block;font-family:'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif;font-size:24px;font-weight:400;margin-top:2px;font-variant-numeric:tabular-nums}
+        .fa-t{width:100%;min-width:1000px;border-collapse:collapse;table-layout:fixed;font-size:14px}
+        .fa-t th{padding:12px 14px;text-align:right;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:${C.gold};background:#F7F1E4;white-space:nowrap}
+        .fa-t td{padding:12px 14px;text-align:right;vertical-align:middle;font-variant-numeric:tabular-nums;white-space:nowrap;border-top:1px solid #F2ECDF}
+        .fa-t .l{text-align:left}
+        .fa-t td.dep{color:${C.gold};font-weight:800}.fa-t td.b{font-weight:700}
         .fa-tr:hover td{background:#FBF6EA}
+        .fa-tr.off td{opacity:.45}
+        .fa-name{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+        .fa-sub{display:flex;align-items:center;gap:10px;margin-top:4px;font-size:12px}
+        .fa-src{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:6px}
+        .fa-src.tally{background:#E6EEF9;color:#1F4A7A}.fa-src.frebook{background:#F3E8D2;color:#6E4F17}
+        .fa-link{border:none;background:none;padding:0;font:inherit;font-size:12px;color:${C.muted};cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
+        .fa-link:hover{color:${C.ink}}
+        .fa-t select.fa-in{width:100%;height:34px}
+        .fa-rate{display:inline-flex;align-items:center;gap:4px;color:${C.muted}}
+        .fa-rate input{width:56px;height:34px;text-align:right}
+        .fa-dash{color:#C2BBAA}
+        .fa-note{font-size:11.5px;font-weight:600;color:${C.muted};margin-top:2px}
+        .fa-note.ok{color:${C.pos}}.fa-note.bad{color:${C.neg}}
+        .fa-more td{background:#FBF7EE;text-align:left;white-space:normal;padding:10px 14px 14px}
+        .fa-mv{display:inline-block;margin:0 6px 6px 0;font-size:12.5px;padding:4px 10px;border-radius:10px}
+        .fa-mv.full{background:#EEF7F2;color:${C.pos}}.fa-mv.half{background:#FBF1DA;color:#8A5A00}.fa-mv.sold{background:#FBE3DE;color:${C.neg}}
+        .fa-t tfoot td{background:${C.green};color:#fff;font-weight:800;border-top:none}
+        .fa-t tfoot td.dep{color:#F3D9A2}
         .fa-in{height:32px;border-radius:8px;border:1px solid ${C.line};background:#fff;font:inherit;font-size:13px;color:${C.ink};padding:0 6px}
         .fa-btn{height:40px;padding:0 18px;border-radius:999px;border:1px solid ${C.line};background:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer;color:${C.ink}}
         .fa-btn.dark{background:${C.green};border-color:${C.green};color:#F3D9A2;box-shadow:0 10px 22px -12px rgba(15,43,37,.8)}
@@ -137,57 +160,49 @@ export default function FixedAssetsTab({ bizId, from, to, fyLabel }: { bizId: st
       {rows.length > 0 && (
         <div className="fa-card" style={{ overflow: "hidden" }}>
           <div style={{ overflowX: "auto" }}>
-            <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13.5, minWidth: 1050 }}>
+            <table className="fa-t">
+              <colgroup><col style={{ width: "27%" }} /><col style={{ width: "19%" }} /><col style={{ width: "8%" }} /><col style={{ width: "11%" }} /><col style={{ width: "12%" }} /><col style={{ width: "10%" }} /><col style={{ width: "11%" }} /><col style={{ width: "12%" }} /></colgroup>
               <thead><tr>
-                <th style={{ ...th, textAlign: "left" }}>Asset</th><th style={{ ...th, textAlign: "left" }}>Block · rate</th><th style={th}>Opening WDV</th><th style={th}>Added ≥180 days</th><th style={th}>Added &lt;180 days</th><th style={th}>Sold</th><th style={th}>Depreciation</th><th style={th}>Closing WDV</th>
+                <th className="l">Asset</th><th className="l">Block</th><th>Rate</th><th>Opening</th><th>Added</th><th>Sold</th><th>Depreciation</th><th>Closing</th>
               </tr></thead>
               <tbody>
-                {rows.map(r => (
-                  <FragmentRows key={r.a.id}>
-                    <tr className="fa-tr" style={{ borderTop: `1px solid #F2ECDF`, opacity: r.skip ? 0.5 : 1 }}>
-                      <td style={{ padding: 10 }}>
-                        <button type="button" onClick={() => setOpen(open === r.a.id ? null : r.a.id)} style={{ border: "none", background: "none", padding: 0, cursor: "pointer", font: "inherit", textAlign: "left", color: C.ink }}>
-                          <b>{r.a.name}</b> <span style={{ color: C.muted, fontSize: 12 }}>{open === r.a.id ? "▲" : "▼"}</span>
-                        </button>
-                        <div style={{ display: "flex", gap: 6, marginTop: 4, flexWrap: "wrap" }}>
-                          <span style={{ fontSize: 11, fontWeight: 800, padding: "2px 8px", borderRadius: 999, background: r.a.source === "tally" ? "#E6EEF9" : "#F3E8D2", color: r.a.source === "tally" ? "#1F4A7A" : "#6E4F17" }}>{r.a.source === "tally" ? "From Tally" : "FreBook"}</span>
-                          {r.a.depreciation_posted > 0 && <span style={{ fontSize: 11, fontWeight: 800, padding: "2px 8px", borderRadius: 999, background: "#E3F6EE", color: C.pos }}>Posted {inr(r.a.depreciation_posted)}</span>}
-                          {r.calc.stcg > 0 && <span style={{ fontSize: 11, fontWeight: 800, padding: "2px 8px", borderRadius: 999, background: "#FBE3DE", color: C.neg }}>Sale exceeds WDV by {inr(r.calc.stcg)} — s.50 gain</span>}
-                        </div>
-                      </td>
-                      <td style={{ padding: 10 }}>
-                        <span style={{ display: "inline-flex", gap: 6, alignItems: "center" }}>
-                          <select className="fa-in" value={r.block.key} onChange={e => save(r.a.id, { block: e.target.value })} aria-label={`Block for ${r.a.name}`} style={{ maxWidth: 210 }}>
-                            {IT_BLOCKS.map(b => <option key={b.key} value={b.key}>{b.label} — {b.rate}%</option>)}
-                          </select>
-                          <input className="fa-in" type="number" min={0} max={100} step={0.5} value={r.rate} onChange={e => save(r.a.id, { rate: Math.max(0, Math.min(100, Number(e.target.value) || 0)) })} aria-label={`Rate for ${r.a.name}`} style={{ width: 62, textAlign: "right" }} />%
-                          <label style={{ fontSize: 12, color: C.muted, display: "inline-flex", gap: 4, alignItems: "center" }} title="Leave this ledger out (not an asset, or depreciated elsewhere)"><input type="checkbox" checked={r.skip} onChange={e => save(r.a.id, { skip: e.target.checked })} />skip</label>
-                        </span>
-                      </td>
-                      <td style={td}>{inr(r.calc.opening)}</td>
-                      <td style={td}>{r.calc.addFull ? inr(r.calc.addFull) : "—"}</td>
-                      <td style={td}>{r.calc.addHalf ? inr(r.calc.addHalf) : "—"}</td>
-                      <td style={td}>{r.calc.sales ? inr(r.calc.sales) : "—"}</td>
-                      <td style={{ ...td, fontWeight: 800, color: C.gold }}>{inr(r.calc.depreciation)}</td>
-                      <td style={{ ...td, fontWeight: 700 }}>{inr(r.calc.closing)}</td>
-                    </tr>
-                    {open === r.a.id && (
-                      <tr><td colSpan={8} style={{ padding: "4px 16px 14px", background: "#FBF7EE" }}>
-                        {!r.a.additions.length && !r.a.sales.length ? <span style={{ fontSize: 13, color: C.muted }}>No additions or sales this year — depreciation on the opening WDV only.</span> : (
-                          <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-                            {r.a.additions.map((x, i) => { const d = daysUsed(x.date, to); return <span key={`a${i}`} style={{ fontSize: 12.5, padding: "4px 10px", borderRadius: 10, background: d >= 180 ? "#EEF7F2" : "#FBF1DA", color: d >= 180 ? C.pos : "#8A5A00" }}>+ {inr(x.amount)} · {day(x.date)} · {x.entry_no} · used {d} days{d < 180 ? " → half rate" : ""}</span>; })}
-                            {r.a.sales.map((x, i) => <span key={`s${i}`} style={{ fontSize: 12.5, padding: "4px 10px", borderRadius: 10, background: "#FBE3DE", color: C.neg }}>− {inr(x.amount)} · {day(x.date)} · {x.entry_no} · sold / written off</span>)}
+                {rows.map(r => {
+                  const isOpen = open === r.a.id, moves = r.a.additions.length + r.a.sales.length;
+                  return (
+                    <FragmentRows key={r.a.id}>
+                      <tr className={"fa-tr" + (r.skip ? " off" : "")}>
+                        <td className="l">
+                          <div className="fa-name" title={r.a.name}>{r.a.name}</div>
+                          <div className="fa-sub">
+                            <span className={"fa-src " + r.a.source}>{r.a.source === "tally" ? "Tally" : "FreBook"}</span>
+                            {moves > 0 && <button type="button" className="fa-link" onClick={() => setOpen(isOpen ? null : r.a.id)} aria-expanded={isOpen}>{moves} entr{moves === 1 ? "y" : "ies"} {isOpen ? "▴" : "▾"}</button>}
+                            <button type="button" className="fa-link" onClick={() => save(r.a.id, { skip: !r.skip })}>{r.skip ? "Include" : "Leave out"}</button>
                           </div>
-                        )}
-                      </td></tr>
-                    )}
-                  </FragmentRows>
-                ))}
+                        </td>
+                        <td className="l"><select className="fa-in" value={r.block.key} onChange={e => save(r.a.id, { block: e.target.value })} aria-label={`Block for ${r.a.name}`} disabled={r.skip}>
+                          {IT_BLOCKS.map(b => <option key={b.key} value={b.key}>{b.label.replace(/ \(.*\)$/, "")}</option>)}
+                        </select></td>
+                        <td><span className="fa-rate"><input className="fa-in" type="number" min={0} max={100} step={0.5} value={r.rate} onChange={e => save(r.a.id, { rate: Math.max(0, Math.min(100, Number(e.target.value) || 0)) })} aria-label={`Rate for ${r.a.name}`} disabled={r.skip} />%</span></td>
+                        <td>{r.calc.opening ? inr(r.calc.opening) : <span className="fa-dash">—</span>}</td>
+                        <td>{r.calc.addFull + r.calc.addHalf ? inr(r.calc.addFull + r.calc.addHalf) : <span className="fa-dash">—</span>}{r.calc.addHalf > 0 && <div className="fa-note">{inr(r.calc.addHalf)} at half rate</div>}</td>
+                        <td>{r.calc.sales ? inr(r.calc.sales) : <span className="fa-dash">—</span>}</td>
+                        <td className="dep">{inr(r.calc.depreciation)}{r.a.depreciation_posted > 0 && <div className="fa-note ok">{inr(r.a.depreciation_posted)} booked</div>}</td>
+                        <td className="b">{inr(r.calc.closing)}{r.calc.stcg > 0 && <div className="fa-note bad">s.50 gain {inr(r.calc.stcg)}</div>}</td>
+                      </tr>
+                      {isOpen && (
+                        <tr className="fa-more"><td colSpan={8}>
+                          {r.a.additions.map((x, i) => { const d = daysUsed(x.date, to); return <span key={`a${i}`} className={"fa-mv " + (d >= 180 ? "full" : "half")}>+ {inr(x.amount)} · {day(x.date)} · {x.entry_no} · {d} days{d < 180 ? " · half rate" : ""}</span>; })}
+                          {r.a.sales.map((x, i) => <span key={`s${i}`} className="fa-mv sold">− {inr(x.amount)} · {day(x.date)} · {x.entry_no} · sold / written off</span>)}
+                        </td></tr>
+                      )}
+                    </FragmentRows>
+                  );
+                })}
               </tbody>
-              <tfoot><tr style={{ background: C.green, color: "#fff" }}>
-                <td style={{ padding: 12, fontWeight: 800 }} colSpan={2}>Total</td>
-                <td style={td}>{inr(tot("opening"))}</td><td style={td}>{inr(tot("addFull"))}</td><td style={td}>{inr(tot("addHalf"))}</td><td style={td}>{inr(tot("sales"))}</td>
-                <td style={{ ...td, fontWeight: 800, color: "#F3D9A2" }}>{inr(tot("depreciation"))}</td><td style={{ ...td, fontWeight: 800 }}>{inr(tot("closing"))}</td>
+              <tfoot><tr>
+                <td className="l" colSpan={3}>Total · {live.length} asset{live.length === 1 ? "" : "s"}</td>
+                <td>{inr(tot("opening"))}</td><td>{inr(tot("addFull") + tot("addHalf"))}</td><td>{inr(tot("sales"))}</td>
+                <td className="dep">{inr(tot("depreciation"))}</td><td>{inr(tot("closing"))}</td>
               </tr></tfoot>
             </table>
           </div>
