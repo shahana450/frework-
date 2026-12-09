@@ -28,9 +28,10 @@ export function calcLine(l: BillLine, interState: boolean): BillLineCalc {
   const taxable = r2(l.priceIncludesGst ? gross / (1 + rate / 100) : gross);
   const tax = r2(l.priceIncludesGst ? gross - taxable : taxable * rate / 100);
   const igst = interState ? tax : 0;
-  const cgst = interState ? 0 : r2(tax / 2);
-  const sgst = interState ? 0 : r2(tax - cgst);
-  return { taxable, cgst, sgst, igst, total: r2(taxable + tax) };
+  // CGST and SGST are always equal halves; a paisa left over goes to the invoice round-off, never into one half
+  const half = interState ? 0 : r2(tax / 2);
+  const cgst = half, sgst = half;
+  return { taxable, cgst, sgst, igst, total: r2(taxable + cgst + sgst + igst) };
 }
 
 export function billTotals(lines: BillLine[], interState: boolean) {
@@ -40,4 +41,14 @@ export function billTotals(lines: BillLine[], interState: boolean) {
   const exact = r2(subtotal + cgst + sgst + igst);
   const rounded = Math.round(exact);
   return { calc, subtotal, cgst, sgst, igst, gst: r2(cgst + sgst + igst), exact, roundOff: r2(rounded - exact), total: rounded };
+}
+
+/** A sales invoice / bill line can't have zero or negative quantity, or a negative price — those belong on credit / debit notes. */
+export function lineProblem(l: Pick<BillLine, "description" | "qty" | "rate">): string | null {
+  const blank = !l.description.trim() && !String(l.rate).trim();
+  if (blank) return null;
+  const q = num(l.qty), r = num(l.rate);
+  if (!(q > 0)) return "Quantity must be more than 0. For returns, make a credit note.";
+  if (r < 0) return "Price can't be negative. For a discount or return, make a credit note.";
+  return null;
 }

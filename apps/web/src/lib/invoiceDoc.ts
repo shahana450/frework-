@@ -58,7 +58,7 @@ export function draftInvoice(j: SourceJournal, seller: InvoiceDoc["seller"], buy
 export function recalcItem(i: InvItem, interState: boolean): InvItem {
   const taxable = r2(i.qty * i.rate);
   const tax = r2(taxable * i.gstRate / 100);
-  return interState ? { ...i, taxable, igst: tax, cgst: 0, sgst: 0 } : { ...i, taxable, igst: 0, cgst: r2(tax / 2), sgst: r2(tax - r2(tax / 2)) };
+  return interState ? { ...i, taxable, igst: tax, cgst: 0, sgst: 0 } : { ...i, taxable, igst: 0, cgst: r2(tax / 2), sgst: r2(tax / 2) };   // equal halves; round-off absorbs a stray paisa
 }
 
 export function invoiceTotals(items: InvItem[]) {
@@ -68,20 +68,5 @@ export function invoiceTotals(items: InvItem[]) {
   return { taxable: r2(s.taxable), igst: r2(s.igst), cgst: r2(s.cgst), sgst: r2(s.sgst), roundOff: r2(total - exact), total };
 }
 
-const ONES = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen"];
-const TENS = ["", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"];
-const two = (n: number) => n < 20 ? ONES[n] : `${TENS[Math.floor(n / 10)]}${n % 10 ? " " + ONES[n % 10] : ""}`;
-const three = (n: number) => `${n >= 100 ? ONES[Math.floor(n / 100)] + " Hundred" + (n % 100 ? " " : "") : ""}${n % 100 ? two(n % 100) : ""}`;
-
-/** 1,18,000.50 → "Rupees One Lakh Eighteen Thousand and Fifty Paise Only" (Indian numbering). */
-export function amountInWords(amount: number): string {
-  const rupees = Math.floor(Math.abs(amount)), paise = Math.round((Math.abs(amount) - rupees) * 100);
-  if (rupees === 0 && paise === 0) return "Rupees Zero Only";
-  const parts: string[] = [];
-  const crore = Math.floor(rupees / 10000000), lakh = Math.floor((rupees % 10000000) / 100000), thousand = Math.floor((rupees % 100000) / 1000), rest = rupees % 1000;
-  if (crore) parts.push(`${crore >= 100 ? three(crore) : two(crore)} Crore`);
-  if (lakh) parts.push(`${two(lakh)} Lakh`);
-  if (thousand) parts.push(`${two(thousand)} Thousand`);
-  if (rest) parts.push(three(rest));
-  return `Rupees ${parts.join(" ") || "Zero"}${paise ? ` and ${two(paise)} Paise` : ""} Only`;
-}
+// Amount in words: one helper for every invoice (preview, PDF, print)
+export { amountInWords } from "./finance/amountInWords";

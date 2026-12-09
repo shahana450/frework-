@@ -6,6 +6,8 @@ import { supabase } from "@/lib/supabase";
 import { saveEntry } from "@/lib/postEntry";
 import Link from "next/link";
 import { readActiveBusiness } from "@/lib/activeBusiness";
+import { lineProblem } from "@/lib/billing";
+import UnsavedGuard from "@/components/finance/UnsavedGuard";
 
 type Contact = { id: string; name: string; gstin: string | null };
 type Account = { id: string; code: string; name: string; type: string; sub_type: string | null };
@@ -78,8 +80,9 @@ export default function NewPurchaseBillPage() {
     return {
       ...line,
       amount: base,
-      cgst: isIGST ? 0 : gstAmt / 2,
-      sgst: isIGST ? 0 : gstAmt / 2,
+      // Equal halves, rounded to the paisa
+      cgst: isIGST ? 0 : Math.round(gstAmt * 50) / 100,
+      sgst: isIGST ? 0 : Math.round(gstAmt * 50) / 100,
       igst: isIGST ? gstAmt : 0,
     };
   }
@@ -114,6 +117,8 @@ export default function NewPurchaseBillPage() {
       }
       setPurchaseAccountId(purchaseId);
     }
+    const bad = lines.findIndex(l => lineProblem(l));
+    if (bad >= 0) { setError(`Line ${bad + 1}: ${lineProblem(lines[bad])}`); return; }
     if (!lines.some(l => l.amount > 0)) { setError("Add at least one line item"); return; }
     setSaving(true); setError("");
 
@@ -151,8 +156,10 @@ export default function NewPurchaseBillPage() {
   const colHead = { fontSize: "0.7rem", letterSpacing: "0.16em", textTransform: "uppercase" as const, color: T.muted };
   const pill = (dark: boolean) => ({ height: 42, padding: "0 20px", borderRadius: 999, border: `1px solid ${dark ? T.green : T.line}`, background: dark ? T.green : T.paper, color: dark ? "#FFFFFF" : T.ink, fontFamily: "inherit", fontWeight: dark ? 700 : 400, fontSize: "0.95rem", cursor: saving ? "wait" : "pointer" });
 
+  const dirty = !!vendorId || !!vendorBillNo.trim() || lines.some(l => l.description.trim() || String(l.rate).trim());
   return (
     <div style={{ minHeight: "100vh", background: T.cream, color: T.ink, fontFamily: "'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif" }}>
+      <UnsavedGuard enabled={dirty && !saving} what="bill" onSaveDraft={() => handleSubmit("draft")} />
       <style>{`.pb-two{display:grid;grid-template-columns:minmax(0,0.9fr) minmax(0,1fr);gap:22px;align-items:start}@media(max-width:900px){.pb-two{grid-template-columns:1fr}}
         .pb-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px}@media(max-width:560px){.pb-grid{grid-template-columns:1fr}}
         .pb-line{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1fr) 60px minmax(0,1fr) 72px 24px;gap:8px;align-items:center}`}</style>
@@ -231,13 +238,13 @@ export default function NewPurchaseBillPage() {
                 <div key={i} className="pb-line">
                   <input value={line.description} onChange={e => updateLine(i, "description", e.target.value)} placeholder="Item / service" style={inputStyle} />
                   <input value={line.hsn_sac} onChange={e => updateLine(i, "hsn_sac", e.target.value)} placeholder="HSN" style={inputStyle} />
-                  <input type="number" value={line.qty} onChange={e => updateLine(i, "qty", e.target.value)} style={{ ...inputStyle, textAlign: "right", padding: "10px 8px" }} />
-                  <input type="number" value={line.rate} onChange={e => updateLine(i, "rate", e.target.value)} placeholder="0.00" style={{ ...inputStyle, textAlign: "right" }} />
+                  <input type="number" min="0" aria-label="Quantity" aria-invalid={!!lineProblem(line)} value={line.qty} onChange={e => updateLine(i, "qty", e.target.value)} style={{ ...inputStyle, textAlign: "right", padding: "10px 8px" }} />
+                  <input type="number" min="0" aria-label="Rate" value={line.rate} onChange={e => updateLine(i, "rate", e.target.value)} placeholder="0.00" style={{ ...inputStyle, textAlign: "right" }} />
                   <select value={line.gst_rate} onChange={e => updateLine(i, "gst_rate", e.target.value)} style={{ ...inputStyle, padding: "10px 6px" }}>
                     {GST_RATES.map(r => <option key={r} value={r}>{r}%</option>)}
                   </select>
                   {lines.length > 1 ? <button onClick={() => setLines(p => p.filter((_, idx) => idx !== i))} aria-label="Remove line" style={{ background: "none", border: "none", color: T.muted, cursor: "pointer" }}>×</button> : <span />}
-                </div>
+                {lineProblem(line) && <div role="alert" style={{ gridColumn: "1 / -1", fontSize: 12.5, color: "#B4321F" }}>{lineProblem(line)}</div>}</div>
               ))}
               <button onClick={() => setLines(p => [...p, { description: "", hsn_sac: "", qty: "1", rate: "", gst_rate: "18", amount: 0, cgst: 0, sgst: 0, igst: 0 }])}
                 style={{ alignSelf: "flex-start", border: `1px dashed ${T.gold}`, background: "transparent", borderRadius: 999, padding: "8px 16px", fontFamily: "inherit", cursor: "pointer", color: T.ink }}>+ Add line</button>

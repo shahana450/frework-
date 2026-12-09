@@ -8,9 +8,11 @@ import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { saveEntry } from "@/lib/postEntry";
 import { readActiveBusiness } from "@/lib/activeBusiness";
-import { billTotals, isInterState, stateFromGstin, type BillLine } from "@/lib/billing";
+import { billTotals, isInterState, stateFromGstin, lineProblem, type BillLine } from "@/lib/billing";
 import BulkImport from "@/components/finance/BulkImport";
 import LogoPicker from "@/components/LogoPicker";
+import { amountInWords } from "@/lib/finance/amountInWords";
+import UnsavedGuard from "@/components/finance/UnsavedGuard";
 
 type Contact = { id: string; name: string; gstin: string | null; phone: string | null; state: string | null };
 type Account = { id: string; code: string; name: string; type: string; sub_type: string | null };
@@ -20,18 +22,6 @@ type Paid = "credit" | "cash" | "bank";
 const GST_RATES = ["0", "5", "12", "18", "28"];
 const C = { ink: "#10241F", muted: "#6B7570", line: "#E6DFD0", navy: "#12352D", navySoft: "#EFE6D3", ground: "#F4EFE4", card: "#FFFDF8", good: "#0B7A55", goodSoft: "#E3F6EE", bad: "#B4321F", badSoft: "#FBECE8", gold: "#C9A24A", goldInk: "#9A6B22" };
 const SERIF = "'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif";
-// Amount in words, Indian system (for the invoice preview)
-function inWords(n: number): string {
-  const a = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen"];
-  const b = ["", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"];
-  const two = (x: number) => x < 20 ? a[x] : b[Math.floor(x / 10)] + (x % 10 ? "-" + a[x % 10] : "");
-  const three = (x: number) => (x >= 100 ? a[Math.floor(x / 100)] + " Hundred" + (x % 100 ? " " : "") : "") + (x % 100 ? two(x % 100) : "");
-  let v = Math.round(n); if (!v) return "Zero";
-  const parts: string[] = [];
-  for (const [d, w] of [[10000000, "Crore"], [100000, "Lakh"], [1000, "Thousand"]] as const) { if (v >= d) { parts.push(three(Math.floor(v / d)) + " " + w); v %= d; } }
-  if (v) parts.push(three(v));
-  return parts.join(" ");
-}
 const blankLine = (gst = "18"): BillLine => ({ description: "", hsn: "", qty: "1", rate: "", gst, priceIncludesGst: false });
 const money = (n: number) => cur() + n.toLocaleString(activeMoney().locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
@@ -90,7 +80,7 @@ export default function NewSalesInvoicePage() {
         supabase.from("fw_fin_items").select("name,hsn,rate,gst_rate").eq("business_id", saved).eq("is_active", true).order("name"),
       ]);
       setBizState(bizRes.data?.state ?? "");
-      { const b = (bizRes.data ?? {}) as Record<string, unknown>; setBiz({ name: b.name as string, gstin: (b.gstin ?? b.gst_number) as string, address: [b.address, b.city, b.state].filter(Boolean).join(", "), logo: (b.logo_url as string) || null, signature: (b.signature_url as string) || null }); }
+      { const b = (bizRes.data ?? {}) as Record<string, unknown>; setBiz({ name: String(b.name ?? ""), gstin: (b.gstin ?? b.gst_number) as string, address: [b.address, b.city, b.state].filter(Boolean).join(", "), logo: (b.logo_url as string) || null, signature: (b.signature_url as string) || null }); }
       setContacts((contactsRes.data ?? []) as Contact[]);
       const accs = (accountsRes.data ?? []) as Account[];
       setAccounts(accs);
@@ -147,6 +137,9 @@ export default function NewSalesInvoicePage() {
 
   async function save(mode: "draft" | "post") {
     if (!bizId) return;
+    // Zero / negative quantity or a negative price: credit notes are for returns, not invoices
+    const bad = lines.map(lineProblem).findIndex(Boolean);
+    if (bad >= 0) { setError(`Item ${bad + 1}: ${lineProblem(lines[bad])}`); rowRefs.current[bad]?.focus(); return; }
     // No sales ledger yet (new business): open "Sales" under Sales Accounts instead of stopping
     let salesId = salesAccountId;
     if (!salesId) {
@@ -229,9 +222,12 @@ export default function NewSalesInvoicePage() {
     </div>
   );
 
+  const dirty = !!customerId || lines.some(l => l.description.trim() || String(l.rate).trim());
   return (
     <div style={{ minHeight: "100vh", background: C.ground, color: C.ink, fontFamily: SERIF, paddingBottom: 40 }}>
+      <UnsavedGuard enabled={dirty && !saving && !done} what="invoice" onSaveDraft={() => save("draft")} />
       <style>{`
+        .inv-skel{display:block;border-radius:6px;background:linear-gradient(90deg,#EFE8DA 0%,#F7F2E7 50%,#EFE8DA 100%);background-size:200% 100%;animation:invSk 1.2s linear infinite}@keyframes invSk{to{background-position:-200% 0}}@media(prefers-reduced-motion:reduce){.inv-skel{animation:none}}
         .bill-top{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}.bill-top>:first-child{grid-column:1/-1}
         .inv-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:24px;align-items:start}
         @media (max-width:1000px){.inv-two{grid-template-columns:minmax(0,1fr)}}
@@ -328,6 +324,7 @@ export default function NewSalesInvoicePage() {
               </select>
               <button aria-label="Remove item" onClick={() => setLines(prev => prev.length > 1 ? prev.filter((_, k) => k !== i) : [blankLine()])}
                 style={{ height: 32, width: 32, border: "none", borderRadius: 8, background: "none", color: C.muted, cursor: "pointer", fontSize: 18 }}>×</button>
+              {lineProblem(l) && <div role="alert" style={{ gridColumn: "1 / -1", fontSize: 12.5, color: C.bad, marginTop: -2 }}>{lineProblem(l)}</div>}
             </div>
           ))}
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap", marginTop: 6 }}>
@@ -393,13 +390,18 @@ export default function NewSalesInvoicePage() {
         {/* Live preview */}
         <div style={{ background: C.navy, borderRadius: 20, padding: "18px 20px 20px", position: "sticky", top: 20 }}>
           <div style={{ display: "flex", justifyContent: "space-between", color: "#DCE4E0", fontSize: 14, marginBottom: 12 }}><span>Live preview · A4</span><span>Updates as you type</span></div>
-          <div className="inv-pv" style={{ background: "#FFFFFF", padding: "30px 34px", color: C.ink, fontVariantNumeric: "tabular-nums" }}>
+          <div className="inv-pv" style={{ background: "#FFFFFF", padding: "30px 34px 40px", color: C.ink, fontVariantNumeric: "tabular-nums" }}>
             <div style={{ display: "flex", justifyContent: "space-between", gap: 16, paddingBottom: 18, borderBottom: `2px solid ${C.navy}` }}>
               <div style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 0 }}>
                 {biz.logo && <img src={biz.logo} alt="" style={{ height: 52, maxWidth: 120, objectFit: "contain", flexShrink: 0 }} />}
-                <div><div style={{ fontSize: 20, fontWeight: 700 }}>{biz.name || "[Your business name]"}</div><div style={{ fontSize: 12, color: C.muted }}>{biz.address || "[Address]"} · GSTIN {biz.gstin || "[your GSTIN]"}</div></div>
+                {biz.name === undefined ? (
+                  /* Business details still loading: a quiet skeleton, never placeholder text */
+                  <div aria-hidden="true" style={{ display: "flex", flexDirection: "column", gap: 8 }}><span className="inv-skel" style={{ width: 200, height: 18 }} /><span className="inv-skel" style={{ width: 260, height: 10 }} /></div>
+                ) : (
+                  <div style={{ minWidth: 0 }}><div style={{ fontSize: 20, fontWeight: 700 }}>{biz.name}</div><div style={{ fontSize: 12, color: C.muted }}>{[biz.address, biz.gstin ? `GSTIN ${biz.gstin}` : ""].filter(Boolean).join(" · ")}</div></div>
+                )}
               </div>
-              <div style={{ textAlign: "right" }}><div style={{ fontSize: 11, letterSpacing: ".3em", color: C.goldInk }}>TAX INVOICE</div><div style={{ fontSize: 17, fontWeight: 700 }}>{invoiceNo}</div><div style={{ fontSize: 12, color: C.muted }}>{new Date(invoiceDate + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</div></div>
+              <div style={{ textAlign: "right", flexShrink: 0 }}><div style={{ fontSize: 11, letterSpacing: ".3em", color: C.goldInk, whiteSpace: "nowrap" }}>TAX INVOICE</div><div style={{ fontSize: 17, fontWeight: 700 }}>{invoiceNo}</div><div style={{ fontSize: 12, color: C.muted }}>{new Date(invoiceDate + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</div></div>
             </div>
             <div style={{ padding: "18px 0 14px" }}><div style={{ fontSize: 11, letterSpacing: ".2em", color: C.muted }}>BILL TO</div><div style={{ fontWeight: 700 }}>{customer?.name || customerQuery || "—"}</div>{customer?.gstin && <div style={{ fontSize: 12, color: C.muted }}>GSTIN {customer.gstin}</div>}</div>
             <table style={{ width: "100%", borderCollapse: "collapse" }}>
@@ -416,7 +418,7 @@ export default function NewSalesInvoicePage() {
               {roundOff && t.roundOff !== 0 && <Row k="Round off" v={(t.roundOff > 0 ? "+" : "−") + money(Math.abs(t.roundOff)).replace(cur(), "")} />}
               <div style={{ display: "flex", justifyContent: "space-between", borderTop: `1px solid ${C.muted}`, paddingTop: 6, marginTop: 2 }}><b>Total</b><b style={{ fontSize: 16, borderBottom: `3px solid ${C.gold}` }}>{money(total)}</b></div>
             </div>
-            <div style={{ marginTop: 18, fontSize: 12, fontStyle: "italic", color: C.muted }}>Rupees {inWords(total)} Only</div>
+            <div style={{ marginTop: 18, fontSize: 12, fontStyle: "italic", color: C.muted }}>{amountInWords(total)}</div>
             <div style={{ marginTop: 26, marginLeft: "auto", width: 220, textAlign: "center", fontSize: 12 }}>
               <div style={{ fontWeight: 700 }}>For {biz.name || "[Your business name]"}</div>
               <div style={{ height: 58, display: "flex", alignItems: "center", justifyContent: "center" }}>{biz.signature && <img src={biz.signature} alt="Signature" style={{ maxHeight: 54, maxWidth: 200, objectFit: "contain" }} />}</div>

@@ -20,6 +20,13 @@ export async function POST(req: NextRequest) {
     const gate = await requireBusiness(req, b.business_id, { write: true });
     if (gate instanceof NextResponse) return gate;
     if (!Array.isArray(b.lines) || !b.lines.length) return NextResponse.json({ error: "Add at least two lines." }, { status: 400 });
+    // Sales invoices and purchase bills: no zero / negative quantity or negative price (those are credit / debit notes)
+    if (["sales", "purchase"].includes(String(b.type).toLowerCase())) {
+      const meta = (b.metadata ?? {}) as { gst_invoice?: { items?: { qty?: number; taxable?: number; rate?: number }[] }; items?: { qty?: number; rate?: number }[] };
+      const items: { qty?: number; taxable?: number; rate?: number }[] = [...(meta.gst_invoice?.items ?? []), ...(Array.isArray(meta.items) ? meta.items : [])];
+      const bad = items.find(i => (i.qty != null && !(Number(i.qty) > 0)) || Number(i.taxable ?? 0) < 0 || Number(i.rate ?? 0) < 0);
+      if (bad) return NextResponse.json({ error: "Quantity must be more than 0 and prices can't be negative on an invoice or bill. For returns, make a credit or debit note.", code: "bad_line" }, { status: 400 });
+    }
 
     // Lines may name a ledger instead of giving its id; names are resolved (and standard ones created)
     const named = b.lines.filter(l => !l.account_id && l.account_name?.trim());

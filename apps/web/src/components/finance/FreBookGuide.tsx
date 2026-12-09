@@ -185,7 +185,9 @@ export default function FreBookGuide() {
     setAudit(r?.ok ? d as Audit : { findings: [], ai: false, error: d.error ?? "Couldn't run the check right now." });
   }
 
-  if (inFrame || !businessId || path.startsWith("/finance/select-business")) return null;
+  // Form pages (new invoice, bill, journal, edits): the floating button would sit over the totals — hidden there
+  const formPage = /\/(new|edit)(\/|$)/.test(path);
+  if (inFrame || !businessId || formPage || path.startsWith("/finance/select-business")) return null;
   const ringBg = `conic-gradient(#0B7A55 ${prog.pct * 3.6}deg, #E6DFD0 0)`;
   const topicObj = GUIDE_TOPICS.find(t => t.id === topic) ?? null;
   const go = () => setOpen(false);

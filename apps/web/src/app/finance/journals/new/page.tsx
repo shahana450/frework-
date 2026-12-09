@@ -6,6 +6,7 @@ import { supabase } from "@/lib/supabase";
 import { saveEntry } from "@/lib/postEntry";
 import Link from "next/link";
 import { readActiveBusiness } from "@/lib/activeBusiness";
+import UnsavedGuard from "@/components/finance/UnsavedGuard";
 
 type Account = { id: string; code: string; name: string; type: string };
 type Line = { account_id: string; account_name: string; dr: string; cr: string; narration: string };
@@ -118,8 +119,10 @@ export default function NewJournalPage() {
 
   const inp: React.CSSProperties = { background: "rgba(20,26,58,0.08)", border: "1px solid rgba(20,26,58,0.17)", color: "#141A3A", padding: "8px 12px", borderRadius: 6, fontSize: "0.85rem", outline: "none" };
 
+  const dirty = !!narration.trim() || lines.some(l => Object.values(l).some(v => typeof v === "string" ? v.trim() !== "" : typeof v === "number" && v !== 0));
   return (
     <div style={{ minHeight: "100vh", background: "#F5F6FA", color: "#141A3A", fontFamily: "'Manrope',system-ui,sans-serif" }} onClick={() => setShowDropdown(null)}>
+      <UnsavedGuard enabled={dirty && !saving} what="journal entry" onSaveDraft={() => save("draft")} />
       <nav style={{ borderBottom: "1px solid rgba(35,42,99,0.2)", padding: "0 2rem", display: "flex", alignItems: "center", gap: "1rem", height: 56 }}>
         <Link href="/finance" style={{ color: "#232A63", fontWeight: 700, textDecoration: "none" }}>FreWork Finance</Link>
         <span style={{ color: "rgba(20,26,58,0.55)" }}>›</span>
