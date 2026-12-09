@@ -1,4 +1,4 @@
-﻿-- RLS review (QA item 22). REVIEW, then run in Supabase → SQL editor. Safe to run more than once.
+-- RLS review (QA item 22). REVIEW, then run in Supabase → SQL editor. Safe to run more than once.
 --
 -- 1) fw_orders: the policy "Service role insert" has no role on it — `for insert with check (true)` applies to EVERY
 --    role, so anyone holding the public (anon) key could insert a fake paid order. The service role bypasses RLS and
@@ -12,6 +12,9 @@ revoke insert, update, delete on public.fw_orders from anon;
 drop policy if exists "bank_sources_owner_read" on public.fw_bank_email_sources;
 drop policy if exists "bank_accounts_owner_read" on public.fw_bank_mail_accounts;
 drop policy if exists "bank_tx_owner_read" on public.fw_bank_transactions;
+drop policy if exists member_read on public.fw_bank_email_sources;
+drop policy if exists member_read on public.fw_bank_mail_accounts;
+drop policy if exists member_read on public.fw_bank_transactions;
 create policy member_read on public.fw_bank_email_sources for select to authenticated using (fw_fin_is_member(business_id));
 create policy member_read on public.fw_bank_mail_accounts for select to authenticated using (fw_fin_is_member(business_id));
 create policy member_read on public.fw_bank_transactions for select to authenticated using (fw_fin_is_member(business_id));
