@@ -102,38 +102,6 @@ const QUICK = [
   { icon: "🛩️", label: "Ask your books",  href: "/finance/chat-book",    color: "#8A5A00" },
 ];
 
-const MODULES = [
-  { group: "Reports", items: [
-    { icon: "🔍", label: "Audit & Reports",     desc: "Trial balance, P&L, Balance Sheet, audit flags", href: "/finance/audit",          accent: "#0B7A55" },
-    { icon: "📈", label: "P&L / Reports",      desc: "Income statement, balance sheet, cash flow", href: "/finance/reports",           accent: "#0B7A55" },
-    { icon: "🏛️", label: "GST Returns",        desc: "GSTR-1, GSTR-3B — auto-prepared",           href: "/finance/gst",               accent: "#1F5EFF" },
-    { icon: "🔖", label: "TDS Tracker",         desc: "Section-wise TDS, due dates, calculator",   href: "/finance/tds",               accent: "#8A5A00" },
-  ]},
-  { group: "Books", items: [
-    { icon: "📒", label: "Journal Entries",    desc: "Double-entry ledger — Dr = Cr enforced",     href: "/finance/journals",          accent: "#5B4BC4" },
-    { icon: "🔴", label: "Credit Notes",       desc: "Issue CN to customers — sales returns",      href: "/finance/credit-note",       accent: "#C2321F" },
-    { icon: "🟢", label: "Debit Notes",        desc: "Issue DN to vendors — purchase returns",     href: "/finance/debit-note",        accent: "#0B7A55" },
-  ]},
-  { group: "Receivables & Payables", items: [
-    { icon: "📥", label: "Receivables (AR)",   desc: "Who owes you money, aging report",           href: "/finance/receivables",       accent: "#0B7A55" },
-    { icon: "📤", label: "Payables (AP)",       desc: "Who you owe, vendor aging",                 href: "/finance/payables",          accent: "#C2321F" },
-    { icon: "🏦", label: "Bank Reconciliation", desc: "Import CSV, auto-match entries",            href: "/finance/banking",           accent: "#1F5EFF" },
-  ]},
-  { group: "AI & Automation", items: [
-    { icon: "🤖", label: "Chat Bookkeeping",   desc: "Type or photo a bill — AI books instantly",  href: "/finance/chat-book",         accent: "#232A63" },
-    { icon: "💬", label: "WhatsApp Bot",       desc: "Book transactions via WhatsApp message",     href: "/finance/whatsapp",          accent: "#25D366" },
-    { icon: "🧾", label: "E-Invoice (IRN)",   desc: "Build IRP-compliant JSON, generate IRN",     href: "/finance/einvoice",          accent: "#1F5EFF" },
-  ]},
-  { group: "HR & Compliance", items: [
-    { icon: "👔", label: "Payroll",            desc: "Salary slips, PF, ESI, PT, TDS auto-calc",  href: "/finance/payroll",           accent: "#5B4BC4" },
-    { icon: "🏢", label: "CA Dashboard",      desc: "Manage multiple clients from one screen",    href: "/finance/ca-dashboard",      accent: "#0B7A55" },
-  ]},
-  { group: "Setup", items: [
-    { icon: "🔄", label: "Tally Sync",         desc: "Export/Import as Tally-compatible XML",     href: "/finance/tally",             accent: "#B4561E" },
-    { icon: "👥", label: "Contacts",            desc: "Customers & vendors with opening balances", href: "/finance/contacts",          accent: "#5B4BC4" },
-    { icon: "📊", label: "Chart of Accounts",  desc: "Indian account heads structure",             href: "/finance/chart-of-accounts", accent: "#1F5EFF" },
-  ]},
-];
 
 export default function FinanceDashboard() {
   const router = useRouter();
@@ -656,23 +624,6 @@ export default function FinanceDashboard() {
                     <input type="date" aria-label="To" value={custom.to} min={custom.from || undefined} onChange={e => setCustom(c => ({ ...c, to: e.target.value }))} style={{ height: 40, border: "1px solid #E1E4EE", borderRadius: 11, padding: "0 8px", fontSize: 13, color: "#141A3A", background: "#FFFFFF" }} />
                   </>}
                                   </>} />
-
-              {/* All Modules */}
-              <div style={{ position: "relative", zIndex: 1 }}>
-                <details><summary className="we-serif" style={{ fontSize: 15, fontStyle: "italic", color: WE.inkSoft, marginBottom: 10, cursor: "pointer" }}>{hindi ? "सभी मॉड्यूल" : "All modules"}</summary>
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(2,minmax(0,1fr))", borderTop: `1px solid ${WE.rule}`, borderLeft: `1px solid ${WE.rule}` }}>
-                  {MODULES.flatMap(g => g.items).map(m => (
-                    <Link key={m.href} href={m.href} className="we-mod">
-                      <div style={{ width: 34, height: 34, color: WE.accent, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, border: `1px solid ${WE.accent}`, borderRadius: 2, fontSize: "1rem" }}>{m.icon}</div>
-                      <div>
-                        <div className="we-serif" style={{ fontSize: 14.5, fontWeight: 600, color: WE.ink }}>{m.label}</div>
-                        <div style={{ fontSize: 12, color: WE.inkSoft, marginTop: 3, lineHeight: 1.4 }}>{m.desc}</div>
-                      </div>
-                    </Link>
-                  ))}
-                </div>
-                </details>
-              </div>
 
               {/* Tally Sync Card */}
               {/* Tally: the same status as every other page; import and push happen on the Tally page */}

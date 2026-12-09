@@ -54,6 +54,7 @@ export default function SideNav({ pathname, search, accountant, onToggleMode, in
   const zoho = useZohoStatus();
   const credits = useCreditsLeft();
   const [plus, setPlus] = useState(false);
+  const [statusOpen, setStatusOpen] = useState(false);
   const plusRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
     if (!plus) return;
@@ -111,26 +112,49 @@ export default function SideNav({ pathname, search, accountant, onToggleMode, in
         </button>
       )} />
 
-      <div className="sn-conn" aria-label="Connections">
-        <Link href="/finance/tally" className="sn-crow" title={tally.company ? `Tally company: ${tally.company}` : "Connect Tally"}>
-          <span className="dot" style={{ background: tally.connected ? "#5BD39B" : tally.error ? "#F3A58F" : "#E5B85C" }} />
-          <b>Tally</b><span className="st">{tally.connected ? (tally.company ? tally.company : "connected") : tally.word.toLowerCase()}</span>
-        </Link>
-        <Link href="/finance/integrations" className="sn-crow" title="Zoho Books">
-          <span className="dot" style={{ background: zoho === "connected" ? "#5BD39B" : zoho === "error" ? "#F3A58F" : "#8FA39B" }} />
-          <b>Zoho Books</b><span className="st">{zoho === "connected" ? "connected" : zoho === "error" ? "needs attention" : zoho === "off" ? "not connected" : "…"}</span>
-        </Link>
-        <Link href="/finance#credits" className="sn-crow" title="AI credits — add more on the dashboard">
-          <span className="dot" style={{ background: !credits ? "#8FA39B" : credits.left > credits.allowance * 0.4 ? "#5BD39B" : credits.left > credits.allowance * 0.15 ? "#E5B85C" : "#F3A58F" }} />
-          <b>AI credits</b><span className="st">{credits ? `${credits.left.toLocaleString("en-IN")} left` : "…"}</span>
-        </Link>
-      </div>
+      {(() => {
+        // One quiet line: green when nothing needs attention, amber when something does; click for the details
+        const low = !!credits && credits.left <= credits.allowance * 0.15;
+        const issues = [tally.error ? "Tally" : "", zoho === "error" ? "Zoho Books" : "", low ? "AI credits low" : ""].filter(Boolean);
+        const pct = credits && credits.allowance ? Math.max(0, Math.min(100, (credits.left / credits.allowance) * 100)) : 0;
+        return (
+          <div className="sn-conn" aria-label="Connections and AI credits">
+            <button type="button" className="sn-stat" aria-expanded={statusOpen} onClick={() => setStatusOpen(o => !o)}>
+              <span className="dot" style={{ background: issues.length ? "#E5B85C" : "#5BD39B" }} />
+              <span style={{ flex: 1, minWidth: 0, textAlign: "left" }}>{issues.length ? `Needs attention · ${issues.join(", ")}` : "All good"}</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true" style={{ transform: statusOpen ? "rotate(180deg)" : "none", transition: "transform .15s" }}><path d="M6 9l6 6 6-6" /></svg>
+            </button>
+            {statusOpen && <>
+              <Link href="/finance/tally" className="sn-crow" title={tally.company ? `Tally company: ${tally.company}` : "Connect Tally"}>
+                <span className="dot" style={{ background: tally.connected ? "#5BD39B" : tally.error ? "#F3A58F" : "#E5B85C" }} />
+                <b>Tally</b><span className="st">{tally.connected ? (tally.company ? tally.company : "connected") : tally.word.toLowerCase()}</span>
+              </Link>
+              <Link href="/finance/integrations" className="sn-crow" title="Zoho Books">
+                <span className="dot" style={{ background: zoho === "connected" ? "#5BD39B" : zoho === "error" ? "#F3A58F" : "#8FA39B" }} />
+                <b>Zoho Books</b><span className="st">{zoho === "connected" ? "connected" : zoho === "error" ? "needs attention" : zoho === "off" ? "not connected" : "…"}</span>
+              </Link>
+            </>}
+            <Link href="/finance/pricing" className="sn-meter" title="AI credits — plans and top-ups">
+              <span style={{ display: "flex", justifyContent: "space-between", gap: 8 }}><b>AI credits</b><span>{credits ? `${credits.left.toLocaleString("en-IN")} left` : "…"}</span></span>
+              <span className="bar" aria-hidden="true"><i style={{ width: `${pct}%`, background: low ? "#F3A58F" : "linear-gradient(90deg,#5BD39B,#E9C27A)" }} /></span>
+            </Link>
+          </div>
+        );
+      })()}
 
       <nav aria-label="Finance" style={{ display: "flex", flexDirection: "column", gap: 14 }}>
         <div className="sn-tiles">
           {tiles.map(i => link(i, "sn-tile", <><span className="sn-tic">{icon(i.href, 20)}</span><span>{i.label}</span></>))}
         </div>
-        {wide.map(i => link(i, "sn-wide", <><span className="sn-tic">{icon(i.href, 20)}</span><span style={{ flex: 1 }}>{i.label}</span><span aria-hidden="true">→</span></>))}
+        {wide.length > 0 && (
+          <div className="sn-group">
+            <div className="sn-gl">{FINANCE_NAV[0].label}</div>
+            {wide.map(i => {
+              const badge = i.badge === "review" && reviewCount > 0 ? reviewCount : 0;
+              return link(i, "sn-row", <><span className="sn-ric">{icon(i.href)}</span><span style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{i.label}</span>{badge > 0 && <span className="sn-badge">{badge}</span>}</>);
+            })}
+          </div>
+        )}
 
         {FINANCE_NAV.slice(1).map(g => {
           const items = g.items.filter(i => visible(i) && !HIDE_IN_GROUPS.includes(i.href));
@@ -187,6 +211,14 @@ const CSS = `
         .sn-crow .dot{width:8px;height:8px;border-radius:50%;flex:none}
         .sn-crow b{font-weight:800;flex:none}
         .sn-crow .st{margin-left:auto;color:#B9C8C2;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;max-width:60%}
+        .sn-stat{display:flex;align-items:center;gap:8px;width:100%;min-height:36px;padding:6px 8px;border:none;border-radius:10px;background:transparent;color:#E8EFEB;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+        .sn-stat:hover{background:rgba(255,255,255,0.07)}
+        .sn-stat .dot{width:9px;height:9px;border-radius:50%;flex:none;box-shadow:0 0 8px currentColor}
+        .sn-meter{display:flex;flex-direction:column;gap:5px;padding:6px 8px 8px;border-radius:10px;color:#DCE6E2;text-decoration:none;font-size:13px}
+        .sn-meter b{font-weight:800}
+        .sn-meter:hover{background:rgba(255,255,255,0.07)}
+        .sn-meter .bar{display:block;height:5px;border-radius:99px;background:rgba(255,255,255,0.12);overflow:hidden}
+        .sn-meter .bar i{display:block;height:100%;border-radius:99px}
 .sn-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .sn-tile{display:flex;flex-direction:column;gap:14px;padding:14px;border-radius:20px;text-decoration:none;color:#FFFFFF;font-size:15px;font-weight:700;background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.10);transition:transform .15s,border-color .15s}
 .sn-tile:hover{transform:translateY(-1px);border-color:rgba(233,194,122,.45)}
