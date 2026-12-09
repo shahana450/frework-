@@ -15,6 +15,7 @@ import { fixFor, itemFix } from "@/lib/auditFix";
 import { useTally } from "@/lib/tallyConnection";
 import { pushToTally } from "@/lib/tallyPushRun";
 import { parseGstr1, parseGstr3b, parseGstr2b, parse26asRows, type PortalData } from "@/lib/auditPortal";
+import FixedAssetsTab from "../audit/FixedAssetsTab";
 
 type Report = { fy: { id: string; label: string }; checks: AuditCheck[]; score: number; counts: Record<AuditStatus, number> };
 type SourceKey = "gstr1" | "gstr3b" | "gstr2b" | "tds26as";
@@ -383,6 +384,13 @@ export default function Audit360() {
                 </a>
               );
             })}
+            <a href="#fixed-assets" className="a3-st" style={{ background: "linear-gradient(160deg,#12352D,#1F4A3F)", color: "#fff", borderColor: "#12352D" }}>
+              <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                <span aria-hidden="true" style={{ width: 10, height: 10, borderRadius: "50%", background: "#E9C27A", boxShadow: "0 0 8px #E9C27A" }} />
+                <b>Fixed assets &amp; depreciation</b>
+              </span>
+              <span style={{ fontSize: 13, color: "#C9D3CE" }}>Every asset · Income-tax Act WDV · post the entry →</span>
+            </a>
           </nav>
         )}
 
@@ -521,6 +529,13 @@ export default function Audit360() {
             </section>
           );
         })}
+
+        {/* Fixed assets: every asset in the books, depreciation as per the Income-tax Act, and the journal to post it */}
+        {fy && (
+          <section id="fixed-assets" style={{ scrollMarginTop: 80 }} aria-label="Fixed assets and depreciation">
+            <FixedAssetsTab bizId={bizId} from={fy.start_date} to={fy.end_date} fyLabel={`FY ${fy.label.replace(/^FY\s*/i, "")}`} />
+          </section>
+        )}
       </div>
     </div>
   );
