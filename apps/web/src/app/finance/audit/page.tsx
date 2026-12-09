@@ -776,7 +776,7 @@ export default function AuditPage() {
                     ].map(k => (
                       <div key={k.label} className="au-card">
                         <div style={{ fontSize: "0.57rem", color: "rgba(16,36,31,0.55)", textTransform: "uppercase", letterSpacing: "0.12em", fontWeight: 700, marginBottom: "0.7rem" }}>{k.label}</div>
-                        <div title={k.value} style={{ fontSize: "clamp(1rem, 1.6vw, 1.35rem)", fontWeight: 900, color: k.color, fontFamily: "'IBM Plex Mono',monospace", lineHeight: 1.1, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{k.value}</div>
+                        <div title={k.value} style={{ fontSize: "clamp(0.95rem, 1.35vw, 1.3rem)", fontWeight: 900, color: k.color, fontFamily: "'IBM Plex Mono',monospace", lineHeight: 1.15, overflowWrap: "anywhere" }}>{k.value}</div>
                       </div>
                     ))}
                   </div>

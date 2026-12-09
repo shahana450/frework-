@@ -340,7 +340,7 @@ export default function HomeDesk({ dash, bizName, greeting, controls, dashErr, o
                     </span>
                     <span style={{ flex: 1, minWidth: 0 }}>
                       <span style={{ display: "block", fontWeight: 700, fontSize: 14 }}>{d.title}</span>
-                      <span style={{ display: "block", fontSize: 11.5, color: "#5B4A2A", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{d.period}{d.amount ? ` · ${money(d.amount)}` : ""}</span>
+                      <span style={{ display: "block", fontSize: 11.5, color: "#5B4A2A", overflowWrap: "anywhere" }}>{d.period}{d.amount ? ` · ${money(d.amount)}` : ""}</span>
                     </span>
                     <span style={{ fontSize: 11, fontWeight: 800, padding: "3px 9px", borderRadius: 999, background: late ? "#B3261E" : "#0B2C25", color: "#FFFFFF", whiteSpace: "nowrap" }}>{chip}</span>
                   </Link>

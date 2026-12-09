@@ -78,7 +78,7 @@ export default function PageHero({ eyebrow, title, accent, sub, actions, tiles, 
             {tiles?.map(t => (
               <div key={t.label} style={{ background: HT.tile, borderRadius: 14, padding: "18px 20px", minWidth: 0 }}>
                 <div style={{ fontSize: 13.5, color: "#D3DCD8" }}>{t.label}</div>
-                <div style={{ fontSize: 30, lineHeight: 1.25, color: toneColor(t.tone), fontVariantNumeric: "tabular-nums", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{t.value}</div>
+                <div title={typeof t.value === "string" || typeof t.value === "number" ? String(t.value) : undefined} style={{ fontSize: "clamp(20px, 2.2vw, 30px)", lineHeight: 1.2, color: toneColor(t.tone), fontVariantNumeric: "tabular-nums", overflowWrap: "anywhere" }}>{t.value}</div>
                 {t.bar !== undefined && <div style={{ height: 5, borderRadius: 999, background: "rgba(255,255,255,0.12)", marginTop: 10, overflow: "hidden" }}><div style={{ width: `${Math.round(Math.min(1, Math.max(0, t.bar)) * 100)}%`, height: "100%", background: HT.sand }} /></div>}
                 {t.sub && <div style={{ fontSize: 13, color: "#C9D3CE", marginTop: 4 }}>{t.sub}</div>}
               </div>

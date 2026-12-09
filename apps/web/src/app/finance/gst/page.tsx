@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import Gstr1Panel from "./Gstr1Panel";
@@ -7,6 +7,7 @@ import Link from "next/link";
 import PageHero, { HeroAction, HeroFyPicker, HT, SERIF } from "@/components/finance/PageHero";
 import { useFinancialYear } from "@/lib/selectedFy";
 import { readActiveBusiness } from "@/lib/activeBusiness";
+import { getFinancialYear, fyClosed } from "@/lib/finance/fy";
 
 type GSTSummary = {
   month: string;
@@ -41,9 +42,13 @@ function getMonthOptions() {
 /** Months of a financial year, latest first */
 function monthsOfYear(startIso: string, endIso: string) {
   const out: { value: string; label: string }[] = [];
-  for (let d = new Date(startIso.slice(0, 7) + "-01T00:00:00"); d.toISOString().slice(0, 7) <= endIso.slice(0, 7); d = new Date(d.getFullYear(), d.getMonth() + 1, 1)) {
-    const v = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-    out.push({ value: v, label: `${MONTHS[d.getMonth()]} ${d.getFullYear()}` });
+  let y = +startIso.slice(0, 4), m = +startIso.slice(5, 7);
+  const endKey = endIso.slice(0, 7);
+  for (let k = 0; k < 24; k++) {
+    const v = `${y}-${String(m).padStart(2, "0")}`;
+    if (v > endKey) break;
+    out.push({ value: v, label: `${MONTHS[m - 1]} ${y}` });
+    if (++m > 12) { m = 1; y++; }
   }
   return out.reverse();
 }
@@ -55,14 +60,30 @@ export default function GSTPage() {
   const [bizName, setBizName] = useState("");
   // The financial year (shared with every tab), then a month inside it — April to March, latest first, none in the future
   const { years, fy, setFy } = useFinancialYear(bizId);
-  const thisMonth = new Date().toISOString().slice(0, 7);
-  const monthOptions = fy ? monthsOfYear(fy.start_date, fy.end_date).filter(m => m.value <= thisMonth) : getMonthOptions();
-  if (!monthOptions.length) monthOptions.push(...(fy ? monthsOfYear(fy.start_date, fy.end_date) : getMonthOptions()));
+  const thisMonth = new Date().toLocaleDateString("en-CA").slice(0, 7);
+  // Only April–March of the chosen year (the current Indian FY until the business's years load); none in the future
+  const yearRange = fy ? { start: fy.start_date, end: fy.end_date } : (() => { const g = getFinancialYear(); return { start: g.start, end: g.end }; })();
+  const monthOptions = monthsOfYear(yearRange.start, yearRange.end).filter(m => m.value <= thisMonth);
+  if (!monthOptions.length) monthOptions.push(...monthsOfYear(yearRange.start, yearRange.end));
   const [pickedMonth, setSelectedMonth] = useState(getMonthOptions()[0].value);
   // The month shown is always one inside the chosen year (never "FY 2025-26 · April 2026")
   const selectedMonth = monthOptions.some(m => m.value === pickedMonth) ? pickedMonth : monthOptions[0].value;
   // A link to a month of another year (?month=2026-04) switches the year to the one that holds it
   const [wantMonth, setWantMonth] = useState<string | null>(null);
+  const chosenFor = useRef("");
+  useEffect(() => {
+    if (!bizId || !fy || chosenFor.current === fy.id) return;
+    chosenFor.current = fy.id;
+    if (wantMonth) return;   // a ?month= link decides
+    const closed = fyClosed(fy.end_date);
+    supabase.from("fw_fin_journals").select("date").eq("business_id", bizId).eq("status", "posted").gte("date", fy.start_date).lte("date", fy.end_date).order("date", { ascending: false }).limit(1).maybeSingle()
+      .then(({ data }) => {
+        const last = String((data as { date?: string } | null)?.date ?? "").slice(0, 7);
+        const pick = last && monthOptions.some(m => m.value === last) ? last : closed ? fy.end_date.slice(0, 7) : monthOptions[0]?.value;
+        if (pick) setSelectedMonth(pick);
+      });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bizId, fy?.id]);
   useEffect(() => {
     if (!wantMonth || !years.length) return;
     const y = years.find(f => f.start_date.slice(0, 7) <= wantMonth && f.end_date.slice(0, 7) >= wantMonth);
