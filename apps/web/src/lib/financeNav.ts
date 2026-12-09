@@ -78,7 +78,6 @@ export const FINANCE_NAV: NavGroup[] = [
     { icon: "🗄", label: "Shelf", href: "/finance/shelf" },
   ] },
   { label: "Settings", items: [
-    { icon: "⚙", label: "Settings", href: "/finance/settings" },
     { icon: "🏢", label: "Business Details", href: "/finance/settings/business" },
     { icon: "🌍", label: "Region & Currency", href: "/finance/settings/region" },
     { icon: "🔌", label: "Tally", href: "/finance/tally" },

@@ -9,7 +9,7 @@ import WindowDock, { openInWindow, sendToDock } from "@/components/finance/Windo
 import RecentStrip, { readRecent, rememberRecent, type RecentPage } from "@/components/finance/RecentStrip";
 import { useTallyAutoSync, AUTOSYNC_EVENT } from "@/lib/tallyAutoSync";
 import InstallApp from "@/components/finance/InstallApp";
-import FreBookBuddy from "@/components/finance/FreBookBuddy";
+import FloatingHelper from "@/components/finance/FloatingHelper";
 import FreBookGuide from "@/components/finance/FreBookGuide";
 import BizSwitcher from "@/components/finance/BizSwitcher";
 import SideNav from "@/components/finance/SideNav";
@@ -54,7 +54,7 @@ const FINANCE_CSS = `
   @media (prefers-reduced-motion: reduce) { .fw-ripple, .fw-burst { display: none; } .fw-main.fw-portal { animation: none; } }
 
 @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
-.fw-main { background: #F6F1E7; min-height: 100vh; }
+.fw-main { background: #F6F1E7; min-height: 100vh; padding-bottom: 96px; }
   /* Touch screens: every control at least 40px tall */
   @media (pointer: coarse) { .fw-main button, .fw-main select, .fw-main input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]) { min-height: 40px; } }
 .fw-main > div:first-child { background-color: #F6F1E7 !important; }
@@ -72,7 +72,7 @@ const FINANCE_CSS = `
 @media (max-width: 760px) {
   .fw-side { display: none !important; }
   .fb-root { height: calc(100dvh - 84px) !important; }
-  .fw-main { margin-left: 0 !important; padding-bottom: 84px; }
+  .fw-main { margin-left: 0 !important; padding-bottom: 156px; }
   .fw-tabs { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); align-items: center; position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; padding: 8px 8px calc(10px + env(safe-area-inset-bottom)); background: #FFFFFF; border-top: 1px solid #E1E4EE; }
   .fw-tabs a { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 12px; font-weight: 600; color: #5A6080; text-decoration: none; min-height: 44px; justify-content: center; }
   .fw-tabs a.on, .fw-tabs button.on { color: #0F2B25; font-weight: 800; }
@@ -380,7 +380,7 @@ export default function FinanceLayout({ children }: { children: React.ReactNode 
 
   // Don't show sidebar on setup/pricing/admin pages, and wait for sub check
   if (UNGUARDED.some(p => pathname.startsWith(p))) return <ActiveBusinessProvider>{children}</ActiveBusinessProvider>;
-  if (embedded || pathname.endsWith("/receipt")) return <ActiveBusinessProvider>{children}{!pathname.endsWith("/receipt") && <FreBookBuddy />}</ActiveBusinessProvider>;   // FreBookBuddy hides itself inside a window   // a window, or a thermal receipt: the page alone
+  if (embedded || pathname.endsWith("/receipt")) return <ActiveBusinessProvider>{children}{!pathname.endsWith("/receipt") && <FloatingHelper />}</ActiveBusinessProvider>;   // the helper hides itself inside a window   // a window, or a thermal receipt: the page alone
   if (!subChecked) return <div style={{ minHeight: "100vh", background: "#F5F6FA" }} />;
 
   const sidebarW = collapsed ? 96 : 300;
@@ -616,8 +616,8 @@ export default function FinanceLayout({ children }: { children: React.ReactNode 
         <ActiveBusinessProvider>{children}</ActiveBusinessProvider>
         <WindowDock />
         <InstallApp />
-        <FreBookBuddy />
         <FreBookGuide />
+        <FloatingHelper />
       </main>
 
       {/* Phone tab bar */}

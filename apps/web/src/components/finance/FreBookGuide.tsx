@@ -29,11 +29,7 @@ const SUGGEST: [RegExp, string[]][] = [
 const DEFAULT_SUGGEST = ["How do I start?", "How do I link WhatsApp?", "How do I connect Tally?", "What is reconciliation?"];
 
 const CSS = `
-.fbg-pill{position:fixed;right:104px;bottom:34px;z-index:149;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 16px 0 8px;border-radius:999px;border:1px solid #E6DFD0;background:#FFFDF8;color:#12352D;font:inherit;font-weight:800;font-size:14px;cursor:pointer;box-shadow:0 14px 30px -16px rgba(15,43,37,.55);transition:transform .15s}
-.fbg-pill:hover{transform:translateY(-2px)}
-.fbg-pill:focus-visible,.fbg-x:focus-visible,.fbg-tab:focus-visible,.fbg-btn:focus-visible,.fbg-chip:focus-visible{outline:3px solid #C9A24A;outline-offset:2px}
-.fbg-ring{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size: 12px;font-weight:900;color:#12352D}
-.fbg-ring span{width:22px;height:22px;border-radius:50%;background:#FFFDF8;display:grid;place-items:center}
+.fbg-x:focus-visible,.fbg-tab:focus-visible,.fbg-btn:focus-visible,.fbg-chip:focus-visible{outline:3px solid #C9A24A;outline-offset:2px}
 .fbg-scrim{position:fixed;inset:0;z-index:300;background:rgba(10,24,20,.28)}
 .fbg{position:fixed;top:0;right:0;bottom:0;z-index:301;width:min(440px,100vw);display:flex;flex-direction:column;background:#FBF8F1;color:#10241F;box-shadow:-24px 0 60px -30px rgba(10,24,20,.6);animation:fbgIn .22s ease-out}
 @keyframes fbgIn{from{transform:translateX(24px);opacity:0}to{transform:none;opacity:1}}
@@ -88,8 +84,8 @@ const CSS = `
 .fbg-find b{font-size:14px}.fbg-find p{margin:5px 0;font-size:13px;line-height:1.5;color:#3E4B46}
 .fbg-todo{font-size:13px;font-weight:700;color:#12352D;margin:6px 0 8px}
 .fbg-word{padding:10px 12px;border-radius:12px;background:#FFFDF8;border:1px solid #E6DFD0}.fbg-word b{font-size:14px}.fbg-word p{margin:3px 0 0;font-size:13px;color:#3E4B46;line-height:1.45}
-@media (max-width:760px){.fbg-pill{right:80px;bottom:106px;height:40px;padding:0 13px 0 6px;font-size:13px}.fbg{width:100vw}}
-@media (prefers-reduced-motion:reduce){.fbg,.fbg-pill,.fbg-bar i{animation:none;transition:none}}
+@media (max-width:760px){.fbg{width:100vw}}
+@media (prefers-reduced-motion:reduce){.fbg,.fbg-bar i{animation:none;transition:none}}
 `;
 
 export default function FreBookGuide() {
@@ -145,7 +141,7 @@ export default function FreBookGuide() {
   useEffect(() => {
     const onOpen = (e: Event) => {
       const d = (e as CustomEvent<{ tab?: Tab; topic?: string; ask?: string }>).detail ?? {};
-      setOpen(true); setTab(d.tab ?? (d.topic ? "topics" : d.ask ? "ask" : "start")); if (d.topic) setTopic(d.topic); if (d.ask) void ask(d.ask);
+      setOpen(true); setWelcome(false); setTab(d.tab ?? (d.topic ? "topics" : d.ask ? "ask" : "start")); if (d.topic) setTopic(d.topic); if (d.ask) void ask(d.ask);
     };
     window.addEventListener("fb-guide-open", onOpen);
     return () => window.removeEventListener("fb-guide-open", onOpen);
@@ -163,6 +159,13 @@ export default function FreBookGuide() {
   const steps = useMemo(() => (status ? setupSteps(status) : []), [status]);
   const prog = useMemo(() => setupProgress(steps), [steps]);
   const alerts = useMemo(() => (status ? attention(status) : []), [status]);
+  // The floating helper shows "Guide (x/y)" — tell it the setup progress
+  useEffect(() => {
+    if (!status) return;
+    const detail = { done: prog.done, total: prog.total };
+    (window as unknown as { __fbGuideProg?: typeof detail }).__fbGuideProg = detail;
+    window.dispatchEvent(new CustomEvent("fb-guide-progress", { detail }));
+  }, [status, prog.done, prog.total]);
   const suggestions = (SUGGEST.find(([re]) => re.test(path))?.[1] ?? DEFAULT_SUGGEST);
 
   async function ask(text: string) {
@@ -188,19 +191,12 @@ export default function FreBookGuide() {
   // Form pages (new invoice, bill, journal, edits): the floating button would sit over the totals — hidden there
   const formPage = /\/(new|edit)(\/|$)/.test(path);
   if (inFrame || !businessId || formPage || path.startsWith("/finance/select-business")) return null;
-  const ringBg = `conic-gradient(#0B7A55 ${prog.pct * 3.6}deg, #E6DFD0 0)`;
   const topicObj = GUIDE_TOPICS.find(t => t.id === topic) ?? null;
   const go = () => setOpen(false);
 
   return (
     <>
       <style>{CSS}</style>
-      {!open && !path.startsWith("/finance/chat-book") && (   /* the chat page keeps its corner for the message box */
-        <button className="fbg-pill" onClick={() => { setOpen(true); setWelcome(false); }} aria-label={`Open FreBook Guide${status ? ` — setup ${prog.done} of ${prog.total} done` : ""}`}>
-          <span className="fbg-ring" style={{ background: status ? ringBg : "#E6DFD0" }}><span>{status ? `${prog.done}/${prog.total}` : "?"}</span></span>
-          Guide
-        </button>
-      )}
       {open && (
         <>
           <div className="fbg-scrim" onClick={() => setOpen(false)} aria-hidden="true" />
@@ -223,7 +219,7 @@ export default function FreBookGuide() {
                   {welcome && (
                     <div className="fbg-card" style={{ background: "linear-gradient(160deg,#FFF9EA,#FFFDF8)", borderColor: "#E9D49E" }}>
                       <h3>Welcome to FreBook 👋</h3>
-                      <p className="fbg-muted" style={{ margin: 0 }}>I&apos;ll help you get set up — about 10 minutes, and no accounting knowledge needed. Do the steps below in order; tap any step to go straight there. You can open me any time from the <b>Guide</b> button.</p>
+                      <p className="fbg-muted" style={{ margin: 0 }}>I&apos;ll help you get set up — about 10 minutes, and no accounting knowledge needed. Do the steps below in order; tap any step to go straight there. You can open me any time from the round FreBook helper in the bottom-right corner.</p>
                     </div>
                   )}
                   {loadErr && <div className="fbg-alert warn">{loadErr} <button className="fbg-btn ghost" onClick={load}>Try again</button></div>}
