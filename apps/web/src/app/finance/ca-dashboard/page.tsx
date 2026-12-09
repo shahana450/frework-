@@ -71,11 +71,16 @@ export default function CADashboardPage() {
       setUserId(user.id);
       setActiveClient((readActiveBusiness(user.id) ?? "").replace(/﻿/g, "").trim());
 
-      const { data: businesses } = await supabase
-        .from("fw_fin_businesses")
-        .select("id,name,gstin,state,gst_registration_type")
-        .eq("created_by", user.id)
-        .order("name");
+      // Clients = businesses this person owns, plus those they are an active team member of.
+      // (Filtering on a "created_by" column that doesn't exist made Supabase answer 400.)
+      const { data: team } = await supabase.from("fw_fin_team_members").select("business_id").eq("status", "active").ilike("invited_email", user.email ?? "");
+      const memberIds = [...new Set(((team ?? []) as { business_id: string }[]).map(t => t.business_id))];
+      const [owned, shared] = await Promise.all([
+        supabase.from("fw_fin_businesses").select("id,name,gstin,state,gst_registration_type").eq("owner_id", user.id).order("name"),
+        memberIds.length ? supabase.from("fw_fin_businesses").select("id,name,gstin,state,gst_registration_type").in("id", memberIds).order("name") : Promise.resolve({ data: [] }),
+      ]);
+      const seenBiz = new Set<string>();
+      const businesses = [...(owned.data ?? []), ...((shared.data ?? []) as NonNullable<typeof owned.data>)].filter(b => !seenBiz.has(b.id) && !!seenBiz.add(b.id)).sort((x, y) => String(x.name).localeCompare(String(y.name)));
       if (!businesses?.length) { setLoading(false); return; }
 
       const from = fyStart();

@@ -1,5 +1,6 @@
 // Shared Tally utilities — used by both Tally Sync page and Audit page
 import { tallyProblem } from "./integrations/tally";
+import { TALLY_DEFAULT_PORT, TALLY_BRIDGE_PORT } from "@/lib/tallyPorts";
 
 // ── Chrome extension bridge ──────────────────────────────────────────────────
 // Track whether the extension has announced itself (used for error messages only)
@@ -21,7 +22,7 @@ function tryExtensionBridge(url: string, body: string, timeoutMs: number): Promi
       if (settled) return;
       settled = true;
       window.removeEventListener("message", handler);
-      const port = url.match(/:(\d+)/)?.[1] ?? "7001";
+      const port = url.match(/:(\d+)/)?.[1] ?? TALLY_DEFAULT_PORT;
       reject(new Error(
         _bridgeReady
           ? `Tally did not answer through the Chrome extension. ${tallyProblem(port, "unreachable")}`
@@ -56,8 +57,8 @@ const saveRoute = (r: Route | null) => { try { if (r) localStorage.setItem(ROUTE
 function viaRoute(route: Route, url: string, body: string, ms: number): Promise<Response> {
   if (route === "direct") return fetch(url, { method: "POST", headers: { "Content-Type": "text/xml" }, body, signal: AbortSignal.timeout(ms) });
   if (route === "bridge") {
-    const port = url.match(/:(\d+)/)?.[1] ?? "7001";
-    return fetch("http://localhost:7002", { method: "POST", headers: { "Content-Type": "text/xml", "X-Tally-Port": port }, body, signal: AbortSignal.timeout(ms) });
+    const port = url.match(/:(\d+)/)?.[1] ?? TALLY_DEFAULT_PORT;
+    return fetch(`http://localhost:${TALLY_BRIDGE_PORT}`, { method: "POST", headers: { "Content-Type": "text/xml", "X-Tally-Port": port }, body, signal: AbortSignal.timeout(ms) });
   }
   return tryExtensionBridge(url, body, ms);
 }
@@ -181,7 +182,7 @@ export function vouchersInRangeXml(fromIso: string, toIso: string, withItems = t
 
 /** The bridge answers 502 when Tally isn't on the port asked for. Tries the ports Tally is usually set to. */
 export async function findTallyPort(body: string, tried: string): Promise<{ port: string; res: Response } | null> {
-  for (const port of ["9000", "7001", "9999", "9001"]) {
+  for (const port of ["9000", TALLY_DEFAULT_PORT, "9999", "9001"]) {
     if (port === tried) continue;
     try { const res = await tallyFetch(`http://localhost:${port}`, body, 4000); if (res.ok) return { port, res }; } catch { /* next */ }
   }

@@ -292,6 +292,12 @@ export default function JournalsPage() {
         .jr-select { height: 32px; border-radius: 9px; border: 1px solid rgba(20,26,58,0.14); padding: 0 10px; font-size: 0.8rem; font-family: inherit; background: #FFFFFF; color: #141A3A; }
         .jr-stat { background: #FFFFFF; border: 1px solid #E6DFD0; border-radius: 14px; padding: 12px 16px; min-width: 150px; flex: 1; }
         @media (max-width: 960px) { .jr-tl { grid-template-columns: minmax(0,1fr) !important; } }
+        @media (max-width: 760px) {
+          .jr-split { flex-direction: column; padding: 1rem !important; }
+          .jr-split > * { width: 100%; }
+          .jr-drawer { width: 100% !important; position: static !important; max-height: none !important; }
+          .jr-stat { min-width: 0 !important; }
+        }
         ::-webkit-scrollbar { width: 4px; height: 4px; }
         ::-webkit-scrollbar-thumb { background: #FFFFFF; border-radius: 4px; }
         @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
@@ -311,7 +317,7 @@ export default function JournalsPage() {
         </Link>
       </nav>
 
-      <div style={{ maxWidth: selectedJournal ? 1480 : 1320, margin: "0 auto", padding: "2rem", display: "flex", gap: "1.5rem", alignItems: "flex-start" }}>
+      <div className="jr-split" style={{ maxWidth: selectedJournal ? 1480 : 1320, margin: "0 auto", padding: "2rem", display: "flex", gap: "1.5rem", alignItems: "flex-start" }}>
 
         {/* Main list */}
         <div style={{ flex: 1, minWidth: 0 }}>
@@ -544,7 +550,7 @@ export default function JournalsPage() {
 
         {/* Detail drawer panel */}
         {selectedJournal && (
-          <div style={{ width: 380, flexShrink: 0, position: "sticky", top: 68, maxHeight: "calc(100vh - 84px)", overflowY: "auto", animation: "slideIn 0.2s ease-out" }}>
+          <div className="jr-drawer" style={{ width: 380, flexShrink: 0, position: "sticky", top: 68, maxHeight: "calc(100vh - 84px)", overflowY: "auto", animation: "slideIn 0.2s ease-out" }}>
             <div style={{ background: "#FFFFFF", border: "1px solid rgba(35,42,99,0.2)", borderRadius: 14, overflow: "hidden" }}>
 
               {/* Drawer header */}

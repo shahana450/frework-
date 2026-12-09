@@ -17,6 +17,7 @@ import { tallyAutoSyncOn, setTallyAutoSync, lastAutoSync } from "@/lib/tallyAuto
 import { readActiveBusiness } from "@/lib/activeBusiness";
 import { useFinancialYear } from "@/lib/selectedFy";
 import { tallyCompanyMatches, confirmedTallyCompany, rememberTallyCompany } from "@/lib/tallyCompanyMatch";
+import { TALLY_DEFAULT_PORT, TALLY_BRIDGE_PORT } from "@/lib/tallyPorts";
 
 // Reaching Tally (direct, Tally Bridge or Chrome extension) is shared: lib/tallyUtils.ts — never a local copy.
 
@@ -262,7 +263,7 @@ export default function TallyPage() {
   const [allLedgerNames, setAllLedgerNames] = useState<{ name: string; type: string }[]>([]);
 
   // Connector state
-  const [tallyPort, setTallyPort] = useState("7001");
+  const [tallyPort, setTallyPort] = useState(TALLY_DEFAULT_PORT);
   const [connStatus, setConnStatus] = useState<ConnStatus>("idle");
   const [connMsg, setConnMsg] = useState("");
   const [companyName, setCompanyName] = useState<string>(() => {
@@ -316,7 +317,7 @@ export default function TallyPage() {
       if (jData?.length) { setJournals(jData); setPreviewOpen(true); }
 
       // Port comes from the shared connection; nothing is imported automatically just by opening this page
-      setTallyPort(localStorage.getItem("fw_tally_port") ?? "7001");
+      setTallyPort(localStorage.getItem("fw_tally_port") ?? TALLY_DEFAULT_PORT);
     });
   }, []);
 
@@ -1037,7 +1038,7 @@ export default function TallyPage() {
             {/* One-time setup */}
             <div className="tb-steps">
               {[
-                { n: "1", t: "Turn on Tally's server", d: <>In Tally Prime: <b>F1 → Settings → Connectivity</b> → enable the HTTP server on port <b className="tb-mono">7001</b>. Once only.</> },
+                { n: "1", t: "Turn on Tally's server", d: <>In Tally Prime: <b>F1 → Settings → Connectivity</b> → enable the HTTP server and note its port (FreBook suggests <b className="tb-mono">{TALLY_DEFAULT_PORT}</b>). Put the same port in the box below. Once only.</> },
                 { n: "2", t: "Run the Tally Bridge", d: <>Download the bridge (about 31 MB — Node.js is included, nothing to install). Right-click the zip → <b>Extract All</b>, double-click <b>run-tally-bridge.bat</b> and keep the window open.</>, a: <a href="/tally-bridge-node.zip" download="FreWork-Tally-Bridge.zip" className="tb-btn tb-btn-soft" style={{ padding: "0 14px", textDecoration: "none", alignSelf: "flex-start", minHeight: 36, fontSize: "0.8rem" }}>⬇ Download bridge</a> },
                 { n: "3", t: "Connect", d: <>With your company open in Tally, press <b>Connect to Tally</b> below. FreWork remembers it on every page.</> },
               ].map(s => (
@@ -1054,7 +1055,7 @@ export default function TallyPage() {
             <div style={{ display: "flex", gap: "0.75rem", alignItems: "flex-end", flexWrap: "wrap", paddingTop: "0.25rem" }}>
               <label style={{ display: "flex", flexDirection: "column" }}>
                 <span className="tb-label">Port</span>
-                <input value={tallyPort} onChange={e => setTallyPort(e.target.value)} className="tb-input tb-mono" style={{ width: 96 }} placeholder="7001" inputMode="numeric" />
+                <input value={tallyPort} onChange={e => setTallyPort(e.target.value)} className="tb-input tb-mono" style={{ width: 96 }} placeholder={TALLY_DEFAULT_PORT} inputMode="numeric" />
               </label>
               <button onClick={testConnection} disabled={connStatus === "connecting"} className="tb-btn tb-btn-primary" style={{ padding: "0 26px" }}>
                 {connStatus === "connecting" ? "Connecting…" : connStatus === "connected" ? "↺ Reconnect" : "Connect to Tally"}

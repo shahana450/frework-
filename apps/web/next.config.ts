@@ -1,17 +1,27 @@
 import type { NextConfig } from "next";
+import { TALLY_DEFAULT_PORT, TALLY_BRIDGE_PORT } from "./src/lib/tallyPorts";
 
 // Stamped into every build so open apps can tell when a newer version is live
 const BUILD_ID = process.env.VERCEL_DEPLOYMENT_ID ?? process.env.VERCEL_GIT_COMMIT_SHA ?? String(Date.now());
 
 // Content-Security-Policy, ENFORCED (Task 9) after the staging report-only run showed nothing the app needs being
 // blocked. Tally runs on the user's PC (localhost). Add any new third-party origin here before using it.
+// Only this project's Supabase (not every *.supabase.co); PhonePe's test gateway only outside production.
+const SUPABASE_HOST = (() => { try { return new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").host; } catch { return ""; } })();
+const SUPABASE_SRC = SUPABASE_HOST ? `https://${SUPABASE_HOST} wss://${SUPABASE_HOST}` : "https://*.supabase.co wss://*.supabase.co";
+const IS_PROD = process.env.VERCEL_ENV === "production" || (!process.env.VERCEL_ENV && process.env.NODE_ENV === "production");
+const PHONEPE_API = IS_PROD ? "https://api.phonepe.com" : "https://api.phonepe.com https://api-preprod.phonepe.com";
+const TALLY_SRC = [TALLY_DEFAULT_PORT, TALLY_BRIDGE_PORT].flatMap(p => [`http://localhost:${p}`, `http://127.0.0.1:${p}`]).join(" ");
+// TODO(csp-nonce): drop 'unsafe-inline' from script-src. Plan: middleware makes a per-request nonce, sets it in this
+// header and passes it to <Script nonce> / Next's inline bootstrap; keep Razorpay (checkout.razorpay.com) and PhonePe
+// (mercury.phonepe.com) as explicit hosts and test both checkouts on a preview before enabling it in production.
 const CSP = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline' https://mercury.phonepe.com https://checkout.razorpay.com",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' data: https://fonts.gstatic.com",
   "img-src 'self' data: blob: https:",
-  "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.phonepe.com https://api-preprod.phonepe.com http://localhost:7001 http://localhost:7002 http://127.0.0.1:7001 http://127.0.0.1:7002",
+  `connect-src 'self' ${SUPABASE_SRC} ${PHONEPE_API} ${TALLY_SRC}`,
   "frame-src 'self' https://mercury.phonepe.com https://api.razorpay.com https://www.youtube-nocookie.com https://www.youtube.com",
   "frame-ancestors 'self'",   // only FreWork itself may frame its pages (FreBook windows); other sites never
   "base-uri 'self'",

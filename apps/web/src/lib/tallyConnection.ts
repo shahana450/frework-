@@ -7,6 +7,7 @@
 import { useEffect, useState } from "react";
 import { tallyFetch, findTallyPort, tallyQueueBusy } from "./tallyUtils";
 import { companiesXml, companiesFrom, licenseXml, isEducational, tallyProblem } from "./integrations/tally";
+import { TALLY_DEFAULT_PORT, TALLY_BRIDGE_PORT } from "@/lib/tallyPorts";
 
 export type TallyState = {
   port: string;
@@ -54,7 +55,7 @@ function claim(company: string) {
 
 /** What Tally answered when it gave no company name (shown on the Tally page to diagnose). */
 export let lastReply = "";
-let state: TallyState = { port: "7001", company: "", companies: [], status: "idle", message: "", educational: false, checkedAt: 0 };
+let state: TallyState = { port: TALLY_DEFAULT_PORT, company: "", companies: [], status: "idle", message: "", educational: false, checkedAt: 0 };
 let loaded = false;
 let misses = 0;
 const listeners = new Set<(s: TallyState) => void>();
@@ -100,7 +101,7 @@ function restore() {
 function load() {
   if (loaded || typeof window === "undefined") return;
   loaded = true;
-  state = { ...state, port: read("fw_tally_port", "7001"), company: read(key(COMPANY), ""), ...restore() };
+  state = { ...state, port: read("fw_tally_port", TALLY_DEFAULT_PORT), company: read(key(COMPANY), ""), ...restore() };
   // Another tab connected, disconnected, or changed the port/company
   window.addEventListener("storage", e => {
     if (e.key === "fw_tally_port" && e.newValue) set({ port: e.newValue }, false);
@@ -114,7 +115,7 @@ export async function connectTally(opts: { port?: string; preferName?: string; q
   load();
   if (!opts.quiet) write(key(OFF), null);                       // an explicit Connect turns it back on
   if (opts.quiet && tallyManuallyOff()) return state;       // stay off until the user connects again
-  let port = (opts.port ?? state.port).replace(/\D/g, "") || "7001";
+  let port = (opts.port ?? state.port).replace(/\D/g, "") || TALLY_DEFAULT_PORT;
   if (!opts.quiet) set({ status: "connecting", message: "" }, false);
   try {
     let res = await tallyFetch(`http://localhost:${port}`, companiesXml(), 8000);
@@ -188,7 +189,7 @@ export function setTallyBusiness(id: string, name?: string) {
   // A company saved here that belongs to another business is dropped: that business's Tally never shows here
   const company = tallyCompanyLinked(id, bizName);
   if (!company) write(key(COMPANY), null);
-  state = { ...state, port: read("fw_tally_port", "7001"), company, companies: [], status: "idle", message: "", educational: false, checkedAt: 0, ...(company ? restore() : {}) };
+  state = { ...state, port: read("fw_tally_port", TALLY_DEFAULT_PORT), company, companies: [], status: "idle", message: "", educational: false, checkedAt: 0, ...(company ? restore() : {}) };
   listeners.forEach(l => l(state));
   if (company && !tallyManuallyOff()) connectTally({ quiet: true });
   // Not linked on this browser: use the company saved for this business on the server (chosen on another device or
@@ -222,7 +223,7 @@ export function tallyLabel(t: Pick<TallyState, "status" | "company" | "companies
 /** The Tally company linked to the active business (read this, never the old device-wide key). */
 export const tallyCompanyNow = () => { load(); return state.company; };
 /** Change the port (Tally page only). */
-export function setTallyPort(port: string) { load(); const p = port.replace(/\D/g, "") || "7001"; write("fw_tally_port", p); set({ port: p }, false); }
+export function setTallyPort(port: string) { load(); const p = port.replace(/\D/g, "") || TALLY_DEFAULT_PORT; write("fw_tally_port", p); set({ port: p }, false); }
 
 // One quiet check a minute for the whole app (and when you come back to the tab) — never while disconnected
 let timer: ReturnType<typeof setInterval> | null = null;

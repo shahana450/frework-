@@ -603,6 +603,12 @@ export default function AuditPage() {
         .au-tr:hover td { background: #FFFFFF; }
         td, th { padding: 0.45rem 0.85rem; }
         .au-mono { font-family: 'IBM Plex Mono', monospace; }
+        .au-card { min-width: 0; overflow-x: auto; }
+        @media (max-width: 760px) {
+          .au-ov { grid-template-columns: minmax(0,1fr) !important; }
+          .au-kpi { grid-template-columns: repeat(2,minmax(0,1fr)) !important; }
+          .au-tab { min-height: 40px; }
+        }
         .au-card { border-color: #E6DFD0 !important; border-radius: 18px !important; box-shadow: 0 14px 30px -26px rgba(15,43,37,0.45); }
         .au-card h2, .au-card h3, h1 { font-family: 'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif; font-weight: 400 !important; letter-spacing: 0; }
         .au-tab { border-radius: 999px !important; }
@@ -651,6 +657,7 @@ export default function AuditPage() {
 
       <div style={{ maxWidth: 1160, margin: "0 auto", padding: "1.75rem 1.5rem" }}>
 
+        <h1 style={{ margin: "0 0 0.9rem", fontFamily: "'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif", fontSize: "clamp(1.5rem,3vw,2rem)", fontWeight: 400, fontStyle: "italic", color: "#10241F" }}>Audit &amp; analysis</h1>
         {/* Tabs */}
         <div style={{ display: "flex", gap: "0.25rem", marginBottom: "1rem", flexWrap: "wrap", overflowX: "auto" }}>
           {tabs.map(t => (
@@ -753,10 +760,10 @@ export default function AuditPage() {
           <>
             {/* ══ OVERVIEW ══════════════════════════════════════════════════ */}
             {tab === "overview" && (
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 320px", gap: "1.25rem", alignItems: "start" }}>
+              <div className="au-ov" style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) 320px", gap: "1.25rem", alignItems: "start" }}>
                 <div>
                   {/* KPI row */}
-                  <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: "0.75rem", marginBottom: "1.25rem" }}>
+                  <div className="au-kpi" style={{ display: "grid", gridTemplateColumns: "repeat(4,minmax(0,1fr))", gap: "0.75rem", marginBottom: "1.25rem" }}>
                     {[
                       { label: "Revenue",      value: fmt(pl.revenue),   color: "#0B7A55" },
                       { label: "Net Profit",   value: fmt(pl.netProfit), color: pl.netProfit >= 0 ? "#0B7A55" : "#C2321F" },
@@ -872,7 +879,7 @@ export default function AuditPage() {
 
             {/* ══ FINDINGS ══════════════════════════════════════════════════ */}
             {tab === "flags" && (
-              <div style={{ display: "grid", gridTemplateColumns: "220px 1fr", gap: "1.25rem", alignItems: "start" }}>
+              <div className="au-ov" style={{ display: "grid", gridTemplateColumns: "220px minmax(0,1fr)", gap: "1.25rem", alignItems: "start" }}>
 
                 {/* Left: category filter sidebar */}
                 <div className="au-card" style={{ position: "sticky", top: 68 }}>
@@ -1082,7 +1089,7 @@ export default function AuditPage() {
 
             {/* ══ BALANCE SHEET ═════════════════════════════════════════════ */}
             {tab === "balance_sheet" && (
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
+              <div className="au-ov" style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) minmax(0,1fr)", gap: "1rem" }}>
                 <div className="au-card">
                   <div style={{ fontWeight: 700, fontSize: "0.9rem", marginBottom: "1rem" }}>Assets</div>
                   {[
