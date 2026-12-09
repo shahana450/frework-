@@ -1,6 +1,6 @@
 // Shared Tally utilities — used by both Tally Sync page and Audit page
 import { tallyProblem } from "./integrations/tally";
-import { TALLY_DEFAULT_PORT, TALLY_BRIDGE_PORT } from "@/lib/tallyPorts";
+import { TALLY_DEFAULT_PORT, TALLY_BRIDGE_PORT } from "./tallyPorts";
 
 // ── Chrome extension bridge ──────────────────────────────────────────────────
 // Track whether the extension has announced itself (used for error messages only)

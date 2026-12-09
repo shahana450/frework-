@@ -7,7 +7,7 @@
 import { useEffect, useState } from "react";
 import { tallyFetch, findTallyPort, tallyQueueBusy } from "./tallyUtils";
 import { companiesXml, companiesFrom, licenseXml, isEducational, tallyProblem } from "./integrations/tally";
-import { TALLY_DEFAULT_PORT, TALLY_BRIDGE_PORT } from "@/lib/tallyPorts";
+import { TALLY_DEFAULT_PORT, TALLY_BRIDGE_PORT } from "./tallyPorts";
 
 export type TallyState = {
   port: string;
