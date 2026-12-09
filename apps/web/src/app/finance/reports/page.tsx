@@ -190,7 +190,11 @@ export default function ReportsPage() {
     <div className="rp-root" style={{ minHeight: "100vh", background: "#F4EFE4", color: "#10241F", fontFamily: "'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif" }}>
       <style>{`.rp-drill{cursor:pointer}.rp-drill:hover{color:#9A6B22 !important;text-decoration:underline !important}@media print{.rp-top{display:none}}
         /* Phones and touch screens: every button, tab, picker and link is at least 40px tall to tap */
-        @media (max-width: 760px), (pointer: coarse) { .rp-root button, .rp-root select, .rp-root [role=tab], .rp-root a.rp-drill { min-height: 40px; } }`}</style>
+        @media (max-width: 760px), (pointer: coarse) {
+          .rp-root button, .rp-root select, .rp-root input, .rp-root [role=tab], .rp-root [role=button], .rp-root summary { min-height: 40px; }
+          .rp-root a, .rp-root .rp-drill { display: inline-flex; align-items: center; min-height: 40px; }
+          .rp-root { overflow-x: clip; }
+        }`}</style>
       <div style={{ maxWidth: 1320, margin: "0 auto", padding: "32px 28px" }}>
         <div className="rp-top" style={{ display: "flex", alignItems: "flex-end", gap: 12, flexWrap: "wrap", marginBottom: 20 }}>
           <div style={{ flex: 1, minWidth: 280 }}>

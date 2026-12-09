@@ -3,7 +3,8 @@ import { createClient } from "@supabase/supabase-js";
 import { requireBusiness, serverError } from "@/lib/apiAuth";
 
 const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!);
-const NEEDS_SQL = "Run 2026-10-30_collect_alerts.sql in Supabase to switch on WhatsApp alerts.";
+// Setup for staff: 2026-10-30_collect_alerts.sql in Supabase. Users see a plain message.
+const NEEDS_SQL = "WhatsApp collection alerts isn't switched on for your account yet — FreWork support will turn it on. Please try again later.";
 const missing = (m?: string) => /collect_alert|does not exist|schema cache/i.test(m ?? "");
 
 // The signed-in user's overdue-alert setting for this business (on their linked WhatsApp numbers)

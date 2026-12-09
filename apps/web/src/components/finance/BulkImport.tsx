@@ -62,7 +62,7 @@ export default function BulkImport({ kind, bizId, onClose, onDone }: { kind: Imp
     try {
       const table = kind === "customers" ? "fw_fin_contacts" : "fw_fin_items";
       const { data: existing, error: exErr } = await supabase.from(table).select("id,name").eq("business_id", bizId);
-      if (exErr) throw new Error(/fw_fin_items/.test(exErr.message) ? "Items need a one-time database setup — run 2026-11-01_items.sql in Supabase." : exErr.message);
+      if (exErr) throw new Error(/fw_fin_items/.test(exErr.message) ? "Items aren't switched on for your account yet — FreWork support will turn them on." : exErr.message);
       const idOf = new Map((existing ?? []).map(r => [String(r.name).trim().toLowerCase(), r.id as string]));
       const fresh: Record<string, unknown>[] = [], updates: { id: string; patch: Record<string, unknown> }[] = [];
       for (const r of parsed.rows) {

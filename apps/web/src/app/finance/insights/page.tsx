@@ -75,7 +75,8 @@ export default function InsightsPage() {
   // Every month of the financial year up to now, so gaps show
   const now = new Date();
   const fyLabel = `${fyY}-${String(fyY + 1).slice(2)}`;
-  const byMonth = new Map(monthlyData.map(m => [m.month, m]));
+  // Profit is always income − expenses of the same month, so every sentence agrees with its own numbers
+  const byMonth = new Map(monthlyData.map(m => [m.month, { ...m, profit: Math.round((m.revenue - m.expenses) * 100) / 100 }]));
   const months: MonthData[] = [];
   for (let d = new Date(fyY, 3, 1); d <= now && d < new Date(fyY + 1, 3, 1); d = new Date(d.getFullYear(), d.getMonth() + 1, 1)) {
     const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
@@ -95,7 +96,7 @@ export default function InsightsPage() {
 
   type Note = { tag: "Watch" | "Check" | "Good"; text: React.ReactNode };
   const notes: Note[] = [];
-  if (cur0 && cur0.profit < 0 && (cur0.revenue || cur0.expenses)) notes.push({ tag: "Watch", text: <>{mName(cur0.month, true)} ran at a loss of {inr(-cur0.profit)} — expenses of {inr(cur0.expenses)} outpaced sales of {inr(cur0.revenue)}.</> });
+  if (cur0 && cur0.expenses > cur0.revenue) notes.push({ tag: "Watch", text: <>{mName(cur0.month, true)} ran at a loss of {inr(cur0.expenses - cur0.revenue)} — expenses of {inr(cur0.expenses)} outpaced income of {inr(cur0.revenue)}.</> });
   if (topExpenses[0] && totalExpenses && topExpenses[0].amount / totalExpenses > 0.4) notes.push({ tag: "Watch", text: <>{topExpenses[0].name} is {Math.round((topExpenses[0].amount / totalExpenses) * 100)}% of all expenses this year ({inr(topExpenses[0].amount)}).</> });
   if (empty.length) notes.push({ tag: "Check", text: <>No entries for {empty.length === 1 ? mName(empty[0].month, true) : `${mName(empty[0].month, true)} to ${mName(empty[empty.length - 1].month, true)}`}. <Link href="/finance/banking/import" style={{ color: HT.ink }}>Upload statements</Link> to complete the year.</> });
   if (!gstin) notes.push({ tag: "Check", text: <>GST payable can’t be worked out without a GSTIN. <Link href="/finance/settings/business" style={{ color: HT.ink }}>Add it</Link>.</> });

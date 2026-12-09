@@ -49,7 +49,7 @@ export async function POST(req: NextRequest) {
       tax_regime: getTaxModule(b.tax_regime).id, ...(b.fiscal_year_start ? { fiscal_year_start: b.fiscal_year_start } : {}),
     }).eq("id", b.business_id);
     if (error) {
-      if (needsSetup(error.message)) return NextResponse.json({ error: "Run the Phase 7 database update (2026-10-06_phase7_international.sql) first." }, { status: 409 });
+      if (needsSetup(error.message)) return NextResponse.json({ error: "Region and currency settings isn't switched on for your account yet — FreWork support will turn it on." }, { status: 409 });
       return serverError("business-settings", error, "We couldn't save your settings.");
     }
     await logAudit(supabase, { businessId: b.business_id, actor: gate.user.id, action: "settings_change", source: "settings", detail: { country: b.country, currency: b.currency, tax_regime: b.tax_regime, timezone: b.timezone, locale: b.locale } });

@@ -227,7 +227,7 @@ export async function reverseJournal(sb: SupabaseClient, businessId: string, act
   if (!reason?.trim()) throw new PostingError("INVALID", "A reason is required to reverse an entry");
   const { data, error } = await sb.rpc("fw_fin_reverse_journal", { p_business: businessId, p_actor: actorId, p_journal: journalId, p_reason: reason.trim(), p_date: date ?? null });
   if (error) {
-    if (isMissingFunction(error)) throw new PostingError("FAILED", "Reversals need the Phase 1 database update. Run 2026-10-03_phase1_posting_engine.sql in Supabase.");
+    if (isMissingFunction(error)) throw new PostingError("FAILED", "Reversals aren't switched on for your account yet — FreWork support will turn them on.");
     throw toPostingError(error.message);
   }
   return { id: data.id, entryNo: data.entry_no, total: Number(data.total) };

@@ -9,7 +9,8 @@ import { sendContactCard } from "@/lib/whatsapp/contactCard";
 import { waConfigured } from "@/lib/whatsapp/transport";
 
 const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!);
-const NEEDS_SQL = "WhatsApp needs its database setup — run 2026-10-14_whatsapp.sql in Supabase.";
+// Setup for staff: 2026-10-14_whatsapp.sql in Supabase. Users see a plain message.
+const NEEDS_SQL = "WhatsApp isn't switched on for your account yet — FreWork support will turn it on. Please try again later.";
 const missing = (m?: string) => /fw_fin_wa_|does not exist|schema cache/i.test(m ?? "");
 // Server-only key for the phone code; the service key never leaves the server
 const linkKey = () => (process.env.WHATSAPP_APP_SECRET || process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim();

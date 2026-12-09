@@ -62,7 +62,7 @@ export default function RegionSettingsPage() {
         sub="Where the business operates and the currency its books are kept in. Tax rules come from the country’s tax module." />
       <div style={{ maxWidth: 1240, margin: "0 auto", padding: "28px 28px 100px", display: "flex", flexDirection: "column", gap: 18 }}>
 
-        {setupNeeded && <div style={{ border: `1px solid rgba(184,120,0,0.3)`, color: AMBER, borderRadius: 8, padding: "0.7rem 0.9rem", fontSize: "0.82rem", marginBottom: "1rem" }}>Run the Phase 7 database update (2026-10-06_phase7_international.sql) in Supabase to save these settings.</div>}
+        {setupNeeded && <div style={{ border: `1px solid rgba(184,120,0,0.3)`, color: AMBER, borderRadius: 8, padding: "0.7rem 0.9rem", fontSize: "0.82rem", marginBottom: "1rem" }}>Saving these settings isn't switched on for your account yet — FreWork support will turn it on.</div>}
         {!s ? <div style={{ color: MUTED }}>{msg?.text ?? "Loading…"}</div> : (
           <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: "1rem" }}>

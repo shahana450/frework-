@@ -269,7 +269,7 @@ export default function JournalsPage() {
   }
 
   return (
-    <div style={{ minHeight: "100vh", background: "#F4EFE4", color: "#10241F", fontFamily: "'DM Sans',system-ui,sans-serif" }}>
+    <div className="jr-root" style={{ minHeight: "100vh", background: "#F4EFE4", color: "#10241F", fontFamily: "'DM Sans',system-ui,sans-serif" }}>
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
         * { box-sizing: border-box; }
@@ -297,13 +297,16 @@ export default function JournalsPage() {
           .jr-split > * { width: 100%; }
           .jr-drawer { width: 100% !important; position: static !important; max-height: none !important; }
           .jr-stat { min-width: 0 !important; }
+          .jr-nav { padding: 0 0.75rem !important; gap: 0.5rem !important; overflow-x: auto; scrollbar-width: none; }
+          .jr-nav > * { flex-shrink: 0; white-space: nowrap; }
+          .jr-root { overflow-x: clip; }
         }
         ::-webkit-scrollbar { width: 4px; height: 4px; }
         ::-webkit-scrollbar-thumb { background: #FFFFFF; border-radius: 4px; }
         @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
       `}</style>
 
-      <nav style={{ borderBottom: "1px solid rgba(35,42,99,0.2)", padding: "0 2rem", display: "flex", alignItems: "center", gap: "1rem", height: 56, position: "sticky", top: 0, background: "#FFFFFF", zIndex: 30 }}>
+      <nav className="jr-nav" style={{ borderBottom: "1px solid rgba(35,42,99,0.2)", padding: "0 2rem", display: "flex", alignItems: "center", gap: "1rem", height: 56, position: "sticky", top: 0, background: "#FFFFFF", zIndex: 30 }}>
         {referer === "audit" || referer === "ledger" ? (
           <button onClick={() => router.back()} style={{ background: "rgba(35,42,99,0.08)", border: "1px solid rgba(35,42,99,0.2)", color: "#232A63", fontWeight: 700, cursor: "pointer", fontFamily: "inherit", fontSize: "0.85rem", padding: "5px 12px", borderRadius: 8 }}>← Back to {referer === "ledger" ? "Ledger" : "Audit"}</button>
         ) : (

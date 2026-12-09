@@ -77,7 +77,7 @@ export default function ContactsPage() {
     // MSME details saved on their own, so contacts still save before the MSME columns exist
     if (form.type !== "customer" && (msme.type || msme.udyam || res.data?.msme_type)) {
       const m = await supabase.from("fw_fin_contacts").update({ msme_type: msme.type || null, udyam_no: msme.udyam.trim().toUpperCase() || null, msme_written_terms: msme.written }).eq("id", res.data.id).select("*").single();
-      if (m.error) { setError(/msme|udyam|column/i.test(m.error.message) ? "Saved, but MSME details need a one-time setup: run 2026-11-04_msme.sql in Supabase." : m.error.message); setSaving(false); return; }
+      if (m.error) { setError(/msme|udyam|column/i.test(m.error.message) ? "Saved, but MSME details aren't switched on for your account yet — FreWork support will turn them on." : m.error.message); setSaving(false); return; }
       res = m;
     }
     if (editId) setContacts(prev => prev.map(c => c.id === editId ? res.data : c));

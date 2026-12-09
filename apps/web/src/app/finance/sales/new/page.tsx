@@ -420,7 +420,7 @@ export default function NewSalesInvoicePage() {
             </div>
             <div style={{ marginTop: 18, fontSize: 12, fontStyle: "italic", color: C.muted }}>{amountInWords(total)}</div>
             <div style={{ marginTop: 26, marginLeft: "auto", width: 220, textAlign: "center", fontSize: 12 }}>
-              <div style={{ fontWeight: 700 }}>For {biz.name || "[Your business name]"}</div>
+              {biz.name === undefined ? <span className="inv-skel" aria-hidden="true" style={{ width: 160, height: 14, marginLeft: "auto" }} /> : <div style={{ fontWeight: 700 }}>{biz.name ? `For ${biz.name}` : "Authorised signatory"}</div>}
               <div style={{ height: 58, display: "flex", alignItems: "center", justifyContent: "center" }}>{biz.signature && <img src={biz.signature} alt="Signature" style={{ maxHeight: 54, maxWidth: 200, objectFit: "contain" }} />}</div>
               <div style={{ borderTop: `1px solid ${C.muted}`, paddingTop: 4, color: C.muted }}>Authorised signatory</div>
             </div>

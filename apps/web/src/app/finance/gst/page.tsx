@@ -58,10 +58,18 @@ export default function GSTPage() {
   const thisMonth = new Date().toISOString().slice(0, 7);
   const monthOptions = fy ? monthsOfYear(fy.start_date, fy.end_date).filter(m => m.value <= thisMonth) : getMonthOptions();
   if (!monthOptions.length) monthOptions.push(...(fy ? monthsOfYear(fy.start_date, fy.end_date) : getMonthOptions()));
-  const [selectedMonth, setSelectedMonth] = useState(getMonthOptions()[0].value);
-  useEffect(() => { if (monthOptions.length && !monthOptions.some(m => m.value === selectedMonth)) setSelectedMonth(monthOptions[0].value); },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [fy?.id]);
+  const [pickedMonth, setSelectedMonth] = useState(getMonthOptions()[0].value);
+  // The month shown is always one inside the chosen year (never "FY 2025-26 · April 2026")
+  const selectedMonth = monthOptions.some(m => m.value === pickedMonth) ? pickedMonth : monthOptions[0].value;
+  // A link to a month of another year (?month=2026-04) switches the year to the one that holds it
+  const [wantMonth, setWantMonth] = useState<string | null>(null);
+  useEffect(() => {
+    if (!wantMonth || !years.length) return;
+    const y = years.find(f => f.start_date.slice(0, 7) <= wantMonth && f.end_date.slice(0, 7) >= wantMonth);
+    if (y && y.id !== fy?.id) setFy(y.id);
+    setSelectedMonth(wantMonth); setWantMonth(null);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wantMonth, years]);
   const [summary, setSummary] = useState<GSTSummary | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -71,7 +79,7 @@ export default function GSTPage() {
     const sp = new URLSearchParams(window.location.search);
     const t = sp.get("tab"), m = sp.get("month");
     if (t === "gstr1" || t === "gstr3b") setActiveTab(t);
-    if (m && /^\d{4}-\d{2}$/.test(m)) setSelectedMonth(m);
+    if (m && /^\d{4}-\d{2}$/.test(m)) setWantMonth(m);
   }, []);
 
   useEffect(() => {

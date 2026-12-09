@@ -23,7 +23,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ provider: s
     if (!role || !can(role, "integrate")) return back("error=" + encodeURIComponent("Your role can't connect integrations for this business."));
     const { creds, label } = await finishOAuth(provider as OAuthProvider, url.origin, url.searchParams);
     const { error } = await supabase.from("fw_fin_connections").upsert({ business_id: st.b, provider, status: "connected", creds_enc: seal(JSON.stringify(creds), false), account_label: label, last_error: null, created_by: st.u }, { onConflict: "business_id,provider" });
-    if (error) return back("error=" + encodeURIComponent("Couldn't save the connection — has 2026-10-13_connectors.sql been run?"));
+    if (error) return back("error=" + encodeURIComponent("Couldn't save the connection — connectors aren't switched on for your account yet. FreWork support will turn them on."));
     await logAudit(supabase, { businessId: st.b, actor: st.u, action: "connector_connect", source: "connectors", detail: { provider, account: label } });
     return back(`connected=${provider}`);
   } catch (e) {

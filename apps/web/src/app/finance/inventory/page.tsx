@@ -95,7 +95,7 @@ export default function Inventory() {
     const { data: { user } } = await supabase.auth.getUser();
     const { error } = await supabase.from("fw_fin_stock_moves").insert(rows.map(r => ({ business_id: bizId, created_by: user?.id ?? null, ...r })));
     setBusy(false);
-    if (error) { setMsg({ ok: false, text: /check constraint|kind_check/i.test(error.message) ? "This needs the inventory update: run 2026-11-28_inventory_pro.sql in Supabase." : error.message }); return false; }
+    if (error) { setMsg({ ok: false, text: /check constraint|kind_check/i.test(error.message) ? "This inventory feature isn't switched on for your account yet — FreWork support will turn it on." : error.message }); return false; }
     setMsg({ ok: true, text: ok }); void load(bizId); return true;
   }
 
@@ -120,13 +120,13 @@ export default function Inventory() {
         tabs={TABS.map(t => ({ label: t.label, count: t.count, active: tab === t.key, onClick: () => setTab(t.key) }))} />
 
       <div className="iv-wrap">
-        {setup === "basic" && <div role="alert" style={{ ...card, padding: "18px 22px", color: "#8A5A00" }}>Inventory needs its database tables: run <b>2026-11-01_items.sql</b>, <b>2026-11-02_inventory.sql</b> and <b>2026-11-28_inventory_pro.sql</b> in Supabase → SQL Editor, then reload.</div>}
-        {setup === "pro" && <div role="alert" style={{ ...card, padding: "16px 22px", color: "#8A5A00", background: "#FBF3E2" }}>Godowns, branches, job work and batch / expiry tracking need one more database step: run <b>2026-11-28_inventory_pro.sql</b> in Supabase → SQL Editor. Items, movements, P&amp;L and comparison already work.</div>}
+        {setup === "basic" && <div role="alert" style={{ ...card, padding: "18px 22px", color: "#8A5A00" }}>Inventory isn&apos;t switched on for your account yet — FreWork support will turn it on.</div>}
+        {setup === "pro" && <div role="alert" style={{ ...card, padding: "16px 22px", color: "#8A5A00", background: "#FBF3E2" }}>Godowns, branches, job work and batch / expiry tracking aren&apos;t switched on for your account yet — FreWork support will turn them on. Items, movements, P&amp;L and comparison already work.</div>}
         {msg && <div role="status" style={{ ...card, padding: "14px 20px", color: msg.ok ? "#0B7A55" : "#B4321F" }}>{msg.text}</div>}
         {loading && <div style={{ ...card, padding: 24, fontStyle: "italic", color: HT.muted }}>Reading stock…</div>}
 
         {!loading && setup !== "basic" && (TABS.find(t => t.key === tab)?.needsPro && !pro
-          ? <div style={{ ...card, padding: 24, color: HT.muted }}>This tab opens once <b>2026-11-28_inventory_pro.sql</b> has been run in Supabase.</div>
+          ? <div style={{ ...card, padding: 24, color: HT.muted }}>This tab opens once FreWork support switches it on for your account.</div>
           : <>
             {tab === "overview" && <Overview {...{ items, stock, period, from, to, setFrom, setTo, reorder, bats, jw, mov, setTab }} />}
             {tab === "items" && <ItemsTab {...{ bizId, items, stock, pro, busy, setBusy, setMsg, reload: () => bizId && load(bizId) }} />}

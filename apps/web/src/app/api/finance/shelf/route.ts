@@ -7,7 +7,8 @@ import { logAudit } from "@/lib/audit";
 
 export const maxDuration = 120;
 const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!);
-const NEEDS_SQL = "The Shelf needs its database setup — run 2026-10-11_shelf.sql in Supabase.";
+// Setup for staff: 2026-10-11_shelf.sql in Supabase. Users see a plain message.
+const NEEDS_SQL = "The Shelf isn't switched on for your account yet — FreWork support will turn it on. Please try again later.";
 const missing = (m?: string) => /fw_fin_shelf_items|does not exist|schema cache|Bucket not found/i.test(m ?? "");
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 

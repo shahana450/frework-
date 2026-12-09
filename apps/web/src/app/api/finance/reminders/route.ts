@@ -10,7 +10,8 @@ import { waConfigured } from "@/lib/whatsapp/transport";
 
 // Reminder settings (on the signed-in user's linked WhatsApp numbers for this business) and payment reminders.
 const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!);
-const NEEDS = "Run 2026-11-10_reminders.sql in Supabase (SQL editor) to switch on reminders.";
+// Setup for staff: 2026-11-10_reminders.sql in Supabase. Users see a plain message.
+const NEEDS = "Payment reminders isn't switched on for your account yet — FreWork support will turn it on. Please try again later.";
 const missing = (m?: string) => /fw_fin_payment_reminders|remind_hour|daily_summary|does not exist|schema cache/i.test(m ?? "");
 const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
 const REPEATS: Repeat[] = ["once", "weekly", "monthly", "quarterly", "yearly"];

@@ -76,7 +76,7 @@ export default function Reminders() {
         ]} />
 
       <main style={{ maxWidth: 1100, margin: "0 auto", padding: "22px clamp(14px,3vw,28px) 60px", display: "flex", flexDirection: "column", gap: 16 }}>
-        {d?.setup_needed && <div role="alert" style={{ ...card, background: "#FBF1DA", borderColor: "#E8CF95" }}><b>One-time setup:</b> {d.setup_needed}</div>}
+        {d?.setup_needed && <div role="alert" style={{ ...card, background: "#FBF1DA", borderColor: "#E8CF95" }}>{d.setup_needed}</div>}
         {d && !d.setup_needed && !d.linked && <div role="alert" style={{ ...card, background: "#FBF1DA", borderColor: "#E8CF95" }}>Reminders come on WhatsApp. <Link href="/finance/whatsapp">Link your WhatsApp number</Link> first, then come back here.</div>}
         {msg && <div role="status" style={{ ...card, padding: "12px 18px", background: msg.ok ? "#E3F3EC" : "#FBE3DE", borderColor: msg.ok ? "#B9DFCC" : "#EDB7AA", color: msg.ok ? "#0B5E42" : "#8A2A1A" }}>{msg.t}</div>}
 

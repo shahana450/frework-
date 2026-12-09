@@ -4,7 +4,8 @@ import { requireBusiness, serverError } from "@/lib/apiAuth";
 import { draftInvoice, isIncomeEntry, type InvoiceDoc, type SourceJournal } from "@/lib/invoiceDoc";
 
 const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!);
-const NEEDS_SQL = "Run 2026-10-08_invoices_logo.sql in Supabase to save invoice edits.";
+// Setup for staff: 2026-10-08_invoices_logo.sql in Supabase. Users see a plain message.
+const NEEDS_SQL = "Saving invoice edits isn't switched on for your account yet — FreWork support will turn it on. Please try again later.";
 const missingTable = (m?: string) => /fw_fin_invoice_docs|logo_url|does not exist|schema cache/i.test(m ?? "");
 
 // GET: the saved invoice for an entry, or a fresh draft from the entry + business + customer details

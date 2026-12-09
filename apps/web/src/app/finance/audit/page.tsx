@@ -592,7 +592,7 @@ export default function AuditPage() {
   const filteredTb = tb.filter(r => !tbSearch || r.name.toLowerCase().includes(tbSearch.toLowerCase()) || r.type.toLowerCase().includes(tbSearch.toLowerCase()));
 
   return (
-    <div style={{ minHeight: "100vh", background: "#F6F1E7", color: "#10241F", fontFamily: "Manrope,'DM Sans',system-ui,sans-serif" }}>
+    <div className="au-root" style={{ minHeight: "100vh", background: "#F6F1E7", color: "#10241F", fontFamily: "Manrope,'DM Sans',system-ui,sans-serif" }}>
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap');
         * { box-sizing: border-box; }
@@ -608,6 +608,10 @@ export default function AuditPage() {
           .au-ov { grid-template-columns: minmax(0,1fr) !important; }
           .au-kpi { grid-template-columns: repeat(2,minmax(0,1fr)) !important; }
           .au-tab { min-height: 40px; }
+          .au-nav { padding: 0 0.75rem !important; overflow-x: auto; scrollbar-width: none; }
+          .au-nav > * { flex-shrink: 0; white-space: nowrap; }
+          .au-body { padding: 1rem 0.75rem !important; }
+          .au-root { overflow-x: clip; }
         }
         .au-card { border-color: #E6DFD0 !important; border-radius: 18px !important; box-shadow: 0 14px 30px -26px rgba(15,43,37,0.45); }
         .au-card h2, .au-card h3, h1 { font-family: 'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif; font-weight: 400 !important; letter-spacing: 0; }
@@ -634,7 +638,7 @@ export default function AuditPage() {
       `}</style>
 
       {/* Nav */}
-      <nav style={{ borderBottom: "1px solid rgba(16,36,31,0.10)", padding: "0 1.5rem", display: "flex", alignItems: "center", gap: "0.75rem", height: 52, position: "sticky", top: 0, background: "rgba(255,255,255,0.95)", backdropFilter: "blur(16px)", zIndex: 30 }}>
+      <nav className="au-nav" style={{ borderBottom: "1px solid rgba(16,36,31,0.10)", padding: "0 1.5rem", display: "flex", alignItems: "center", gap: "0.75rem", height: 52, position: "sticky", top: 0, background: "rgba(255,255,255,0.95)", backdropFilter: "blur(16px)", zIndex: 30 }}>
         <Link href="/finance" style={{ color: "#12352D", fontWeight: 700, textDecoration: "none", fontSize: "0.88rem" }}>← Finance</Link>
         <span style={{ color: "rgba(16,36,31,0.35)" }}>›</span>
         <span style={{ fontWeight: 700, fontSize: "0.88rem" }}>Audit & Reports</span>
@@ -655,7 +659,7 @@ export default function AuditPage() {
         </Link>
       </nav>
 
-      <div style={{ maxWidth: 1160, margin: "0 auto", padding: "1.75rem 1.5rem" }}>
+      <div className="au-body" style={{ maxWidth: 1160, margin: "0 auto", padding: "1.75rem 1.5rem" }}>
 
         <h1 style={{ margin: "0 0 0.9rem", fontFamily: "'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif", fontSize: "clamp(1.5rem,3vw,2rem)", fontWeight: 400, fontStyle: "italic", color: "#10241F" }}>Audit &amp; analysis</h1>
         {/* Tabs */}
@@ -772,7 +776,7 @@ export default function AuditPage() {
                     ].map(k => (
                       <div key={k.label} className="au-card">
                         <div style={{ fontSize: "0.57rem", color: "rgba(16,36,31,0.55)", textTransform: "uppercase", letterSpacing: "0.12em", fontWeight: 700, marginBottom: "0.7rem" }}>{k.label}</div>
-                        <div style={{ fontSize: "1.35rem", fontWeight: 900, color: k.color, fontFamily: "'IBM Plex Mono',monospace", lineHeight: 1 }}>{k.value}</div>
+                        <div title={k.value} style={{ fontSize: "clamp(1rem, 1.6vw, 1.35rem)", fontWeight: 900, color: k.color, fontFamily: "'IBM Plex Mono',monospace", lineHeight: 1.1, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{k.value}</div>
                       </div>
                     ))}
                   </div>

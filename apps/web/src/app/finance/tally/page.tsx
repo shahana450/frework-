@@ -1038,7 +1038,7 @@ export default function TallyPage() {
             {/* One-time setup */}
             <div className="tb-steps">
               {[
-                { n: "1", t: "Turn on Tally's server", d: <>In Tally Prime: <b>F1 → Settings → Connectivity</b> → enable the HTTP server and note its port (FreBook suggests <b className="tb-mono">{TALLY_DEFAULT_PORT}</b>). Put the same port in the box below. Once only.</> },
+                { n: "1", t: "Turn on Tally's server", d: <>In Tally Prime: <b>F1 → Settings → Connectivity</b> → enable the HTTP server on port <b className="tb-mono">{tallyPort || TALLY_DEFAULT_PORT}</b> — the same port as in the box below (change the box if Tally uses another). Once only.</> },
                 { n: "2", t: "Run the Tally Bridge", d: <>Download the bridge (about 31 MB — Node.js is included, nothing to install). Right-click the zip → <b>Extract All</b>, double-click <b>run-tally-bridge.bat</b> and keep the window open.</>, a: <a href="/tally-bridge-node.zip" download="FreWork-Tally-Bridge.zip" className="tb-btn tb-btn-soft" style={{ padding: "0 14px", textDecoration: "none", alignSelf: "flex-start", minHeight: 36, fontSize: "0.8rem" }}>⬇ Download bridge</a> },
                 { n: "3", t: "Connect", d: <>With your company open in Tally, press <b>Connect to Tally</b> below. FreWork remembers it on every page.</> },
               ].map(s => (

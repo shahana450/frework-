@@ -22,7 +22,8 @@ export const maxDuration = 60;
 
 const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!);
 const today = () => new Date().toLocaleDateString("en-CA");
-const MISSING = "The Accounting Detective needs its database tables. Run 2026-11-09_assurance.sql in Supabase (SQL editor), then try again.";
+// Setup for staff: 2026-11-09_assurance.sql in Supabase. Users see a plain message.
+const MISSING = "The Accounting Detective isn't switched on for your account yet — FreWork support will turn it on. Please try again later.";
 const missingTable = (e: { message?: string } | null) => !!e && /fw_fin_(exceptions|tax_rules|bank_matches|doc_requests|corrections)|does not exist|schema cache/i.test(e.message ?? "");
 
 async function currentFy(bizId: string, fyId?: string | null) {

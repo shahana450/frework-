@@ -119,7 +119,7 @@ export default function Detective() {
         ]} />
 
       <main style={{ maxWidth: 1240, margin: "0 auto", padding: "22px clamp(14px,3vw,28px) 60px", display: "flex", flexDirection: "column", gap: 16 }}>
-        {data?.needsMigration && <div role="alert" style={{ ...card, background: "#FBF1DA", borderColor: "#E8CF95" }}><b>One-time setup:</b> run <code>2026-11-09_assurance.sql</code> in Supabase → SQL editor. It adds five new tables and changes nothing in your books.</div>}
+        {data?.needsMigration && <div role="status" style={{ ...card, background: "#FBF1DA", borderColor: "#E8CF95" }}>The Accounting Detective isn&apos;t switched on for your account yet — FreWork support will turn it on. Your books are not affected.</div>}
         {err && <div role="alert" style={{ ...card, background: "#FBE3DE", borderColor: "#EDB7AA", color: "#8A2A1A" }}>{err}</div>}
         {msg && <div role="status" style={{ ...card, background: "#E3F3EC", borderColor: "#B9DFCC", color: "#0B5E42" }}>{msg}</div>}
 

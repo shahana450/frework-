@@ -13,7 +13,8 @@ import { authUrl, fetchOAuth, oauthConfigured, signState, type OAuthCreds, type 
 
 export const maxDuration = 60;
 const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!);
-const NEEDS_SQL = "Connectors need their database setup — run 2026-10-13_connectors.sql in Supabase.";
+// Setup for staff: 2026-10-13_connectors.sql in Supabase. Users see a plain message.
+const NEEDS_SQL = "Connectors isn't switched on for your account yet — FreWork support will turn it on. Please try again later.";
 const missing = (m?: string) => /fw_fin_(connections|feed_items)|does not exist|schema cache/i.test(m ?? "");
 const IDS: ConnectorId[] = ["razorpay", "shopify", "zoho_books", "quickbooks", "bank_feed"];
 const VOUCHER: Record<FeedItem["kind"], string> = { payment: "payment", receipt: "receipt", settlement: "contra", order: "sales", refund: "credit_note", journal: "journal" };

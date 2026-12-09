@@ -63,7 +63,7 @@ export default function PayNow({ bizId, suppliers, accounts, onPaid, only, onClo
       ? supabase.from("fw_fin_contacts").update(patch).eq("id", d.contactId)
       : supabase.from("fw_fin_contacts").insert({ business_id: bizId, name: edit.sup.name, type: "vendor", is_active: true, ledger_account_id: edit.sup.id, ...patch }).select("id").single();
     const { data, error } = await q;
-    if (error) { window.alert(/column|upi_id/.test(error.message) ? "Run 2026-11-11_supplier_payment_details.sql in Supabase first." : error.message); return; }
+    if (error) { window.alert(/column|upi_id/.test(error.message) ? "Saving supplier payment details isn't switched on for your account yet — FreWork support will turn it on." : error.message); return; }
     setDet(x => ({ ...x, [edit.sup.id]: { ...d, contactId: d.contactId ?? (data as { id: string } | null)?.id ?? null } }));
     setEdit(null);
   }
@@ -121,7 +121,7 @@ export default function PayNow({ bizId, suppliers, accounts, onPaid, only, onClo
         </label>}
       </div>
       {open && <>
-        {needSql && <div style={{ margin: "0 34px 14px", padding: "10px 14px", borderRadius: 10, background: "#FBF1DA", color: "#7A5300", fontSize: 14.5 }}>To save suppliers&apos; UPI and bank details, run <code>2026-11-11_supplier_payment_details.sql</code> in Supabase once. You can still mark payments as paid.</div>}
+        {needSql && <div style={{ margin: "0 34px 14px", padding: "10px 14px", borderRadius: 10, background: "#FBF1DA", color: "#7A5300", fontSize: 14.5 }}>Saving suppliers&apos; UPI and bank details isn&apos;t switched on for your account yet — FreWork support will turn it on. You can still mark payments as paid.</div>}
         <div style={{ overflowX: "auto" }}>
           <table className="pn" style={{ width: "100%", borderCollapse: "collapse", minWidth: 1000, fontSize: 17 }}>
             <thead><tr><th style={{ paddingLeft: 34 }}>Supplier</th><th style={{ textAlign: "right" }}>You owe</th><th>Pay now</th><th>Pay with</th><th>UTR / Ref</th><th style={{ paddingRight: 34 }} /></tr></thead>

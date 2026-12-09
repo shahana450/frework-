@@ -6,7 +6,8 @@ import { REFERRAL_DISCOUNT_PCT } from "@/lib/plans";
 
 // GET: my referral link and what it has earned.  POST { code }: a new account signed up through someone's link.
 const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false } });
-const NEEDS_SQL = "Referrals need their database setup — run 2026-10-29_referrals.sql in Supabase.";
+// Setup for staff: 2026-10-29_referrals.sql in Supabase. Users see a plain message.
+const NEEDS_SQL = "Referrals isn't switched on for your account yet — FreWork support will turn it on. Please try again later.";
 const missing = (m?: string) => /fw_referral|does not exist|schema cache/i.test(m ?? "");
 
 export async function GET(req: NextRequest) {

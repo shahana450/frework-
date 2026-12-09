@@ -15,7 +15,8 @@ import { PortalError, GSTIN_RE } from "@/lib/portals/types";
 // Results are saved on the invoice (journal metadata) so the IRN, QR and e-way bill print on it.
 export const maxDuration = 60;
 const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false } });
-const NEEDS_SQL = "e-Invoice needs a one-time setup — run 2026-11-05_einvoice.sql in Supabase.";
+// Setup for staff: 2026-11-05_einvoice.sql in Supabase. Users see a plain message.
+const NEEDS_SQL = "e-Invoice isn't switched on for your account yet — FreWork support will turn it on. Please try again later.";
 const KINDS: NicKind[] = ["einvoice", "ewaybill"];
 
 async function gstinOf(bizId: string) {

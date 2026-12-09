@@ -11,7 +11,7 @@ const dt = (iso: string) => new Date(iso + "T00:00:00").toLocaleDateString("en-I
 export default function MsmePanel({ report, setupNeeded, marked, vendors }: { report: MsmeReport | null; setupNeeded: boolean; marked: number; vendors?: number }) {
   if (setupNeeded) return (
     <div style={{ marginBottom: "1.5rem", padding: "0.8rem 1rem", borderRadius: 10, background: C.warnSoft, color: C.warn, fontSize: "0.82rem", fontWeight: 600 }}>
-      MSME payment tracking (section 43B(h)) needs a one-time setup: run 2026-11-04_msme.sql in Supabase.
+      MSME payment tracking (section 43B(h)) isn't switched on for your account yet — FreWork support will turn it on.
     </div>
   );
   if (!marked) return (

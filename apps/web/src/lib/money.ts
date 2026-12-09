@@ -8,7 +8,7 @@ export function formatMoney(n: number, f: MoneyFormat = DEFAULT_MONEY, opts: { d
   const v = Number(n) || 0;
   const decimals = opts.decimals ?? Math.abs(v) % 1 !== 0;
   let abs: string;
-  try { abs = new Intl.NumberFormat(f.locale, { style: "currency", currency: f.currency, minimumFractionDigits: decimals ? 2 : 0, maximumFractionDigits: 2 }).format(Math.abs(v)); }
+  try { abs = new Intl.NumberFormat(f.locale, { style: "currency", currency: f.currency, minimumFractionDigits: decimals ? 2 : 0, maximumFractionDigits: decimals ? 2 : 0 }).format(Math.abs(v)); }
   catch { abs = `${f.currency} ${Math.abs(v).toFixed(decimals ? 2 : 0)}`; }
   if (v >= 0 || Math.abs(v) < (decimals ? 0.005 : 0.5)) return abs;
   return (opts.negativeStyle ?? "brackets") === "brackets" ? `(${abs})` : `\u2212${abs}`;

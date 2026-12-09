@@ -56,8 +56,8 @@ export async function POST(req: NextRequest) {
 
     const { error } = await supabase.from("fw_fin_businesses").update(clean).eq("id", b.business_id!);
     if (error) {
-      if (/logo_url/.test(error.message)) return NextResponse.json({ error: "To save a logo, run 2026-10-08_invoices_logo.sql in Supabase first." }, { status: 409 });
-      if (/signature_url/.test(error.message)) return NextResponse.json({ error: "To save a signature, run 2026-11-06_business_signature.sql in Supabase first." }, { status: 409 });
+      if (/logo_url/.test(error.message)) return NextResponse.json({ error: "Saving a logo isn't switched on for your account yet — FreWork support will turn it on." }, { status: 409 });
+      if (/signature_url/.test(error.message)) return NextResponse.json({ error: "Saving a signature isn't switched on for your account yet — FreWork support will turn it on." }, { status: 409 });
       return serverError("business-profile", error, "We couldn't save your business details.");
     }
     await logAudit(supabase, { businessId: b.business_id!, actor: gate.user.id, action: "settings_change", source: "business_profile", detail: { fields: Object.keys(clean) } });

@@ -13,7 +13,8 @@ import { PortalError, GSTIN_RE } from "@/lib/portals/types";
 // The session token stays on the server; the browser only learns whether it is open.
 export const maxDuration = 300;
 const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false } });
-const NEEDS_SQL = "GST downloads need a one-time database setup — run 2026-11-02_gst_sessions.sql in Supabase.";
+// Setup for staff: 2026-11-02_gst_sessions.sql in Supabase. Users see a plain message.
+const NEEDS_SQL = "GST downloads isn't switched on for your account yet — FreWork support will turn it on. Please try again later.";
 const KINDS: ReturnKind[] = ["gstr1", "gstr3b", "gstr2b"];
 const iso = (ms: number | null) => (ms ? new Date(ms).toISOString() : null);
 

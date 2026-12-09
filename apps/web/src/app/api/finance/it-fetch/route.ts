@@ -18,7 +18,8 @@ import { fileFetchedDoc, type FetchedFile } from "@/lib/itShelf";
 export const maxDuration = 120;
 const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false } });
 const URL_ = () => (process.env.PORTAL_WORKER_URL ?? "").replace(/\/$/, "");
-const NEEDS_SQL = "Run 2026-11-03_it_portal.sql in Supabase to switch on saved passwords and background fetches.";
+// Setup for staff: 2026-11-03_it_portal.sql in Supabase. Users see a plain message.
+const NEEDS_SQL = "Saved Income-tax logins isn't switched on for your account yet — FreWork support will turn it on. Please try again later.";
 
 async function worker(path: string, body: unknown) {
   const r = await fetch(`${URL_()}${path}`, { method: "POST", headers: { "Content-Type": "application/json", "x-worker-key": process.env.PORTAL_WORKER_KEY ?? "" }, body: JSON.stringify(body) }).catch(() => null);

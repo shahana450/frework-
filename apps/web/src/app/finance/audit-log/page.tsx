@@ -82,7 +82,7 @@ export default function AuditLogPage() {
           {Object.entries(ACTIONS).map(([k, v]) => <option style={{ color: "#10241F" }} key={k} value={k}>{v.label}</option>)}
         </select>} />
       <div style={{ maxWidth: 1050, margin: "0 auto", padding: "1.5rem" }}>
-        {setupNeeded && <div style={{ padding: "0.8rem 1rem", border: `1px solid rgba(184,120,0,0.3)`, borderRadius: 8, color: AMBER, fontSize: "0.82rem", marginBottom: "1rem" }}>The audit log starts recording once the Phase 1 database update (2026-10-03_phase1_posting_engine.sql) has been run in Supabase.</div>}
+        {setupNeeded && <div style={{ padding: "0.8rem 1rem", border: `1px solid rgba(184,120,0,0.3)`, borderRadius: 8, color: AMBER, fontSize: "0.82rem", marginBottom: "1rem" }}>The audit log isn't switched on for your account yet — FreWork support will turn it on.</div>}
         {error && <div style={{ padding: "0.8rem 1rem", border: `1px solid rgba(194,50,31,0.3)`, borderRadius: 8, color: RED, fontSize: "0.82rem", marginBottom: "1rem" }}>{error}</div>}
         <div style={{ border: `1px solid ${BORDER}`, borderRadius: 20, overflowX: "auto", background: "#FFFDF8" }}>
           <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.82rem", minWidth: 760 }}>

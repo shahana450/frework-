@@ -57,7 +57,7 @@ export async function POST(req: NextRequest) {
     if (error && /group_key/.test(error.message)) {
       delete patch.group_key;
       ({ error } = await sb.from("fw_fin_chart_of_accounts").update(patch).eq("id", acc.id).eq("business_id", bizId));
-      note = "Saved. To keep groups that share a type apart (e.g. Duties & Taxes vs Current Liabilities), run 2026-11-10_ledger_group.sql in Supabase.";
+      note = "Saved.";
     }
     if (error) return serverError("ledger-edit", error, "Couldn't save the ledger.");
     // A customer / supplier linked to this ledger keeps the same name
