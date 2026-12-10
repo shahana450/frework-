@@ -43,3 +43,27 @@ Type check, lint, build; Playwright screenshots at 1440 / 390.
 ## Decisions log
 - Branch `ui-cleanup` was cut from `fix/launch-blockers` (the deployed branch), not from `main`, so the cleanup sits on top of what is live.
 - Phones: a **Menu** button in the bottom tab bar opens the sidebar drawer, replacing the scrolling top icon bar.
+
+## Results (what was done)
+
+| Step | Commit | Summary |
+|---|---|---|
+| 0 | bfd667d | This map and plan |
+| 1 | b5e1ec1 | Sidebar regrouped into 8 groups (adds 360° Audit, e-Invoice, Plans & AI credits); status block is one line with a dot (green / amber) that expands; AI credits meter → `/finance/pricing`. Top icon bar → "Recently opened" strip (last 6 pages, `localStorage` key `fw_recent:<userId>`, try/catch). Home Workspace grid, chip row and Modules list removed. Phones: **Menu** button in the bottom bar opens the sidebar as a drawer (replaces "Reports" there; Reports are in the menu). |
+| 2 | a96a2cd | Dashboard: header (business ⇄, FY, period, Create invoice, Book an entry) → six key numbers → Needs you today / Coming up → Record / Ask (the only greeting) → Recent entries → **More** (closed by default; remembered per device): news, GST returns status, Quick add, Smart Inbox, Tax desk, Tally, Insight. Credits banner off the dashboard. Sign out moved to the sidebar foot. |
+| 3 | d988491 | `PageHero` used on e-Invoice, TDS, Financial years, Journal (list / new / edit), Analysis & audit, GST reconciliation, Plans & credits, Ledger. Audit log and Chart of accounts already used it. |
+| 4 | 1c00291 | 12px floor for all on-screen text in the finance UI (525 places; printed invoice + its live preview and `@media print` untouched). 40px controls on touch screens; Back / tabs / status rows / Record-Ask chips 40px everywhere. AA tints: gold ink `#9A6B22 → #865C1B`, muted `#6B7570 → #5E6B66`, greys `#6B7280/#9CA3AF → #5F6673`, sidebar muted `#8FA39B → #A3B5AE`. |
+| 5 | fad9bdb | One floating helper (menu: Guide x/y, Ask FreBook AI, Drop a bill / drag a file on it, Hide helper). Hide is remembered (`fw_helper_hidden`); **Help & FAQ** has the switch to show it again. Hidden on new invoice / bill / journal, any `/new` or `/edit` page, Opening balances (sticky totals bar), FreBook AI chat. Page bottoms padded so it never sits over the last row. |
+
+## Step 6 — checks
+- **Type check** (`tsc --noEmit`): passes.
+- **Accounting tests** (`npm run test:accounting`): 505 / 505 pass.
+- **Lint**: `next lint` and `next build` cannot run on this PC — Windows Application Control blocks Next's native SWC binary (`Cannot find module '@swc/helpers/...'`). ESLint run directly (next/core-web-vitals rules) on all 98 changed files: 29 errors, all `react/no-unescaped-entities` (apostrophes in old text) plus missing `@typescript-eslint` rule definitions — none on lines this cleanup changed. The repo has no ESLint config, so Vercel's build skips lint; these never blocked a deploy.
+- **Build / screenshots**: not possible locally for the same reason, and pushing for a Vercel preview counts as a deploy, which this task rules out. **To verify:** push `ui-cleanup` to a preview (not main) and check /finance, /finance/sales/new, /finance/gst, /finance/audit at 1440px and 390px.
+
+## Decisions log (continued)
+- `/finance/settings` only redirects to Business Details, so the sidebar lists Business Details (not a separate "Settings" row); "Settings → Help" for the helper switch is **Help & FAQ** (last item in the Settings group).
+- Position-today and P&L donut panels were dropped from the dashboard: Cash & bank, Receivables, Payables and Net result are now in the key-number row (wrong-side balances still warned on the tile).
+- The FreBook mascot component (`FreBookBuddy.tsx`) was removed; its job (open FreBook AI, drop a bill) lives in the helper.
+- View-only (client) users: unchanged — they are sent to `/finance/client` and the sidebar already hides write pages for them.
+- No database, migration, RLS, API route or calculation/formatting helper was changed.
