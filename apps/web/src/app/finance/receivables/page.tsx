@@ -24,6 +24,7 @@ export default function ReceivablesPage() {
   const [bizId, setBizId] = useState<string | null>(null);
   const [entries, setEntries] = useState<AREntry[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadErr, setLoadErr] = useState<string | null>(null);
   const [totalOutstanding, setTotalOutstanding] = useState(0);
   const [overdueAmount, setOverdueAmount] = useState(0);
 
@@ -39,9 +40,14 @@ export default function ReceivablesPage() {
 
   // B2 — one ledger per customer: balances, FIFO ageing and advances come from the ledgers themselves
   async function loadReceivables(bid: string) {
-    setLoading(true);
+    setLoading(true); setLoadErr(null);
+    try { await loadReceivablesNow(bid); } catch (e) { setLoadErr(e instanceof Error ? e.message : "Something went wrong"); }
+    setLoading(false);
+  }
+  async function loadReceivablesNow(bid: string) {
     const today = new Date().toLocaleDateString("en-CA");
-    const { lines, accounts } = await loadBookLines(supabase, bid, today);
+    const { lines, accounts, error } = await loadBookLines(supabase, bid, today);
+    if (error) throw new Error(error);
     const report = partyBalances("receivable", accounts, lines, today);
     const byAcc = new Map<string, typeof lines>(); for (const l of lines) { const a = byAcc.get(l.account_id); if (a) a.push(l); else byAcc.set(l.account_id, [l]); }
     const result: AREntry[] = report.rows.map(r => {
@@ -60,7 +66,7 @@ export default function ReceivablesPage() {
   }
 
   return (
-    <PartyBoard kind="receivable" loading={loading} total={totalOutstanding} overdue={overdueAmount} newHref="/finance/sales/new" cardAction="New invoice"
+    <PartyBoard kind="receivable" loading={loading} error={loadErr} onRetry={() => bizId && loadReceivables(bizId)} total={totalOutstanding} overdue={overdueAmount} newHref="/finance/sales/new" cardAction="New invoice"
       cardHref={r => `/finance/sales/new?contact=${r.id}`}
       rows={entries.map(e => ({ id: e.contact_id, name: e.contact_name, count: e.invoice_count, billed: e.total_invoiced, settled: e.total_received, outstanding: e.outstanding, oldest: e.oldest_invoice, days: e.days_overdue }))} />
   );

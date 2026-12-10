@@ -12,8 +12,8 @@ const T = { ink: "#10241F", green: "#16342D", gold: "#C9A24A", goldInk: "#865C1B
 
 const fyLabel = () => { const d = new Date(); const y = d.getMonth() >= 3 ? d.getFullYear() : d.getFullYear() - 1; return `${y}-${String(y + 1).slice(2)}`; };
 
-export default function PartyBoard({ kind, rows, total, loading, newHref, cardHref, cardAction, notice, cardExtra }: {
-  kind: "receivable" | "payable"; rows: PartyCard[]; total: number; overdue?: number; loading: boolean;
+export default function PartyBoard({ kind, rows, total, loading, newHref, cardHref, cardAction, notice, cardExtra, error, onRetry }: {
+  kind: "receivable" | "payable"; rows: PartyCard[]; total: number; overdue?: number; loading: boolean; error?: string | null; onRetry?: () => void;
   newHref: string; cardHref: (r: PartyCard) => string; cardAction: string; notice?: ReactNode;
   cardExtra?: (r: PartyCard) => ReactNode;   // an extra button on a supplier card (e.g. Pay now)
 }) {
@@ -79,7 +79,8 @@ export default function PartyBoard({ kind, rows, total, loading, newHref, cardHr
           <Link href={newHref} className="pb-btn" style={{ ...btn("dark"), height: 58, padding: "0 28px", fontSize: 18 }}>+ New {ar ? "invoice" : "bill"}</Link>
         </div>
 
-        {loading ? <div style={{ padding: "4rem", textAlign: "center", color: T.muted, fontStyle: "italic", fontSize: 18 }}>Loading {ar ? "receivables" : "payables"}…</div> : <>
+        {error && !loading ? <div role="alert" style={{ padding: "3rem 1rem", textAlign: "center", color: T.muted, display: "flex", flexDirection: "column", alignItems: "center", gap: 12 }}><span>Couldn't load {ar ? "receivables" : "payables"}: {error}</span>{onRetry && <button onClick={onRetry} style={{ height: 40, padding: "0 18px", borderRadius: 999, border: "none", background: "#12352D", color: "#FFFFFF", fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>Try again</button>}</div>
+        : loading ? <div style={{ padding: "4rem", textAlign: "center", color: T.muted, fontStyle: "italic", fontSize: 18 }}>Loading {ar ? "receivables" : "payables"}…</div> : <>
           <div className="pb-kpis">
             {kpi(ar ? "Outstanding" : "Net payable", money(total), `${nWord(dues.length, ar ? "customer" : "supplier")} · ${nWord(docs, ar ? "invoice" : "bill")}`, { dark: true })}
             {kpi("Overdue · 90+ days", money(over90), duesTotal ? `${Math.round((over90 / duesTotal) * 1000) / 10}% of ${ar ? "receivables" : "payables"}${!ar && oldest ? `, oldest ${dmy(oldest)}` : ""}` : "Nothing overdue", { red: over90 > 0 })}

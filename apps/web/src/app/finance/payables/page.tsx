@@ -27,6 +27,7 @@ export default function PayablesPage() {
   const [bizId, setBizId] = useState<string | null>(null);
   const [entries, setEntries] = useState<APEntry[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadErr, setLoadErr] = useState<string | null>(null);
   const [totalOutstanding, setTotalOutstanding] = useState(0);
   const [payFor, setPayFor] = useState<string | null>(null);
   const [accs, setAccs] = useState<{ id: string; name: string; type: string; sub_type: string | null }[]>([]);
@@ -45,9 +46,14 @@ export default function PayablesPage() {
 
   // B2 — one ledger per supplier: balances, FIFO ageing and advances paid come from the ledgers themselves
   async function loadPayables(bid: string) {
-    setLoading(true);
+    setLoading(true); setLoadErr(null);
+    try { await loadPayablesNow(bid); } catch (e) { setLoadErr(e instanceof Error ? e.message : "Something went wrong"); }
+    setLoading(false);
+  }
+  async function loadPayablesNow(bid: string) {
     const today = new Date().toLocaleDateString("en-CA");
-    const { lines, accounts } = await loadBookLines(supabase, bid, today);
+    const { lines, accounts, error } = await loadBookLines(supabase, bid, today);
+    if (error) throw new Error(error);
     const report = partyBalances("payable", accounts, lines, today);
     setAccs(accounts as unknown as { id: string; name: string; type: string; sub_type: string | null }[]);
     const byAcc = new Map<string, typeof lines>(); for (const l of lines) { const a = byAcc.get(l.account_id); if (a) a.push(l); else byAcc.set(l.account_id, [l]); }
@@ -77,7 +83,7 @@ export default function PayablesPage() {
 
   const sups = entries.filter(e => e.contact_id).map(e => ({ id: e.contact_id!, name: e.contact_name, outstanding: e.outstanding, count: e.bill_count, since: e.oldest_bill }));
   return (
-    <PartyBoard kind="payable" loading={loading} total={totalOutstanding} overdue={overdueAmount} newHref="/finance/purchases/new" cardAction="Record payment"
+    <PartyBoard kind="payable" loading={loading} error={loadErr} onRetry={() => bizId && loadPayables(bizId)} total={totalOutstanding} overdue={overdueAmount} newHref="/finance/purchases/new" cardAction="Record payment"
       cardHref={() => "/finance/journals/new"}
       cardExtra={r => r.id && r.outstanding > 0.5 ? <button onClick={() => setPayFor(r.id)} className="pb-btn" style={{ height: 50, padding: "0 24px", borderRadius: 999, background: "#CBA35A", color: "#10241F", border: "none", fontSize: 16.5, cursor: "pointer", fontFamily: "inherit" }}>Pay now</button> : null}
       notice={!loading ? <><MsmePanel report={msme.report} setupNeeded={msme.setup} marked={msme.marked} vendors={entries.length} />{bizId && payFor && <PayNow only={payFor} onClose={() => setPayFor(null)} bizId={bizId} accounts={accs} suppliers={sups} onPaid={() => loadPayables(bizId)} />}{bizId && <PayNow bizId={bizId} accounts={accs} suppliers={sups} onPaid={() => loadPayables(bizId)} />}</> : null}

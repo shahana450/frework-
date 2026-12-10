@@ -54,7 +54,7 @@ const FINANCE_CSS = `
   @media (prefers-reduced-motion: reduce) { .fw-ripple, .fw-burst { display: none; } .fw-main.fw-portal { animation: none; } }
 
 @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
-.fw-main { background: #F6F1E7; min-height: 100vh; padding-bottom: 96px; }
+.fw-main { background: #F6F1E7; min-height: 100vh; padding-bottom: 96px; overflow-x: clip; }
 /* Desktop density: page content at 90% so 100% browser zoom (often 125% Windows scaling) doesn't feel oversized */
 @media (min-width: 1024px) and (pointer: fine) { .fw-page { zoom: 0.9; } }
   /* Touch screens: every control at least 40px tall */

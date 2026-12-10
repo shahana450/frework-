@@ -149,38 +149,12 @@ async function loadBookLinesNow(sb: SupabaseClient, businessId: string, end: str
       if (!data || data.length < 1000) return { out };
     }
   })();
-  // Fast path: every posted line with its journal's date in ONE paged, joined query — count first, then all pages
-  // in parallel waves (≈2 round trips for 30,000 lines instead of ~60). Falls back to the two-step load on any error.
-  let lines: BookLine[] | null = null;
-  try { lines = await joinedLines(sb, businessId, end); } catch { lines = null; }
-  if (!lines) {
-    const slow = await twoStepLines(sb, businessId, end);
-    if (slow.error) return { lines: [], accounts: [], error: slow.error };
-    lines = slow.lines;
-  }
+  // Journals first, then their lines in batches by journal id (index-friendly; many batches in parallel)
+  const got = await twoStepLines(sb, businessId, end);
+  if (got.error) return { lines: [], accounts: [], error: got.error };
+  const lines = got.lines;
   const acc = await accountsP;
   return acc.error ? { lines, accounts: acc.out, error: acc.error } : { lines, accounts: acc.out };
-}
-
-async function joinedLines(sb: SupabaseClient, businessId: string, end: string): Promise<BookLine[]> {
-  const q = (count = false) => sb.from("fw_fin_journal_lines").select("account_id,dr_amount,cr_amount,fw_fin_journals!inner(date)", count ? { count: "exact" } : undefined)
-    .eq("fw_fin_journals.business_id", businessId).eq("fw_fin_journals.status", "posted").lte("fw_fin_journals.date", end).order("id");
-  const first = await q(true).range(0, 999);
-  if (first.error) throw new Error(first.error.message);
-  const total = first.count ?? (first.data ?? []).length;
-  type Row = { account_id: string; dr_amount: number | string | null; cr_amount: number | string | null; fw_fin_journals: { date: string } | { date: string }[] | null };
-  const rows: Row[] = [...((first.data ?? []) as unknown as Row[])];
-  const rest = Array.from({ length: Math.max(0, Math.ceil(total / 1000) - 1) }, (_, i) => i + 1);
-  const WAVE = 12;
-  for (let w = 0; w < rest.length; w += WAVE) {
-    const got = await Promise.all(rest.slice(w, w + WAVE).map(i => q().range(i * 1000, i * 1000 + 999)));
-    for (const g of got) { if (g.error) throw new Error(g.error.message); rows.push(...((g.data ?? []) as unknown as Row[])); }
-  }
-  if (rows.length < total) throw new Error("short read");
-  return rows.map(l => {
-    const j = Array.isArray(l.fw_fin_journals) ? l.fw_fin_journals[0] : l.fw_fin_journals;
-    return { account_id: l.account_id, dr: Number(l.dr_amount) || 0, cr: Number(l.cr_amount) || 0, date: String(j?.date ?? "").slice(0, 10) };
-  });
 }
 
 // The original two-step load (journals, then their lines in chunks) — kept as the fallback
@@ -197,9 +171,10 @@ async function twoStepLines(sb: SupabaseClient, businessId: string, end: string)
   const ids = journals.map(j => j.id);
   const lines: BookLine[] = [];
   const chunks: string[][] = [];
-  for (let i = 0; i < ids.length; i += 150) chunks.push(ids.slice(i, i + 150));
+  for (let i = 0; i < ids.length; i += 200) chunks.push(ids.slice(i, i + 200));
   // Many chunks in parallel keeps large books quick (≈2 rounds for 6,000 entries) without flooding the API
   const PARALLEL = 20;
+  try {
   for (let c = 0; c < chunks.length; c += PARALLEL) {
     const results = await Promise.all(chunks.slice(c, c + PARALLEL).map(async chunk => {
       const got: BookLine[] = [];
@@ -213,5 +188,6 @@ async function twoStepLines(sb: SupabaseClient, businessId: string, end: string)
     }));
     results.forEach(r => lines.push(...r));
   }
+  } catch (e) { return { lines: [], error: e instanceof Error ? e.message : "Could not load the books" }; }
   return { lines };
 }
