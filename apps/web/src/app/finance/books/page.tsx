@@ -399,7 +399,7 @@ export default function BooksPage() {
 
   return (
     <div style={{ minHeight: "100vh", background: T.cream, color: T.ink, fontFamily: SANS }}>
-      <style>{`.bk-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.6fr);gap:16px}@media(max-width:1100px){.bk-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.bk-tiles>:last-child{grid-column:1/-1}}@media(max-width:640px){.bk-tiles{grid-template-columns:1fr}.bk-grid{grid-template-columns:28px minmax(0,1fr) auto !important}.bk-src,.bk-vh{display:none !important}}.bk-row:hover{background:#FBF6EC}.bk-row:focus-visible{outline:2px solid #C9A24A;outline-offset:-2px}`}</style>
+      <style>{`.bk-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.6fr);gap:16px}@media(max-width:1100px){.bk-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.bk-tiles>:last-child{grid-column:1/-1}}@media(max-width:640px){.bk-tiles{grid-template-columns:1fr}.bk-grid{grid-template-columns:28px minmax(0,1fr) auto !important}.bk-src,.bk-vh{display:none !important}}.bk-row:hover{background:#FBF6EC}.bk-sync{border:1px solid rgba(201,162,74,0.35);border-radius:18px;padding:18px 20px;display:flex;flex-direction:column;gap:12px;background:linear-gradient(160deg,rgba(201,162,74,0.10),rgba(0,0,0,0.18))}.bk-sync-go{height:46px;padding:0 20px;border-radius:12px;border:none;background:${T.gold};color:${T.ink};font-family:inherit;font-size:0.98rem;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;text-decoration:none;box-shadow:0 10px 24px -14px rgba(201,162,74,0.9)}.bk-sync-go:hover{filter:brightness(1.06)}.bk-sync-go:focus-visible,.bk-sync-lk:focus-visible{outline:2px solid #FFFFFF;outline-offset:2px}.bk-sync-lk{background:none;border:none;padding:0;color:#E9C27A;font:inherit;cursor:pointer;text-decoration:none}.bk-sync-lk:hover{text-decoration:underline}.bk-push{height:32px;padding:0 12px;border-radius:999px;font-family:inherit;font-size:0.8rem;font-weight:800;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;background:#FFFFFF}.bk-row:focus-visible{outline:2px solid #C9A24A;outline-offset:-2px}`}</style>
       {/* Dark header: summary and Tally status */}
       <header style={{ background: T.green, color: "#FFFFFF" }}>
         <div style={{ maxWidth: 1400, margin: "0 auto", padding: "30px 28px 34px", display: "flex", flexDirection: "column", gap: 24 }}>
@@ -423,13 +423,19 @@ export default function BooksPage() {
                 <div style={{ fontSize: "0.84rem", color: "#C9D3CE" }}>{t.sub}</div>
               </div>
             ))}
-            <div style={{ border: "1px solid rgba(255,255,255,0.16)", borderRadius: 16, padding: "18px 22px", display: "flex", flexDirection: "column", gap: 12, background: "rgba(0,0,0,0.12)" }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-                <span style={{ fontFamily: SERIF, fontSize: "1.25rem", flex: 1 }}>Tally sync{on && company ? <span style={{ fontFamily: SANS, fontSize: "0.85rem", color: "#C9D3CE" }}> · {company}</span> : null}</span>
-                <span style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "4px 10px", borderRadius: 999, background: "rgba(255,255,255,0.08)", border: `1px solid ${tallyPill[1]}55`, color: tallyPill[1], fontSize: "0.76rem", fontWeight: 800 }}><span aria-hidden="true" style={{ width: 7, height: 7, borderRadius: 99, background: tallyPill[1] }} />{tallyPill[0]}</span>
-                {on && eduMode && <span style={{ fontSize: "0.75rem", padding: "3px 8px", borderRadius: 999, background: "rgba(242,213,138,0.18)", color: "#F2D58A" }}>Educational mode</span>}
+            <div className="bk-sync">
+              <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                <span aria-hidden="true" style={{ width: 40, height: 40, borderRadius: 12, background: "rgba(201,162,74,0.16)", color: T.gold, display: "grid", placeItems: "center", flexShrink: 0 }}>
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 7h11l-3-3M20 17H9l3 3" /></svg>
+                </span>
+                <span style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column" }}>
+                  <span style={{ fontFamily: SERIF, fontSize: "1.25rem", lineHeight: 1.2 }}>Tally</span>
+                  <span style={{ fontSize: "0.82rem", color: "#C9D3CE", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{company || "Not set up yet"}</span>
+                </span>
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "4px 10px", borderRadius: 999, background: "rgba(255,255,255,0.08)", border: `1px solid ${tallyPill[1]}55`, color: tallyPill[1], fontSize: "0.76rem", fontWeight: 800, whiteSpace: "nowrap" }}><span aria-hidden="true" style={{ width: 7, height: 7, borderRadius: 99, background: tallyPill[1] }} />{tallyPill[0]}</span>
               </div>
-              {!on ? (
+              {on && eduMode && <span style={{ alignSelf: "flex-start", fontSize: "0.75rem", fontWeight: 800, padding: "3px 9px", borderRadius: 999, background: "rgba(242,213,138,0.18)", color: "#F2D58A" }}>Educational mode — only the 1st, 2nd and 31st are accepted</span>}
+              {!on ? (<>
                 <ol style={{ margin: 0, padding: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: 8 }}>
                   {["Open Tally with your company loaded", "Keep the FreWork Tally Bridge running", `Press ${company ? "Reconnect" : "Set up Tally"}`].map((s, i) => (
                     <li key={s} style={{ display: "flex", alignItems: "center", gap: 10, fontSize: "0.92rem", color: "#E7ECE9" }}>
@@ -437,14 +443,46 @@ export default function BooksPage() {
                     </li>
                   ))}
                 </ol>
-              ) : <div style={{ fontSize: "0.9rem", color: "#C9D3CE" }}>{counts.pending ? `${counts.pending} entr${counts.pending === 1 ? "y is" : "ies are"} waiting to go to Tally.` : "Everything from chat is in Tally."}</div>}
-              <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: "auto" }}>
                 {company
-                  ? <button onClick={() => connectTally({ preferName: bizName })} disabled={conn === "connecting"} style={on ? ghost() : { ...goldBtn, opacity: conn === "connecting" ? 0.5 : 1 }}>{on ? "Recheck" : "Reconnect"}</button>
-                  : <Link href="/finance/tally?redirect=/finance/books" style={goldBtn}>Set up Tally</Link>}
-                {company && <Link href="/finance/tally?redirect=/finance/books" style={ghost()}>Manage</Link>}
-                <a href="/finance/tally?redirect=/finance/books" title="Bring Tally's vouchers into FreWork. Entries FreWork pushed to Tally are skipped." style={ghost()}>Import</a>
-                <button onClick={() => push(pendingIds)} disabled={!on || pushing || !pendingIds.length} title={on ? "" : "Connect to Tally first"} style={ghost(!on || pushing || !pendingIds.length)}>{pushing ? "Pushing…" : `Push ${pendingIds.length}`}</button>
+                  ? <button onClick={() => connectTally({ preferName: bizName })} disabled={conn === "connecting"} className="bk-sync-go" style={{ opacity: conn === "connecting" ? 0.6 : 1 }}>{conn === "connecting" ? "Connecting…" : "Reconnect to Tally"}</button>
+                  : <Link href="/finance/tally?redirect=/finance/books" className="bk-sync-go">Set up Tally</Link>}
+              </>) : (() => {
+                const failedN = pendingIds.filter(id => { const x = pushed[id]; return !!x && "error" in x; }).length;
+                const waitN = pendingIds.length - failedN, doneN = counts.pushed, all = Math.max(1, doneN + pendingIds.length);
+                const m = pushing ? pushMsg.match(/\((\d+)\/(\d+)\)/) : null;
+                const pct = m ? Math.round((Number(m[1]) - 1) / Math.max(1, Number(m[2])) * 100) : 0;
+                return (<>
+                  <div style={{ display: "flex", alignItems: "baseline", gap: 10, flexWrap: "wrap" }}>
+                    <span style={{ fontFamily: SERIF, fontSize: "2.3rem", lineHeight: 1, color: pendingIds.length ? T.gold : "#8FD9B6", fontVariantNumeric: "tabular-nums" }}>{pendingIds.length ? pendingIds.length.toLocaleString("en-IN") : "✓"}</span>
+                    <span style={{ fontSize: "0.95rem", color: "#E7ECE9" }}>{pendingIds.length ? `entr${pendingIds.length === 1 ? "y" : "ies"} to push` : "Everything is in Tally"}</span>
+                  </div>
+                  <div aria-hidden="true" style={{ display: "flex", height: 8, borderRadius: 999, overflow: "hidden", background: "rgba(255,255,255,0.12)", gap: 2 }}>
+                    {doneN > 0 && <span style={{ width: `${doneN / all * 100}%`, background: "#5DCAA5" }} />}
+                    {waitN > 0 && <span style={{ width: `${waitN / all * 100}%`, minWidth: 6, background: T.gold }} />}
+                    {failedN > 0 && <span style={{ width: `${failedN / all * 100}%`, minWidth: 6, background: "#F08C7A" }} />}
+                  </div>
+                  <div style={{ display: "flex", gap: 14, flexWrap: "wrap", fontSize: "0.8rem", color: "#C9D3CE" }}>
+                    <span><b style={{ color: "#5DCAA5" }}>●</b> {doneN.toLocaleString("en-IN")} in Tally</span>
+                    <span><b style={{ color: T.gold }}>●</b> {waitN.toLocaleString("en-IN")} waiting</span>
+                    {failedN > 0 && <span><b style={{ color: "#F08C7A" }}>●</b> {failedN} failed</span>}
+                  </div>
+                  {pushing
+                    ? <div className="bk-sync-go" role="status" aria-live="polite" style={{ position: "relative", overflow: "hidden", cursor: "default" }}>
+                        <span aria-hidden="true" style={{ position: "absolute", inset: 0, width: `${pct}%`, background: "rgba(255,255,255,0.35)", transition: "width .3s" }} />
+                        <span style={{ position: "relative" }}>{m ? `Pushing ${m[1]} of ${m[2]}…` : "Getting ready…"}</span>
+                      </div>
+                    : <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                        <button onClick={() => push(pendingIds)} disabled={!pendingIds.length} className="bk-sync-go" style={{ flex: "1 1 180px", opacity: pendingIds.length ? 1 : 0.45, cursor: pendingIds.length ? "pointer" : "default" }}>
+                          {pendingIds.length ? <>Push {pendingIds.length.toLocaleString("en-IN")} to Tally <span aria-hidden="true">→</span></> : "Nothing to push"}
+                        </button>
+                        {failedN > 0 && waitN > 0 && <button onClick={() => push(pendingIds.filter(id => { const x = pushed[id]; return !!x && "error" in x; }))} style={{ ...ghost(), height: 46, border: "1px solid #F08C7A", color: "#FFD7CF" }}>Retry {failedN} failed</button>}
+                      </div>}
+                </>);
+              })()}
+              <div style={{ display: "flex", gap: 16, flexWrap: "wrap", fontSize: "0.84rem", fontWeight: 700 }}>
+                <a href="/finance/tally?redirect=/finance/books" className="bk-sync-lk" title="Bring Tally's vouchers into FreWork. Entries FreWork pushed to Tally are skipped.">Import from Tally</a>
+                {company && on && <button onClick={() => connectTally({ preferName: bizName })} className="bk-sync-lk">Recheck</button>}
+                {company && <Link href="/finance/tally?redirect=/finance/books" className="bk-sync-lk">Settings</Link>}
               </div>
             </div>
           </div>
@@ -657,7 +695,7 @@ export default function BooksPage() {
                           <span style={{ fontFamily: SERIF, fontSize: "1.12rem", fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap", textAlign: "right" }}>{fmt(amountOf(j))}</span>
                           <span className="bk-src" onClick={e => e.stopPropagation()} style={{ display: "flex", justifyContent: "flex-end" }}>
                             {j.status === "posted" && !done
-                              ? <button onClick={() => push([j.id])} disabled={!on || pushing} title={on ? "Push this entry to Tally" : "Connect to Tally first"} style={{ height: 30, padding: "0 12px", borderRadius: 999, border: `1px solid ${failed ? T.neg : T.gold}`, background: "#FFFFFF", color: failed ? T.neg : T.goldInk, fontFamily: SANS, fontSize: "0.78rem", fontWeight: 800, cursor: on && !pushing ? "pointer" : "not-allowed", whiteSpace: "nowrap" }}>{failed ? "Retry push" : `${srcPill} · Push`}</button>
+                              ? <button onClick={() => push([j.id])} disabled={!on || pushing} title={on ? (failed ? "Push this entry to Tally again" : `${srcPill} — push this entry to Tally`) : "Connect to Tally first"} className="bk-push" style={{ border: `1px solid ${failed ? T.neg : T.gold}`, color: failed ? T.neg : T.goldInk, cursor: on && !pushing ? "pointer" : "not-allowed", opacity: on ? 1 : 0.6 }}><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{failed ? <path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v5h5" /> : <path d="M5 12h14M13 6l6 6-6 6" />}</svg>{failed ? "Retry" : "Push"}</button>
                               : <span style={{ display: "inline-flex", alignItems: "center", gap: 6, height: 28, padding: "0 11px", borderRadius: 999, border: `1px solid ${T.line}`, background: "#FFFFFF", fontSize: "0.76rem", fontWeight: 700, color: src === "tally" ? "#4A5651" : T.pos, whiteSpace: "nowrap" }}><span aria-hidden="true" style={{ width: 6, height: 6, borderRadius: 99, background: src === "tally" ? "#4A5651" : T.pos }} />{srcPill}</span>}
                           </span>
                         </div>

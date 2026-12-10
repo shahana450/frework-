@@ -508,7 +508,9 @@ export default function TallyPage() {
             try {
               parseTallyVouchers(await (await tallyFetch(tallyUrl, vouchersByAlterIdXml(ids[i], ids[j - 1], rangeFrom, rangeTo, companyName || null), 90000)).text()).forEach(keep);
               i = j;
-              if (Date.now() - t0 > 30000 && size > 50) size = Math.floor(size / 2);
+              const took = Date.now() - t0;
+              if (took > 30000 && size > 50) size = Math.floor(size / 2);
+              else if (took < 8000 && size < 1500) size = Math.min(1500, Math.floor(size * 1.5));   // Tally is quick: bigger pieces, fewer trips
             } catch (e) {
               if (size > 50 && !/stopped|refused|unreachable/i.test(e instanceof Error ? e.message : "")) { size = Math.floor(size / 2); continue; }   // too big: retry smaller
               throw e;

@@ -114,7 +114,7 @@ export async function POST(req: NextRequest) {
     }
     // Post the rest several at a time — each voucher is still atomic and keeps its own number
     const fresh = todo.filter(t => !have.has(t.entryNo));
-    const CONCURRENCY = 8;
+    const CONCURRENCY = 16;
     for (let i = 0; i < fresh.length; i += CONCURRENCY) {
       await Promise.all(fresh.slice(i, i + CONCURRENCY).map(async ({ v, entryNo }) => {
         const lines = linesFor(v);

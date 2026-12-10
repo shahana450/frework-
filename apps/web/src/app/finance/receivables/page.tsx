@@ -43,8 +43,9 @@ export default function ReceivablesPage() {
     const today = new Date().toLocaleDateString("en-CA");
     const { lines, accounts } = await loadBookLines(supabase, bid, today);
     const report = partyBalances("receivable", accounts, lines, today);
+    const byAcc = new Map<string, typeof lines>(); for (const l of lines) { const a = byAcc.get(l.account_id); if (a) a.push(l); else byAcc.set(l.account_id, [l]); }
     const result: AREntry[] = report.rows.map(r => {
-      const own = lines.filter(l => l.account_id === r.id);
+      const own = byAcc.get(r.id) ?? [];
       return {
         contact_id: r.id, contact_name: r.name,
         invoice_count: own.filter(l => l.dr > 0).length,

@@ -40,8 +40,8 @@ export async function importTallyVouchers(businessId: string, vouchers: TallyVou
   // so two on the same day in different batches never get the same entry number (the second used to be skipped)
   const seen = new Map<string, number>();
   const numbered = vouchers.map(v => { const k = `${v.voucherType}|${v.date}`; const n = (seen.get(k) ?? 0) + 1; seen.set(k, n); return { ...v, seq: n }; });
-  for (let i = 0; i < numbered.length; i += 100) {
-    const batch = numbered.slice(i, i + 100);
+  for (let i = 0; i < numbered.length; i += 200) {
+    const batch = numbered.slice(i, i + 200);
     opts.onProgress?.(`Importing ${i + 1}–${i + batch.length} of ${vouchers.length}…`);
     const res = await fetch("/api/finance/integrations/tally/import", {
       method: "POST", headers: { "Content-Type": "application/json" },

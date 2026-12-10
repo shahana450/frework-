@@ -50,8 +50,9 @@ export default function PayablesPage() {
     const { lines, accounts } = await loadBookLines(supabase, bid, today);
     const report = partyBalances("payable", accounts, lines, today);
     setAccs(accounts as unknown as { id: string; name: string; type: string; sub_type: string | null }[]);
+    const byAcc = new Map<string, typeof lines>(); for (const l of lines) { const a = byAcc.get(l.account_id); if (a) a.push(l); else byAcc.set(l.account_id, [l]); }
     const result: APEntry[] = report.rows.map(r => {
-      const own = lines.filter(l => l.account_id === r.id);
+      const own = byAcc.get(r.id) ?? [];
       return {
         contact_id: r.id, contact_name: r.name,
         bill_count: own.filter(l => l.cr > 0).length,
