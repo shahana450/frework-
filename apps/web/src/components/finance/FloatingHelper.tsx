@@ -91,10 +91,10 @@ export default function FloatingHelper() {
   if (hidden || inFrame || FORM_PAGE.test(path) || path.startsWith("/finance/chat-book") || path.startsWith("/finance/select-business")) return null;
 
   return (
-    <div ref={boxRef} className={"fwh" + (pos ? " moved" : "") + (pos && typeof window !== "undefined" && pos.y > window.innerHeight - 360 ? " down" : "") + (pos && typeof window !== "undefined" && pos.x > window.innerWidth - 300 ? " left" : "")} style={pos ? { right: pos.x, bottom: pos.y } : undefined} onDragOver={e => { if (e.dataTransfer.types.includes("Files")) { e.preventDefault(); setOver(true); } }} onDragLeave={() => setOver(false)}
+    <div ref={boxRef} className={"fwh" + (pos ? " moved" : "") + (pos && typeof window !== "undefined" && pos.y > window.innerHeight - 340 ? " down" : "") + (pos && typeof window !== "undefined" && pos.x > window.innerWidth - 300 ? " left" : "")} style={pos ? { right: pos.x, bottom: pos.y } : undefined} onDragOver={e => { if (e.dataTransfer.types.includes("Files")) { e.preventDefault(); setOver(true); } }} onDragLeave={() => setOver(false)}
       onDrop={e => { e.preventDefault(); setOver(false); sendFiles(Array.from(e.dataTransfer.files ?? [])); }}>
       <style>{`
-        .fwh{position:fixed;right:22px;bottom:22px;z-index:150;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+        .fwh{position:fixed;right:22px;bottom:22px;z-index:150;width:60px;height:60px}
         .fwh-btn{position:relative;width:60px;height:60px;border-radius:50%;border:0;padding:0;cursor:grab;touch-action:none;background:#0B1F1A;box-shadow:0 14px 30px -14px rgba(6,26,22,.7);animation:fwhBob 3.2s ease-in-out infinite}
         .fwh-btn:active{cursor:grabbing}
         .fwh-btn::after{content:"";position:absolute;right:1px;bottom:3px;width:12px;height:12px;border-radius:50%;background:#1D9E75;border:2px solid #FFFFFF}
@@ -106,7 +106,7 @@ export default function FloatingHelper() {
         .fwh-btn.over::before{border-color:#5DCAA5;inset:-6px;opacity:1}
         .fwh-btn:focus-visible{outline:3px solid #E9C27A;outline-offset:4px}
         .fwh-badge{position:absolute;right:-6px;top:-6px;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#E9C27A;color:#10241F;font-size:12px;font-weight:800;display:grid;place-items:center;border:2px solid #FFFDF8}
-        .fwh-menu{width:250px;padding:8px;border-radius:18px;background:#FFFDF8;border:1px solid #E6DFD0;box-shadow:0 24px 50px -18px rgba(6,26,22,.55);display:flex;flex-direction:column;gap:2px}
+        .fwh-menu{position:absolute;right:0;bottom:calc(100% + 12px);max-height:calc(100vh - 100px);overflow-y:auto;box-sizing:border-box;width:min(260px,calc(100vw - 24px));padding:8px;border-radius:18px;background:#FFFDF8;border:1px solid #E6DFD0;box-shadow:0 24px 50px -18px rgba(6,26,22,.55);display:flex;flex-direction:column;gap:2px}
         .fwh-menu button{display:flex;align-items:center;gap:12px;min-height:44px;padding:8px 12px;border:0;border-radius:12px;background:transparent;color:#10241F;font:inherit;font-size:14.5px;font-weight:700;text-align:left;cursor:pointer}
         .fwh-menu button:hover,.fwh-menu button:focus-visible{background:#F4EEE2;outline:none}
         .fwh-menu .ic{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:#12352D;color:#E9C27A;flex:none}
@@ -114,7 +114,7 @@ export default function FloatingHelper() {
         .fwh-menu hr{border:0;border-top:1px solid #EFE7D6;margin:4px 6px}
         .fwh-menu .quiet{font-weight:600;color:#5E6B66}
         @media (max-width:760px){.fwh:not(.moved){right:14px;bottom:calc(92px + env(safe-area-inset-bottom))}.fwh-btn{width:52px;height:52px}}
-        .fwh.moved{transition:none}.fwh.down{flex-direction:column-reverse}.fwh.left{align-items:flex-start}
+        .fwh.down .fwh-menu{bottom:auto;top:calc(100% + 12px)}.fwh.left .fwh-menu{right:auto;left:0}
         @media (prefers-reduced-motion:reduce){.fwh-btn,.fwh-btn img,.fwh-btn::before{animation:none}}
         @media print{.fwh{display:none}}
       `}</style>
