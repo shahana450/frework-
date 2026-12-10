@@ -180,7 +180,7 @@ export function explainTallyError(raw: string, educational: boolean, port?: stri
   }
   if (/voucher date is missing/i.test(raw)) return educational
     ? "Tally is in Educational mode — it only accepts dates on the 1st, 2nd or 31st. Activate your TallyPrime licence and push again."
-    : "Tally rejected the date — check the company's books-beginning date and current period in Tally.";
+    : `Tally said "voucher date is missing"${date ? ` for ${date.slice(8, 10)}-${date.slice(5, 7)}-${date.slice(0, 4)}` : ""}. If that date is inside the company's period, Tally is almost always running in Educational mode on this PC (licence not active — the Gateway shows "Educational" / F1 → About shows no licence), which accepts only the 1st, 2nd and 31st. Activate or reconnect the licence (F1 → Licensing), then Retry push. Otherwise check "Books beginning from" in Alt+F3.`;
   if (/ledger .* does not exist|could not find ledger/i.test(raw)) return `${raw} — the ledger couldn't be created in Tally; check its name for special characters.`;
   if (/network|failed to fetch|timeout|abort|can't reach tally/i.test(raw)) return tallyProblem(port, "unreachable");
   return raw;
