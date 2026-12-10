@@ -161,6 +161,28 @@ export default function HomeDesk({ dash, bizName, greeting, controls, dashErr, o
         .hd-more > summary:focus-visible { outline: 2px solid ${C.goldLine}; outline-offset: 4px; border-radius: 8px; }
         @media (max-width: 640px) { .hd-headact { justify-content: flex-start; width: 100%; } .hd-headact > .hd-controls { width: 100%; } .hd-cta { flex: 1 1 auto; justify-content: center; } .hd-ask { font-size: 26px !important; } .hd-more { padding: 4px 14px 14px; } }
         @media (prefers-reduced-motion: reduce) { .fw-qbig { transition: none; } .fw-qbig:hover { transform: none; } }
+        .hd-rec { background: ${C.tile}; border: 1px solid ${C.line}; border-radius: 22px; overflow: hidden; box-shadow: 0 18px 36px -30px rgba(11,44,37,.45); }
+        .hd-rec-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 18px 22px 14px; border-bottom: 1px solid ${C.line}; }
+        .hd-rec-all { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid ${C.line}; background: #FFFFFF; color: ${C.ink}; font-size: 13.5px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+        .hd-rec-all:hover { border-color: ${C.goldLine}; }
+        .hd-rec-empty { padding: 18px 22px 22px; font-size: 14px; color: ${C.muted}; }
+        .hd-rec-list { list-style: none; margin: 0; padding: 6px 10px 10px; }
+        .hd-rec-list li + li { border-top: 1px dashed ${C.line}; }
+        .hd-rec-row { display: grid; grid-template-columns: 52px 38px minmax(0,1fr) auto 18px; align-items: center; gap: 14px; padding: 12px 12px; border-radius: 14px; text-decoration: none; color: ${C.ink}; transition: background .15s; }
+        .hd-rec-row:hover { background: #F7F1E4; }
+        .hd-rec-row:hover .hd-rec-go { color: ${C.ink}; transform: translateX(2px); }
+        .hd-rec-row:focus-visible { outline: 2px solid ${C.goldLine}; outline-offset: -2px; }
+        .hd-rec-date { width: 52px; height: 52px; border-radius: 14px; background: ${C.green}; color: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; }
+        .hd-rec-date b { font-family: ${SERIF}; font-size: 20px; font-weight: 700; }
+        .hd-rec-date small { font-size: 12px; font-weight: 800; letter-spacing: .1em; color: #E9C27A; margin-top: 4px; }
+        .hd-rec-ic { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; }
+        .hd-rec-txt { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+        .hd-rec-txt .n { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .hd-rec-txt .m { font-size: 12.5px; color: ${C.muted}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .hd-rec-amt { font-family: ${SERIF}; font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+        .hd-rec-go { color: #B9B2A2; transition: transform .15s, color .15s; }
+        @media (max-width: 640px) { .hd-rec-head { padding: 16px 16px 12px; } .hd-rec-list { padding: 4px 6px 8px; } .hd-rec-row { grid-template-columns: 46px minmax(0,1fr) auto; gap: 12px; padding: 12px 8px; } .hd-rec-ic, .hd-rec-go, .hd-rec-txt .no { display: none; } .hd-rec-date { width: 46px; height: 46px; } .hd-rec-amt { font-size: 16px; } }
+        @media (prefers-reduced-motion: reduce) { .hd-rec-row, .hd-rec-go { transition: none; } }
         .hd a.lift, .hd button.lift { transition: transform .15s, box-shadow .15s, border-color .15s; }
         .hd a.lift:hover, .hd button.lift:hover { transform: translateY(-2px); box-shadow: 0 12px 24px -16px rgba(18,53,45,0.45); }
         .hd .chip:hover { border-color: ${C.green}; color: ${C.green}; }
@@ -335,21 +357,52 @@ export default function HomeDesk({ dash, bizName, greeting, controls, dashErr, o
         </div>
       </section>
 
-      {/* 5 · Recent entries */}
-      <section aria-labelledby="recent" style={{ ...tile, padding: 0, gap: 0 }}>
-        <div style={{ padding: "16px 20px 10px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <h2 id="recent" style={{ ...h2, fontSize: 19 }}>Recent entries</h2>
-          <Link href="/finance/books" style={{ display: "inline-flex", alignItems: "center", minHeight: 40, fontSize: 13.5, color: "#7A5A1E", fontWeight: 700, textDecoration: "none" }}>Day book →</Link>
+      {/* 5 · Recent entries — date tile, what kind of voucher, the narration, the amount */}
+      <section aria-labelledby="recent" className="hd-rec">
+        <div className="hd-rec-head">
+          <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+            <span style={{ ...eyebrow, color: "#7A5A1E" }}>Latest in your books</span>
+            <h2 id="recent" style={{ ...h2, fontSize: 21 }}>Recent entries</h2>
+          </div>
+          <Link href="/finance/books" className="hd-rec-all">Day book <span aria-hidden="true">→</span></Link>
         </div>
-        {!dash ? <div style={{ padding: "4px 20px 18px", fontSize: 13.5, color: C.muted }}>Loading…</div>
-          : dash.recent.length === 0 ? <div style={{ padding: "4px 20px 18px", fontSize: 13.5, color: C.muted }}>No posted entries yet. <Link href="/finance/chat-book" style={{ color: C.green, fontWeight: 700 }}>Record one →</Link></div>
-          : dash.recent.slice(0, 6).map(t => (
-            <Link key={t.id} href={`/finance/entry/${t.id}`} style={{ display: "flex", gap: 12, padding: "11px 20px", minHeight: 44, boxSizing: "border-box", borderTop: `1px solid ${C.line}`, textDecoration: "none", color: C.ink, fontSize: 13.5, alignItems: "center" }}>
-              <span style={{ color: C.muted, whiteSpace: "nowrap", minWidth: 54, fontFamily: MONO, fontSize: 13 }}>{new Date(t.date + "T00:00:00").toLocaleDateString("en-IN", { day: "2-digit", month: "short" })}</span>
-              <span style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{t.narration || t.entry_no}</span>
-              <span style={{ fontFamily: MONO, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>{num(t.amount)}</span>
-            </Link>
-          ))}
+        {!dash ? <div className="hd-rec-empty">Loading…</div>
+          : dash.recent.length === 0 ? <div className="hd-rec-empty">No posted entries yet. <Link href="/finance/chat-book" style={{ color: C.green, fontWeight: 700 }}>Record one →</Link></div>
+          : <ol className="hd-rec-list">
+            {dash.recent.slice(0, 6).map(t => {
+              const k = (t.type || "journal").toLowerCase().replace(/[\s-]+/g, "_");
+              const kind = ({
+                sales: { l: "Sale", c: "#0B7A55", bg: "#E3F6EE", d: "M7 3h10a2 2 0 012 2v14a2 2 0 01-2 2H7a2 2 0 01-2-2V5a2 2 0 012-2zM9 8h6M9 12h6M9 16h3" },
+                sale: { l: "Sale", c: "#0B7A55", bg: "#E3F6EE", d: "M7 3h10a2 2 0 012 2v14a2 2 0 01-2 2H7a2 2 0 01-2-2V5a2 2 0 012-2zM9 8h6M9 12h6M9 16h3" },
+                purchase: { l: "Purchase", c: "#865C1B", bg: "#F6ECD6", d: "M4 7h16l-1.5 11a2 2 0 01-2 1.7H7.5a2 2 0 01-2-1.7zM9 7V5a3 3 0 016 0v2" },
+                receipt: { l: "Receipt", c: "#0B7A55", bg: "#E3F6EE", d: "M12 19V5M6 13l6 6 6-6" },
+                payment: { l: "Payment", c: "#B3261E", bg: "#FCE9E6", d: "M12 5v14M6 11l6-6 6 6" },
+                contra: { l: "Contra", c: "#12352D", bg: "#E4ECE8", d: "M4 8h13l-3-3M20 16H7l3 3" },
+                credit_note: { l: "Credit note", c: "#B3261E", bg: "#FCE9E6", d: "M7 3h10v18H7zM10 12h4" },
+                debit_note: { l: "Debit note", c: "#865C1B", bg: "#F6ECD6", d: "M7 3h10v18H7zM10 12h4M12 10v4" },
+              } as Record<string, { l: string; c: string; bg: string; d: string }>)[k] ?? { l: k === "journal" ? "Journal" : k.charAt(0).toUpperCase() + k.slice(1).replace(/_/g, " "), c: "#12352D", bg: "#E4ECE8", d: "M5 4h14v16H5zM9 9h6M9 13h6M9 17h4" };
+              const dt = new Date(t.date + "T00:00:00");
+              const text = (t.narration || t.entry_no || "").trim();
+              return (
+                <li key={t.id}>
+                  <Link href={`/finance/entry/${t.id}`} className="hd-rec-row">
+                    <span className="hd-rec-date" aria-label={dt.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}>
+                      <b>{String(dt.getDate()).padStart(2, "0")}</b><small>{dt.toLocaleDateString("en-IN", { month: "short" }).toUpperCase()}</small>
+                    </span>
+                    <span className="hd-rec-ic" style={{ background: kind.bg, color: kind.c }} aria-hidden="true">
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d={kind.d} /></svg>
+                    </span>
+                    <span className="hd-rec-txt">
+                      <span className="n" title={text}>{text.charAt(0).toUpperCase() + text.slice(1)}</span>
+                      <span className="m"><span style={{ color: kind.c, fontWeight: 700 }}>{kind.l}</span>{t.entry_no && t.entry_no !== text ? <span className="no"> · {t.entry_no}</span> : null}</span>
+                    </span>
+                    <span className="hd-rec-amt">{num(t.amount)}</span>
+                    <svg className="hd-rec-go" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+                  </Link>
+                </li>
+              );
+            })}
+          </ol>}
       </section>
 
       {/* 6 · More — closed by default */}
