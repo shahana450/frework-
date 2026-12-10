@@ -43,6 +43,16 @@ type TaxDesk = {
 };
 type Props = { dash: (Dashboard & { taxDesk?: TaxDesk }) | null; bizName: string; greeting: string; controls: React.ReactNode; dashErr?: string; onRetry?: () => void; gst?: React.ReactNode; tallyPanel?: React.ReactNode };
 
+// Icon and accent colour for each Key numbers tile
+const KPI_LOOK: Record<string, { c: string; d: string }> = {
+  "Income": { c: "#5DCAA5", d: "M4 17l6-6 4 4 6-7M15 8h5v5" },
+  "Expenses": { c: "#F0A08C", d: "M4 7l6 6 4-4 6 7M15 16h5v-5" },
+  "Net result": { c: "#0B2C25", d: "M4 20h16M7 16V10M12 16V5M17 16v-4" },
+  "Cash & bank": { c: "#E9C27A", d: "M3 10l9-6 9 6M5 10v8M19 10v8M9 10v8M15 10v8M3 20h18" },
+  "Receivables": { c: "#7FC8E8", d: "M12 4v12M7 11l5 5 5-5M5 20h14" },
+  "Payables": { c: "#E7B86F", d: "M12 20V8M7 13l5-5 5 5M5 4h14" },
+};
+
 export default function HomeDesk({ dash, bizName, greeting, controls, dashErr, onRetry, gst, tallyPanel }: Props) {
   const india = activeCountry() === "IN";
   const b = useBrand();
@@ -94,7 +104,7 @@ export default function HomeDesk({ dash, bizName, greeting, controls, dashErr, o
   const ghostBtn: React.CSSProperties = { alignSelf: "flex-start", fontSize: 12.5, fontWeight: 700, padding: "7px 12px", borderRadius: 9, border: `1px solid ${C.line}`, background: "#FFFFFF", color: C.ink, textDecoration: "none", whiteSpace: "nowrap" };
 
   return (
-    <div className="hd" style={{ display: "flex", flexDirection: "column", gap: 22, color: C.ink }}>
+    <div className="hd" style={{ display: "flex", flexDirection: "column", gap: 18, color: C.ink }}>
       <style>{`
         .hd-main { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1.2fr); }
         .hd-glance { display: grid; gap: 28px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -108,9 +118,11 @@ export default function HomeDesk({ dash, bizName, greeting, controls, dashErr, o
           .hd-main { grid-template-columns: minmax(0, 1fr) !important; } .hd-main > :last-child { grid-column: auto; } .hd-entry textarea { min-height: 70px !important; font-size: 17px !important; } .hd-tip, .hd-sugg { display: none; }
           .hd-h1 { font-size: 26px !important; }
         }
-        .hd-pulse { border-radius: 28px; padding: clamp(18px, 2.4vw, 28px); background: radial-gradient(700px 300px at 100% 0%, rgba(233,194,122,0.14), rgba(233,194,122,0) 60%), linear-gradient(160deg, #0A1F1B 0%, #0C2622 60%, #0F2E28 100%); color: #FFFFFF; display: flex; flex-direction: column; gap: 18px; box-shadow: 0 30px 60px -34px rgba(6,26,22,0.75); }
-        .hd-glass { min-width: 0; border-radius: 22px; padding: 22px 24px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.10); display: flex; flex-direction: column; gap: 4px; color: #FFFFFF; }
-        .hd-pill-ic { width: 44px; height: 44px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.04); color: #DCE9E3; display: flex; align-items: center; justify-content: center; }
+        .hd-pulse { position: relative; overflow: hidden; border-radius: 22px; padding: clamp(16px, 1.8vw, 22px); background: radial-gradient(700px 300px at 100% 0%, rgba(233,194,122,0.14), rgba(233,194,122,0) 60%), linear-gradient(160deg, #0A1F1B 0%, #0C2622 60%, #0F2E28 100%); color: #FFFFFF; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 30px 60px -34px rgba(6,26,22,0.75); }
+        .hd-pulse::before { content: ""; position: absolute; inset: 0; pointer-events: none; background-image: radial-gradient(rgba(255,255,255,0.05) 1px, transparent 1px); background-size: 18px 18px; mask-image: linear-gradient(180deg, #000, transparent 70%); -webkit-mask-image: linear-gradient(180deg, #000, transparent 70%); }
+        .hd-pulse > * { position: relative; }
+        .hd-glass { min-width: 0; border-radius: 18px; padding: 16px 18px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.10); display: flex; flex-direction: column; gap: 4px; color: #FFFFFF; }
+        .hd-pill-ic { width: 38px; height: 38px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.04); color: #DCE9E3; display: flex; align-items: center; justify-content: center; }
         .hd-pill-ic:hover { background: rgba(255,255,255,0.1); }
         .hd-hero::after { content: ""; position: absolute; right: -40px; top: -20px; width: 62%; height: 120%; pointer-events: none; background-image: radial-gradient(rgba(233,194,122,0.55) 1.2px, transparent 1.6px); background-size: 14px 14px; -webkit-mask-image: radial-gradient(ellipse 60% 45% at 65% 55%, #000 10%, transparent 70%); mask-image: radial-gradient(ellipse 60% 45% at 65% 55%, #000 10%, transparent 70%); transform: skewY(-8deg); opacity: .85; }
         .hd-hero > * { position: relative; z-index: 1; }
@@ -140,18 +152,24 @@ export default function HomeDesk({ dash, bizName, greeting, controls, dashErr, o
         .hd-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
         .hd-headact { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
         .hd-headact > .hd-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-        .fw-qbig { display: inline-flex; align-items: center; gap: 10px; height: 46px; padding: 0 20px 0 8px; border-radius: 999px; font-weight: 800; font-size: 15px; text-decoration: none; white-space: nowrap; box-shadow: 0 10px 22px -16px rgba(15,43,37,.7); transition: transform .15s; }
+        .fw-qbig { display: inline-flex; align-items: center; gap: 9px; height: 40px; padding: 0 16px 0 6px; border-radius: 999px; font-weight: 800; font-size: 14px; text-decoration: none; white-space: nowrap; box-shadow: 0 10px 22px -16px rgba(15,43,37,.7); transition: transform .15s; }
         .fw-qbig:hover { transform: translateY(-2px); }
-        .fw-qic { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-size: 16px; font-weight: 800; }
-        .hd-kpis { display: grid; gap: 12px; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+        .fw-qic { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 14px; font-weight: 800; }
+        .hd-kpis { display: grid; gap: 10px; grid-template-columns: repeat(6, minmax(0, 1fr)); }
         @media (max-width: 1500px) { .hd-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
         @media (max-width: 640px) { .hd-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } }
-        .hd-kpi { min-width: 0; border-radius: 18px; padding: 16px 16px 14px; background: linear-gradient(145deg, rgba(255,255,255,0.07), rgba(255,255,255,0.02)); border: 1px solid rgba(255,255,255,0.12); display: flex; flex-direction: column; gap: 8px; text-decoration: none; }
-        .hd-kpi .lab { font-size: 13px; font-weight: 600; color: #C6D8D0; }
-        .hd-kpi .val { font-family: ${SERIF}; font-size: clamp(20px, 1.9vw, 28px); font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-        .hd-kpi .note { font-size: 12.5px; color: #B9D0C7; line-height: 1.35; }
+        .hd-kpi { position: relative; overflow: hidden; min-width: 0; border-radius: 16px; padding: 13px 14px 12px; background: linear-gradient(145deg, rgba(255,255,255,0.075), rgba(255,255,255,0.02)); border: 1px solid rgba(255,255,255,0.11); display: flex; flex-direction: column; gap: 6px; text-decoration: none; }
+        .hd-kpi::after { content: ""; position: absolute; left: 14px; right: 14px; bottom: 0; height: 2px; border-radius: 2px; background: var(--ac); opacity: .55; }
+        .hd-kpi:hover { border-color: rgba(233,194,122,0.4); }
+        .hd-kpi .top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        .hd-kpi .kic { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; flex: none; color: var(--ac); background: color-mix(in srgb, var(--ac) 16%, transparent); }
+        .hd-kpi .lab { font-size: 12.5px; font-weight: 600; color: #C6D8D0; }
+        .hd-kpi .val { font-family: ${SERIF}; font-size: clamp(18px, 1.55vw, 24px); font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+        .hd-kpi .note { font-size: 12px; color: #B9D0C7; line-height: 1.35; }
         .hd-kpi.hero { background: linear-gradient(145deg, #FFFBF1, #F3E3BF); border-color: transparent; box-shadow: 0 16px 34px -20px rgba(233,194,122,0.7); }
         .hd-kpi.hero .lab, .hd-kpi.hero .note { color: #5B4A2A; }
+        .hd-kpi.hero::after { display: none; }
+        .hd-kpi.hero .kic { color: #0B2C25; background: rgba(11,44,37,0.10); }
         .hd-more { border-radius: 20px; border: 1px solid ${C.line}; background: ${C.tile}; padding: 4px 18px 18px; }
         .hd-more:not([open]) { padding-bottom: 4px; }
         .hd-more > summary { list-style: none; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; min-height: 52px; padding-top: 14px; box-sizing: border-box; cursor: pointer; }
@@ -195,7 +213,7 @@ export default function HomeDesk({ dash, bizName, greeting, controls, dashErr, o
       <header className="hd-head">
         <div style={{ minWidth: 0, display: "flex", flexDirection: "column", gap: 4 }}>
           <span style={{ ...eyebrow, color: "#7A5A1E" }}>Dashboard</span>
-          <h1 className="hd-h1" title={bizName} style={{ margin: 0, fontFamily: SERIF, fontSize: "clamp(26px,3vw,38px)", fontWeight: 700, color: C.ink, lineHeight: 1.15, overflowWrap: "anywhere" }}>
+          <h1 className="hd-h1" title={bizName} style={{ margin: 0, fontFamily: SERIF, fontSize: "clamp(22px,2.3vw,30px)", fontWeight: 700, color: C.ink, lineHeight: 1.15, letterSpacing: "-0.01em", overflowWrap: "anywhere" }}>
             <Link href="/finance/select-business" title="Switch business" style={{ color: "inherit", textDecoration: "none" }}>{bizName}<span aria-hidden="true" style={{ color: "#865C1B", marginLeft: 8, fontSize: "0.6em" }}>⇄</span></Link>
           </h1>
           <span className="hd-tally" style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13, fontWeight: 600, color: C.muted }}>
@@ -215,7 +233,7 @@ export default function HomeDesk({ dash, bizName, greeting, controls, dashErr, o
       <section aria-labelledby="pulse" className="hd-pulse">
         <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-end", justifyContent: "space-between", gap: 12 }}>
           <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-            <h2 id="pulse" style={{ margin: 0, fontFamily: SERIF, fontSize: 26, fontWeight: 700, color: "#FFFFFF" }}>Key numbers</h2>
+            <h2 id="pulse" style={{ margin: 0, fontFamily: SERIF, fontSize: 21, fontWeight: 700, color: "#FFFFFF" }}>Key numbers</h2>
             <span style={{ fontSize: 13, color: "#B9D0C7" }}>{dash?.period.label ?? "This year"} · figures in brackets are negative</span>
           </div>
           <div style={{ display: "flex", gap: 8 }}>
@@ -233,8 +251,8 @@ export default function HomeDesk({ dash, bizName, greeting, controls, dashErr, o
             { k: "Receivables", v: dash?.receivables, href: "/finance/receivables", note: "Customers owe you", warn: (dash?.receivables ?? 0) < 0 ? "Customers in credit — check advances" : "" },
             { k: "Payables", v: dash?.payables, href: "/finance/payables", note: "You owe suppliers", warn: (dash?.payables ?? 0) < 0 ? "Suppliers in debit — check advances" : "" },
           ] as { k: string; v: number | undefined; href: string; note: string; warn: string; hero?: boolean }[]).map(t => (
-            <Link key={t.k} href={t.href} className={"lift hd-kpi" + (t.hero ? " hero" : "")}>
-              <span className="lab">{t.k}</span>
+            <Link key={t.k} href={t.href} className={"lift hd-kpi" + (t.hero ? " hero" : "")} style={{ ["--ac" as string]: KPI_LOOK[t.k]?.c ?? "#E9C27A" } as React.CSSProperties}>
+              <span className="top"><span className="lab">{t.k}</span><span className="kic" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={KPI_LOOK[t.k]?.d ?? "M4 12h16"} /></svg></span></span>
               <span className="val" style={{ color: t.hero ? ((t.v ?? 0) < 0 ? "#B3261E" : "#0B5E42") : (t.v ?? 0) < 0 ? "#FFB4A8" : "#FFFFFF" }}>{dash ? num(t.v) : "—"}</span>
               <span className="note">{t.warn ? <span style={{ color: t.hero ? "#9A1F18" : "#FFC7BE" }}>⚠ {t.warn}</span> : t.note}</span>
             </Link>
@@ -244,14 +262,14 @@ export default function HomeDesk({ dash, bizName, greeting, controls, dashErr, o
         <div style={{ display: "flex", flexWrap: "wrap", gap: 14 }}>
           <div className="hd-glass" style={{ flex: "2 1 460px", gap: 12 }}>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-              <h3 id="needs" style={{ margin: 0, fontFamily: SERIF, fontSize: 22, fontWeight: 700, color: "#FFFFFF" }}>Needs you today</h3>
+              <h3 id="needs" style={{ margin: 0, fontFamily: SERIF, fontSize: 18, fontWeight: 700, color: "#FFFFFF" }}>Needs you today</h3>
               {needs.length > 0 && <span style={{ width: 32, height: 32, borderRadius: 999, border: "1px solid #E9C27A", color: "#E9C27A", fontFamily: SERIF, fontSize: 15, display: "grid", placeItems: "center" }}>{needs.length}</span>}
             </div>
             {!dash ? <span style={{ fontSize: 13, color: "#B9D0C7" }}>Checking your books…</span>
               : needs.length === 0 ? <span style={{ fontSize: 14, color: "#A8F0CF", fontWeight: 700 }}>✓ Nothing needs you right now.</span>
               : <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 10 }}>
                 {(allNeeds ? needs : needs.slice(0, 2)).map((n, i) => (
-                  <div key={i} style={{ display: "flex", gap: 12, padding: 14, borderRadius: 14, background: "rgba(0,0,0,0.18)", border: "1px solid rgba(255,255,255,0.08)" }}>
+                  <div key={i} style={{ display: "flex", gap: 12, padding: "11px 13px", borderRadius: 12, background: "rgba(0,0,0,0.18)", border: "1px solid rgba(255,255,255,0.08)" }}>
                     <span aria-hidden="true" style={{ fontFamily: SERIF, color: "#E9C27A", fontSize: 16, minWidth: 18 }}>{["I", "II", "III", "IV", "V", "VI"][i] ?? i + 1}</span>
                     <div style={{ display: "flex", flexDirection: "column", gap: 5, minWidth: 0 }}>
                       <span style={{ fontSize: 14, fontWeight: 700, color: "#FFFFFF", lineHeight: 1.4 }}>{n.title}</span>
@@ -265,7 +283,7 @@ export default function HomeDesk({ dash, bizName, greeting, controls, dashErr, o
           </div>
           <div className="hd-glass" style={{ flex: "1 1 300px", gap: 10 }}>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-              <h3 id="coming" style={{ margin: 0, fontFamily: SERIF, fontSize: 22, fontWeight: 700, color: "#FFFFFF" }}>Coming up</h3>
+              <h3 id="coming" style={{ margin: 0, fontFamily: SERIF, fontSize: 18, fontWeight: 700, color: "#FFFFFF" }}>Coming up</h3>
               {dues.length > 3 && <button onClick={() => setAllDues(s => !s)} style={{ minHeight: 40, border: "none", background: "none", padding: "0 4px", cursor: "pointer", fontSize: 13, fontWeight: 700, color: "#E9C27A", fontFamily: "inherit" }}>{allDues ? "Fewer" : `All ${dues.length} →`}</button>}
             </div>
             {!dash ? <span style={{ fontSize: 13, color: "#B9D0C7" }}>Checking…</span>
@@ -276,8 +294,8 @@ export default function HomeDesk({ dash, bizName, greeting, controls, dashErr, o
                 const chip = d.filed ? "Filed ✓" : unknown ? "Status unknown" : late ? "Overdue" : d.daysLeft <= 3 ? dueChip(d.daysLeft) : `${d.daysLeft} days`;
                 const dt = new Date(d.due + "T00:00:00");
                 return (
-                  <Link key={d.key} href={d.href} title={d.note} className="lift" style={{ display: "flex", alignItems: "center", gap: 12, padding: 12, borderRadius: 16, background: "linear-gradient(145deg, #FFFBF1, #F3E3BF)", color: "#0B2C25", textDecoration: "none", opacity: d.filed ? 0.85 : 1 }}>
-                    <span style={{ width: 48, height: 48, borderRadius: 12, background: "#0B2C25", color: "#FFFFFF", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", flex: "none" }}>
+                  <Link key={d.key} href={d.href} title={d.note} className="lift" style={{ display: "flex", alignItems: "center", gap: 12, padding: "9px 12px", borderRadius: 14, background: "linear-gradient(145deg, #FFFBF1, #F3E3BF)", color: "#0B2C25", textDecoration: "none", opacity: d.filed ? 0.85 : 1 }}>
+                    <span style={{ width: 42, height: 42, borderRadius: 11, background: "#0B2C25", color: "#FFFFFF", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", flex: "none" }}>
                       <span style={{ fontFamily: SERIF, fontSize: 19, fontWeight: 700, lineHeight: 1 }}>{String(dt.getDate()).padStart(2, "0")}</span>
                       <span style={{ fontSize: 12, fontWeight: 800, letterSpacing: "0.1em", color: "#E9C27A" }}>{dt.toLocaleDateString("en-IN", { month: "short" }).toUpperCase()}</span>
                     </span>
@@ -300,8 +318,8 @@ export default function HomeDesk({ dash, bizName, greeting, controls, dashErr, o
       )}
 
       {/* 4 · Record / Ask */}
-      <section aria-labelledby="hd-ask" className="hd-hero" style={{ position: "relative", overflow: "hidden", background: C.green, borderRadius: 26, padding: "clamp(20px,3vw,34px)", color: "#F4EFE4", boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.08)" }}>
-        <span aria-hidden="true" style={{ position: "absolute", right: -10, top: -40, fontFamily: SERIF, fontSize: 300, lineHeight: 1, color: "rgba(255,255,255,0.05)", pointerEvents: "none" }}>{cur().trim() || "₹"}</span>
+      <section aria-labelledby="hd-ask" className="hd-hero" style={{ position: "relative", overflow: "hidden", background: C.green, borderRadius: 22, padding: "clamp(18px,2.2vw,26px)", color: "#F4EFE4", boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.08)" }}>
+        <span aria-hidden="true" style={{ position: "absolute", right: -10, top: -40, fontFamily: SERIF, fontSize: 220, lineHeight: 1, color: "rgba(255,255,255,0.05)", pointerEvents: "none" }}>{cur().trim() || "₹"}</span>
         <div style={{ position: "relative", display: "flex", flexDirection: "column", gap: 10 }}>
           <span className="hd-date" style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 12, fontWeight: 800, letterSpacing: "0.22em", textTransform: "uppercase", color: "#D9B56F", whiteSpace: "nowrap" }}>
             <span aria-hidden="true" style={{ width: 28, height: 1.5, background: "#D9B56F" }} />
@@ -309,10 +327,10 @@ export default function HomeDesk({ dash, bizName, greeting, controls, dashErr, o
             <span className="hd-dshort">{today.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" })}</span>
             <span className="hd-tag" style={{ letterSpacing: "0.04em", textTransform: "none", fontStyle: "italic", fontWeight: 600, color: "#D5DEDA", marginLeft: 6 }}>· Chat in. Books out.</span>
           </span>
-          <h2 id="hd-ask" className="hd-ask" style={{ margin: 0, fontFamily: SERIF, fontWeight: 400, fontSize: "clamp(26px, 3.2vw, 42px)", lineHeight: 1.1, textWrap: "balance", color: "#FFFDF8" }}>
+          <h2 id="hd-ask" className="hd-ask" style={{ margin: 0, fontFamily: SERIF, fontWeight: 400, fontSize: "clamp(22px, 2.4vw, 32px)", lineHeight: 1.15, textWrap: "balance", color: "#FFFDF8" }}>
             {greeting}. What happened in the business <span style={{ fontStyle: "italic", color: "#D9B56F" }}>today</span>?
           </h2>
-          <TypeLine className="hd-type" lead={`${brand} can`} style={{ fontFamily: SERIF, fontSize: "clamp(16px, 1.5vw, 20px)", color: "#DCE6E2", minHeight: "1.5em" }}
+          <TypeLine className="hd-type" lead={`${brand} can`} style={{ fontFamily: SERIF, fontSize: "clamp(15px, 1.3vw, 17px)", color: "#DCE6E2", minHeight: "1.5em" }}
             phrases={india
               ? ["record a sale from one sentence", "read your bank statement line by line", "draft GSTR-1 and GSTR-3B", "match purchases with GSTR-2B", "chase payments on WhatsApp", "value your closing stock", "check TDS against Form 26AS", "push entries to Tally"]
               : ["record a sale from one sentence", "read your bank statement line by line", "chase payments on WhatsApp", "value your closing stock", "spot duplicate entries", "prepare your P&L and balance sheet"]} />
@@ -331,7 +349,7 @@ export default function HomeDesk({ dash, bizName, greeting, controls, dashErr, o
           <textarea id="hd-chat" aria-label="Describe a transaction or ask a question" rows={2} value={text} onChange={e => { setText(e.target.value); const t = e.currentTarget; t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight, 320) + "px"; }}
             onKeyDown={e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); go(text); } }}
             placeholder={mode === "record" ? (india ? "e.g. Paid office rent ₹25,000 from the bank for October" : `e.g. Paid office rent ${cur()}2,500 from the bank for October`) : "e.g. Who owes me for more than 60 days?"}
-            style={{ width: "100%", minHeight: 70, resize: "vertical", boxSizing: "border-box", border: "none", outline: "none", background: "transparent", padding: "12px 2px", fontSize: 20, lineHeight: 1.5, color: C.ink, fontFamily: SERIF }} />
+            style={{ width: "100%", minHeight: 70, resize: "vertical", boxSizing: "border-box", border: "none", outline: "none", background: "transparent", padding: "10px 2px", fontSize: 17, lineHeight: 1.5, color: C.ink, fontFamily: SERIF }} />
           <div className="hd-acts" style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", borderTop: `1px solid ${C.line}`, paddingTop: 12 }}>
             {!fromWa && <label title="Attach a bill, invoice, bank or loan statement, GSTR-2B or an Excel template — FreBook AI reads it" className="chip" style={{ height: 40, padding: "0 14px", borderRadius: 999, border: `1px solid ${C.ink}`, background: C.ink, color: "#FFFFFF", display: "inline-flex", alignItems: "center", gap: 7, fontSize: 13, fontWeight: 700, cursor: "pointer" }}>
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#E9C27A" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 11.5l-8.6 8.6a5 5 0 01-7.1-7.1l8.6-8.6a3.3 3.3 0 014.7 4.7l-8.6 8.6a1.7 1.7 0 01-2.4-2.4l7.9-7.9" /></svg>

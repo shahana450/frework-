@@ -383,7 +383,7 @@ export default function FinanceLayout({ children }: { children: React.ReactNode 
   if (embedded || pathname.endsWith("/receipt")) return <ActiveBusinessProvider>{children}{!pathname.endsWith("/receipt") && <FloatingHelper />}</ActiveBusinessProvider>;   // the helper hides itself inside a window   // a window, or a thermal receipt: the page alone
   if (!subChecked) return <div style={{ minHeight: "100vh", background: "#F5F6FA" }} />;
 
-  const sidebarW = collapsed ? 96 : 300;
+  const sidebarW = collapsed ? 96 : 268;
 
   return (
     <div data-brand={brand.key} data-page={pathname === "/finance" ? "home" : undefined} style={{ display: "flex", minHeight: "100vh", background: "#F6F1E7", color: "#10241F", fontFamily: "'Manrope',system-ui,sans-serif" }}>
