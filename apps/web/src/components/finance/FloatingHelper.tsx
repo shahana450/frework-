@@ -12,6 +12,7 @@ import { setPendingFiles } from "@/lib/pendingFile";
 
 export const HELPER_HIDDEN_KEY = "fw_helper_hidden";
 export const HELPER_EVENT = "fw-helper-visibility";
+const POS_KEY = "fw_helper_pos";
 
 /** Show or hide the helper on this device (used by Help & FAQ). */
 export function setHelperHidden(hidden: boolean) {
@@ -35,6 +36,34 @@ export default function FloatingHelper() {
   const [over, setOver] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
+  // Drag anywhere (mouse or finger) — the spot is remembered; a plain tap opens the menu
+  const [pos, setPos] = useState<{ x: number; y: number } | null>(null);   // distance from the right and bottom edges
+  const drag = useRef<{ sx: number; sy: number; ox: number; oy: number; moved: boolean } | null>(null);
+  const clamp = (q: { x: number; y: number }) => ({ x: Math.min(Math.max(q.x, 6), window.innerWidth - 72), y: Math.min(Math.max(q.y, 6), window.innerHeight - 72) });
+  useEffect(() => {
+    try { const q = JSON.parse(localStorage.getItem(POS_KEY) ?? "null"); if (q && Number.isFinite(q.x) && Number.isFinite(q.y)) setPos(clamp(q)); } catch { /* */ }
+    const onResize = () => setPos(q => q ? clamp(q) : q);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+  function down(e: React.PointerEvent) {
+    const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    drag.current = { sx: e.clientX, sy: e.clientY, ox: window.innerWidth - r.right, oy: window.innerHeight - r.bottom, moved: false };
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+  }
+  function move(e: React.PointerEvent) {
+    const d = drag.current; if (!d) return;
+    const dx = e.clientX - d.sx, dy = e.clientY - d.sy;
+    if (!d.moved && Math.hypot(dx, dy) < 6) return;
+    if (!d.moved) { d.moved = true; setOpen(false); }
+    setPos(clamp({ x: d.ox - dx, y: d.oy - dy }));
+  }
+  function up() {
+    const d = drag.current; drag.current = null;
+    if (!d) return;
+    if (d.moved) { setPos(q => { if (q) try { localStorage.setItem(POS_KEY, JSON.stringify(q)); } catch { /* */ } return q; }); return; }
+    setOpen(o => !o);
+  }
 
   useEffect(() => {
     try { setInFrame(window.self !== window.top); } catch { setInFrame(true); }
@@ -62,13 +91,18 @@ export default function FloatingHelper() {
   if (hidden || inFrame || FORM_PAGE.test(path) || path.startsWith("/finance/chat-book") || path.startsWith("/finance/select-business")) return null;
 
   return (
-    <div ref={boxRef} className="fwh" onDragOver={e => { if (e.dataTransfer.types.includes("Files")) { e.preventDefault(); setOver(true); } }} onDragLeave={() => setOver(false)}
+    <div ref={boxRef} className={"fwh" + (pos ? " moved" : "") + (pos && typeof window !== "undefined" && pos.y > window.innerHeight - 360 ? " down" : "") + (pos && typeof window !== "undefined" && pos.x > window.innerWidth - 300 ? " left" : "")} style={pos ? { right: pos.x, bottom: pos.y } : undefined} onDragOver={e => { if (e.dataTransfer.types.includes("Files")) { e.preventDefault(); setOver(true); } }} onDragLeave={() => setOver(false)}
       onDrop={e => { e.preventDefault(); setOver(false); sendFiles(Array.from(e.dataTransfer.files ?? [])); }}>
       <style>{`
         .fwh{position:fixed;right:22px;bottom:22px;z-index:150;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
-        .fwh-btn{position:relative;width:60px;height:60px;border-radius:50%;border:0;padding:0;cursor:pointer;background:#0B1F1A;box-shadow:0 14px 30px -14px rgba(6,26,22,.7)}
-        .fwh-btn img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;pointer-events:none}
-        .fwh-btn::before{content:"";position:absolute;inset:-3px;border-radius:50%;border:2px solid #C9A24A;opacity:.85}
+        .fwh-btn{position:relative;width:60px;height:60px;border-radius:50%;border:0;padding:0;cursor:grab;touch-action:none;background:#0B1F1A;box-shadow:0 14px 30px -14px rgba(6,26,22,.7);animation:fwhBob 3.2s ease-in-out infinite}
+        .fwh-btn:active{cursor:grabbing}
+        .fwh-btn::after{content:"";position:absolute;right:1px;bottom:3px;width:12px;height:12px;border-radius:50%;background:#1D9E75;border:2px solid #FFFFFF}
+        @keyframes fwhBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+        @keyframes fwhGlow{0%,100%{opacity:.4;transform:scale(1)}50%{opacity:1;transform:scale(1.08)}}
+        @keyframes fwhTilt{0%,80%,100%{transform:rotate(0)}85%{transform:rotate(-7deg)}90%{transform:rotate(6deg)}95%{transform:rotate(-3deg)}}
+        .fwh-btn img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;pointer-events:none;user-select:none;-webkit-user-drag:none;animation:fwhTilt 6s ease-in-out infinite}
+        .fwh-btn::before{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid #5DCAA5;animation:fwhGlow 2.4s ease-in-out infinite}
         .fwh-btn.over::before{border-color:#5DCAA5;inset:-6px;opacity:1}
         .fwh-btn:focus-visible{outline:3px solid #E9C27A;outline-offset:4px}
         .fwh-badge{position:absolute;right:-6px;top:-6px;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#E9C27A;color:#10241F;font-size:12px;font-weight:800;display:grid;place-items:center;border:2px solid #FFFDF8}
@@ -79,7 +113,9 @@ export default function FloatingHelper() {
         .fwh-menu small{display:block;font-size:12px;font-weight:500;color:#5E6B66}
         .fwh-menu hr{border:0;border-top:1px solid #EFE7D6;margin:4px 6px}
         .fwh-menu .quiet{font-weight:600;color:#5E6B66}
-        @media (max-width:760px){.fwh{right:14px;bottom:calc(92px + env(safe-area-inset-bottom))}.fwh-btn{width:52px;height:52px}}
+        @media (max-width:760px){.fwh:not(.moved){right:14px;bottom:calc(92px + env(safe-area-inset-bottom))}.fwh-btn{width:52px;height:52px}}
+        .fwh.moved{transition:none}.fwh.down{flex-direction:column-reverse}.fwh.left{align-items:flex-start}
+        @media (prefers-reduced-motion:reduce){.fwh-btn,.fwh-btn img,.fwh-btn::before{animation:none}}
         @media print{.fwh{display:none}}
       `}</style>
       {open && (
@@ -102,8 +138,10 @@ export default function FloatingHelper() {
       )}
       <input ref={fileRef} type="file" multiple hidden accept="image/*,.pdf,.xlsx,.xls,.csv,.json,.doc,.docx,.txt"
         onChange={e => { const fs = Array.from(e.target.files ?? []); e.target.value = ""; setOpen(false); sendFiles(fs); }} />
-      <button className={"fwh-btn" + (over ? " over" : "")} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(o => !o)}
-        aria-label={`FreBook helper${prog ? ` — setup ${prog.done} of ${prog.total} done` : ""}`} title="FreBook helper — Guide, Ask FreBook AI, Drop a bill">
+      <button className={"fwh-btn" + (over ? " over" : "")} aria-haspopup="menu" aria-expanded={open}
+        onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { drag.current = null; }}
+        onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setOpen(o => !o); } }}
+        aria-label={`FreBook helper${prog ? ` — setup ${prog.done} of ${prog.total} done` : ""}`} title="FreBook helper — tap for Guide, FreBook AI, Drop a bill · drag to move">
         <img src="/frebook-face.jpg" alt="" width={60} height={60} draggable={false} />
         {prog && prog.done < prog.total && <span className="fwh-badge" aria-hidden="true">{prog.done}/{prog.total}</span>}
       </button>
