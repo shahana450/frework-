@@ -14,7 +14,7 @@ export type SavedInvoice = { customer_gstin?: string | null; pos?: string | null
 const r2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
 export const taxKind = (name: string): "igst" | "cgst" | "sgst" | "cess" | null => {
   const n = name.toLowerCase();
-  if (/input|itc|\brcm\b|reverse/.test(n)) return null;
+  if (/input|(?<![a-z])itc(?![a-z])|\brcm\b|reverse/.test(n)) return null;
   if (/igst/.test(n)) return "igst";
   if (/cgst/.test(n)) return "cgst";
   if (/sgst|utgst/.test(n)) return "sgst";

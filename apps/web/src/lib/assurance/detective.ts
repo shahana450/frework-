@@ -41,7 +41,7 @@ const isCreditor = (a?: DAccount) => !!a && (a.sub_type === "trade_payables" || 
 const isSuspense = (a?: DAccount) => !!a && /\b(suspense|difference|unknown|unclassified|uncategori[sz]ed|ask my accountant)\b/i.test(a.name);
 const isLoan = (a?: DAccount) => !!a && a.type === "liability" && (a.sub_type === "long_term_liability" || /\b(loan|deposit|borrowing)s?\b/i.test(a.name));
 const isGst = (a?: DAccount) => !!a && /\b(cgst|sgst|utgst|igst|gst)\b/i.test(a.name);
-const isInputGst = (a?: DAccount) => isGst(a) && /input|itc|receivable/i.test(a!.name);
+const isInputGst = (a?: DAccount) => isGst(a) && /input|(?<![a-z])itc(?![a-z])|receivable/i.test(a!.name);
 const isOutputGst = (a?: DAccount) => isGst(a) && /output|payable/i.test(a!.name);
 const isTdsPayable = (a?: DAccount) => !!a && /\btds\b/i.test(a.name) && a.type === "liability";
 const isReversal = (j: QJournal) => /^Reversal of /i.test(j.narration ?? "");

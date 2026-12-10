@@ -70,7 +70,7 @@ export function parse2BGrid(grid: unknown[][]): TwoBDoc[] {
   return out;
 }
 
-const INPUT_TAX = (n: string) => /input|itc|receivable/i.test(n) ? (/igst|integrated/i.test(n) ? "igst" : /cgst|central/i.test(n) ? "cgst" : /sgst|utgst|state/i.test(n) ? "sgst" : /cess/i.test(n) ? "cess" : null) : null;
+const INPUT_TAX = (n: string) => /input|(?<![a-z])itc(?![a-z])|receivable/i.test(n) ? (/igst|integrated/i.test(n) ? "igst" : /cgst|central/i.test(n) ? "cgst" : /sgst|utgst|state/i.test(n) ? "sgst" : /(?<![a-z])cess(?![a-z])/i.test(n) ? "cess" : null) : null;
 const CASH_BANK = /\b(cash|bank|hdfc|icici|sbi|axis|kotak|federal|canara|pnb|idfc|indusind|petty)\b/i;
 
 /** Purchase register from posted journals: any entry with input-tax lines. */

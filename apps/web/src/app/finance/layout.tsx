@@ -55,6 +55,8 @@ const FINANCE_CSS = `
 
 @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
 .fw-main { background: #F6F1E7; min-height: 100vh; padding-bottom: 96px; }
+/* Desktop density: page content at 90% so 100% browser zoom (often 125% Windows scaling) doesn't feel oversized */
+@media (min-width: 1024px) and (pointer: fine) { .fw-page { zoom: 0.9; } }
   /* Touch screens: every control at least 40px tall */
   @media (pointer: coarse) { .fw-main button, .fw-main select, .fw-main input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]) { min-height: 40px; } }
 .fw-main > div:first-child { background-color: #F6F1E7 !important; }
@@ -379,7 +381,7 @@ export default function FinanceLayout({ children }: { children: React.ReactNode 
   }, [pathname]);
 
   // Don't show sidebar on setup/pricing/admin pages, and wait for sub check
-  if (UNGUARDED.some(p => pathname.startsWith(p))) return <ActiveBusinessProvider>{children}</ActiveBusinessProvider>;
+  if (UNGUARDED.some(p => pathname.startsWith(p))) return <div className={pathname.startsWith("/finance/chat-book") ? undefined : "fw-page"}><ActiveBusinessProvider>{children}</ActiveBusinessProvider></div>;
   if (embedded || pathname.endsWith("/receipt")) return <ActiveBusinessProvider>{children}{!pathname.endsWith("/receipt") && <FloatingHelper />}</ActiveBusinessProvider>;   // the helper hides itself inside a window   // a window, or a thermal receipt: the page alone
   if (!subChecked) return <div style={{ minHeight: "100vh", background: "#F5F6FA" }} />;
 
@@ -613,7 +615,7 @@ export default function FinanceLayout({ children }: { children: React.ReactNode 
             <button onClick={() => setBizSwitched(null)} style={{ marginLeft: "auto", border: "none", background: "none", fontWeight: 800, cursor: "pointer", color: "#5A3A00" }}>OK</button>
           </div>
         )}
-        <ActiveBusinessProvider>{children}</ActiveBusinessProvider>
+        <div className={pathname.startsWith("/finance/chat-book") ? undefined : "fw-page"}><ActiveBusinessProvider>{children}</ActiveBusinessProvider></div>
         <WindowDock />
         <InstallApp />
         <FreBookGuide />

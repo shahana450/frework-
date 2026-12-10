@@ -16,7 +16,7 @@ export type GstSummary = {
 };
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
-export const outKind = (n: string) => /input|itc|reverse|rcm/i.test(n) ? null : /igst/i.test(n) ? "igst" : /cgst/i.test(n) ? "cgst" : /sgst|utgst/i.test(n) ? "sgst" : null;
+export const outKind = (n: string) => /input|(?<![a-z])itc(?![a-z])|reverse|rcm/i.test(n) ? null : /igst/i.test(n) ? "igst" : /cgst/i.test(n) ? "cgst" : /sgst|utgst/i.test(n) ? "sgst" : null;
 export const isInputTax = (n: string) => /gst/i.test(n) && /input|itc/i.test(n);
 export const isSalesLedger = (n: string) => /^sales\b|\bsales\b|sales account|revenue/i.test(n) && !/return|gst|tax/i.test(n);
 const isPurchaseLedger = (n: string) => /purchase|cost of goods/i.test(n) && !/return|gst|tax/i.test(n);

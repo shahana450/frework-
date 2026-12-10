@@ -205,7 +205,7 @@ export function topExpenses(accounts: Account[], journals: QJournal[], p: Period
 
 export function gstSummary(accounts: Account[], journals: QJournal[], p: Period): Answer {
   const out = new Set(accounts.filter(a => /gst/i.test(a.name) && /output|payable|collected/i.test(a.name)).map(a => a.id));
-  const inp = new Set(accounts.filter(a => /gst/i.test(a.name) && /input|itc|credit|receivable/i.test(a.name)).map(a => a.id));
+  const inp = new Set(accounts.filter(a => /gst/i.test(a.name) && /input|(?<![a-z])itc(?![a-z])|credit|receivable/i.test(a.name)).map(a => a.id));
   let collected = 0, paidOnPurchases = 0;
   const touched: QJournal[] = [];
   for (const j of journals.filter(inPeriod(p))) {

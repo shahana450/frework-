@@ -14,7 +14,7 @@ export function gstRole(name: string): { role: "output" | "rcm" | "input"; kind:
   if (!/gst|cess/i.test(name)) return null;
   const kind = kindOf(name);
   if (!kind) return null;
-  if (/input|itc|receivable|credit\s*ledger/i.test(name)) return { role: "input", kind };
+  if (/input|(?<![a-z])itc(?![a-z])|receivable|credit\s*ledger/i.test(name)) return { role: "input", kind };
   if (/reverse|rcm/i.test(name)) return { role: "rcm", kind };
   return { role: "output", kind };
 }

@@ -67,9 +67,9 @@ function isGSTAccount(name: string): { category: "output" | "input"; gstType: "c
   const isCGST = n.includes("cgst") || (n.includes("central") && n.includes("gst"));
   const isSGST = n.includes("sgst") || n.includes("utgst") || (n.includes("state") && n.includes("gst"));
   const isIGST = n.includes("igst") || (n.includes("integrated") && n.includes("gst"));
-  const isInput = n.includes("input") || n.includes("itc") || n.includes("tax credit") || n.includes("receivable") || n.includes("claimable");
+  const isInput = n.includes("input") || /(?<![a-z])itc(?![a-z])/.test(n) || n.includes("tax credit") || n.includes("receivable") || n.includes("claimable");
   const isOutput = n.includes("output") || n.includes("payable") || n.includes("collected");
-  const isGeneric = n.includes("gst") || n.includes("input tax") || n.includes("output tax") || n.includes("itc") || n.includes("tax credit") || n.includes("cess");
+  const isGeneric = n.includes("gst") || n.includes("input tax") || n.includes("output tax") || /(?<![a-z])itc(?![a-z])/.test(n) || n.includes("tax credit") || /(?<![a-z])cess(?![a-z])/.test(n);   // whole words: "kitchen" has "itc", "processing" has "cess"
   if (!(isCGST || isSGST || isIGST || isGeneric)) return null;
   if (!(isCGST || isSGST || isIGST) && !isInput && !isOutput) return null;
   const category = isInput ? "input" : "output";

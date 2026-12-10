@@ -46,7 +46,7 @@ export default function PartyBoard({ kind, rows, total, loading, newHref, cardHr
   const kpi = (label: string, value: ReactNode, sub: ReactNode, o: { dark?: boolean; red?: boolean; dashed?: boolean } = {}) => (
     <div style={{ background: o.dark ? T.green : T.paper, color: o.dark ? "#FFFFFF" : T.ink, border: o.dark ? "none" : `1px ${o.dashed ? "dashed #D9C79A" : `solid ${o.red ? "#EFD5CC" : T.line}`}`, borderRadius: 20, padding: "26px 28px", minWidth: 0 }}>
       <div style={{ fontSize: 12.5, letterSpacing: "0.2em", textTransform: "uppercase", color: o.dark ? "#D3DCD8" : o.red ? T.neg : T.head }}>{label}</div>
-      <div style={{ fontSize: "clamp(26px,2.6vw,36px)", margin: "12px 0 10px", color: o.red ? T.neg : undefined, fontVariantNumeric: "tabular-nums", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{value}</div>
+      <div style={{ fontSize: "clamp(22px,2vw,30px)", margin: "10px 0 8px", color: o.red ? T.neg : undefined, fontVariantNumeric: "tabular-nums", overflowWrap: "anywhere", lineHeight: 1.15 }}>{value}</div>
       <div style={{ fontSize: 15, color: o.dark ? "#C9D3CE" : T.muted }}>{sub}</div>
     </div>
   );
@@ -68,7 +68,7 @@ export default function PartyBoard({ kind, rows, total, loading, newHref, cardHr
         <div style={{ display: "flex", alignItems: "flex-end", gap: 16, flexWrap: "wrap" }}>
           <div style={{ flex: 1, minWidth: 260 }}>
             <div style={{ fontSize: 13, letterSpacing: "0.2em", color: T.head, textTransform: "uppercase" }}>FreBook · Books · {fyLabel()}</div>
-            <h1 style={{ margin: "10px 0 6px", fontSize: "clamp(40px,5.4vw,66px)", fontWeight: 400, fontStyle: "italic", lineHeight: 1.05 }}>Accounts {ar ? "Receivable" : "Payable"}</h1>
+            <h1 style={{ margin: "10px 0 6px", fontSize: "clamp(32px,3.6vw,46px)", fontWeight: 400, fontStyle: "italic", lineHeight: 1.05 }}>Accounts {ar ? "Receivable" : "Payable"}</h1>
             <div style={{ fontSize: 18, color: T.muted }}>{ar ? "Who owes you, how long it's been, and who to call first." : "What you owe, who to pay first, and what the tax law expects."}</div>
           </div>
           <label style={{ position: "relative", width: 360, maxWidth: "100%" }}>
@@ -113,7 +113,7 @@ export default function PartyBoard({ kind, rows, total, loading, newHref, cardHr
             <section style={{ background: T.paper, border: `1px solid ${T.line}`, borderRadius: 22, overflow: "hidden" }}>
               <div style={{ display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap", padding: "28px 36px" }}>
                 <div style={{ marginRight: "auto" }}>
-                  <div style={{ fontSize: 36, fontStyle: "italic" }}>Customers</div>
+                  <div style={{ fontSize: 28, fontStyle: "italic" }}>Customers</div>
                   <div style={{ fontSize: 17, color: T.muted, marginTop: 4 }}>Largest balance first · bar shows how much of each customer&apos;s billing is collected</div>
                 </div>
                 <div className="pb-seg" role="group" aria-label="Filter customers">
@@ -157,7 +157,7 @@ export default function PartyBoard({ kind, rows, total, loading, newHref, cardHr
           ) : (
             <section style={{ display: "flex", flexDirection: "column", gap: 18 }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 10 }}>
-                <span style={{ fontSize: 36, fontStyle: "italic" }}>Suppliers</span>
+                <span style={{ fontSize: 28, fontStyle: "italic" }}>Suppliers</span>
                 <span style={{ fontSize: 16, color: T.muted }}>Sorted by oldest due</span>
               </div>
               <div className="pb-cards">
@@ -170,7 +170,7 @@ export default function PartyBoard({ kind, rows, total, loading, newHref, cardHr
                     </div>
                     <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 10, marginTop: 10 }}>
                       <span style={{ fontSize: 16.5, color: T.muted }}>Outstanding</span>
-                      <span style={{ fontSize: "clamp(24px,2.2vw,32px)", color: b >= 2 ? T.neg : T.ink, fontVariantNumeric: "tabular-nums" }}>{money(r.outstanding)}</span>
+                      <span style={{ fontSize: "clamp(20px,1.8vw,26px)", color: b >= 2 ? T.neg : T.ink, fontVariantNumeric: "tabular-nums" }}>{money(r.outstanding)}</span>
                     </div>
                     <span style={{ height: 7, borderRadius: 999, background: "#EFE8DA", overflow: "hidden" }}><span style={{ display: "block", height: "100%", width: `${p * 100}%`, background: T.green }} /></span>
                     <span style={{ fontSize: 15, color: T.muted }}>Paid {money(r.settled)} of {money(r.billed)} billed</span>
@@ -190,7 +190,7 @@ export default function PartyBoard({ kind, rows, total, loading, newHref, cardHr
                     </div>
                     <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 10, marginTop: 10 }}>
                       <span style={{ fontSize: 16.5, color: T.muted }}>Debit balance</span>
-                      <span style={{ fontSize: "clamp(24px,2.2vw,32px)", fontVariantNumeric: "tabular-nums" }}>{money(-r.outstanding)}</span>
+                      <span style={{ fontSize: "clamp(20px,1.8vw,26px)", fontVariantNumeric: "tabular-nums" }}>{money(-r.outstanding)}</span>
                     </div>
                     <span style={{ fontSize: 15, color: T.muted, lineHeight: 1.6 }}>Shown apart from dues so the total payable isn&apos;t negative. Adjust against the next bill or reclassify as an advance.</span>
                     <div style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap", marginTop: "auto", paddingTop: 8 }}>

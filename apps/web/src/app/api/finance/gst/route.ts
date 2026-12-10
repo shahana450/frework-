@@ -12,7 +12,7 @@ const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env
 type Row = GstRow;
 
 // Output tax ledgers are named in several ways ("Output CGST", "GST Payable - CGST", "CGST Output"); input/ITC ledgers are excluded
-const outKind = (n: string) => /input|itc|reverse|rcm/i.test(n) ? null : /igst/i.test(n) ? "igst" : /cgst/i.test(n) ? "cgst" : /sgst|utgst/i.test(n) ? "sgst" : null;
+const outKind = (n: string) => /input|(?<![a-z])itc(?![a-z])|reverse|rcm/i.test(n) ? null : /igst/i.test(n) ? "igst" : /cgst/i.test(n) ? "cgst" : /sgst|utgst/i.test(n) ? "sgst" : null;
 const isInput = (n: string) => /gst/i.test(n) && /input|itc/i.test(n);
 
 const monthJournals = (bizId: string, from: string, to: string, types?: string[]) => sharedMonthJournals(supabase, bizId, from, to, types);
@@ -64,7 +64,7 @@ export async function GET(req: NextRequest) {
           if (!k || !/gst|cess/i.test(name)) continue;
           const dr = Number(l.dr_amount) || 0, cr = Number(l.cr_amount) || 0;
           if (/reverse|rcm/i.test(name) && !/input|itc/i.test(name)) { rcm[k] += cr - dr; continue; }
-          if (/input|itc|receivable/i.test(name)) { itc[k] += dr - cr; m.itc[k] += dr - cr; }
+          if (/input|(?<![a-z])itc(?![a-z])|receivable/i.test(name)) { itc[k] += dr - cr; m.itc[k] += dr - cr; }
         }
         byMonth.set(ym, m);
       }
