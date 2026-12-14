@@ -403,7 +403,7 @@ export default function FinanceLayout({ children }: { children: React.ReactNode 
         onMouseEnter={() => { if (collapsed && !pathname?.startsWith("/finance/chat-book") && window.matchMedia("(hover: hover) and (min-width: 760px)").matches) { clearTimeout(peekTimer.current); peekTimer.current = setTimeout(() => setPeek(true), 600); } }}
         onMouseLeave={() => { clearTimeout(peekTimer.current); setPeek(false); }}
         style={{
-        width: slim ? 96 : 300, boxShadow: peek ? "18px 0 40px -20px rgba(0,0,0,0.55)" : "none", flexShrink: 0,
+        width: slim ? 96 : 268, boxShadow: peek ? "18px 0 40px -20px rgba(0,0,0,0.55)" : "none", flexShrink: 0,
         background: slim ? "#0F2B25" : "radial-gradient(420px 360px at 0% 55%, rgba(201,162,74,0.20), transparent 70%), radial-gradient(380px 300px at 100% 0%, rgba(93,202,165,0.16), transparent 70%), linear-gradient(175deg, #15463A 0%, #0F3329 45%, #0B2A22 100%)",
         borderRight: "1px solid rgba(217,181,111,0.12)", display: "flex", flexDirection: "column",
         position: "fixed", top: 0, left: 0, bottom: 0, zIndex: 40, transition: "width 0.2s",

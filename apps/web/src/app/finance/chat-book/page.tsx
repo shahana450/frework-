@@ -832,7 +832,7 @@ export default function FreBookPage() {
 
         {/* Sidebar */}
         {sidebarOpen && (
-          <aside style={{ width: 220, borderRight: `1px solid ${BORDER}`, background: SIDEBAR, display: "flex", flexDirection: "column", flexShrink: 0, overflow: "hidden" }}>
+          <aside className="fb-hist" style={{ width: 232, borderRight: `1px solid ${BORDER}`, background: SIDEBAR, display: "flex", flexDirection: "column", flexShrink: 0, overflow: "hidden" }}>
             <div style={{ padding: "0.75rem" }}>
               <button onClick={newChat} style={{ width: "100%", background: GOLD, color: "#F5F6FA", border: "none", padding: "8px 0", borderRadius: 9, fontWeight: 800, cursor: "pointer", fontFamily: "inherit", fontSize: "0.82rem", display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}>
                 ✦ New Chat
@@ -847,19 +847,35 @@ export default function FreBookPage() {
               ))}
             </div>
             <div style={{ padding: "0.5rem 0.75rem", borderTop: `1px solid ${BORDER}`, fontSize: "0.75rem", color: MUTED }}>
-              AI-generated entries require confirmation before posting.
+              Nothing posts until you confirm it.
             </div>
             <div style={{ padding: "0.5rem 0.75rem 0.75rem", display: "flex", flexDirection: "column", gap: 6 }}>
               <Link href="/finance/select-business" style={{ fontSize: "0.78rem", fontWeight: 700, color: TEXT, textDecoration: "none" }}>⇄ Switch business</Link>
               <button onClick={async () => { if (!window.confirm("Sign out of FreBook on this device?")) return; await supabase.auth.signOut(); window.location.href = "/login"; }}
                 style={{ textAlign: "left", background: "none", border: "none", padding: 0, fontSize: "0.78rem", fontWeight: 700, color: "#B4321F", cursor: "pointer", fontFamily: "inherit" }}>↪ Sign out</button>
             </div>
+      <style>{`
+        .fb-hist{background:linear-gradient(180deg,#123A31 0%,#0D2A23 100%) !important;border-right:1px solid rgba(217,181,111,.14) !important;color:#E9E2D2}
+        .fb-hist > div:first-child{padding:14px 12px 10px !important}
+        .fb-hist > div:first-child button{background:#D9B56F !important;color:#0B1F1A !important;height:40px;padding:0 !important;border-radius:12px !important;font-size:.88rem !important;box-shadow:0 10px 22px -14px rgba(217,181,111,.8)}
+        .fb-hist > div:first-child button:hover{background:#E6C687 !important}
+        .fb-hist > div:nth-child(2){padding:2px 8px 8px !important}
+        .fb-hist > div:nth-child(2)::before{content:"Recent chats";display:block;padding:6px 8px 8px;font-size:10.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:rgba(217,181,111,.75)}
+        .fb-hist > div:nth-child(2) > button{color:#DCE6E1 !important;background:transparent !important;border:1px solid transparent !important;border-radius:10px !important;padding:9px 10px !important;font-size:.82rem !important;line-height:1.3;margin-bottom:2px !important;transition:background .15s}
+        .fb-hist > div:nth-child(2) > button:hover{background:rgba(255,255,255,.06) !important}
+        .fb-hist > div:nth-child(2) > button[style*="rgba(35, 42, 99"]{background:rgba(217,181,111,.14) !important;border-color:rgba(217,181,111,.35) !important;color:#F6E7C4 !important}
+        .fb-hist > div:nth-child(2) > div{color:rgba(220,230,225,.6) !important}
+        .fb-hist > div:nth-child(3){border-top:1px solid rgba(255,255,255,.08) !important;color:rgba(220,230,225,.6) !important;font-size:.74rem !important;padding:10px 14px 6px !important}
+        .fb-hist > div:nth-child(4){padding:4px 14px 14px !important;gap:8px !important}
+        .fb-hist > div:nth-child(4) a{color:#E9E2D2 !important}
+        .fb-hist > div:nth-child(4) button{color:#F0A792 !important}
+      `}</style>
           </aside>
         )}
 
         {/* Command Desk — clean start screen until the first message */}
         {!resumed && !messages.some(m => m.role !== "system" && !restoredIds.current.has(m.id)) && !loading && rowQueue.length === 0 ? (
-          <div className="fb-desk" style={{ flex: 1, overflowY: "auto", background: "#F6F1E7" }}>
+          <div className="fb-desk" style={{ flex: 1, minWidth: 0, overflowY: "auto", background: "#F6F1E7" }}>
             {openDrafts > 0 && (
               <div role="status" style={{ background: "#FFF4DB", color: "#8A5A00", padding: "10px clamp(16px, 4vw, 48px)", display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap", fontSize: "0.88rem", fontWeight: 600 }}>
                 <span>📝 {openDrafts} unposted draft{openDrafts === 1 ? "" : "s"} from your last visit — post or cancel {openDrafts === 1 ? "it" : "them"}.</span>
@@ -1172,7 +1188,7 @@ export default function FreBookPage() {
             </div>
           </div>
         ) : (
-        <div className="fb-conv" style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden" }}>
+        <div className="fb-conv" style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", overflow: "hidden" }}>
 
           <div className="fb-chead">
             <div style={{ minWidth: 0 }}>
