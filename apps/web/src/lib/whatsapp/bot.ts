@@ -23,7 +23,7 @@ import { fileToShelf, fyOfDate } from "../shelf";
 import { parseCommand, helpText, draftText, answerText, money, waDate, entryLines } from "./format";
 import { buildMonthGstr1, fileGstr1, monthLabel } from "../gstr1Export";
 import { monthFromText } from "../monthFromText";
-import { loginToken, loginUrl } from "./loginLink";
+import { loginToken, loginUrl, phoneAccountToken } from "./loginLink";
 import { loadOverdue, listMessage } from "../collectAlert";
 import { loadReminderData, buildDigest, type LinkPrefs } from "../reminderData";
 import { digestText } from "../reminders";
@@ -63,7 +63,16 @@ async function handleWhatsAppInner(sb: SupabaseClient, m: Incoming, meter: { not
 
   const { data: rows } = await sb.from("fw_fin_wa_links").select("business_id,user_id,fw_fin_businesses(name)").eq("phone", m.from).eq("verified", true);
   const links: Link[] = ((rows ?? []) as unknown as { business_id: string; user_id: string; fw_fin_businesses: { name: string } | null }[]).map(r => ({ business_id: r.business_id, user_id: r.user_id, name: r.fw_fin_businesses?.name ?? "Business" }));
-  if (!links.length) return NOT_LINKED;
+  if (!links.length) {
+    // Sign-up from WhatsApp: the message itself proves this number, so JOIN / LOGIN gets a one-tap link that
+    // creates the FreBook account for it (or opens the one it made before). Needs no message template.
+    if (cmd.type === "login") {
+      const token = await phoneAccountToken(sb, m.from);
+      if (!token) return "❌ Couldn't create your account right now. Sign up at frework.online/register instead.";
+      return `👋 Welcome to FreBook!\n\nTap to open your account. It's created for this WhatsApp number, so you don't need a password:\n${loginUrl(token)}\n\nWorks once and expires soon. Don't forward it.`;
+    }
+    return NOT_LINKED + "\n\nNew to FreBook? Send *JOIN* to create your account with this number.";
+  }
 
   const { data: s0 } = await sb.from("fw_fin_wa_sessions").select("*").eq("phone", m.from).maybeSingle();
   const sess: Session = { phone: m.from, business_id: s0?.business_id ?? null, pending: s0?.pending ?? null, history: (s0?.history ?? []) as Session["history"], picking: !!(s0?.pending as { picking?: boolean } | null)?.picking };

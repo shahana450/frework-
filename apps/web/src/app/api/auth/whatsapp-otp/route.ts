@@ -3,12 +3,12 @@ import { createClient } from "@supabase/supabase-js";
 import { randomInt, createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { normPhone } from "@/lib/whatsapp/format";
 import { sendLinkCode } from "@/lib/whatsapp/linkCode";
-import { loginToken, userForPhone } from "@/lib/whatsapp/loginLink";
+import { loginToken, userForPhone, phoneAccountToken } from "@/lib/whatsapp/loginLink";
 
 // Sign in with a WhatsApp number already linked to FreWork: a 6-digit code goes to that WhatsApp
 // (approved authentication template); typing it back gives a one-time sign-in token.
 const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!);
-const FALLBACK = "Or open WhatsApp and send LOGIN to FreBook — it replies with a one-tap sign-in link.";
+const FALLBACK = "Use the green button above instead: send JOIN to FreBook on WhatsApp and it replies with a one-tap link.";
 const tag = (p: string) => createHash("sha256").update(p).digest("hex").slice(0, 16);
 const since = (min: number) => new Date(Date.now() - min * 60000).toISOString();
 const count = async (action: string, t: string, min: number) =>
@@ -37,15 +37,6 @@ const limited = (k: string, max: number) => {
   const now = Date.now(); const a = (hits.get(k) ?? []).filter(x => now - x < 3600000);
   if (a.length >= max) return true; a.push(now); hits.set(k, a); return false;
 };
-async function signupToken(p: string): Promise<string | null> {
-  const email = `${p}@wa.frework.online`;
-  const { error } = await supabase.auth.admin.createUser({ email, email_confirm: true, user_metadata: { phone: `+${p}`, mobile: `+${p}`, signup: "whatsapp" } });
-  if (error && !/already|registered|exists/i.test(error.message)) { console.error("wa signup", error.message); return null; }
-  const { data, error: le } = await supabase.auth.admin.generateLink({ type: "magiclink", email });
-  if (le) { console.error("wa signup link", le.message); return null; }
-  return data?.properties?.hashed_token ?? null;
-}
-
 const log = (businessId: string, actor: string, action: string, t: string) =>
   supabase.from("fw_fin_audit_log").insert({ business_id: businessId, actor, action, source: "whatsapp", detail: { to: t } }).then(() => null, () => null);
 
@@ -81,7 +72,7 @@ export async function POST(req: NextRequest) {
       const typed = String(code ?? "").replace(/\D/g, "");
       if (who === "none") {
         if (typed.length !== 6 || !ticketOk(ticket, p, typed)) return NextResponse.json({ error: "That code doesn't match or has expired." }, { status: 400 });
-        const token = await signupToken(p);
+        const token = await phoneAccountToken(supabase, p);
         if (!token) return NextResponse.json({ error: "Couldn't create your account this way. Sign up with email." }, { status: 500 });
         return NextResponse.json({ ok: true, token, isNew: true });
       }

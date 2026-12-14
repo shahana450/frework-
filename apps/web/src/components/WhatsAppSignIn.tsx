@@ -49,7 +49,15 @@ export default function WhatsAppSignIn({ label = "Continue with WhatsApp" }: { l
   return (
     <form onSubmit={e => { e.preventDefault(); if (sent) { if (code.length === 6) void verify(); } else if (full().length >= 11) void send(); }}
       className="border border-white/12 rounded-2xl p-4 mb-5 space-y-3">
-      <p className="text-sm text-white/70">{sent ? "Type the 6-digit code FreBook sent you on WhatsApp." : "Enter your WhatsApp number. New here? The same code creates your account, so you don't need an email or password."}</p>
+      {!sent && <>
+        <a href="https://wa.me/918590874681?text=JOIN" target="_blank" rel="noopener noreferrer"
+          className="flex items-center justify-center gap-2 w-full h-12 rounded-2xl font-semibold text-[#0B1120] no-underline" style={{ background: "#25D366" }}>
+          Open WhatsApp and send JOIN
+        </a>
+        <p className="text-xs text-white/55 leading-relaxed">FreBook replies with a one-tap link that opens your account: a new one is created for your number, with no email or password. Already have an account linked to this number? The same link signs you in.</p>
+        <div className="flex items-center gap-3 text-[11px] text-white/35"><span className="flex-1 border-t border-white/10" />or get a code here<span className="flex-1 border-t border-white/10" /></div>
+      </>}
+      {sent && <p className="text-sm text-white/70">Type the 6-digit code FreBook sent you on WhatsApp.</p>}
       <div className="flex gap-2">
         <span className="h-[46px] px-3 rounded-2xl border border-white/10 bg-white/[0.04] text-white/60 text-sm grid place-items-center">+91</span>
         <input value={phone} onChange={e => setPhone(e.target.value)} inputMode="tel" autoComplete="tel-national" placeholder="98765 43210" aria-label="WhatsApp number" className={field} disabled={sent} autoFocus={!sent} />
@@ -58,7 +66,7 @@ export default function WhatsAppSignIn({ label = "Continue with WhatsApp" }: { l
       {msg && <p className={"text-xs leading-relaxed " + (msg.ok ? "text-emerald-400" : "text-amber-300")}>{msg.text}</p>}
       <div className="flex gap-2">
         {!sent
-          ? <button type="submit" disabled={busy || full().length < 11} className={green} style={{ background: "#25D366" }}>{busy ? "Sending…" : "Send code"}</button>
+          ? <button type="submit" disabled={busy || full().length < 11} className="flex-1 h-11 rounded-2xl font-semibold border border-[#25D366]/60 text-[#25D366] disabled:opacity-50">{busy ? "Sending…" : "Send code"}</button>
           : <button type="submit" disabled={busy || code.length !== 6} className={green} style={{ background: "#25D366" }}>{busy ? "Checking…" : "Continue"}</button>}
         <button type="button" onClick={reset} className="px-4 h-11 rounded-2xl border border-white/12 text-white/60 text-sm">Cancel</button>
       </div>

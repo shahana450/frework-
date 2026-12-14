@@ -15,6 +15,20 @@ export async function loginToken(sb: SupabaseClient, userId: string): Promise<st
   return data?.properties?.hashed_token ?? null;
 }
 
+/**
+ * Single-use token for the account that belongs to this WhatsApp number itself (signed up with the number,
+ * no email): created the first time, signed in to after that. Only call it once the number is proved:
+ * a message received from it, or a code it received.
+ */
+export async function phoneAccountToken(sb: SupabaseClient, phone: string): Promise<string | null> {
+  const email = `${phone}@wa.frework.online`;
+  const { error } = await sb.auth.admin.createUser({ email, email_confirm: true, user_metadata: { phone: `+${phone}`, mobile: `+${phone}`, signup: "whatsapp" } });
+  if (error && !/already|registered|exists/i.test(error.message)) { console.error("wa signup", error.message); return null; }
+  const { data, error: le } = await sb.auth.admin.generateLink({ type: "magiclink", email });
+  if (le) { console.error("wa signup link", le.message); return null; }
+  return data?.properties?.hashed_token ?? null;
+}
+
 /** Sign-in link; `next` opens a FreWork page straight after (e.g. an invoice), in business `biz`. */
 export const loginUrl = (token: string, next?: string, biz?: string) =>
   `${SITE}/auth/wa?t=${encodeURIComponent(token)}${next ? `&next=${encodeURIComponent(next)}` : ""}${biz ? `&biz=${encodeURIComponent(biz)}` : ""}`;

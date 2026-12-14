@@ -14,7 +14,7 @@ export function parseCommand(raw: string): Command {
   if (["NO", "N", "CANCEL", "NAHI", "NAI", "VENDA"].includes(up)) return { type: "no" };
   if (["HELP", "HI", "HELLO", "MENU", "START", "?"].includes(up)) return { type: "help" };
   if (["SWITCH", "BUSINESS", "CHANGE BUSINESS"].includes(up)) return { type: "switch" };
-  if (["LOGIN", "LOG IN", "SIGN IN", "DASHBOARD", "OPEN APP", "OPEN DASHBOARD", "APP"].includes(up)) return { type: "login" };
+  if (["LOGIN", "LOG IN", "SIGN IN", "SIGN UP", "SIGNUP", "JOIN", "START", "REGISTER", "DASHBOARD", "OPEN APP", "OPEN DASHBOARD", "APP"].includes(up)) return { type: "login" };
   if (/^([1-9]|[1-9]\d)$/.test(up)) return { type: "pick", n: Number(up) };
   return { type: "text", text: t };
 }
