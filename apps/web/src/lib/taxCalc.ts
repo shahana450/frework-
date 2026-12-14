@@ -130,7 +130,7 @@ export function computeTax(i: TaxInput): TaxResult {
     ...(surcharge ? [{ label: "Surcharge", amount: r0(surcharge) }] : []),
     { label: "Health & education cess (4%)", amount: r0(cess) },
     { label: "Total tax", amount: total },
-  ];
+  ].map(s => ({ ...s, amount: s.amount || 0 }));   // no "-0"
   return { regime: i.regime, grossTotal: r0(grossTotal), deductions: r0(deductions), taxableIncome: r0(taxableIncome), normalIncome: r0(normalIncome),
     slabTax: r0(normalTax), specialTax: r0(specialTax), rebate: r0(rebate), surcharge: r0(surcharge), cess: r0(cess), total,
     effectiveRate: grossTotal > 0 ? total / grossTotal : 0, steps };
