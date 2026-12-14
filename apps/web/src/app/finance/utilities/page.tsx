@@ -11,7 +11,7 @@ const TOOLS: { key: Tool; label: string; blurb: string }[] = [
   { key: "advance", label: "Advance tax", blurb: "Instalments and 234C interest" },
   { key: "hra", label: "HRA exemption", blurb: "Section 10(13A)" },
   { key: "gst", label: "GST", blurb: "Add or remove GST, CGST/SGST/IGST" },
-  { key: "tds", label: "TDS rates", blurb: "Common sections and thresholds" },
+  { key: "tds", label: "TDS rates", blurb: "New 393 sections, with the old ones" },
   { key: "emi", label: "Loan EMI", blurb: "Monthly instalment and interest" },
   { key: "words", label: "Amount in words", blurb: "Lakh and crore, for cheques and invoices" },
 ];
@@ -203,37 +203,38 @@ function Gst() {
 }
 
 // ── TDS rates ─────────────────────────────────────────────────────────────────────────────────────────────
-const TDS: [string, string, string, string][] = [
-  ["192", "Salary", "Slab rates", "Above the basic exemption"],
-  ["194A", "Interest (other than on securities)", "10%", "₹50,000 bank / post office (₹1 lakh seniors); ₹10,000 others"],
-  ["194C", "Contractors", "1% individual / HUF · 2% others", "₹30,000 single bill or ₹1 lakh in the year"],
-  ["194H", "Commission or brokerage", "2%", "₹20,000 in the year"],
-  ["194I", "Rent: land, building, furniture", "10%", "₹50,000 a month"],
-  ["194I", "Rent: plant & machinery", "2%", "₹50,000 a month"],
-  ["194-IA", "Buying immovable property", "1%", "Price ₹50 lakh or more"],
-  ["194-IB", "Rent paid by individuals / HUF (no audit)", "2%", "₹50,000 a month"],
-  ["194J", "Professional fees", "10%", "₹50,000 in the year"],
-  ["194J", "Technical services, royalty for films, call centres", "2%", "₹50,000 in the year"],
-  ["194J", "Director's fees", "10%", "No threshold"],
-  ["194Q", "Buying goods (buyer turnover over ₹10 crore)", "0.1%", "Above ₹50 lakh from one seller in the year"],
-  ["194R", "Business perquisites", "10%", "₹20,000 in the year"],
-  ["194T", "Salary, interest, commission to partners", "10%", "₹20,000 in the year"],
-  ["194N", "Cash withdrawals", "2%", "Above ₹1 crore in the year"],
-  ["206AA", "Payee without PAN", "20% (or the higher rate)", "Applies over the section's rate"],
+// [new section (Income-tax Act 2025), old section (1961), payment, rate, threshold]
+const TDS: [string, string, string, string, string][] = [
+  ["392", "192", "Salary", "Average rate (slab)", "Above the basic exemption"],
+  ["393(1) · 5(ii)", "194A", "Interest from bank, co-op bank, post office", "10%", "₹50,000 (₹1 lakh for senior citizens)"],
+  ["393(1) · 5(iii)", "194A", "Interest from others", "10%", "₹10,000 in the year"],
+  ["393(1) · 6(i)", "194C", "Contractors", "1% individual / HUF · 2% others", "₹30,000 single bill or ₹1 lakh in the year"],
+  ["393(1) · 1(ii)", "194H", "Commission or brokerage", "2%", "₹20,000 in the year"],
+  ["393(1) · 2(ii)", "194I", "Rent: land, building, furniture", "10%", "₹50,000 a month"],
+  ["393(1) · 2(ii)", "194I", "Rent: plant & machinery", "2%", "₹50,000 a month"],
+  ["393(1) · 3(i)", "194-IA", "Buying immovable property", "1%", "Price ₹50 lakh or more"],
+  ["393(1) · 2(i)", "194-IB", "Rent paid by individuals / HUF (no audit)", "2%", "₹50,000 a month"],
+  ["393(1) · 6(iii)", "194J", "Professional fees", "10%", "₹50,000 in the year"],
+  ["393(1) · 6(iii)", "194J", "Technical services, royalty for films, call centres", "2%", "₹50,000 in the year"],
+  ["393(1) · 6(iii)", "194J", "Director's fees", "10%", "No threshold"],
+  ["393(1) · 8(ii)", "194Q", "Buying goods (buyer turnover over ₹10 crore)", "0.1%", "Above ₹50 lakh from one seller in the year"],
+  ["393(1) · 8(iv)", "194R", "Business perquisites", "10%", "₹20,000 in the year"],
+  ["393(3) · 7", "194T", "Salary, interest, commission to partners", "10%", "₹20,000 in the year"],
+  ["393(3) · 5", "194N", "Cash withdrawals", "2%", "Above ₹1 crore in the year (₹3 crore co-op societies)"],
+  ["397(2)", "206AA", "Payee without PAN", "20% (5% on goods / e-commerce), or the higher rate", "Applies over the normal rate"],
 ];
 function TdsRates() {
   const [q, setQ] = useState("");
   const rows = TDS.filter(r => !q || r.join(" ").toLowerCase().includes(q.toLowerCase()));
   return (
-    <Card title="TDS rates, FY 2025-26 and 2026-27" sub="Common payments by a business to residents. Thresholds as revised from 1 April 2025.">
-      <input className="ut-search" value={q} onChange={e => setQ(e.target.value)} placeholder="Search: rent, contractor, 194J…" aria-label="Search TDS sections" />
-      <div className="ut-scroll"><table className="ut-tds"><thead><tr><th>Section</th><th>Payment</th><th>Rate</th><th>Deduct when payment exceeds</th></tr></thead>
-        <tbody>{rows.map((r, i) => <tr key={i}><td><b>{r[0]}</b></td><td>{r[1]}</td><td className="rate">{r[2]}</td><td>{r[3]}</td></tr>)}</tbody></table></div>
-      <p className="ut-note">Section numbers are from the Income-tax Act 1961. The Income-tax Act 2025 (from 1 April 2026) groups them under new section numbers with the same rates.</p>
+    <Card title="TDS rates, FY 2026-27 (Income-tax Act 2025)" sub="Common payments by a business to residents. New section with the table serial number, and the old 1961 section it replaces.">
+      <input className="ut-search" value={q} onChange={e => setQ(e.target.value)} placeholder="Search: rent, contractor, 194J, 393…" aria-label="Search TDS sections" />
+      <div className="ut-scroll"><table className="ut-tds"><thead><tr><th>New section · Table Sl.</th><th>Old</th><th>Payment</th><th>Rate</th><th>Deduct when payment exceeds</th></tr></thead>
+        <tbody>{rows.map((r, i) => <tr key={i}><td><b>{r[0]}</b></td><td className="old">{r[1]}</td><td>{r[2]}</td><td className="rate">{r[3]}</td><td>{r[4]}</td></tr>)}</tbody></table></div>
+      <p className="ut-note">The Income-tax Act 2025 applies to payments made or credited from 1 April 2026; use the old section for earlier payments. Section 393 TDS is listed by sub-section and table serial number. The serial numbers follow published section-by-section guides, not an official CBDT table, so check them against the Act before quoting them in a return.</p>
     </Card>
   );
 }
-
 // ── EMI ───────────────────────────────────────────────────────────────────────────────────────────────────
 function Emi() {
   const [p, setP] = useState(1000000), [rate, setRate] = useState(9), [yrs, setYrs] = useState(20);
@@ -321,9 +322,9 @@ const CSS = `
 .ut-sched td{padding:8px 6px 8px 0;border-top:1px solid rgba(255,255,255,.08)}.ut-sched td small{display:block;color:#9FB2AB;font-size:11px}
 .ut-search{height:42px;border:1px solid ${HT.line};border-radius:12px;padding:0 14px;font:inherit;font-size:14.5px;outline:none;max-width:360px}
 .ut-scroll{overflow-x:auto}
-.ut-tds{width:100%;border-collapse:collapse;font-size:14px;min-width:640px}
+.ut-tds{width:100%;border-collapse:collapse;font-size:14px;min-width:760px}
 .ut-tds th{text-align:left;font-size:12px;color:${HT.muted};padding:8px 10px;border-bottom:1px solid ${HT.line}}
-.ut-tds td{padding:10px;border-bottom:1px solid #F0E9DA;vertical-align:top}.ut-tds td.rate{font-weight:700;color:${HT.goldInk};white-space:nowrap}
+.ut-tds td{padding:10px;border-bottom:1px solid #F0E9DA;vertical-align:top}.ut-tds td.old{color:${HT.muted};white-space:nowrap}.ut-tds td.rate{font-weight:700;color:${HT.goldInk};white-space:nowrap}
 .ut-tds tr:hover td{background:#FBF7EE}
 .ut-bar{height:10px;border-radius:99px;background:${HT.rose};overflow:hidden}.ut-bar i{display:block;height:100%;background:${HT.mint}}
 .ut-words{font-size:20px;line-height:1.5;margin:0}
