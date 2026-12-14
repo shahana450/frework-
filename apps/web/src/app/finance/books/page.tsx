@@ -1,7 +1,7 @@
 "use client";
 import { cur, activeMoney } from "@/lib/money";
 import { matchToTally, tallyGuidFor } from "@/lib/tallyMatch";
-import { verifyOpenCompany, PUSHED_EVENT } from "@/lib/tallyPushRun";
+import { pushToTally, PUSHED_EVENT } from "@/lib/tallyPushRun";
 import { useState, useEffect, useCallback, useMemo, Fragment } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -231,76 +231,17 @@ export default function BooksPage() {
   }), [journals, pushed, inTally, showDeleted]);
 
   // ── Tally ─────────────────────────────────────────────────────────────────
+  // One push for the whole app (Books, Journals, auto-push): deleted entries are removed from Tally instead of reversed,
+  // entries deleted before reaching Tally are skipped, and a voucher Tally refuses by type is sent once as a Journal
   async function push(requested: string[]) {
     if (!bizId || conn !== "connected" || !requested.length) return;
-    // In Educational mode Tally rejects other dates, so don't send them at all
-    const blocked = eduMode ? requested.filter(id => !eduDateOk(journals.find(j => j.id === id)?.date ?? "")) : [];
-    const ids = requested.filter(id => !blocked.includes(id));
-    if (!ids.length) {
-      setPushMsg(`Not sent: Tally is in Educational mode and only accepts entries dated the 1st, 2nd or 31st. ${blocked.length} selected entr${blocked.length === 1 ? "y is" : "ies are"} on other dates. Activate your TallyPrime licence (or open a licensed Tally) and push again.`);
-      return;
-    }
     setPushing(true); setPushMsg("Checking the company open in Tally…");
-    const live = await verifyOpenCompany(port, company);
-    if (live) { setPushMsg(live); setPushing(false); return; }
-    const tallyUrl = `http://localhost:${port}`;
-    const next = { ...pushed };
-    let ok = 0, failed = 0, newLedgers = 0;
+    const dates = Object.fromEntries(requested.map(id => [id, journals.find(j => j.id === id)?.date ?? ""]));
     try {
-      for (let b = 0; b < ids.length; b += 50) {
-        const batch = ids.slice(b, b + 50);
-        setPushMsg(`Preparing ${b + 1}–${b + batch.length} of ${ids.length}…`);
-        const res = await fetch("/api/finance/tally-push", {
-          method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ journal_ids: batch, business_id: bizId, company_name: company }),
-        });
-        const data = await res.json();
-        if (!res.ok || !data.vouchers) throw new Error(data.error ?? "Could not prepare vouchers");
-
-        // Create any ledgers Tally doesn't have yet (Tally ignores ones that exist)
-        const ledgers = (data.all_ledger_names ?? []) as { name: string; type: string; group?: string }[];
-        if (ledgers.length) {
-          const masters = `<?xml version="1.0" encoding="utf-8"?><ENVELOPE><HEADER><TALLYREQUEST>Import Data</TALLYREQUEST></HEADER><BODY><IMPORTDATA><REQUESTDESC><REPORTNAME>All Masters</REPORTNAME>${company ? `<STATICVARIABLES><SVCURRENTCOMPANY>${xmlEsc(company)}</SVCURRENTCOMPANY></STATICVARIABLES>` : ""}</REQUESTDESC><REQUESTDATA>${ledgers.map(l => `<TALLYMESSAGE><LEDGER NAME="${xmlEsc(l.name)}" ACTION="Create"><NAME>${xmlEsc(l.name)}</NAME><PARENT>${xmlEsc(l.group ?? LEDGER_GROUP[l.type] ?? "Indirect Expenses")}</PARENT></LEDGER></TALLYMESSAGE>`).join("")}</REQUESTDATA></IMPORTDATA></BODY></ENVELOPE>`;
-          try {
-            const mt = await (await tallyFetch(tallyUrl, masters, 15000)).text();
-            newLedgers += parseInt(mt.match(/<CREATED>\s*(\d+)/i)?.[1] ?? "0", 10);
-          } catch { /* vouchers will report missing ledgers */ }
-        }
-
-        let tallyLeds: Record<string, string> | null = null;   // Tally's ledgers, read once if a voucher is refused
-        for (const v of data.vouchers as { id: string; entry_no: string; xml: string; date: string; opening?: boolean }[]) {
-          // Opening balances replace the ones already on Tally's ledgers — make sure that's intended
-          if (v.opening && !window.confirm(`${v.entry_no} is your opening balances entry. It will SET the opening balance of each ledger in Tally${company ? ` company "${company}"` : ""} (replacing any opening balance already there), not create a voucher.\n\nDo this only if the Tally company's "Books beginning from" date is ${v.date} — e.g. a new company for this year.\n\nContinue?`)) { failed++; next[v.id] = { error: "Skipped — opening balances not sent to Tally." }; continue; }
-          setPushMsg(`Pushing ${v.entry_no} (${ok + failed + 1}/${ids.length})…`);
-          try {
-            const text = await (await tallyFetch(tallyUrl, v.xml, 15000)).text();
-            const reply = parseImportReply(text);
-            if (!reply.ok) {
-              let msg = explainTallyError(reply.error ?? "Tally rejected the voucher", eduMode, port, v.date);
-              // Refused without a named reason (usually "exceptions"): find the ledger that doesn't match Tally
-              if (/^tally rejected the voucher/i.test(reply.error ?? "") && !(eduMode && !eduDateOk(v.date))) {
-                try { tallyLeds = tallyLeds ?? await readTallyLedgerGroups(tallyUrl, company || null); msg = ledgerDiagnosisMessage(diagnoseTallyLedgers(v.xml, tallyLeds)); } catch { /* keep the general message */ }
-              }
-              next[v.id] = { error: msg, target: company || null }; failed++;
-            }
-            else { next[v.id] = { at: new Date().toISOString(), target: company || null }; ok++; }
-          } catch (e) {
-            next[v.id] = { error: explainTallyError(e instanceof Error ? e.message : "Network error", eduMode, port), target: company || null }; failed++;
-          }
-          await new Promise(r => setTimeout(r, 50));
-        }
-      }
-      const ledgerNote = newLedgers ? ` ${newLedgers} new ledger${newLedgers > 1 ? "s" : ""} created in Tally.` : "";
-      const heldNote = blocked.length ? ` ${blocked.length} not sent — Educational mode only accepts the 1st, 2nd and 31st.` : "";
-      setPushMsg(failed ? `${ok} pushed to Tally, ${failed} failed — reasons are shown on each row.${ledgerNote}${heldNote}` : `✓ ${ok} entr${ok === 1 ? "y" : "ies"} pushed to Tally.${ledgerNote}${heldNote}`);
-    } catch (e) {
-      setPushMsg(e instanceof Error ? e.message : "Push failed");
-    }
-    savePushed(next); setSelected(new Set()); setPushing(false);
-    const results = ids.filter(id => next[id]).map(id => "at" in next[id]
-      ? { journal_id: id, status: "pushed" as const, external_ref: tallyGuidFor(id) }
-      : { journal_id: id, status: "failed" as const, error: (next[id] as { error: string }).error });
-    if (results.length) fetch("/api/finance/integrations/sync", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ business_id: bizId, provider: "tally", target: company, results }) }).catch(() => { /* kept locally */ });
+      const r = await pushToTally({ bizId, ids: requested, dates, company, port, educational: eduMode, onProgress: setPushMsg });
+      setPushMsg(r.message);
+    } catch (e) { setPushMsg(e instanceof Error ? e.message : "Push failed"); }
+    setSelected(new Set()); setPushing(false);
   }
 
   const selectable = visible.filter(j => j.status === "posted" && !j.reversed_by);
@@ -568,7 +509,7 @@ export default function BooksPage() {
                     <datalist id="books-ledgers">{ledgers.map(l => <option key={l.id} value={l.name} />)}</datalist>
                   </label>
                 </div>
-                {inTallyNow > 0 && <div style={{ fontSize: "0.86rem", background: "#FFF4DB", border: "1px solid #F2D29B", color: "#5C3E00", borderRadius: 10, padding: "9px 11px", lineHeight: 1.5 }}>⚠ {inTallyNow} of these {inTallyNow === 1 ? "is" : "are"} already in Tally. After changing, delete the old voucher{inTallyNow === 1 ? "" : "s"} in Tally (or push the cancellations) before pushing the corrected ones, so nothing is counted twice.</div>}
+                {inTallyNow > 0 && <div style={{ fontSize: "0.86rem", background: "#FFF4DB", border: "1px solid #F2D29B", color: "#5C3E00", borderRadius: 10, padding: "9px 11px", lineHeight: 1.5 }}>⚠ {inTallyNow} of these {inTallyNow === 1 ? "is" : "are"} already in Tally. On the next push FreBook deletes the old voucher{inTallyNow === 1 ? "" : "s"} in Tally and sends the corrected ones, so nothing is counted twice.</div>}
                 <label style={{ display: "flex", flexDirection: "column", gap: 5, fontSize: "0.82rem", fontWeight: 700 }}>Why? <span style={{ fontWeight: 500, color: T.muted }}>Saved in the audit log.</span>
                   <input value={chgReason} onChange={e => setChgReason(e.target.value)} placeholder="e.g. Expense bills should be Journal so Tally accepts them" maxLength={300} style={sel} />
                 </label>
@@ -594,7 +535,7 @@ export default function BooksPage() {
                   Total {fmt(total)}: {chosen.slice(0, 4).map(j => j.entry_no).join(", ")}{chosen.length > 4 ? ` +${chosen.length - 4} more` : ""}.<br />
                   Each entry is cancelled by a reversing entry on the same date, so your books, reports and GST no longer count it. Both stay on record, and the audit log keeps who deleted it, when and why.
                 </div>
-                {inTallyNow > 0 && <div style={{ fontSize: "0.86rem", background: "#FFF4DB", border: "1px solid #F2D29B", color: "#5C3E00", borderRadius: 10, padding: "9px 11px", lineHeight: 1.5 }}>⚠ {inTallyNow} of these {inTallyNow === 1 ? "is" : "are"} already in Tally. After deleting, push the cancellation entries (under “Not in Tally”) to cancel {inTallyNow === 1 ? "it" : "them"} in Tally too — or delete {inTallyNow === 1 ? "it" : "them"} in Tally yourself.</div>}
+                {inTallyNow > 0 && <div style={{ fontSize: "0.86rem", background: "#FFF4DB", border: "1px solid #F2D29B", color: "#5C3E00", borderRadius: 10, padding: "9px 11px", lineHeight: 1.5 }}>⚠ {inTallyNow} of these {inTallyNow === 1 ? "is" : "are"} already in Tally. On the next push (automatic when Auto-push is on) FreBook deletes {inTallyNow === 1 ? "that voucher" : "those vouchers"} in Tally — no reversal entries are sent.</div>}
                 <label style={{ display: "flex", flexDirection: "column", gap: 5, fontSize: "0.82rem", fontWeight: 700 }}>
                   Why are you deleting {chosen.length === 1 ? "it" : "them"}? <span style={{ fontWeight: 500, color: T.muted }}>Saved in the audit log.</span>
                   <input autoFocus value={delReason} onChange={e => setDelReason(e.target.value)} placeholder="e.g. Posted twice — wrong GST from first upload" maxLength={300} style={{ height: 42, borderRadius: 10, border: `1px solid ${T.line}`, padding: "0 12px", fontSize: "0.95rem", fontFamily: SANS, color: T.ink }} />
@@ -695,7 +636,7 @@ export default function BooksPage() {
                           <span style={{ fontFamily: SERIF, fontSize: "1.12rem", fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap", textAlign: "right" }}>{fmt(amountOf(j))}</span>
                           <span className="bk-src" onClick={e => e.stopPropagation()} style={{ display: "flex", justifyContent: "flex-end" }}>
                             {j.status === "posted" && !done
-                              ? <button onClick={() => push([j.id])} disabled={!on || pushing} title={on ? (failed ? "Push this entry to Tally again" : `${srcPill} — push this entry to Tally`) : "Connect to Tally first"} className="bk-push" style={{ border: `1px solid ${failed ? T.neg : T.gold}`, color: failed ? T.neg : T.goldInk, cursor: on && !pushing ? "pointer" : "not-allowed", opacity: on ? 1 : 0.6 }}><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{failed ? <path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v5h5" /> : <path d="M5 12h14M13 6l6 6-6 6" />}</svg>{failed ? "Retry" : "Push"}</button>
+                              ? <button onClick={() => push([j.id])} disabled={!on || pushing} title={on ? (failed ? "Push this entry to Tally again" : `${srcPill} — push this entry to Tally`) : "Connect to Tally first"} className="bk-push" style={{ border: `1px solid ${failed ? T.neg : T.gold}`, color: failed ? T.neg : T.goldInk, cursor: on && !pushing ? "pointer" : "not-allowed", opacity: on ? 1 : 0.6 }}><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{failed ? <path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v5h5" /> : <path d="M5 12h14M13 6l6 6-6 6" />}</svg>{failed ? "Retry" : j.reversal_of ? "Remove in Tally" : "Push"}</button>
                               : <span style={{ display: "inline-flex", alignItems: "center", gap: 6, height: 28, padding: "0 11px", borderRadius: 999, border: `1px solid ${T.line}`, background: "#FFFFFF", fontSize: "0.76rem", fontWeight: 700, color: src === "tally" ? "#4A5651" : T.pos, whiteSpace: "nowrap" }}><span aria-hidden="true" style={{ width: 6, height: 6, borderRadius: 99, background: src === "tally" ? "#4A5651" : T.pos }} />{srcPill}</span>}
                           </span>
                         </div>
