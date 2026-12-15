@@ -1732,6 +1732,11 @@ function TransactionCard({ msg, editing, editLines, editDate, editNarration, onE
   onCancel: () => void;
 }) {
   const tx = msg.transaction!;
+  // The customer / supplier on a new ledger is a debtor / creditor, never an expense
+  const partyHead = (l: { account: string; suggested_type?: string | null }) =>
+    l.suggested_type === "debtors" || l.suggested_type === "creditors" ? l.suggested_type
+    : tx.party_name && l.account.trim().toLowerCase() === tx.party_name.trim().toLowerCase() ? (/sale|receipt|credit_note/i.test(tx.transaction_type) ? "debtors" : /purchase|expense|payment|debit_note/i.test(tx.transaction_type) ? "creditors" : undefined)
+    : undefined;
   const BORDER = "#E8DFCC";
   const lines = editing ? editLines : tx.lines;
   const totalDr = lines.reduce((s, l) => s + (l.debit ?? 0), 0);
@@ -1864,12 +1869,12 @@ function TransactionCard({ msg, editing, editLines, editDate, editNarration, onE
                 <td style={{ padding: "0.6rem 0", paddingLeft: !editing && line.credit > 0 ? "1.6rem" : 0 }}>
                   {!editing && <span style={{ display: "inline-grid", placeItems: "center", width: 28, height: 20, marginRight: 8, borderRadius: 6, fontSize: "0.75rem", fontWeight: 900, letterSpacing: "0.04em", background: line.debit > 0 ? "#12352D" : "#F3E8D2", color: line.debit > 0 ? "#D9B56F" : "#8A6420", verticalAlign: "middle" }}>{line.debit > 0 ? "DR" : "CR"}</span>}
                   {editing ? (
-                    <LedgerPicker value={line.account} ledgers={ledgers} isNew={line.is_new_account} head={heads[line.account]}
+                    <LedgerPicker value={line.account} ledgers={ledgers} isNew={line.is_new_account} head={heads[line.account] ?? partyHead(line)}
                       onPick={(name, o) => { const l = [...editLines]; l[i] = { ...l[i], account: name, is_new_account: o.isNew }; onEditLines(l); }} />
                   ) : msg.status === "posted" || msg.status === "cancelled" ? (
                     <span>{line.account}</span>
                   ) : (
-                    <LedgerPicker value={line.account} ledgers={ledgers} isNew={line.is_new_account} head={heads[line.account]}
+                    <LedgerPicker value={line.account} ledgers={ledgers} isNew={line.is_new_account} head={heads[line.account] ?? partyHead(line)}
                       recent={[...new Set(lines.map(x => x.account))]} onPick={(name, o) => onPickLine(i, name, o)} />
                   )}
                 </td>

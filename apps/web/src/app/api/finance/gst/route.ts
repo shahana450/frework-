@@ -72,9 +72,9 @@ export async function GET(req: NextRequest) {
       const r2 = (n: number) => Math.round(n * 100) / 100;
       const round = (t: Tax): Tax => ({ igst: r2(t.igst), cgst: r2(t.cgst), sgst: r2(t.sgst), cess: r2(t.cess) });
       const home = biz?.state ?? null;
-      const all = docsFromJournals(rows.filter(j => j.type === "sales" || j.type === "credit_note").map(toSrc), contacts ?? []);
+      const all = docsFromJournals(rows.filter(j => j.type === "sales" || j.type === "credit_note").map(toSrc), contacts ?? [], biz?.gstin ?? null);
       const t3 = table3(all, home, { taxable: r2(rcmTaxable), ...round(rcm) });
-      const months = annual ? [...byMonth.keys()].sort().map(ym => ({ month: ym, ...table3(docsFromJournals(byMonth.get(ym)!.sales, contacts ?? []), home).a, itc: round(byMonth.get(ym)!.itc) })) : undefined;
+      const months = annual ? [...byMonth.keys()].sort().map(ym => ({ month: ym, ...table3(docsFromJournals(byMonth.get(ym)!.sales, contacts ?? [], biz?.gstin ?? null), home).a, itc: round(byMonth.get(ym)!.itc) })) : undefined;
       const b2b = all.filter(d => d.gstin && d.kind !== "credit_note"), b2c = all.filter(d => !d.gstin && d.kind !== "credit_note"), notes = all.filter(d => d.kind === "credit_note");
       const total = (ds: typeof all) => ds.reduce((s, d) => ({ taxable: r2(s.taxable + d.items.reduce((a, i) => a + i.taxable, 0)), tax: r2(s.tax + d.items.reduce((a, i) => a + i.igst + i.cgst + i.sgst + (i.cess ?? 0), 0)), count: s.count + 1 }), { taxable: 0, tax: 0, count: 0 });
       let booksCash: number | null = null;

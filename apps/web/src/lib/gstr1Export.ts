@@ -99,7 +99,7 @@ export async function buildMonthGstr1(sb: SupabaseClient, bizId: string, month: 
   const inSeries = (s: SrcJournal) => /^(INV|CN|DN)\//.test(s.entry_no ?? "");
   const left = src.filter(s => !inSeries(s));
   // Every sale is reported; ones outside the INV / CN / DN series are flagged so their invoice numbers get checked
-  const docs = docsFromJournals(src, contacts ?? []);
+  const docs = docsFromJournals(src, contacts ?? [], (biz as { gstin?: string } | null)?.gstin ?? null);
   // Sales booked without an HSN / SAC get one from the month's code, Items, earlier invoices or FreBook AI
   const hsnNotes = await fillHsn(sb, bizId, docs, { monthCode: opts.defaultHsn ?? null, bizName: (biz as { name?: string } | null)?.name ?? null }).catch(e => { console.error("fillHsn", e); return [] as string[]; });
   const result = buildGstr1(gstin, (biz as { state?: string } | null)?.state ?? null, month, docs, opts);

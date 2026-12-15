@@ -79,6 +79,7 @@ export async function POST(req: NextRequest) {
       : { data: null };
     const custGstin = customerGstin(transaction.party_gstin, original_message, (savedCust as { gstin?: string | null } | null)?.gstin, gstin);
     const plan = country === "IN" ? planCashSale(transaction, custGstin, isCashBankAcc) : null;
+    const saleGstin = country === "IN" && /sale/i.test(transaction.transaction_type ?? "") && !/return|credit/i.test(transaction.transaction_type ?? "") ? custGstin : null;
     const saleLines = plan ? plan.sale : transaction.lines;
     const allLines = plan ? [...plan.sale, ...plan.receipt] : transaction.lines;
     const heads: Record<string, string> = { ...(account_heads ?? {}) };
@@ -114,7 +115,7 @@ export async function POST(req: NextRequest) {
           original_message, ai_narrative: transaction.narrative, transaction_type: transaction.transaction_type,
           party: transaction.party_name, gst: transaction.gst, tds: transaction.tds, ai_confidence: transaction.confidence,
           warnings: transaction.warnings, document_summary: transaction.document_summary ?? null, confirmed_by: user_id, fx: transaction.fx ?? null,
-          ...(plan ? { customer_gstin: plan.gstin, split_from_cash_sale: true } : {}),
+          ...(saleGstin ? { customer_gstin: saleGstin } : {}), ...(plan ? { split_from_cash_sale: true } : {}),
         },
       });
     } catch (e) {
@@ -127,12 +128,15 @@ export async function POST(req: NextRequest) {
     const journal = { id: posted.id };
     let entryNo = posted.entryNo;
     let receiptNo: string | null = null;
-    if (plan) {
+    if (saleGstin && transaction.party_name?.trim()) {
       // The customer keeps their GSTIN (GSTR-1 reports the sale as B2B against it)
-      const { data: cust } = await supabase.from("fw_fin_contacts").select("id,gstin").eq("business_id", business_id).ilike("name", escLike(plan.customer)).limit(1).maybeSingle();
-      const state = STATE_CODES[plan.gstin.slice(0, 2)] ?? null;
-      if (cust && !(cust as { gstin?: string | null }).gstin) await supabase.from("fw_fin_contacts").update({ gstin: plan.gstin, ...(state ? { state } : {}) }).eq("id", (cust as { id: string }).id);
-      else if (!cust) await supabase.from("fw_fin_contacts").insert({ business_id, name: plan.customer, type: "customer", gstin: plan.gstin, state, is_active: true, ledger_account_id: resolved.ids.get(plan.customer)?.id ?? null }).then(() => null, () => null);
+      const custName = transaction.party_name.trim();
+      const { data: cust } = await supabase.from("fw_fin_contacts").select("id,gstin").eq("business_id", business_id).ilike("name", escLike(custName)).limit(1).maybeSingle();
+      const state = STATE_CODES[saleGstin.slice(0, 2)] ?? null;
+      if (cust && !(cust as { gstin?: string | null }).gstin) await supabase.from("fw_fin_contacts").update({ gstin: saleGstin, ...(state ? { state } : {}) }).eq("id", (cust as { id: string }).id);
+      else if (!cust) await supabase.from("fw_fin_contacts").insert({ business_id, name: custName, type: "customer", gstin: saleGstin, state, is_active: true, ledger_account_id: resolved.ids.get(custName)?.id ?? null }).then(() => null, () => null);
+    }
+    if (plan) {
       // 2. The receipt: cash / bank received from the customer against the invoice
       try {
         const rc = await postJournal(supabase, {

@@ -26,3 +26,10 @@ test("customer GSTIN from AI, message or saved customer — never our own", () =
   assert.equal(customerGstin(null, "sold 32AAHCF3500G1Z8", null, "32AAHCF3500G1Z8"), null);
   assert.equal(customerGstin(null, "", "29ABCDE1234F1Z5", null), "29ABCDE1234F1Z5");
 });
+
+import { entryGstin } from "../../src/lib/gstr1Source";
+test("GSTR-1 reads the customer GSTIN recorded or typed on the entry", () => {
+  assert.equal(entryGstin({ original_message: "sales to albarakah 32ABXFA8462C1ZA rs 50000 on credit" }, "32AAHCF3500G1Z8"), "32ABXFA8462C1ZA");
+  assert.equal(entryGstin({ customer_gstin: "29ABCDE1234F1Z5" }, null), "29ABCDE1234F1Z5");
+  assert.equal(entryGstin({ original_message: "our gstin 32AAHCF3500G1Z8 sale 100" }, "32AAHCF3500G1Z8"), null);
+});

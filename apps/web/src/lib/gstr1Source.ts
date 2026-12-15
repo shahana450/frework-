@@ -23,7 +23,17 @@ export const taxKind = (name: string): "igst" | "cgst" | "sgst" | "cess" | null 
 };
 export const isPartySide = (name: string) => /debtor|receivable|bank|cash|\bhdfc|\bsbi|\bicici|\baxis|\bkotak|upi|wallet/i.test(name);
 
-export function docsFromJournals(journals: SrcJournal[], contacts: SrcContact[]): Doc[] {
+const GSTIN_RE = /\b\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]\b/g;
+/** A customer GSTIN recorded on the entry (FreBook AI) or typed in the message that made it — never our own. */
+export function entryGstin(meta: Record<string, unknown> | null | undefined, own?: string | null): string | null {
+  const o = (own ?? "").toUpperCase();
+  const rec = typeof meta?.customer_gstin === "string" ? meta.customer_gstin.toUpperCase() : "";
+  if (rec && rec !== o) return rec;
+  const msg = typeof meta?.original_message === "string" ? meta.original_message.toUpperCase() : "";
+  return (msg.match(GSTIN_RE) ?? []).find(g => g !== o) ?? null;
+}
+
+export function docsFromJournals(journals: SrcJournal[], contacts: SrcContact[], ownGstin?: string | null): Doc[] {
   const byId = new Map(contacts.map(c => [c.id, c]));
   const byName = new Map(contacts.map(c => [c.name.trim().toLowerCase(), c]));
   const docs: Doc[] = [];
@@ -63,7 +73,8 @@ export function docsFromJournals(journals: SrcJournal[], contacts: SrcContact[])
     }
     docs.push({
       kind, no, date: j.date, party: j.party_name ?? c?.name ?? null,
-      gstin: saved?.customer_gstin ?? c?.gstin ?? null, partyState: saved?.customer_state ?? c?.state ?? null, pos: saved?.pos ?? null,
+      // The customer's GSTIN: the saved invoice, the customer, else the one recorded or typed on the entry itself
+      gstin: saved?.customer_gstin ?? c?.gstin ?? entryGstin(j.metadata, ownGstin) ?? null, partyState: saved?.customer_state ?? c?.state ?? null, pos: saved?.pos ?? null,
       value: r2(j.total), items, derived, ref: j.id, contactId: j.contact_id ?? c?.id ?? null,
     });
   }
