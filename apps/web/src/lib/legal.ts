@@ -12,12 +12,12 @@ export const LEGAL = {
   ksum: "DIPP298701/2026/KSUM6094",   // Kerala Startup Mission unique ID, issued 15 Dec 2026, valid to 16 Nov 2036
   address: "Building No. 1523/68, C/o Sunil Paul C.M Mathew, Brothers Arcade, Nadakkavu, Eranhipalam, Kozhikode, Kerala 673006",   // registered office
   courts: "Kozhikode, Kerala",
-  grievanceName: "",         // the person named as Grievance Officer
+  grievanceName: "Fasalu Rahman K",         // the person named as Grievance Officer
   grievanceEmail: "legal@frework.online",
   supportEmail: "support@frework.online",
   billingEmail: "billing@frework.online",
   effective: "16 November 2026",
-  version: "1.5",   // 1.5: GSTIN added; 1.4: operated by Frenode (OPC) Private Limited (CIN, registered office)
+  version: "1.6",   // 1.6: Grievance Officer named; 1.5: GSTIN added; 1.4: operated by Frenode (OPC) Private Limited (CIN, registered office)
   // previous:   // 1.1: email provider (Resend) listed; WhatsApp alerts, bank-statement reading and page-allowance use described
 } as const;
 
