@@ -159,7 +159,7 @@ export function Footer() {
         <div className="mt-14 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4"
           style={{ borderTop: "1px solid rgba(184,144,58,0.12)" }}>
           <p className="text-xs" style={{ color: "#C4B49A" }}>
-            © {new Date().getFullYear()} FreWork — India’s Business Platform · FreBook is a product of FRENODE (OPC) PRIVATE LIMITED · CIN U62011KL2026OPC108016
+            © {new Date().getFullYear()} FreWork — India’s Business Platform · FreBook is a product of FRENODE (OPC) PRIVATE LIMITED · CIN U62011KL2026OPC108016 · GSTIN 32AAHCF3500G1Z8 · DPIIT-recognised startup (DIPP298701) · Kerala Startup Mission (KSUM6094)
           </p>
           <div className="flex items-center gap-2">
             <span className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse" />

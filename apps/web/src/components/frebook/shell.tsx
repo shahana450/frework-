@@ -31,7 +31,7 @@ export function FbFooter() {
         <Link href="/frebook/tally-ai">Connect Tally with AI</Link>
         <Link href="/services/accounting">Virtual Accountant</Link>
         <Link href="/contact">Contact</Link>
-        <p>© {new Date().getFullYear()} FreWork — India’s Business Platform · FreBook is a product of FRENODE (OPC) PRIVATE LIMITED · CIN U62011KL2026OPC108016</p>
+        <p>© {new Date().getFullYear()} FreWork — India’s Business Platform · FreBook is a product of FRENODE (OPC) PRIVATE LIMITED · CIN U62011KL2026OPC108016 · GSTIN 32AAHCF3500G1Z8 · DPIIT-recognised startup (DIPP298701) · Kerala Startup Mission (KSUM6094)</p>
       </div>
     </footer>
   );

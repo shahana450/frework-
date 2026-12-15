@@ -7,15 +7,17 @@ export const LEGAL = {
   pan: "AAHCF3500G",
   tan: "CHNF05722D",
   incorporated: "16 November 2026",
-  gstin: "",                 // add once GST registration is granted
-  address: "C/o Sunil Paul C.M Mathew, Brothers Arcade, Nadakkavu, Eranhipalam, Kozhikode, Kerala 673006",   // registered office
+  gstin: "32AAHCF3500G1Z8",  // GST REG-06, regular registration, valid from 12 December 2026
+  dpiit: "DIPP298701",       // DPIIT startup recognition, issued 14 Dec 2026, valid to 15 Nov 2036 (IT Services · Product Development)
+  ksum: "DIPP298701/2026/KSUM6094",   // Kerala Startup Mission unique ID, issued 15 Dec 2026, valid to 16 Nov 2036
+  address: "Building No. 1523/68, C/o Sunil Paul C.M Mathew, Brothers Arcade, Nadakkavu, Eranhipalam, Kozhikode, Kerala 673006",   // registered office
   courts: "Kozhikode, Kerala",
   grievanceName: "",         // the person named as Grievance Officer
   grievanceEmail: "legal@frework.online",
   supportEmail: "support@frework.online",
   billingEmail: "billing@frework.online",
   effective: "16 November 2026",
-  version: "1.4",   // 1.4: operated by Frenode (OPC) Private Limited (CIN, registered office)
+  version: "1.5",   // 1.5: GSTIN added; 1.4: operated by Frenode (OPC) Private Limited (CIN, registered office)
   // previous:   // 1.1: email provider (Resend) listed; WhatsApp alerts, bank-statement reading and page-allowance use described
 } as const;
 
