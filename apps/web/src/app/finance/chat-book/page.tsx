@@ -815,6 +815,12 @@ export default function FreBookPage() {
         </div>
         {/* The business you're working in, in the middle of the bar */}
         <div className="fb-bizname" title={bizName} style={{ flex: 1, minWidth: 0, textAlign: "center", fontFamily: "'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif", fontSize: "1.15rem", fontWeight: 700, color: "#F4EFE4", letterSpacing: "0.02em", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", padding: "0 12px" }}>{bizName}</div>
+        <div className="fb-spacer" aria-hidden="true" style={{ flex: 1, display: "none" }} />
+        {/* Keep the bar on one line: the tagline and the middle business name give way first (the name is in the pill already) */}
+        <style>{`.fb-tag{white-space:nowrap}
+          @media (max-width: 1750px) { .fb-tag { display: none !important; } }
+          @media (max-width: 1600px) { .fb-bizname { display: none !important; } .fb-spacer { display: block !important; } }
+          @media (max-width: 1350px) { .fb-toplink { padding: 6px 7px !important; } }`}</style>
         <InstallApp />
         {[
           { href: "/finance/journals", label: "Journal" },
