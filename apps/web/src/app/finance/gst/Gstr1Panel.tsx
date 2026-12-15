@@ -47,7 +47,7 @@ export default function Gstr1Panel({ bizId, month, monthLabel }: { bizId: string
             : warns.length ? `Ready to upload — ${warns.length} thing${warns.length > 1 ? "s" : ""} worth checking.`
             : "Ready to upload."}
         </span>
-        <label style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13, color: "#2E3B36", fontWeight: 600 }}>HSN / SAC for sales without one
+        <label style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13, color: "#2E3B36", fontWeight: 600 }}>Override HSN / SAC (optional)
           <input value={hsn} onChange={e => setHsn(e.target.value.replace(/\D/g, "").slice(0, 8))} onBlur={applyHsn} onKeyDown={e => e.key === "Enter" && applyHsn()} inputMode="numeric" placeholder="e.g. 998311"
             style={{ width: 110, height: 36, borderRadius: 8, border: "1px solid #D9CDB2", padding: "0 10px", fontFamily: "inherit", fontSize: 14, background: "#FFFFFF", color: "#10241F" }} />
         </label>

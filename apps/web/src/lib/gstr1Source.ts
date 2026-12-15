@@ -37,9 +37,14 @@ export function docsFromJournals(journals: SrcJournal[], contacts: SrcContact[])
     const no = (j.reference_no || j.entry_no).trim();
 
     let items: Item[];
+    // The sales ledger(s) the sale was credited to (not tax, not the customer / bank side)
+    const incomeSide = (l: SrcLine) => kind === "invoice" ? l.cr - l.dr : l.dr - l.cr;
+    const incomes = [...new Set(j.lines.filter(l => !taxKind(l.account) && !isPartySide(l.account) && incomeSide(l) > 0).map(l => l.account))];
+    const soleIncome = incomes.length === 1 ? incomes[0] : null;
+    const mainIncome = j.lines.filter(l => !taxKind(l.account) && !isPartySide(l.account) && incomeSide(l) > 0).sort((a, b) => incomeSide(b) - incomeSide(a))[0]?.account ?? null;
     let derived = false;
     if (saved?.items?.length) {
-      items = saved.items.map(i => ({ hsn: i.hsn ?? null, desc: i.desc ?? null, uqc: i.uqc ?? null, qty: i.qty ?? null, rate: Number(i.gst_rate), taxable: r2(i.taxable), igst: r2(i.igst), cgst: r2(i.cgst), sgst: r2(i.sgst), cess: r2(i.cess ?? 0) }));
+      items = saved.items.map(i => ({ hsn: i.hsn ?? null, ledger: soleIncome, desc: i.desc ?? null, uqc: i.uqc ?? null, qty: i.qty ?? null, rate: Number(i.gst_rate), taxable: r2(i.taxable), igst: r2(i.igst), cgst: r2(i.cgst), sgst: r2(i.sgst), cess: r2(i.cess ?? 0) }));
     } else {
       // Sales: tax and income are credits. Credit notes reverse them, so read the debit side.
       const side = (l: SrcLine) => kind === "invoice" ? l.cr - l.dr : l.dr - l.cr;
@@ -53,7 +58,7 @@ export function docsFromJournals(journals: SrcJournal[], contacts: SrcContact[])
       const tax = t.igst + t.cgst + t.sgst;
       if (taxable <= 0 && tax <= 0) continue; // not a GST-relevant sale
       const rate = inferRate(taxable, tax);
-      items = [{ rate: rate ?? -1, taxable: r2(taxable), igst: r2(t.igst), cgst: r2(t.cgst), sgst: r2(t.sgst), cess: r2(t.cess) }];
+      items = [{ rate: rate ?? -1, ledger: mainIncome, taxable: r2(taxable), igst: r2(t.igst), cgst: r2(t.cgst), sgst: r2(t.sgst), cess: r2(t.cess) }];
       derived = true;
     }
     docs.push({

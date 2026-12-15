@@ -19,7 +19,7 @@ export const GSTIN_RE = /^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
 const RATES = [0, 0.1, 0.25, 1, 1.5, 3, 5, 6, 7.5, 12, 18, 28, 40];
 const r2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
 
-export type Item = { hsn?: string | null; desc?: string | null; uqc?: string | null; qty?: number | null; rate: number; taxable: number; igst: number; cgst: number; sgst: number; cess?: number };
+export type Item = { hsn?: string | null; /** where an auto-filled HSN came from */ hsnFrom?: string | null; /** the sales ledger the item was credited to */ ledger?: string | null; desc?: string | null; uqc?: string | null; qty?: number | null; rate: number; taxable: number; igst: number; cgst: number; sgst: number; cess?: number };
 export type Doc = {
   kind: "invoice" | "credit_note" | "debit_note";
   no: string; date: string;                 // YYYY-MM-DD
@@ -106,7 +106,8 @@ export function buildGstr1(gstin: string, homeState: string | null, period: stri
     if (!pos) { issues.push({ level: "error", doc: d.no, text: `${label}: place of supply unknown (IGST charged but the customer's state isn't saved).` }); pos = "97"; }
     if (home && pos && inter === (pos === home)) issues.push({ level: "warn", doc: d.no, text: `${label}: ${inter ? "IGST charged although the place of supply is your own state" : "CGST/SGST charged although the place of supply is another state"}.` });
     for (const i of d.items) if (!RATES.includes(i.rate)) issues.push({ level: "error", doc: d.no, text: `${label}: tax doesn't match a single GST rate — open the invoice and split it by rate.` });
-    if (d.derived) issues.push({ level: "warn", doc: d.no, text: `${label}: no item detail saved, so HSN and quantity are missing — worked out from the ledger amounts.` });
+    if (d.derived && d.items.some(i => !i.hsn)) issues.push({ level: "warn", doc: d.no, text: `${label}: no item detail saved, so HSN and quantity are missing — worked out from the ledger amounts.` });
+    else if (d.derived) { /* HSN filled automatically (see the note on where it came from) */ }
     else for (const i of d.items) if (!i.hsn || !/^\d{4,8}$/.test(i.hsn)) issues.push({ level: "warn", doc: d.no, text: `${label}: an item has no valid HSN/SAC code (4–8 digits).` });
 
     const items = byRate(d.items.filter(i => RATES.includes(i.rate)));

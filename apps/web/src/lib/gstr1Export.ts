@@ -4,6 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { buildGstr1, type Gstr1 } from "./gstr1";
 import { docsFromJournals, type SrcJournal } from "./gstr1Source";
 import { fileToShelf, fyOfDate } from "./shelf";
+import { fillHsn } from "./hsnResolve";
 
 export type GstRow = {
   id: string; entry_no: string; date: string; type: string; reference_no: string | null; party_name?: string | null; contact_id?: string | null;
@@ -46,7 +47,7 @@ export async function buildMonthGstr1(sb: SupabaseClient, bizId: string, month: 
   const { from, to } = monthRange(month);
   const [rows, { data: biz }, { data: contacts }] = await Promise.all([
     monthJournals(sb, bizId, from, to),
-    sb.from("fw_fin_businesses").select("gstin,state").eq("id", bizId).single(),
+    sb.from("fw_fin_businesses").select("name,gstin,state").eq("id", bizId).single(),
     sb.from("fw_fin_contacts").select("id,name,gstin,state").eq("business_id", bizId),
   ]);
   // A sale is any entry that charges output GST against a sales / income ledger — a sales invoice, or a sale booked as a
@@ -98,7 +99,11 @@ export async function buildMonthGstr1(sb: SupabaseClient, bizId: string, month: 
   const inSeries = (s: SrcJournal) => /^(INV|CN|DN)\//.test(s.entry_no ?? "");
   const left = src.filter(s => !inSeries(s));
   // Every sale is reported; ones outside the INV / CN / DN series are flagged so their invoice numbers get checked
-  const result = buildGstr1(gstin, (biz as { state?: string } | null)?.state ?? null, month, docsFromJournals(src, contacts ?? []), opts);
+  const docs = docsFromJournals(src, contacts ?? []);
+  // Sales booked without an HSN / SAC get one from the month's code, Items, earlier invoices or FreBook AI
+  const hsnNotes = await fillHsn(sb, bizId, docs, { monthCode: opts.defaultHsn ?? null, bizName: (biz as { name?: string } | null)?.name ?? null }).catch(e => { console.error("fillHsn", e); return [] as string[]; });
+  const result = buildGstr1(gstin, (biz as { state?: string } | null)?.state ?? null, month, docs, opts);
+  for (const t of hsnNotes) result.issues.push({ level: "warn", text: t });
   for (const t of computedNotes) result.issues.push({ level: "warn", text: t });
   if (left.length) result.issues.push({ level: "warn", text: `${left.length} sale${left.length === 1 ? " was" : "s were"} booked outside the INV invoice series (e.g. ${left.slice(0, 3).map(s => s.entry_no).join(", ")}). They're included — check each one's invoice number (its reference) before filing.` });
   return { ...result, gstin, fileName: `GSTR1_${gstin || "GSTIN"}_${month.slice(5, 7)}${month.slice(0, 4)}.json` };
