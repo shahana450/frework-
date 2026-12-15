@@ -43,7 +43,7 @@ export const monthRange = (month: string) => ({ from: `${month}-01`, to: new Dat
 export const monthLabel = (month: string) => new Date(`${month}-01T00:00:00Z`).toLocaleDateString("en-IN", { month: "long", year: "numeric", timeZone: "UTC" });
 
 /** GSTR-1 for the month (YYYY-MM): the return plus any issues to fix before filing. */
-export async function buildMonthGstr1(sb: SupabaseClient, bizId: string, month: string, opts: { defaultHsn?: string | null } = {}): Promise<Gstr1 & { gstin: string; fileName: string }> {
+export async function buildMonthGstr1(sb: SupabaseClient, bizId: string, month: string, opts: { defaultHsn?: string | null } = {}): Promise<Gstr1 & { gstin: string; fileName: string; hsnUsed: { ledger: string; hsn: string; from: string; taxable: number; auto: boolean }[] }> {
   const { from, to } = monthRange(month);
   const [rows, { data: biz }, { data: contacts }] = await Promise.all([
     monthJournals(sb, bizId, from, to),
@@ -104,9 +104,20 @@ export async function buildMonthGstr1(sb: SupabaseClient, bizId: string, month: 
   const hsnNotes = await fillHsn(sb, bizId, docs, { monthCode: opts.defaultHsn ?? null, bizName: (biz as { name?: string } | null)?.name ?? null }).catch(e => { console.error("fillHsn", e); return [] as string[]; });
   const result = buildGstr1(gstin, (biz as { state?: string } | null)?.state ?? null, month, docs, opts);
   for (const t of hsnNotes) result.issues.push({ level: "warn", text: t });
+  // Which HSN / SAC each sales ledger used this month, and where it came from (shown on the GST page to check or change)
+  const used = new Map<string, { ledger: string; hsn: string; from: string; taxable: number; auto: boolean }>();
+  for (const d of docs) if (d.date.slice(0, 7) === month) for (const i of d.items) {
+    if (!i.hsn) continue;
+    const ledger = (i.ledger || i.desc || "Sales").trim();
+    const k = `${ledger.toLowerCase()}|${i.hsn}`;
+    const x = used.get(k) ?? { ledger, hsn: i.hsn, from: i.hsnFrom ?? "the invoice", taxable: 0, auto: !!i.hsnFrom };
+    x.taxable = Math.round((x.taxable + (d.kind === "credit_note" ? -1 : 1) * i.taxable) * 100) / 100;
+    used.set(k, x);
+  }
+  const hsnUsed = [...used.values()].sort((a, b) => b.taxable - a.taxable);
   for (const t of computedNotes) result.issues.push({ level: "warn", text: t });
   if (left.length) result.issues.push({ level: "warn", text: `${left.length} sale${left.length === 1 ? " was" : "s were"} booked outside the INV invoice series (e.g. ${left.slice(0, 3).map(s => s.entry_no).join(", ")}). They're included — check each one's invoice number (its reference) before filing.` });
-  return { ...result, gstin, fileName: `GSTR1_${gstin || "GSTIN"}_${month.slice(5, 7)}${month.slice(0, 4)}.json` };
+  return { ...result, gstin, hsnUsed, fileName: `GSTR1_${gstin || "GSTIN"}_${month.slice(5, 7)}${month.slice(0, 4)}.json` };
 }
 
 /** Files the exported JSON on the Shelf (GST rack); a newer export of the same month replaces the older copy. */

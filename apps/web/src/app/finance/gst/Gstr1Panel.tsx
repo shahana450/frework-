@@ -4,16 +4,19 @@ import Link from "next/link";
 import { downloadApiFile } from "@/lib/apiAuthClient";
 import type { Gstr1 } from "@/lib/gstr1";
 import Gstr1FilePanel from "./Gstr1FilePanel";
+import { supabase } from "@/lib/supabase";
 
 const C = { line: "#E6DFD0", ink: "#10241F", muted: "#5E6B66", primary: "#12352D", pos: "#0B7A55", posSoft: "#E3F6EE", neg: "#B4321F", negSoft: "#FDECEA", warn: "#865C1B", warnSoft: "#FFF4DB" };
 const MONO = "'IBM Plex Mono',ui-monospace,monospace";
 const fmt = (n: number) => n.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 export default function Gstr1Panel({ bizId, month, monthLabel }: { bizId: string; month: string; monthLabel: string }) {
-  const [data, setData] = useState<(Gstr1 & { gstin: string }) | null>(null);
+  const [data, setData] = useState<(Gstr1 & { gstin: string; hsnUsed?: { ledger: string; hsn: string; from: string; taxable: number; auto: boolean }[] }) | null>(null);
   const [err, setErr] = useState("");
   const [showAll, setShowAll] = useState(false);
   const [openSec, setOpenSec] = useState<string | null>(null);
+  const [reload, setReload] = useState(0);
+  const [edit, setEdit] = useState<{ ledger: string; code: string; busy?: boolean; err?: string } | null>(null);
   // HSN / SAC for sales that have none (kept per business on this device) — the portal rejects a blank code
   const hsnKey = `fw_gst_default_hsn:${bizId}`;
   const [hsn, setHsn] = useState("");
@@ -29,7 +32,7 @@ export default function Gstr1Panel({ bizId, month, monthLabel }: { bizId: string
       const d = await r.json().catch(() => ({}));
       if (!r.ok) setErr(d.error ?? "Couldn't prepare GSTR-1."); else setData(d);
     });
-  }, [bizId, month, hsnQ]);
+  }, [bizId, month, hsnQ, reload]);
 
   if (err) return <div style={{ color: C.neg, background: C.negSoft, padding: 16, borderRadius: 10 }}>{err}</div>;
   if (!data) return <div style={{ padding: 40, textAlign: "center", color: C.muted }}>Preparing GSTR-1 for {monthLabel}…</div>;
@@ -105,6 +108,56 @@ export default function Gstr1Panel({ bizId, month, monthLabel }: { bizId: string
         </div>
       </section>
 
+      {(data.hsnUsed?.length ?? 0) > 0 && (() => {
+        // Save a code for a sales ledger as an Item named after it, so every month uses it
+        const save = async () => {
+          if (!edit) return;
+          const code = edit.code.trim();
+          if (!/^\d{4,8}$/.test(code)) { setEdit({ ...edit, err: "HSN / SAC is 4 to 8 digits." }); return; }
+          setEdit({ ...edit, busy: true, err: "" });
+          const row = { hsn: code, is_service: /^99/.test(code), unit: /^99/.test(code) ? "NA" : "NOS", updated_at: new Date().toISOString() };
+          const { data: ex } = await supabase.from("fw_fin_items").select("id").eq("business_id", bizId).ilike("name", edit.ledger.replace(/[%_]/g, "\\$&")).limit(1);
+          const { error } = ex?.[0] ? await supabase.from("fw_fin_items").update(row).eq("id", (ex[0] as { id: string }).id) : await supabase.from("fw_fin_items").insert({ business_id: bizId, name: edit.ledger, ...row });
+          if (error) { setEdit({ ...edit, busy: false, err: "Couldn't save: " + error.message }); return; }
+          setEdit(null); setReload(n => n + 1);
+        };
+        return (
+          <section id="gst-hsn" style={{ background: "#FFFDF8", border: `1px solid ${C.line}`, borderRadius: 12, overflow: "hidden" }}>
+            <div style={{ padding: "12px 16px", borderBottom: `1px solid ${C.line}`, display: "flex", gap: 10, alignItems: "baseline", flexWrap: "wrap" }}>
+              <b style={{ fontSize: 14 }}>HSN / SAC used</b>
+              <span style={{ fontSize: 12.5, color: C.muted }}>Codes filled in for sales booked without one. Change one here and every month uses the new code. They're kept under <Link href="/finance/inventory" style={{ color: C.primary }}>Items</Link>.</span>
+            </div>
+            <div style={{ overflowX: "auto" }}>
+              <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13.5 }}>
+                <thead><tr style={{ background: "#F8F3E8", color: C.muted, fontSize: 12, letterSpacing: "0.05em", textTransform: "uppercase" }}>
+                  {["Sales ledger", "HSN / SAC", "Taken from", "Taxable value", ""].map((h, i) => <th key={i} style={{ padding: "8px 14px", textAlign: i === 3 ? "right" : "left", fontWeight: 700 }}>{h}</th>)}
+                </tr></thead>
+                <tbody>{data.hsnUsed!.map(h => {
+                  const editing = edit?.ledger === h.ledger;
+                  return (
+                    <tr key={h.ledger + h.hsn} style={{ borderTop: `1px solid ${C.line}` }}>
+                      <td style={{ padding: "9px 14px", fontWeight: 600 }}>{h.ledger}</td>
+                      <td style={{ padding: "9px 14px", fontFamily: MONO }}>
+                        {editing ? <input autoFocus value={edit!.code} onChange={e => setEdit({ ...edit!, code: e.target.value.replace(/\D/g, "").slice(0, 8), err: "" })} onKeyDown={e => { if (e.key === "Enter") void save(); if (e.key === "Escape") setEdit(null); }} inputMode="numeric" aria-label={`HSN / SAC for ${h.ledger}`}
+                          style={{ width: 110, height: 32, borderRadius: 8, border: "1px solid #D9CDB2", padding: "0 8px", fontFamily: MONO, fontSize: 14 }} /> : h.hsn}
+                        {editing && edit!.err && <div style={{ color: C.neg, fontSize: 12, fontFamily: "inherit", marginTop: 4 }}>{edit!.err}</div>}
+                      </td>
+                      <td style={{ padding: "9px 14px", color: h.auto ? C.warn : C.muted, fontSize: 13 }}>{h.auto ? h.from.replace(/^your /, "Your ") : "The invoice"}</td>
+                      <td style={{ padding: "9px 14px", textAlign: "right", fontFamily: MONO }}>{fmt(h.taxable)}</td>
+                      <td style={{ padding: "9px 14px", textAlign: "right", whiteSpace: "nowrap" }}>
+                        {h.auto && (editing
+                          ? <><button onClick={() => void save()} disabled={edit!.busy} style={{ height: 30, padding: "0 14px", borderRadius: 999, border: "none", background: C.primary, color: "#FFFFFF", fontWeight: 700, cursor: "pointer", marginRight: 6 }}>{edit!.busy ? "Saving…" : "Save"}</button>
+                              <button onClick={() => setEdit(null)} style={{ height: 30, padding: "0 12px", borderRadius: 999, border: `1px solid ${C.line}`, background: "#FFFFFF", color: C.ink, cursor: "pointer" }}>Cancel</button></>
+                          : <button onClick={() => setEdit({ ledger: h.ledger, code: h.hsn })} style={{ height: 30, padding: "0 14px", borderRadius: 999, border: `1px solid ${C.line}`, background: "#FFFFFF", color: C.primary, fontWeight: 700, cursor: "pointer" }}>Change</button>)}
+                      </td>
+                    </tr>
+                  );
+                })}</tbody>
+              </table>
+            </div>
+          </section>
+        );
+      })()}
       {data.issues.length > 0 && (() => {
         // Problems grouped by invoice, in plain words, each with the place to fix it
         const plain = (t: string) => t.replace(/^[^:]+:\s*/, "")
@@ -126,7 +179,7 @@ export default function Gstr1Panel({ bizId, month, monthLabel }: { bizId: string
             {general.map((i, k) => (
               <div key={"g" + k} style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", padding: "10px 12px", borderRadius: 10, background: i.level === "error" ? C.negSoft : C.warnSoft, fontSize: 13.5 }}>
                 <span style={{ flex: 1, minWidth: 220 }}>{i.text}</span>
-                <Link href="/finance/settings/business" style={linkBtn}>Open Business Details →</Link>
+                {/HSN/.test(i.text) ? <a href="#gst-hsn" style={linkBtn}>Check HSN / SAC ↓</a> : <Link href="/finance/settings/business" style={linkBtn}>Open Business Details →</Link>}
               </div>
             ))}
             {shownDocs.map(([no, list]) => {
