@@ -2,7 +2,8 @@
 // It never imports the file readers itself — the Node route passes them in — so it can run at the edge.
 import { NextRequest, NextResponse, after } from "next/server";
 import { relevantAccounts } from "@/lib/aiLedgers";
-import { planCashSale, customerGstin, GSTIN_IN_TEXT } from "@/lib/saleSplit";
+import { planCashSale, customerGstin } from "@/lib/saleSplit";
+import { partyByGstin, matchParty, type Party } from "@/lib/partyResolve";
 import { createClient } from "@supabase/supabase-js";
 import type Anthropic from "@anthropic-ai/sdk";
 import { getAI, asJson } from "@/lib/ai";
@@ -272,21 +273,37 @@ Format: plain text. Use "- " for bullet points and "1. " for steps; **bold** for
     parsed.narrative = verdict.narration;
     for (const b of verdict.blocked) parsed.warnings.unshift(`⛔ ${b}`);
 
+    // The party: a GSTIN or a short name in the message means a saved customer / supplier when one matches
+    let partyGstin: string | null = null;
+    if (biz.country === "IN" || !biz.country) {
+      const accs = (accounts ?? []) as { name: string; type?: string; sub_type?: string | null }[];
+      const party = (parsed.party_name ?? "").trim();
+      const typedG = customerGstin(parsed.party_gstin, message, null, biz.gstin);
+      const rename = (to: string) => {
+        if (party) parsed.lines = parsed.lines.map(l => l.account.trim().toLowerCase() === party.toLowerCase() ? { ...l, account: to, is_new_account: !accs.some(a => a.name.trim().toLowerCase() === to.toLowerCase()) } : l);
+        parsed.party_name = to;
+      };
+      if (typedG) {
+        partyGstin = typedG;
+        const hit = await partyByGstin(supabase, business_id, typedG);
+        if (hit && hit.name.toLowerCase() !== party.toLowerCase()) { rename(hit.name); parsed.warnings.push(`ℹ GSTIN ${typedG} is your saved party “${hit.name}”.`); }
+      } else if (party && !accs.some(a => a.name.trim().toLowerCase() === party.toLowerCase())) {
+        const { data: cs } = await supabase.from("fw_fin_contacts").select("name,gstin").eq("business_id", business_id).eq("is_active", true).limit(2000);
+        const parties: Party[] = [...((cs ?? []) as Party[]), ...accs.filter(a => /receivable|payable|debtor|creditor/i.test(`${a.sub_type ?? ""} ${a.type ?? ""}`)).map(a => ({ name: a.name, gstin: null }))];
+        const m = matchParty(party, parties);
+        const pick = m.exact ?? (m.options.length === 1 ? m.options[0] : null);
+        if (pick) { if (pick.name !== party) { rename(pick.name); parsed.warnings.push(`ℹ “${party}” taken as your saved party “${pick.name}”. Change it in the ledger box if that's wrong.`); } partyGstin = pick.gstin ?? null; }
+        else if (m.options.length > 1) parsed.warnings.push(`⚠ “${party}” matches more than one saved party: ${m.options.slice(0, 5).map(o => o.name).join(", ")}. Pick the right one in the ledger box, or keep it as a new party.`);
+      } else if (party) {
+        const { data: c } = await supabase.from("fw_fin_contacts").select("gstin").eq("business_id", business_id).ilike("name", party.replace(/[%_]/g, "\\$&")).limit(1).maybeSingle();
+        partyGstin = (c as { gstin?: string | null } | null)?.gstin ?? null;
+      }
+    }
+
     // A cash / bank sale to a customer with a GSTIN posts as two entries — say so on the draft
     if ((biz.country === "IN" || !biz.country) && /sale/i.test(parsed.transaction_type ?? "") && !/return|credit/i.test(parsed.transaction_type ?? "")) {
       const accs = (accounts ?? []) as { name: string; type?: string; sub_type?: string | null }[];
-      const typed = customerGstin(parsed.party_gstin, message, null, biz.gstin);
-      // The customer: the saved contact with that GSTIN (the message may give only the GSTIN), else the one named
-      const party = (parsed.party_name ?? "").trim();
-      const partyIsGstin = !party || GSTIN_IN_TEXT.test(party.toUpperCase());
-      const { data: byGstin } = typed ? await supabase.from("fw_fin_contacts").select("name,gstin").eq("business_id", business_id).ilike("gstin", typed).limit(1).maybeSingle() : { data: null };
-      const { data: byName } = !typed && !partyIsGstin ? await supabase.from("fw_fin_contacts").select("name,gstin").eq("business_id", business_id).ilike("name", party.replace(/[%_]/g, "\\$&")).limit(1).maybeSingle() : { data: null };
-      const g = typed ?? ((byName as { gstin?: string | null } | null)?.gstin ?? null);
-      const contactName = (byGstin as { name?: string } | null)?.name ?? null;
-      if (contactName && (partyIsGstin || contactName.toLowerCase() !== party.toLowerCase())) {
-        if (partyIsGstin) parsed.lines = parsed.lines.map(l => l.account.trim().toUpperCase() === party.toUpperCase() ? { ...l, account: contactName } : l);
-        parsed.party_name = partyIsGstin ? contactName : parsed.party_name;
-      }
+      const g = partyGstin;
       if (g) parsed.party_gstin = g;
       const cb = (n: string) => { const a = accs.find(x => x.name.trim().toLowerCase() === n.trim().toLowerCase()); return a && (a.sub_type === "bank" || a.sub_type === "cash") ? true : undefined; };
       const plan = planCashSale(parsed, g, cb);

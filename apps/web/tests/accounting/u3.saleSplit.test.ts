@@ -33,3 +33,12 @@ test("GSTR-1 reads the customer GSTIN recorded or typed on the entry", () => {
   assert.equal(entryGstin({ customer_gstin: "29ABCDE1234F1Z5" }, null), "29ABCDE1234F1Z5");
   assert.equal(entryGstin({ original_message: "our gstin 32AAHCF3500G1Z8 sale 100" }, "32AAHCF3500G1Z8"), null);
 });
+
+import { matchParty } from "../../src/lib/partyResolve";
+test("short name finds the saved party; several matches are listed, not guessed", () => {
+  const ps = [{ name: "albarakah", gstin: "32ABXFA8462C1ZA" }, { name: "Raheem Traders", gstin: null }, { name: "Raheem Stores", gstin: null }];
+  assert.equal(matchParty("albar", ps).options.length, 1);
+  assert.equal(matchParty("Albarakah", ps).exact?.name, "albarakah");
+  assert.equal(matchParty("raheem", ps).options.length, 2);
+  assert.equal(matchParty("xyz co", ps).options.length, 0);
+});
