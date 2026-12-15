@@ -1299,10 +1299,10 @@ export default function FreBookPage() {
                   <div style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
                     <img src="/frebook-face.jpg" alt="" aria-hidden="true" className="fb-av" width={32} height={32} style={{ width: 32, height: 32, borderRadius: "50%", objectFit: "cover", flexShrink: 0, boxShadow: "0 0 0 2px #FFFFFF, 0 0 0 3px #9FE1CB" }} />
                     <div style={{ flex: 1, minWidth: 0, maxWidth: 720, background: "#FFFFFF", border: "1px solid #E6DFD0", borderRadius: "6px 18px 18px 18px", padding: "14px 16px", display: "grid", gap: 12 }}>
-                      <div style={{ fontSize: "0.98rem", color: "#10241F" }}>{msg.help.length > 3 ? "Here's what I can do for you:" : msg.help[0]?.title ? "Here's how:" : ""}</div>
+                      {(msg.help.length > 3 || msg.help[0]?.title) && <div style={{ fontSize: "0.98rem", color: "#10241F" }}>{msg.help.length > 3 ? "Here's what I can do for you:" : "Here's how:"}</div>}
                       {msg.help.map(h => (
                         <div key={h.title} style={{ display: "grid", gap: 3 }}>
-                          <div style={{ fontWeight: 700, color: "#0F2B25", fontSize: "0.93rem" }}>{h.title}</div>
+                          {h.title && <div style={{ fontWeight: 700, color: "#0F2B25", fontSize: "0.93rem" }}>{h.title}</div>}
                           <div style={{ color: "#2E3B36", fontSize: "0.9rem", lineHeight: 1.55, whiteSpace: "pre-line" }}>{h.body}</div>
                           {h.href && h.href !== "/finance/chat-book" && <a href={h.href} style={{ color: "#8A6420", fontSize: "0.85rem", fontWeight: 600 }}>Open {h.title} →</a>}
                         </div>
@@ -1320,7 +1320,7 @@ export default function FreBookPage() {
                 )}
 
                 {/* AI response */}
-                {msg.role === "ai" && !msg.answer && (
+                {msg.role === "ai" && !msg.answer && !msg.help && (msg.transaction || msg.text) && (
                   <div style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
                     <img src="/frebook-face.jpg" alt="" aria-hidden="true" className="fb-av" width={32} height={32} style={{ width: 32, height: 32, borderRadius: "50%", objectFit: "cover", flexShrink: 0, boxShadow: "0 0 0 2px #FFFFFF, 0 0 0 3px #9FE1CB" }} />
                     <div style={{ flex: 1, minWidth: 0, maxWidth: 720, display: "flex", flexDirection: "column", gap: "0.5rem" }}>
@@ -1332,6 +1332,10 @@ export default function FreBookPage() {
                         </div>
                       )}
 
+                      {/* A plain reply with no entry */}
+                      {!msg.transaction && msg.text && (
+                        <div style={{ alignSelf: "flex-start", background: "#FFFFFF", border: "1px solid #E6DFD0", borderRadius: "6px 18px 18px 18px", padding: "12px 16px", fontSize: "0.98rem", color: "#10241F", lineHeight: 1.55, whiteSpace: "pre-wrap" }}>{msg.text}</div>
+                      )}
                       {/* Compliance + smart checks, shown above the entry so they're read before posting */}
                       {msg.transaction && msg.transaction.status === "complete" && msg.status !== "posted" && msg.status !== "cancelled" && (
                         <ReviewChecks bizId={bizId}
@@ -1467,8 +1471,9 @@ export default function FreBookPage() {
               .fb-conv > .fb-composer > div { max-width: none !important; margin: 0 !important; gap: 18px !important; display: flex; flex-direction: column !important; border:1px solid rgba(217,181,111,.22); border-radius:26px; padding:24px 22px 22px }
               .fb-conv .fb-chips { display:none !important }
               .fb-conv > .fb-banner { display:none }
-              .fb-conv > .fb-thread { grid-area: thread; background:#F3EEE5 !important }
-              .fb-conv > .fb-thread > div { max-width: 1040px !important; font-family:${SERIF_F} }
+              .fb-conv > .fb-thread { grid-area: thread; background:#F3EEE5 !important; overflow-x:hidden; min-width:0 }
+              .fb-conv > .fb-thread > div { max-width: 1040px !important; margin: 0 auto !important; padding-left: clamp(20px,3vw,40px) !important; padding-right: clamp(28px,4vw,56px) !important; box-sizing: border-box; font-family:${SERIF_F} }
+              .fb-conv > .fb-chead { margin-right: clamp(28px,4vw,56px) !important; min-width:0 }
               .fb-chead { display:flex; grid-area: head; align-items:flex-end; justify-content:space-between; gap:16px; flex-wrap:wrap; margin: 26px clamp(16px,3vw,40px) 0; padding-bottom:16px; border-bottom:1px solid #E2D6BD }
               .fb-ctitle { margin:4px 0 0; font-family:${SERIF_F}; font-weight:400; font-size:clamp(1.6rem,2.4vw,2.2rem); color:#10241F }
               .fb-ctitle i { color:#12352D }
