@@ -7,6 +7,7 @@ type Costs = {
   setup: string | null; usdInr: number;
   month: { label: string; dayOfMonth: number; daysInMonth: number };
   ai: { model: string; provider: string; calls: number; input: number; output: number; usd: number; inr: number }[];
+  features?: { feature: string; calls: number; input: number; output: number; inr: number; timedOut: number }[]; featureSetup?: string | null;
   totals: { aiCalls: number; aiInr: number; waReplies: number; waBusiness: number; waInr: number; mtdInr: number; projectedInr: number };
   storage: { files: number; bytes: number };
   books: { journals: number; businesses: number };
@@ -223,6 +224,24 @@ export default function AdminCosts() {
                 <span key={x.day} title={`${x.day}: ${inr(x.inr)} · ${x.ai} AI calls · ${x.wa} WhatsApp`} style={{ flex: 1, height: `${(x.inr / max) * 100}%`, minHeight: x.inr ? 2 : 0, background: C.navy, borderRadius: "3px 3px 0 0", opacity: 0.85 }} />
               ))}
             </div>
+          </div>
+
+          {/* AI by feature: where the money goes */}
+          <div>
+            <div style={{ fontSize: 12.5, fontWeight: 800, marginBottom: 8 }}>AI by feature · this month <span style={{ fontWeight: 400, color: C.muted }}>(costliest first)</span></div>
+            {d.featureSetup ? <div style={{ fontSize: 13, color: C.muted }}>{d.featureSetup}</div> : !d.features?.length ? <div style={{ fontSize: 13, color: C.muted }}>No feature-labelled calls yet — they start from today.</div> : (
+              <table style={{ width: "100%", fontSize: 12.5, borderCollapse: "collapse" }}>
+                <thead><tr style={{ color: C.muted, textAlign: "left" }}><th style={{ padding: "4px 0" }}>Feature</th><th style={{ textAlign: "right" }}>Calls</th><th style={{ textAlign: "right" }}>Avg tokens in</th><th style={{ textAlign: "right" }}>Cost</th></tr></thead>
+                <tbody>{d.features.map(f => (
+                  <tr key={f.feature} style={{ borderTop: `1px solid ${C.line}` }}>
+                    <td style={{ padding: "6px 0" }}>{f.feature}{f.timedOut ? <span style={{ color: "#B4321F" }}> · {num(f.timedOut)} timed out</span> : null}</td>
+                    <td style={{ textAlign: "right" }}>{num(f.calls)}</td>
+                    <td style={{ textAlign: "right", color: C.muted }}>{tok(f.calls ? Math.round(f.input / f.calls) : 0)}</td>
+                    <td style={{ textAlign: "right", fontWeight: 800 }}>{inr(f.inr)}</td>
+                  </tr>
+                ))}</tbody>
+              </table>
+            )}
           </div>
 
           {/* AI by model */}

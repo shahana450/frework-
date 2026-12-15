@@ -38,7 +38,7 @@ async function geminiCreate(params: CreateParams) {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   let data: any = {};
   for (let i = 0; i < attempts.length; i++) {
-    // The free tier sometimes hangs rather than failing: give each try 12 s (75 s with a document — reading
+    // The free tier sometimes hangs rather than failing: give each try 30 s (75 s with a document — reading
     // 8 statement pages into JSON regularly takes longer than 40 s), then treat it as busy
     const hasFile = params.messages.some(m => typeof m.content !== "string" && m.content.some(b => b.type !== "text"));
     try {
@@ -46,11 +46,13 @@ async function geminiCreate(params: CreateParams) {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY! },
         body: JSON.stringify(body),
-        signal: AbortSignal.timeout(hasFile ? 75000 : 12000),
+        signal: AbortSignal.timeout(hasFile ? 75000 : 30000),
       });
       data = await res.json();
     } catch (e) {
       if (!(e instanceof Error && /timeout|abort/i.test(e.name + e.message))) throw e;
+      // Google keeps working on (and bills) a request we gave up on: count it, so the costs panel matches the bill
+      logUsage({ kind: "ai", provider: "gemini", model: `${attempts[i]} (timed out)`, input_tokens: Math.round(JSON.stringify(body).length / 4), output_tokens: 0 });
       res = new Response(null, { status: 503 }); data = { error: { message: "high demand (timed out)" } };
       continue;
     }

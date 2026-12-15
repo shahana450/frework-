@@ -9,8 +9,9 @@ const STOP = new Set("the and for with from paid received sold bought to of on i
 const words = (s: string) => s.toLowerCase().replace(/[^a-z0-9 ]+/g, " ").split(/\s+/).filter(w => w.length >= 3 && !STOP.has(w) && !/^\d+$/.test(w));
 const isMoney = (a: Acc) => a.sub_type === "bank" || a.sub_type === "cash" || a.type === "bank" || a.type === "cash";
 
-export function relevantAccounts<T extends Acc>(accounts: T[], text: string, cap = 80): T[] {
-  if (accounts.length <= cap) return accounts;
+export function relevantAccounts<T extends Acc>(accounts: T[], text: string, cap = 45): T[] {
+  // Small books go whole; bigger ones send only the ledgers the message points at (plus bank/cash and core ledgers)
+  if (accounts.length <= 50) return accounts;
   const want = new Set(words(text));
   const scored = accounts.map((a, i) => {
     const aw = words(a.name);

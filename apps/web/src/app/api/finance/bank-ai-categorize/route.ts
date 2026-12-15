@@ -39,7 +39,7 @@ export async function POST(req: NextRequest) {
     const { rows, business_id } = await req.json() as { rows: BankRow[]; business_id: string };
     const gate = await requireBusiness(req, business_id);
     if (gate instanceof NextResponse) return gate;
-    tagUsage(business_id, gate.user.id);
+    tagUsage(business_id, gate.user.id, "bank ledger suggestions");
     if (!rows?.length) return NextResponse.json({ error: "rows and business_id required" }, { status: 400 });
     const list = rows.slice(0, 60);
 

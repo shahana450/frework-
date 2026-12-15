@@ -1,5 +1,6 @@
 // FreBook on WhatsApp. A registered number acts as its FreWork user: drafts entries (posted only on YES) and answers questions
 // with the same engine, rules, compliance checks and duplicate guard as FreBook in the app.
+import { tagFeature } from "../usage";
 import { featureHelp, smallTalk } from "@/lib/featureHelp";
 import { relevantAccounts } from "@/lib/aiLedgers";
 import { helpAnswer, isAppQuestion, isTopicWord, HELP_FALLBACK } from "@/lib/helpSearch";
@@ -43,6 +44,7 @@ const NOT_LINKED = "👋 This number isn't linked to FreWork yet.\n\nIn the FreW
 
 // The 80% AI-credits note is added under whichever reply the message got
 export async function handleWhatsApp(sb: SupabaseClient, m: Incoming): Promise<string> {
+  tagFeature("whatsapp bot");
   const meter: { note: string | null } = { note: null };
   const reply = await handleWhatsAppInner(sb, m, meter);
   return meter.note && reply ? `${reply}\n\nℹ️ ${meter.note}` : reply;

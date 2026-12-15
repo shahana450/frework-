@@ -19,7 +19,7 @@ export async function transcribeVoice(bytes: Buffer, mime: string): Promise<stri
   }).catch(() => null);
   if (!res?.ok) { console.error("transcribe failed", res?.status ?? "no response"); return null; }
   const data = await res.json().catch(() => null);
-  logUsage({ kind: "ai", provider: "gemini", model: data?.modelVersion ?? MODEL, input_tokens: data?.usageMetadata?.promptTokenCount ?? 0, output_tokens: data?.usageMetadata?.candidatesTokenCount ?? 0 });
+  logUsage({ kind: "ai", feature: "voice note", provider: "gemini", model: data?.modelVersion ?? MODEL, input_tokens: data?.usageMetadata?.promptTokenCount ?? 0, output_tokens: data?.usageMetadata?.candidatesTokenCount ?? 0 });
   const text = (data?.candidates?.[0]?.content?.parts ?? []).map((p: { text?: string }) => p.text ?? "").join("").trim();
   return text && text !== "NOTHING" ? text.slice(0, 1000) : null;
 }

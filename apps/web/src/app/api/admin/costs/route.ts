@@ -89,6 +89,27 @@ export async function GET(req: NextRequest) {
       },
     };
 
+    // AI by feature, month to date: which part of FreBook the money goes to (rows logged with a feature label)
+    let featureSetup: string | null = null;
+    const loadFeatures = () => sb.from("fw_usage_log").select("feature,model,input_tokens,output_tokens,units").eq("kind", "ai").gte("at", monthStart.toISOString()).limit(100000);
+    let fr = await loadFeatures();
+    if (fr.error && /feature/i.test(fr.error.message)) {
+      // Add the column once, if the database lets this app run SQL; otherwise say which file to run
+      const mk = await sb.rpc("exec_sql", { sql: "alter table fw_usage_log add column if not exists feature text;" }).then(r => r, () => ({ error: { message: "no exec_sql" } }));
+      if (!mk.error) fr = await loadFeatures();
+      if (fr.error) featureSetup = "Run 2026-12-15_usage_feature.sql in Supabase to see cost by feature.";
+    }
+    const byFeature = new Map<string, { feature: string; calls: number; input: number; output: number; usd: number; timedOut: number }>();
+    for (const r of ((fr.error ? [] : fr.data) ?? []) as { feature: string | null; model: string | null; input_tokens: number | null; output_tokens: number | null; units: number | null }[]) {
+      const k = r.feature || "not labelled (before today)";
+      const f = byFeature.get(k) ?? { feature: k, calls: 0, input: 0, output: 0, usd: 0, timedOut: 0 };
+      const n = Number(r.units ?? 1), it = Number(r.input_tokens ?? 0), ot = Number(r.output_tokens ?? 0);
+      f.calls += n; f.input += it; f.output += ot; f.usd += aiCostUsd(String(r.model ?? ""), it, ot);
+      if (/timed out/.test(String(r.model ?? ""))) f.timedOut += n;
+      byFeature.set(k, f);
+    }
+    const features = [...byFeature.values()].sort((a, b) => b.usd - a.usd).map(f => ({ feature: f.feature, calls: f.calls, input: f.input, output: f.output, timedOut: f.timedOut, inr: Math.round(f.usd * USD_INR * 100) / 100 }));
+
     // Days into the month → projection for the whole month
     const dayOfMonth = now.getDate(), daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
     const mtdInr = aiUsd * USD_INR + waBusiness * WA_BUSINESS_INR;
@@ -96,6 +117,7 @@ export async function GET(req: NextRequest) {
       setup, usdInr: USD_INR, services,
       month: { label: now.toLocaleDateString("en-IN", { month: "long", year: "numeric" }), dayOfMonth, daysInMonth },
       ai: ai.map(m => ({ ...m, inr: Math.round(m.usd * USD_INR) })),
+      features, featureSetup,
       totals: {
         aiCalls: ai.reduce((s, m) => s + m.calls, 0), aiInr: Math.round(aiUsd * USD_INR),
         waReplies, waBusiness, waInr: Math.round(waBusiness * WA_BUSINESS_INR),
