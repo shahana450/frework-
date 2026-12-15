@@ -15,7 +15,7 @@ export type TradeItem = { desc: string; hsn: string; qty: number; uqc: string; r
 export type TradeEntry = SimpleEntry & {
   kind: TradeKind; invoiceNo: string; party: string; partyGstin: string; settledIn: string; items: TradeItem[]; itemWise: boolean;
   /** Sales / Purchase ledger, whether GST (India) or VAT, the invoice value written in the sheet, and a note when it doesn't match */
-  ledger?: string; india?: boolean; invoiceValue?: number | null; warning?: string | null;
+  ledger?: string; india?: boolean; home?: string; invoiceValue?: number | null; warning?: string | null;
 };
 export type TradeContext = { homeGstin?: string | null; country?: string | null };
 
@@ -58,7 +58,10 @@ function header(grid: unknown[][]) {
       cgst: at("cgst", "cgstamount", "centraltax", "centraltaxamount"), sgst: at("sgst", "sgstamount", "utgst", "sgstutgst", "statetax", "statetaxamount"),
       igst: at("igst", "igstamount", "integratedtax", "integratedtaxamount"), total: at("invoicevalue", "invoiceamount", "invoicetotal", "billvalue", "billamount", "totalvalue", "total", "grandtotal"),
     };
-    const sales = h.some(x => ["customer", "customername", "salesledger", "receivedin", "customergstin"].includes(x));
+    // Any other way of heading the GSTIN / party columns ("GSTIN/UIN of Recipient", "Receiver Name", "Party GST No" …)
+    if (c.gstin < 0) c.gstin = h.findIndex(x => /gstin|gstn|gstno|gstnumber|gstregno/.test(x));
+    if (c.party < 0) c.party = h.findIndex(x => /(customer|supplier|party|receiver|recipient|buyer|vendor|billed?to|trade|legal)name|^name$|^(receiver|recipient|buyer|billto)$/.test(x));
+    const sales = h.some(x => ["customer", "customername", "salesledger", "receivedin", "customergstin"].includes(x) || /receiver|recipient|buyer|billto/.test(x));
     const purchase = h.some(x => ["supplier", "suppliername", "purchaseledger", "paidfrom", "suppliergstin", "vendor"].includes(x));
     if (c.date < 0 || c.party < 0 || (c.rate < 0 && c.cgst < 0 && c.igst < 0) || (!sales && !purchase)) continue;
     const itemWise = c.item >= 0 && c.qty >= 0 && c.price >= 0;
@@ -94,7 +97,9 @@ export function parseTradeGrid(grid: unknown[][], ctx: TradeContext = {}): Trade
   for (let i = h.row + 1; i < grid.length; i++) {
     const r = grid[i] ?? [];
     const num = (k: number) => { const n = cellNum(cell(r, k)); return isNaN(n) ? 0 : n; };
-    const row: Row = { row: i + 1, date: cellDate(cell(r, h.date)) || "", rawDate: txt(cell(r, h.date)), no: txt(cell(r, h.no)), party: txt(cell(r, h.party)), gstin: txt(cell(r, h.gstin)).toUpperCase(), pos: posCode(txt(cell(r, h.pos))),
+    // No GSTIN column (or it's empty): a GSTIN written in any other cell of the row
+    const anyGstin = () => { for (const v of r) { const s = txt(v).toUpperCase(); if (GSTIN.test(s)) return s; } return ""; };
+    const row: Row = { row: i + 1, date: cellDate(cell(r, h.date)) || "", rawDate: txt(cell(r, h.date)), no: txt(cell(r, h.no)), party: txt(cell(r, h.party)), gstin: txt(cell(r, h.gstin)).toUpperCase() || anyGstin(), pos: posCode(txt(cell(r, h.pos))),
       ledger: txt(cell(r, h.ledger)), settled: txt(cell(r, h.settled)), nar: txt(cell(r, h.nar)), item: txt(cell(r, h.item)), hsn: txt(cell(r, h.hsn)).replace(/\D/g, "").slice(0, 8),
       qty: num(h.qty), unit: txt(cell(r, h.unit)).toUpperCase().slice(0, 8), price: num(h.price), taxable: num(h.taxable), rate: normRate(num(h.rate)), rateRaw: txt(cell(r, h.rate)),
       cgst: Math.abs(num(h.cgst)), sgst: Math.abs(num(h.sgst)), igst: Math.abs(num(h.igst)), total: Math.abs(num(h.total)) };
@@ -142,7 +147,7 @@ export function parseTradeGrid(grid: unknown[][], ctx: TradeContext = {}): Trade
     const vals = g.map(r => r.total).filter(v => v > 0);
     const invoiceValue = vals.length ? (vals.every(v => Math.abs(v - vals[0]) < 0.01) ? vals[0] : r2(vals.reduce((a, b) => a + b, 0))) : null;
     e.ledger = f.ledger || (sale ? "Sales" : "Purchase");
-    e.india = india;
+    e.india = india; e.home = home;
     e.invoiceValue = invoiceValue;
     if (!e.error) rebuildTrade(e); else { const t = tradeTotals(e.items); e.debit = t.total; e.credit = t.total; }
     const what = h.itemWise ? e.items.map(i => i.desc).slice(0, 3).join(", ") + (e.items.length > 3 ? ` +${e.items.length - 3} more` : "") : "";
@@ -151,6 +156,15 @@ export function parseTradeGrid(grid: unknown[][], ctx: TradeContext = {}): Trade
     out.push(e);
   }
   return out;
+}
+
+/** The party's GSTIN changed on the review screen: redo IGST vs CGST + SGST (another state IGST, else CGST + SGST). */
+export function resplitTrade(e: TradeEntry): TradeEntry {
+  if (e.india === false || !e.home) return e;
+  const g = (e.partyGstin ?? "").trim().toUpperCase();
+  const inter = GSTIN.test(g) && g.slice(0, 2) !== e.home;
+  e.items = e.items.map(i => { const tax = r2(i.igst + i.cgst + i.sgst); const cg = inter ? 0 : r2(tax / 2); return { ...i, igst: inter ? tax : 0, cgst: cg, sgst: inter ? 0 : r2(tax - cg) }; });
+  return e;
 }
 
 /** Totals of an invoice's items. */

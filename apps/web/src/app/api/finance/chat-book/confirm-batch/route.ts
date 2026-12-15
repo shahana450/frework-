@@ -9,6 +9,7 @@ import { isCashBankAccount } from "@/lib/journalRules";
 import { extractBankRef, findDuplicates, loadBankAccount, importedOnAccount, createBatch } from "@/lib/bankImport";
 import { partyDuplicates } from "@/lib/partyDuplicate";
 import { voucherKind, isGoodsLedger } from "@/lib/voucherSeries";
+import { STATE_CODES } from "@/lib/gstinInfo";
 
 // Runs at the edge nearest the user (Mumbai for India) — next to the database, not across the world
 export const runtime = "edge";
@@ -165,6 +166,22 @@ export async function POST(req: NextRequest) {
           failures.push({ ref: it.ref, error: pe.message, code: pe.code });
         }
       }));
+    }
+    // Sales / Purchase template: the party keeps its GSTIN and state on the customer / supplier (GSTR-1 B2B, ITC, next entries)
+    const seenParty = new Set<string>();
+    for (const it of items) {
+      const g = it.gst_invoice as { customer_gstin?: string | null; supplier_gstin?: string | null; party?: string | null } | undefined;
+      const gstin = String(g?.customer_gstin || g?.supplier_gstin || "").trim().toUpperCase();
+      const name = String(g?.party || it.party_name || "").trim();
+      if (!/^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(gstin) || !name || seenParty.has(name.toLowerCase())) continue;
+      if (!results.some(r => r.ref === it.ref)) continue;
+      seenParty.add(name.toLowerCase());
+      try {
+        const state = STATE_CODES[gstin.slice(0, 2)] ?? null;
+        const { data: c } = await supabase.from("fw_fin_contacts").select("id,gstin").eq("business_id", business_id).ilike("name", name.replace(/[%_\\]/g, "\\$&")).limit(1).maybeSingle();
+        if (c && !(c as { gstin?: string | null }).gstin) await supabase.from("fw_fin_contacts").update({ gstin, ...(state ? { state } : {}) }).eq("id", (c as { id: string }).id);
+        else if (!c) await supabase.from("fw_fin_contacts").insert({ business_id, name, type: g?.customer_gstin ? "customer" : "supplier", gstin, state, is_active: true, ledger_account_id: resolved.ids.get(name)?.id ?? null });
+      } catch { /* the entry is posted; the contact can be fixed later */ }
     }
     return NextResponse.json({ results, failures, created_ledgers: resolved.created, batch_id: batchId });
   } catch (e) {

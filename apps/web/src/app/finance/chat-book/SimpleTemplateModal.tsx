@@ -21,7 +21,7 @@ function bestMatch(name: string, ledgers: string[]): string | null {
   return close.length === 1 ? close[0] : null;
 }
 import { voucherOf, type SimpleEntry } from "@/lib/simpleTemplate";
-import { tradeInvoiceMeta, rebuildTrade, normRate, type TradeEntry, type TradeItem } from "@/lib/tradeTemplate";
+import { tradeInvoiceMeta, rebuildTrade, resplitTrade, normRate, type TradeEntry, type TradeItem } from "@/lib/tradeTemplate";
 import { partyDuplicates } from "@/lib/partyDuplicate";
 import UploadProgress from "@/components/finance/UploadProgress";
 import { natureOf, mainLedgerOf, isCashBankName, VOUCHER_LABEL, VOUCHER_TONE } from "@/lib/voucherNature";
@@ -422,7 +422,7 @@ function TradeEditor({ entry, onSave, onCancel }: { entry: TradeEntry; onSave: (
     const next: TradeEntry = { ...entry, date: d.date, invoiceNo: d.invoiceNo.trim(), party: d.party.trim(), partyGstin: d.partyGstin.trim().toUpperCase(), ledger: d.ledger.trim() || entry.ledger, invoiceValue: num(d.invoiceValue) || null, items, error: null, voucherType: vtype || null, lineNames: cleanNames };
     const sale = entry.kind === "sales";
     next.narration = `${sale ? "Sale to" : "Purchase from"} ${next.party}${next.invoiceNo ? ` · ${sale ? "Inv" : "Bill"} ${next.invoiceNo}` : ""}`;
-    onSave(rebuildTrade(next));
+    onSave(rebuildTrade(next.partyGstin !== (entry.partyGstin ?? "").trim().toUpperCase() ? resplitTrade(next) : next));
   };
   const total = r2(items.reduce((s0, i) => s0 + i.taxable + i.cgst + i.sgst + i.igst, 0));
   return (

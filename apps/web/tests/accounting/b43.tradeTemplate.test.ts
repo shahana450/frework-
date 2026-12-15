@@ -71,3 +71,13 @@ test("GST split: GSTIN state decides; no GSTIN → Place of Supply if given, els
   const tax = (e: { lines: { ledger: string }[] }) => e.lines.map(l => l.ledger).filter(l => /GST/.test(l)).join(",");
   assert.deepEqual(out.map(tax), ["Output CGST,Output SGST", "Output IGST", "Output CGST,Output SGST", "Output IGST", "Output CGST,Output SGST"]);
 });
+
+test("GSTIN column under another heading (or no heading) still decides IGST", () => {
+  const out = parseTradeGrid([["Invoice No", "Receiver Name", "GSTIN/UIN of Recipient", "Invoice Date", "GST %", "Taxable Value"],
+    ["A-B2B/146", "Adkas", "29AHWPA2657C1Z8", "26-11-2026", 5, 10257.12],
+    ["A-B2B/147", "Viora", "32ECBPA3004D1ZR", "26-11-2026", 5, 1766.67]], ctx)!;
+  assert.equal(out[0].partyGstin, "29AHWPA2657C1Z8");
+  assert.deepEqual(out[0].lines.map(l => l.ledger), ["Adkas", "Sales", "Output IGST"]);
+  assert.equal(out[0].lines[2].credit, 512.86);
+  assert.deepEqual(out[1].lines.map(l => l.ledger), ["Viora", "Sales", "Output CGST", "Output SGST"]);
+});
