@@ -1,21 +1,25 @@
 "use client";
-// Utilities: stand-alone calculators (income tax, advance tax, HRA, GST, TDS rates, EMI, amount in words).
-// Nothing here reads or writes the business's books — everything is worked out in the browser.
+// Utilities: stand-alone tools (GSTIN check & filing status, due dates, GST late fee, income tax, advance tax, HRA, GST, TDS rates, EMI, amount in words).
+// Nothing here reads or writes the business's books. Only the GSTIN check calls out (to the public GST record).
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import PageHero, { HT, SERIF } from "@/components/finance/PageHero";
+import { HT, SERIF } from "@/components/finance/PageHero";
+import { GstinCheck, DueDates, LateFee, GST_CSS } from "./GstTools";
 import { computeTax, EMPTY_TAX, advanceTax, hraExemption, gstSplit, emi, inWords, type TaxInput, type AgeBand } from "@/lib/taxCalc";
 
-type Tool = "tax" | "advance" | "hra" | "gst" | "tds" | "emi" | "words";
-const TOOLS: { key: Tool; label: string; blurb: string }[] = [
-  { key: "tax", label: "Income tax", blurb: "Old vs new regime, side by side" },
-  { key: "advance", label: "Advance tax", blurb: "Instalments and 234C interest" },
-  { key: "hra", label: "HRA exemption", blurb: "Section 10(13A)" },
-  { key: "gst", label: "GST", blurb: "Add or remove GST, CGST/SGST/IGST" },
-  { key: "tds", label: "TDS rates", blurb: "New 393 sections, with the old ones" },
-  { key: "emi", label: "Loan EMI", blurb: "Monthly instalment and interest" },
-  { key: "words", label: "Amount in words", blurb: "Lakh and crore, for cheques and invoices" },
+type Tool = "gstin" | "due" | "latefee" | "gst" | "tax" | "advance" | "hra" | "tds" | "emi" | "words";
+const TOOLS: { key: Tool; label: string; blurb: string; group: string; isNew?: boolean }[] = [
+  { key: "gstin", label: "GSTIN check", blurb: "Registration and GSTR-1 / 3B filing status", group: "GST & compliance", isNew: true },
+  { key: "due", label: "Due dates", blurb: "GST, TDS and income-tax dates by month", group: "GST & compliance", isNew: true },
+  { key: "latefee", label: "Late fee & interest", blurb: "GSTR-3B / GSTR-1 filed late", group: "GST & compliance", isNew: true },
+  { key: "gst", label: "GST calculator", blurb: "Add or remove GST, CGST/SGST/IGST", group: "GST & compliance" },
+  { key: "tax", label: "Income tax", blurb: "Old vs new regime, side by side", group: "Income tax" },
+  { key: "advance", label: "Advance tax", blurb: "Instalments and 234C interest", group: "Income tax" },
+  { key: "hra", label: "HRA exemption", blurb: "Section 10(13A)", group: "Income tax" },
+  { key: "tds", label: "TDS rates", blurb: "New 393 sections, with the old ones", group: "Income tax" },
+  { key: "emi", label: "Loan EMI", blurb: "Monthly instalment and interest", group: "Everyday money" },
+  { key: "words", label: "Amount in words", blurb: "Lakh and crore, for cheques", group: "Everyday money" },
 ];
-
+const GROUPS = [...new Set(TOOLS.map(t => t.group))];
 const inr = (n: number) => "₹" + Math.round(n).toLocaleString("en-IN");
 const num = (s: string) => { const v = Number(String(s).replace(/[,₹\s]/g, "")); return isFinite(v) ? v : 0; };
 
@@ -334,26 +338,81 @@ const CSS = `
 `;
 
 export default function UtilitiesPage() {
-  const [tool, setTool] = useState<Tool>("tax");
-  useEffect(() => { const h = window.location.hash.slice(1) as Tool; if (TOOLS.some(t => t.key === h)) setTool(h); }, []);
-  const pick = (k: Tool) => { setTool(k); history.replaceState(null, "", "#" + k); };
+  const [tool, setTool] = useState<Tool>("gstin");
+  const [q, setQ] = useState("");
+  useEffect(() => {
+    const read = () => { const h = window.location.hash.slice(1) as Tool; if (TOOLS.some(t => t.key === h)) setTool(h); };
+    read(); window.addEventListener("hashchange", read);
+    return () => window.removeEventListener("hashchange", read);
+  }, []);
+  const pick = (k: Tool) => { setTool(k); history.replaceState(null, "", "#" + k); window.scrollTo({ top: 0, behavior: "smooth" }); };
+  const cur = TOOLS.find(t => t.key === tool)!;
+  const shown = TOOLS.filter(t => !q || `${t.label} ${t.blurb} ${t.group}`.toLowerCase().includes(q.toLowerCase()));
   return (
     <div style={{ minHeight: "100vh", background: HT.cream }}>
-      <style>{CSS}</style>
-      <PageHero eyebrow="Utilities · not linked to your books" title="Tax & money calculators"
-        sub="Quick calculators for income tax, advance tax, HRA, GST, TDS and loans. Nothing here reads or changes your business's books." />
-      <div className="ut-wrap">
-        <nav className="ut-tools" aria-label="Calculators">
-          {TOOLS.map(t => <button key={t.key} type="button" className={"ut-tool" + (tool === t.key ? " on" : "")} onClick={() => pick(t.key)} aria-pressed={tool === t.key}><b>{t.label}</b><small>{t.blurb}</small></button>)}
-        </nav>
-        {tool === "tax" && <IncomeTax />}
-        {tool === "advance" && <AdvanceTax />}
-        {tool === "hra" && <Hra />}
-        {tool === "gst" && <Gst />}
-        {tool === "tds" && <TdsRates />}
-        {tool === "emi" && <Emi />}
-        {tool === "words" && <Words />}
+      <style>{CSS + GST_CSS + LAYOUT_CSS}</style>
+      <div className="uh">
+        <div className="uh-in">
+          <span className="uh-eye">Utilities · free tools, not linked to your books</span>
+          <h1>{cur.label}</h1>
+          <p>{cur.blurb}</p>
+        </div>
+      </div>
+      <div className="ul">
+        <aside className="ul-rail" aria-label="Tools">
+          <input className="ul-q" value={q} onChange={e => setQ(e.target.value)} placeholder="Find a tool…" aria-label="Find a tool" />
+          {GROUPS.map(g => { const items = shown.filter(t => t.group === g); if (!items.length) return null; return (
+            <div key={g} className="ul-grp">
+              <div className="ul-gl">{g}</div>
+              {items.map(t => (
+                <button key={t.key} type="button" className={"ul-it" + (tool === t.key ? " on" : "")} onClick={() => pick(t.key)} aria-current={tool === t.key ? "page" : undefined}>
+                  <span><b>{t.label}</b>{t.isNew && <em>New</em>}</span><small>{t.blurb}</small>
+                </button>
+              ))}
+            </div>); })}
+        </aside>
+        <main className="ut-wrap ul-main">
+          {tool === "gstin" && <GstinCheck />}
+          {tool === "due" && <DueDates />}
+          {tool === "latefee" && <LateFee />}
+          {tool === "tax" && <IncomeTax />}
+          {tool === "advance" && <AdvanceTax />}
+          {tool === "hra" && <Hra />}
+          {tool === "gst" && <Gst />}
+          {tool === "tds" && <TdsRates />}
+          {tool === "emi" && <Emi />}
+          {tool === "words" && <Words />}
+        </main>
       </div>
     </div>
   );
 }
+
+const LAYOUT_CSS = `
+.uh{background:radial-gradient(600px 260px at 85% 0%,rgba(201,162,74,.22),transparent 70%),linear-gradient(170deg,#16342D,#0F2620);color:#F6F1E7}
+.uh-in{max-width:1320px;margin:0 auto;padding:26px clamp(16px,3vw,32px) 28px}
+.uh-eye{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#E9C987}
+.uh h1{margin:8px 0 4px;font-family:${SERIF};font-style:italic;font-weight:400;font-size:clamp(30px,3.6vw,44px);line-height:1.1;text-wrap:balance}
+.uh p{margin:0;color:#B9C7C1;font-size:15px}
+.ul{max-width:1320px;margin:0 auto;display:grid;grid-template-columns:260px minmax(0,1fr);gap:8px;align-items:start;padding:0 clamp(8px,2vw,20px)}
+.ul-rail{position:sticky;top:12px;margin-top:22px;display:flex;flex-direction:column;gap:14px;max-height:calc(100vh - 24px);overflow-y:auto;padding:4px 4px 20px}
+.ul-q{height:40px;border:1px solid ${HT.line};border-radius:12px;padding:0 12px;font:inherit;font-size:14px;background:#fff;outline:none}.ul-q:focus{border-color:${HT.gold}}
+.ul-grp{display:flex;flex-direction:column;gap:3px}
+.ul-gl{font-size:11.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#6B5A2E;padding:0 10px 4px}
+.ul-it{display:flex;flex-direction:column;gap:1px;text-align:left;padding:9px 12px;border-radius:12px;border:1px solid transparent;background:none;font:inherit;color:${HT.ink};cursor:pointer}
+.ul-it span{display:flex;align-items:center;gap:7px}.ul-it b{font-size:14.5px;font-weight:600}
+.ul-it em{font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;background:#E9C987;color:${HT.ink};padding:1px 7px;border-radius:99px}
+.ul-it small{font-size:12px;color:${HT.muted};line-height:1.35}
+.ul-it:hover{background:${HT.paper};border-color:${HT.line}}
+.ul-it.on{background:${HT.green};color:#fff}.ul-it.on small{color:#B9C7C1}
+.ul-it:focus-visible{outline:3px solid ${HT.gold};outline-offset:1px}
+.ul-main{max-width:none;margin:0;padding-top:22px}
+@media (max-width:900px){
+  .ul{grid-template-columns:minmax(0,1fr)}
+  .ul-rail{position:static;max-height:none;margin-top:14px;flex-direction:row;overflow-x:auto;gap:6px;padding:2px 4px 6px}
+  .ul-q,.ul-gl,.ul-it small{display:none}
+  .ul-grp{flex-direction:row;gap:6px}
+  .ul-it{flex:none;border-color:${HT.line};background:${HT.paper};padding:8px 14px;border-radius:99px}
+  .ul-main{padding-top:10px}
+}
+`;

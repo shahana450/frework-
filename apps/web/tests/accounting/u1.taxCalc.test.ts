@@ -53,3 +53,14 @@ test("HRA, GST, EMI, words", () => {
   assert.equal(inWords(123456789.5), "Rupees Twelve Crore Thirty Four Lakh Fifty Six Thousand Seven Hundred Eighty Nine and Fifty Paise Only");
   assert.equal(inWords(100000), "Rupees One Lakh Only");
 });
+
+import { lateFee, dueDates } from "../../src/lib/gstDates";
+test("GST late fee: 10 days late, ₹50/day, capped; interest 18%", () => {
+  const r = lateFee({ due: "2026-11-20", filed: "2026-11-30", nil: false, turnover: "small", tax: 100000, igstOnly: false });
+  assert.equal(r.days, 10); assert.equal(r.fee, 500); assert.equal(r.interest, 493);
+  assert.equal(lateFee({ due: "2026-01-20", filed: "2026-12-20", nil: true, turnover: "small", tax: 0, igstOnly: false }).fee, 500);
+});
+test("Due dates for January include GSTR-3B QRMP and TDS return", () => {
+  const w = dueDates(2027, 1).map(r => r.what).join("|");
+  assert.match(w, /GSTR-3B for Oct–Dec/); assert.match(w, /TDS returns 24Q \/ 26Q for Oct–Dec/);
+});

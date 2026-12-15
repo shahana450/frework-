@@ -13,6 +13,7 @@ import FloatingHelper from "@/components/finance/FloatingHelper";
 import FreBookGuide from "@/components/finance/FreBookGuide";
 import BizSwitcher from "@/components/finance/BizSwitcher";
 import SideNav from "@/components/finance/SideNav";
+import JumpTo from "@/components/finance/JumpTo";
 import NavProgress from "@/components/finance/NavProgress";
 import { useBrand, BRAND_CSS } from "@/lib/brand";
 import { usePathname, useRouter } from "next/navigation";
@@ -609,8 +610,9 @@ export default function FinanceLayout({ children }: { children: React.ReactNode 
             </div>
           )}
           {bizName && pathname !== "/finance" && !/^\/finance\/(portfolio|gst\/desk|ca-dashboard|select-business)/.test(pathname) && <div className="fw-bizbar" title={bizName} style={{ textAlign: "center", padding: "10px 16px 0", fontFamily: "'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif", fontSize: "1.2rem", fontWeight: 700, color: "#12352D", letterSpacing: "0.02em", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{bizName}</div>}
-          <div style={{ position: "relative" }}>
-          <RecentStrip pages={recent} current={pathname + search} />
+          <div className="fw-jumprow" style={{ position: "relative", display: "flex", alignItems: "center", gap: 0, padding: "0 0 0 22px", minWidth: 0 }}>
+          <div style={{ marginTop: 10 }}><JumpTo india={india} /></div>
+          <div style={{ flex: 1, minWidth: 0 }}><RecentStrip pages={recent} current={pathname + search} /></div>
           </div>
         </>)}
         {bizSwitched && (
