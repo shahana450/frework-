@@ -315,9 +315,9 @@ export default function FreBookPage() {
       // Ledgers renamed or regrouped on another page show here when you come back
       const onVis = () => { if (document.visibilityState === "visible") loadLedgers(); };
       document.addEventListener("visibilitychange", onVis);
-      const { data: biz } = await supabase.from("fw_fin_businesses").select("name,currency,country,gstin").eq("id", saved).single();
+      const { data: biz } = await supabase.from("fw_fin_businesses").select("name,currency,country,gstin,state").eq("id", saved).single();
       if (biz) {
-        TRADE_CTX = { homeGstin: (biz as { gstin?: string | null }).gstin ?? null, country: biz.country ?? "IN" };
+        TRADE_CTX = { homeGstin: (biz as { gstin?: string | null }).gstin ?? null, homeState: (biz as { state?: string | null }).state ?? null, country: biz.country ?? "IN" };
         const code = String(biz.currency ?? "INR").toUpperCase();
         CUR = { code, locale: code === "INR" || biz.country === "IN" ? "en-IN" : "en-US" };
         setBizName(biz.name);

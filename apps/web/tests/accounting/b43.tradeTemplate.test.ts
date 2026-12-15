@@ -33,7 +33,7 @@ test("sales, item-wise: rows with the same invoice no. make one invoice with its
   assert.equal(a.debit, 19400 + 970);
   assert.equal(bal(a), 0);
   assert.equal(b.lines[0].ledger, "Cash");
-  assert.match(a.narration, /Sale to Asha Traders · Inv INV-9 · Rice 25kg, Sugar 1kg/);
+  assert.match(a.narration, /Sale to Asha Traders · Inv INV-9 · GSTIN 32AAAAA1111A1Z5 · Rice 25kg, Sugar 1kg/);
 });
 
 test("purchase, invoice-wise and item-wise: Dr Purchase + Input GST, Cr supplier", () => {

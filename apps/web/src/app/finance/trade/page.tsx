@@ -43,8 +43,8 @@ function TradeInner() {
   // The business's GSTIN and country decide CGST + SGST or IGST (or VAT)
   useEffect(() => {
     if (!businessId) return;
-    supabase.from("fw_fin_businesses").select("gstin,country").eq("id", businessId).maybeSingle()
-      .then(({ data }) => setCtx({ homeGstin: (data as { gstin?: string | null } | null)?.gstin ?? null, country: (data as { country?: string | null } | null)?.country ?? "IN" }));
+    supabase.from("fw_fin_businesses").select("gstin,country,state").eq("id", businessId).maybeSingle()
+      .then(({ data }) => setCtx({ homeGstin: (data as { gstin?: string | null } | null)?.gstin ?? null, homeState: (data as { state?: string | null } | null)?.state ?? null, country: (data as { country?: string | null } | null)?.country ?? "IN" }));
   }, [businessId]);
 
   const loadRecent = useCallback(async () => {

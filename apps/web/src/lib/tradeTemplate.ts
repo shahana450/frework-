@@ -17,7 +17,7 @@ export type TradeEntry = SimpleEntry & {
   /** Sales / Purchase ledger, whether GST (India) or VAT, the invoice value written in the sheet, and a note when it doesn't match */
   ledger?: string; india?: boolean; home?: string; invoiceValue?: number | null; warning?: string | null;
 };
-export type TradeContext = { homeGstin?: string | null; country?: string | null };
+export type TradeContext = { homeGstin?: string | null; country?: string | null; homeState?: string | null };
 
 export const SALES_SUMMARY_HEADERS = ["Date", "Invoice No", "Customer", "Customer GSTIN", "Taxable Value", "GST %", "Sales Ledger", "Received In", "Narration", "Place of Supply"];
 export const SALES_ITEM_HEADERS = ["Date", "Invoice No", "Customer", "Customer GSTIN", "Item", "HSN/SAC", "Qty", "Unit", "Rate", "GST %", "Sales Ledger", "Received In", "Narration", "Place of Supply"];
@@ -87,7 +87,8 @@ export function parseTradeGrid(grid: unknown[][], ctx: TradeContext = {}): Trade
   const h = header(grid);
   if (!h) return null;
   const india = (ctx.country ?? "IN").toUpperCase() === "IN";
-  const home = (ctx.homeGstin ?? "").trim().slice(0, 2);
+  // Our state: from our GSTIN, else the business's state (name or code)
+  const home = (ctx.homeGstin ?? "").trim().slice(0, 2).replace(/\D/g, "").length === 2 ? (ctx.homeGstin ?? "").trim().slice(0, 2) : posCode(String(ctx.homeState ?? ""));
   const sale = h.kind === "sales";
   const cell = (r: unknown[], i: number) => i >= 0 ? r[i] : "";
 
@@ -150,9 +151,10 @@ export function parseTradeGrid(grid: unknown[][], ctx: TradeContext = {}): Trade
     e.india = india; e.home = home;
     e.invoiceValue = invoiceValue;
     if (!e.error) rebuildTrade(e); else { const t = tradeTotals(e.items); e.debit = t.total; e.credit = t.total; }
+    if (!e.error && india && !home && f.gstin) e.warning = `${e.warning ? e.warning + " " : ""}Your business GSTIN isn't saved, so FreBook can't tell if ${f.party} (GSTIN ${f.gstin}) is another state — CGST + SGST used. Add your GSTIN in Business settings and attach the sheet again.`;
     const what = h.itemWise ? e.items.map(i => i.desc).slice(0, 3).join(", ") + (e.items.length > 3 ? ` +${e.items.length - 3} more` : "") : "";
     e.narration = (f.nar && !h.itemWise ? f.nar : g.map(r => r.nar).find(Boolean))
-      || `${sale ? "Sale to" : "Purchase from"} ${f.party}${f.no ? ` · ${sale ? "Inv" : "Bill"} ${f.no}` : ""}${what ? ` · ${what}` : ""}${f.settled ? ` · ${sale ? "received in" : "paid from"} ${f.settled}` : ""}`;
+      || `${sale ? "Sale to" : "Purchase from"} ${f.party}${f.no ? ` · ${sale ? "Inv" : "Bill"} ${f.no}` : ""}${f.gstin && GSTIN.test(f.gstin) ? ` · GSTIN ${f.gstin}${home && f.gstin.slice(0, 2) !== home ? " (IGST)" : ""}` : ""}${what ? ` · ${what}` : ""}${f.settled ? ` · ${sale ? "received in" : "paid from"} ${f.settled}` : ""}`;
     out.push(e);
   }
   return out;
