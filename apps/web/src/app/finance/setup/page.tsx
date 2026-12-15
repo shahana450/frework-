@@ -84,7 +84,7 @@ export default function BusinessSetup() {
   const set = (k: string, v: string) => setForm(f => ({ ...f, [k]: v }));
 
   // GSTIN first: fill everything the number and the public GST record can tell us
-  const [gstLook, setGstLook] = useState<{ busy: boolean; msg: string; ok: boolean; filled: string[] }>({ busy: false, msg: "", ok: true, filled: [] });
+  const [gstLook, setGstLook] = useState<{ busy: boolean; msg: string; ok: boolean; filled: string[]; retry?: boolean }>({ busy: false, msg: "", ok: true, filled: [] });
   async function lookupGstin(raw: string) {
     const g = raw.toUpperCase().replace(/\s+/g, "");
     setForm(f => ({ ...f, gstin: g }));
@@ -108,7 +108,7 @@ export default function BusinessSetup() {
     put("gst_registration_type", d.registrationType ?? "regular", "GST type");
     setForm(f => ({ ...f, ...patch }));
     const inactive = d.status && !/active/i.test(d.status) ? ` ⚠ The GST record says this registration is "${d.status}".` : "";
-    setGstLook({ busy: false, ok: true, filled, msg: `${d.note ? d.note + " " : ""}${inactive}${d.reason ? ` (${String(d.reason).slice(0, 140)})` : ""}` });
+    setGstLook({ busy: false, ok: true, filled, retry: !!d.reason && !d.legalName && !d.address, msg: `${d.note ? d.note + " " : ""}${inactive}` });
   }
   const isIN = form.country === "IN";
   const country = COUNTRIES.find(c => c.code === form.country) ?? COUNTRIES[0];
@@ -361,6 +361,7 @@ export default function BusinessSetup() {
                     style={{ ...inputStyle, height: 48, fontSize: "1rem", letterSpacing: "0.12em", fontFamily: "'IBM Plex Mono',ui-monospace,monospace", textTransform: "uppercase", borderColor: !gstLook.ok ? "#C2321F" : gstLook.filled.length ? "#0B7A55" : undefined }} />
                   <div role="status" style={{ fontSize: "0.8rem", marginTop: 8, color: !gstLook.ok ? "#C2321F" : "#2E5A45" }}>
                     {gstLook.busy ? "Reading the GST record…" : !gstLook.ok ? gstLook.msg : gstLook.filled.length ? `✓ Filled from GSTIN: ${gstLook.filled.join(", ")}. Check them below.${gstLook.msg ? " " + gstLook.msg : ""}` : "Optional — you can add it in the next step."}
+                    {!gstLook.busy && gstLook.retry && <button type="button" onClick={() => lookupGstin(form.gstin)} style={{ marginLeft: 8, height: 28, padding: "0 12px", borderRadius: 999, border: "1px solid #0B7A55", background: "#FFFFFF", color: "#0B7A55", fontWeight: 700, fontSize: "0.78rem", cursor: "pointer", fontFamily: "inherit" }}>Try again</button>}
                   </div>
                 </div>
               )}
