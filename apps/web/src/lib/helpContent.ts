@@ -13,7 +13,7 @@ export type QA = { q: string; a: string[]; pic?: Illustration; link?: { label: s
 export type HelpTopic = { id: string; title: string; icon: string; blurb: string; items: QA[] };
 
 const rupees = (n: number) => `₹${n.toLocaleString("en-IN")}`;
-const planLine = FREBOOK_PLANS_LIST.map(p => `${p.name} — ${rupees(p.price)} a month or ${rupees(p.yearly)} a year, ${p.businesses === 1 ? "1 business" : `up to ${p.businesses} businesses`}`).join("; ");
+const planLine = FREBOOK_PLANS_LIST.map(p => `${p.name} — ${rupees(p.price)} a month or ${rupees(p.yearly)} a year, ${p.credits.toLocaleString("en-IN")} AI credits a month, any number of businesses`).join("; ");
 
 export const HELP: HelpTopic[] = [
   {
@@ -23,7 +23,7 @@ export const HELP: HelpTopic[] = [
       { q: "How do I start?", a: ["Create an account, add your business, and start recording. The free trial gives you every feature."],
         pic: { kind: "steps", steps: ["Sign up with email or Google", "Add your business (name, GSTIN, state)", "Record a sale, bill or expense", "See your reports update"] }, link: { label: "Create a free account", href: "/register" } },
       { q: "Do I need to know accounting?", a: ["No. Type what happened — “Paid rent 25,000 from bank” — and FreBook works out the debit and credit, the ledgers and the GST. You check the draft and confirm.", "Accountants can still see and edit every journal, ledger and voucher."] },
-      { q: "Can I keep more than one business?", a: ["Yes. One login can hold several businesses (how many depends on your plan). Switch between them from the business name at the top of FreBook, or send SWITCH on WhatsApp."] },
+      { q: "Can I keep more than one business?", a: ["Yes. One login can hold any number of businesses on every plan; they share the plan's AI credits. Switch between them from the business name at the top of FreBook, or send SWITCH on WhatsApp."] },
       { q: "How do I enter my opening balances?", a: ["If you are moving from another software or starting mid-year, enter the balances as on your start date so your Balance Sheet is right from day one."],
         pic: { kind: "path", path: ["FreBook", "Accounting", "Opening Balances"] } },
       { q: "Can my accountant or staff use my FreBook?", a: ["Yes. Invite them by email from Team & Access and choose what they can do — view only, or record entries. They sign in with their own login; you can remove them any time."],
@@ -33,11 +33,11 @@ export const HELP: HelpTopic[] = [
   {
     id: "plans", title: "Plans & billing", icon: "💳", blurb: "Prices, trial, yearly plans, upgrades",
     items: [
-      { q: "How much does FreBook cost?", a: [`${planLine}. Prices are plus 18% GST.`, "Every plan has every feature. Plans differ only in how many businesses you keep and how many AI credits you get each month."], pic: { kind: "plans" }, link: { label: "See plans", href: "/pricing" } },
-      { q: "What is FreBook's fee structure?", a: [`Every plan has every feature; plans differ only in how many businesses one login keeps and how many AI credits come each month. ${planLine}. Prices are before 18% GST; a yearly plan gives 2 months free.`], pic: { kind: "plans" }, link: { label: "See plans", href: "/finance/pricing" } },
+      { q: "How much does FreBook cost?", a: [`${planLine}. Prices are plus 18% GST.`, "Every plan has every feature. Every plan keeps any number of businesses; plans differ only in how many AI credits you get each month."], pic: { kind: "plans" }, link: { label: "See plans", href: "/pricing" } },
+      { q: "What is FreBook's fee structure?", a: [`Every plan has every feature; every plan keeps any number of businesses; plans differ only in how many AI credits come each month. ${planLine}. Prices are before 18% GST; a yearly plan gives 2 months free.`], pic: { kind: "plans" }, link: { label: "See plans", href: "/finance/pricing" } },
       { q: "Is there a free trial?", a: [`Yes — ${TRIAL_DAYS} days with every feature and any number of businesses. No card is needed to start.`] },
       { q: "What do I save with a yearly plan?", a: ["Yearly plans cost the same as 10 months — you get 2 months free. Choose Yearly on the Plans page before paying."] },
-      { q: "What happens when I add more businesses than my plan allows?", a: ["FreBook tells you and offers the next plan that fits — for example, from Starter (1 business) to Basic (2). Tap Upgrade, pay, and add the business."],
+      { q: "Is there a limit on how many businesses I can add?", a: ["No. Every plan keeps any number of businesses, and they share the plan's monthly AI credits. If you run short of credits, buy a top-up pack or move to a bigger plan."],
         pic: { kind: "steps", steps: ["Add business", "“Your plan keeps 1 business”", "Upgrade to the plan that fits", "Add the business"] } },
       { q: "What are AI credits?", a: ["Each time the AI does work for you it uses credits: a chat or WhatsApp entry, a question, a bill read or a voice note uses 1 credit; an AI-read statement page uses 2. Each plan includes credits every month (Starter 1,000, Basic 1,500, Business 2,500, Pro 5,500, CA Practice 15,000) — bigger plans get more credits per rupee. You'll see a note when 80% are used; at 100% the AI pauses until next month while everything else keeps working.", "Excel and CSV statements, sales & purchase templates, manual entries and reports never use credits — download Excel from your bank's net banking when you can."] },
       { q: "Is GST charged on the subscription?", a: ["Yes, 18% GST is added at checkout, and you get a GST invoice for every payment. Add your GSTIN in Business Details to claim the input credit."] },

@@ -94,9 +94,8 @@ const CSS = `
 export function FreBookPlans({ billing, onBilling, cta, discountPct = 0 }: {
   billing: Billing; onBilling: (b: Billing) => void; cta: (plan: FreBookPlan) => PlanCta; discountPct?: number;
 }) {
-  const [biz, setBiz] = useState(1);
-  const [acts, setActs] = useState(300);
-  const reco = useMemo(() => recommendPlan(biz, acts), [biz, acts]);
+ const [acts, setActs] = useState(300);
+  const reco = useMemo(() => recommendPlan(1, acts), [acts]);
   const maxValue = Math.max(...PLANS.map(p => p.credits / p.price));
 
   return (
@@ -138,14 +137,14 @@ export function FreBookPlans({ billing, onBilling, cta, discountPct = 0 }: {
                     </div>}
               </div>
               <div className="fbp-stats">
-                <div className="fbp-stat"><b>{plan.businesses ?? "∞"}</b><small>{plan.businesses === 1 ? "business" : "businesses"}</small></div>
+                <div className="fbp-stat"><b>{fmt(perDay)}</b><small>AI actions/day</small></div>
                 <div className="fbp-stat"><b>{fmt(plan.credits)}</b><small>AI credits/mo</small></div>
               </div>
               <div className="fbp-value">
                 <span>₹{rupeesPer100Credits(plan)} per 100 credits</span>
                 {save > 0 && <span className="fbp-save">{save}% cheaper</span>}
               </div>
-              <div className="fbp-perday">About <b>{perDay}</b> AI entries, bills or questions a day{plan.businesses && plan.businesses > 1 ? `, shared across ${plan.businesses} businesses` : ""}.</div>
+              <div className="fbp-perday">About <b>{perDay}</b> AI entries, bills or questions a day. Any number of businesses, sharing the credits.</div>
               <button className={`fbp-cta${c.current ? " cur" : ""}`} onClick={c.onClick} disabled={c.disabled || c.current}>{c.current ? "✓ Your plan" : c.label}</button>
               {c.note && <div className="fbp-note">{c.note}</div>}
             </article>
@@ -175,11 +174,7 @@ export function FreBookPlans({ billing, onBilling, cta, discountPct = 0 }: {
         <section className="fbp-panel" aria-labelledby="fbp-find-h">
           <div className="fbp-eyebrow">Plan finder</div>
           <h3 id="fbp-find-h" className="fbp-serif">Which plan fits you?</h3>
-          <div className="fbp-step">
-            <label htmlFor="fbp-biz">Businesses you keep books for <output>{biz}</output></label>
-            <input id="fbp-biz" type="range" min={1} max={25} value={biz} onChange={e => setBiz(Number(e.target.value))} />
-          </div>
-          <div className="fbp-step">
+         <div className="fbp-step">
             <label htmlFor="fbp-acts">AI entries, bills and questions a month <output>{fmt(acts)}</output></label>
             <input id="fbp-acts" type="range" min={50} max={15000} step={50} value={acts} onChange={e => setActs(Number(e.target.value))} />
           </div>

@@ -1,4 +1,4 @@
-// FreBook plans: the same features on every plan; they differ in how many businesses one login can keep and how many
+// FreBook plans: the same features and any number of businesses on every plan; they differ only in how many
 // AI credits they get each month (chat/WhatsApp entry, question, bill read, voice note = 1; AI-read statement page = 2).
 // Excel/CSV statements, sales & purchase templates, manual entries and reports use no credits. Credits are set so that even in a bad
 // month the AI cost stays affordable. Higher plans get more credits per rupee (Starter ₹1.25 a credit → CA Practice ₹0.77).
@@ -20,13 +20,13 @@ export type FreBookPlan = {
 };
 export type Billing = "monthly" | "yearly";
 
-/** ₹ per month / per year (2 months free), + GST. Starter 1 business · Basic 2 · Business 3 · Pro 8 · CA Practice 25. */
+/** ₹ per month / per year (2 months free), + GST. Every plan: unlimited businesses; credits are the only difference. */
 export const ALL_PLANS: readonly FreBookPlan[] = [
-  { id: "fb_starter", name: "Starter", price: 499, yearly: 4990, businesses: 1, credits: 1000, audience: "One shop or freelancer", features: FEATURES, sold: true },
-  { id: "fb_basic", name: "Basic", price: 699, yearly: 6990, businesses: 2, credits: 1500, audience: "A shop and a side business", features: FEATURES, sold: true },
-  { id: "fb_business", name: "Business", price: 999, yearly: 9990, businesses: 3, credits: 2500, audience: "Growing small business", features: FEATURES, badge: "Most popular", sold: true },
-  { id: "fb_pro", name: "Pro", price: 1999, yearly: 19990, businesses: 8, credits: 5500, audience: "Group companies or a small CA", features: FEATURES, sold: true },
-  { id: "fb_ca", name: "CA Practice", price: 4999, yearly: 49990, businesses: 25, credits: 15000, audience: "Accountants with many clients", features: FEATURES, badge: "Best value", sold: true },
+  { id: "fb_starter", name: "Starter", price: 499, yearly: 4990, businesses: null, credits: 1000, audience: "Light use: a few entries a day", features: FEATURES, sold: true },
+  { id: "fb_basic", name: "Basic", price: 699, yearly: 6990, businesses: null, credits: 1500, audience: "A busy shop or freelancer", features: FEATURES, sold: true },
+  { id: "fb_business", name: "Business", price: 999, yearly: 9990, businesses: null, credits: 2500, audience: "Growing small business", features: FEATURES, badge: "Most popular", sold: true },
+  { id: "fb_pro", name: "Pro", price: 1999, yearly: 19990, businesses: null, credits: 5500, audience: "Group companies or a small CA", features: FEATURES, sold: true },
+  { id: "fb_ca", name: "CA Practice", price: 4999, yearly: 49990, businesses: null, credits: 15000, audience: "Accountants with many clients", features: FEATURES, badge: "Best value", sold: true },
   // Earlier "Unlimited ₹1,499": no longer sold; everyone already on it keeps unlimited businesses
   { id: "frebook", name: "Unlimited", price: 1499, yearly: 14990, businesses: null, credits: 1200, audience: "Earlier plan", features: FEATURES, sold: false },
 ];
@@ -81,10 +81,8 @@ export function upgradeFor(businessesNeeded: number, currentPlan?: string | null
 
 /** How many businesses a login may keep on this plan. null = unlimited. A free trial gets Unlimited, to try everything. */
 export function businessLimit(plan: string | null | undefined, status?: string | null): number | null {
-  if (status === "trial") return null;
-  const p = planById(plan);
-  if (p) return p.businesses;
-  return isLegacyPlan(plan) ? null : LOWEST_PLAN.businesses;   // earlier paid plans keep unlimited
+  void plan; void status;
+  return null;   // credit-based subscription: any number of businesses on every plan (the AI credits are shared across them)
 }
 
 /** Referral: the new user's first paid month and the referrer's next payment are both half price. */

@@ -811,7 +811,7 @@ export default function DashboardPage() {
               <h2 className="dbx-h2">FreBook <i style={{ color: "#9A6B22" }}>plans</i></h2>
               <Link href="/finance/pricing" className="dbx-more">Compare plans →</Link>
             </div>
-            <p className="dbx-note">Every plan has every feature. Bigger plans keep more businesses and get more AI credits per rupee · prices + 18% GST · yearly saves 2 months.</p>
+            <p className="dbx-note">Every plan has every feature. Any number of businesses on every plan; bigger plans get more AI credits per rupee · prices + 18% GST · yearly saves 2 months.</p>
             <div className="dbx-plans">
               {(() => {
                 const best = Math.max(...FREBOOK_PLANS_LIST.map(x => x.credits / x.price));
@@ -819,7 +819,7 @@ export default function DashboardPage() {
                   const save = creditSavingPct(p);
                   const cls = "dbx-plan-card" + (p.badge === "Most popular" ? " hot" : p.badge === "Best value" ? " best" : "");
                   return (
-                    <Link key={p.id} href={`/finance/pricing?plan=${p.id}`} className={cls} aria-label={`${p.name}: ₹${p.price} a month, ${p.businesses} businesses, ${p.credits} AI credits`}>
+                    <Link key={p.id} href={`/finance/pricing?plan=${p.id}`} className={cls} aria-label={`${p.name}: ₹${p.price} a month, unlimited businesses, ${p.credits} AI credits`}>
                       <div className="dbx-ptop">
                         <div><span className="dbx-pname">{p.name}</span><span className="dbx-paud">{p.audience}</span></div>
                         {p.badge && <span className="dbx-badge">{p.badge}</span>}
@@ -827,7 +827,7 @@ export default function DashboardPage() {
                       <span className="dbx-price">₹{p.price.toLocaleString("en-IN")}<small>/month</small></span>
                       <span className="dbx-pyear">₹{Math.round(p.yearly / 12).toLocaleString("en-IN")}/month billed yearly</span>
                       <div className="dbx-pstats">
-                        <div className="dbx-pstat"><b>{p.businesses ?? "∞"}</b><small>{p.businesses === 1 ? "Business" : "Businesses"}</small></div>
+                        <div className="dbx-pstat"><b>∞</b><small>Businesses</small></div>
                         <div className="dbx-pstat"><b>{p.credits.toLocaleString("en-IN")}</b><small>AI credits/mo</small></div>
                       </div>
                       <div className="dbx-pvalue">

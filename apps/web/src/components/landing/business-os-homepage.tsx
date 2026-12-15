@@ -320,6 +320,25 @@ export function BusinessOSHomepage() {
               <p className="mt-4 text-[13.5px] font-medium" style={{ color:"#5A6080" }}>
                 <b style={{ color:"#0B7A55" }}>14 days free with 500 AI credits</b> · then from ₹499/month + GST · cancel anytime · no card to start
               </p>
+              {/* Startup recognition: DPIIT (Startup India) and Kerala Startup Mission */}
+              <div className="flex flex-wrap gap-2.5 mt-6" aria-label="Startup recognition">
+                <span className="inline-flex items-center gap-2.5 pl-2 pr-3.5 py-1.5 rounded-xl" title="Recognised as a startup by DPIIT, Government of India · Certificate DIPP298701"
+                  style={{ background:"#FFFFFF", border:"1px solid rgba(20,26,58,0.10)", boxShadow:"0 4px 14px rgba(20,26,58,0.06)" }}>
+                  <span aria-hidden="true" className="flex flex-col w-1.5 h-7 rounded-full overflow-hidden"><i style={{ flex:1, background:"#FF9933" }} /><i style={{ flex:1, background:"#FFFFFF", borderLeft:"1px solid #E5E7EB", borderRight:"1px solid #E5E7EB" }} /><i style={{ flex:1, background:"#138808" }} /></span>
+                  <span className="flex flex-col leading-tight">
+                    <span className="text-[13px] font-extrabold" style={{ color:"#141A3A" }}><span style={{ color:"#F0662B" }}>#startup</span><span style={{ color:"#138808" }}>india</span></span>
+                    <span className="text-[11px] font-semibold" style={{ color:"#5A6080" }}>DPIIT-recognised · DIPP298701</span>
+                  </span>
+                </span>
+                <span className="inline-flex items-center gap-2.5 pl-2 pr-3.5 py-1.5 rounded-xl" title="Registered with Kerala Startup Mission · DIPP298701/2026/KSUM6094"
+                  style={{ background:"#FFFFFF", border:"1px solid rgba(20,26,58,0.10)", boxShadow:"0 4px 14px rgba(20,26,58,0.06)" }}>
+                  <span aria-hidden="true" className="grid grid-cols-2 gap-[2px] w-6 h-6 p-[2px] rounded-md" style={{ background:"#E8F4FB" }}>{[0,1,2,3].map(i => <i key={i} style={{ background: i % 3 ? "#29A8E0" : "#1D6FB8", borderRadius:2 }} />)}</span>
+                  <span className="flex flex-col leading-tight">
+                    <span className="text-[13px] font-extrabold" style={{ color:"#141A3A" }}>Kerala Startup Mission</span>
+                    <span className="text-[11px] font-semibold" style={{ color:"#5A6080" }}>Registered startup · KSUM6094</span>
+                  </span>
+                </span>
+              </div>
               <div className="mt-9">
                 <p className="text-[11px] font-bold tracking-[0.18em] uppercase mb-3" style={{ color:"#8A90AE" }}>Works with what you already use</p>
                 <div className="flex flex-wrap gap-2">

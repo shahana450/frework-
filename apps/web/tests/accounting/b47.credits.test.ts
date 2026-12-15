@@ -20,9 +20,9 @@ test("every plan on sale has more credits per rupee than the one below; even ful
   assert.equal(rupeesPer100Credits(FREBOOK_PLANS_LIST[0]), 50);
   assert.equal(creditSavingPct(FREBOOK_PLANS_LIST[FREBOOK_PLANS_LIST.length - 1]), 33);
   assert.equal(recommendPlan(1, 300).id, "fb_starter");
-  assert.equal(recommendPlan(3, 300).id, "fb_business");
+  assert.equal(recommendPlan(3, 300).id, "fb_starter");   // businesses no longer decide the plan; credits do
   assert.equal(recommendPlan(1, 2000).id, "fb_business");
-  assert.equal(recommendPlan(30, 50).id, "fb_ca");
+  assert.equal(recommendPlan(30, 50).id, "fb_starter");
   assert.equal(creditAllowance("nonsense", "active"), 0);
 });
 

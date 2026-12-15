@@ -25,14 +25,14 @@ test("plans: Basic ₹699 (2 businesses) · Pro ₹999 (5) · Unlimited ₹1,499
   // 4 Dec 2026: Starter ₹499 (1) · Basic ₹699 (2) · Business ₹999 (3) · Pro ₹1,999 (8) · CA Practice ₹4,999 (25); Unlimited ₹1,499 kept for existing subscribers, not sold
   assert.deepEqual(PLAN_PRICES, { fb_starter: 499, fb_basic: 699, fb_business: 999, fb_pro: 1999, fb_ca: 4999, frebook: 1499 });
   assert.deepEqual(PLAN_PAISE, { fb_starter: 49900, fb_basic: 69900, fb_business: 99900, fb_pro: 199900, fb_ca: 499900 });
-  assert.deepEqual(FREBOOK_PLANS_LIST.map(p => [p.name, p.businesses]), [["Starter", 1], ["Basic", 2], ["Business", 3], ["Pro", 8], ["CA Practice", 25]]);
+  assert.deepEqual(FREBOOK_PLANS_LIST.map(p => [p.name, p.businesses]), [["Starter", null], ["Basic", null], ["Business", null], ["Pro", null], ["CA Practice", null]]);
   assert.equal(FREBOOK_PLAN.id, "fb_ca");
   assert.equal(FREBOOK_PRICE_LABEL, "₹499");         // pages say "from ₹499"
 });
 
 test("plans: business limits — trial and earlier paid plans are unlimited", () => {
-  assert.equal(businessLimit("fb_basic", "active"), 2);
-  assert.equal(businessLimit("fb_pro", "active"), 8);
+  assert.equal(businessLimit("fb_basic", "active"), null);
+  assert.equal(businessLimit("fb_pro", "active"), null);
   assert.equal(businessLimit("frebook", "active"), null);
   assert.equal(businessLimit("fb_basic", "trial"), null);
   assert.equal(businessLimit("professional", "active"), null);

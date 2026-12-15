@@ -7,8 +7,8 @@ test("plans on sale, cheapest first; Unlimited kept for existing subscribers onl
   assert.deepEqual(FREBOOK_PLANS_LIST.map(p => p.id), ["fb_starter", "fb_basic", "fb_business", "fb_pro", "fb_ca"]);
   assert.equal(planById("frebook")?.sold, false);
   assert.equal(businessLimit("frebook", "active"), null);
-  assert.equal(businessLimit("fb_starter", "active"), 1);
-  assert.equal(businessLimit("fb_ca", "active"), 25);
+  assert.equal(businessLimit("fb_starter", "active"), null);   // credit-based: any number of businesses
+  assert.equal(businessLimit("fb_ca", "active"), null);
 });
 
 test("charge: monthly and yearly + 18% GST; referral takes half a month off either", () => {
@@ -25,7 +25,7 @@ test("upgrade: cheapest plan above the current one that fits", () => {
   assert.equal(upgradeFor(4, "fb_business")?.id, "fb_pro");
   assert.equal(upgradeFor(9, "fb_pro")?.id, "fb_ca");
   assert.equal(upgradeFor(26, "fb_ca"), null);
-  assert.equal(upgradeFor(2, null)?.id, "fb_basic");
+  assert.equal(upgradeFor(2, null)?.id, "fb_starter");
 });
 
 test("AI credits per month", () => {

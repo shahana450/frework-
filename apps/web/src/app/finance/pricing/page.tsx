@@ -151,7 +151,7 @@ export default function PricingPage() {
         <section aria-labelledby="pr-incl" style={{ background: "#FFFFFF", border: `1px solid ${C.line}`, borderRadius: 20, padding: "22px 22px 18px", display: "flex", flexDirection: "column", gap: 16 }}>
           <div style={{ display: "flex", alignItems: "baseline", gap: 10, flexWrap: "wrap" }}>
             <h2 id="pr-incl" style={{ margin: 0, fontSize: 20, fontWeight: 900 }}>Every plan includes everything</h2>
-            <span style={{ fontSize: 13.5, color: C.muted }}>One login · all features · plans differ only in businesses and AI credits</span>
+            <span style={{ fontSize: 13.5, color: C.muted }}>One login · all features · unlimited businesses · plans differ only in AI credits</span>
           </div>
           <div style={{ display: "grid", gap: 18, gridTemplateColumns: "repeat(auto-fit, minmax(230px, 1fr))" }}>
             {[

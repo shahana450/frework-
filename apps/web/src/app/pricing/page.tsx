@@ -31,7 +31,7 @@ const MANAGED_PRICE = 3999;   // FreBook Managed — done-for-you service, price
 
 
 const FAQS = [
-  { q: "What's the difference between the plans?", a: `How many businesses one login can keep and how many AI credits come each month: ${FREBOOK_PLANS_LIST.map(p => `${p.name} ${p.businesses} business${p.businesses === 1 ? "" : "es"} and ${p.credits.toLocaleString("en-IN")} credits`).join("; ")}. Bigger plans get more credits per rupee. A chat or WhatsApp entry, a question, a bill read or a voice note uses 1 credit; an AI-read statement page uses 2; Excel/CSV statements, sales & purchase templates, manual entries and reports are free. Every plan has every FreBook feature — chat bookkeeping, invoicing, ledgers, bank import, GST returns preparation, TDS tracker, Tally push and import, and reports.` },
+  { q: "What's the difference between the plans?", a: `Only how many AI credits come each month. Every plan keeps any number of businesses: ${FREBOOK_PLANS_LIST.map(p => `${p.name} ${p.credits.toLocaleString("en-IN")} credits`).join("; ")}. Bigger plans get more credits per rupee. A chat or WhatsApp entry, a question, a bill read or a voice note uses 1 credit; an AI-read statement page uses 2; Excel/CSV statements, sales & purchase templates, manual entries and reports are free. Every plan has every FreBook feature — chat bookkeeping, invoicing, ledgers, bank import, GST returns preparation, TDS tracker, Tally push and import, and reports.` },
   { q: "Is there a free trial?", a: `Yes — ${TRIAL_DAYS} days with every feature, any number of businesses and ${TRIAL_CREDITS} AI credits. No card needed. Need more credits during the trial? Ask us on WhatsApp.` },
   { q: "Is there a referral discount?", a: `Yes. Share your link from the Plans page: your friend gets ${REFERRAL_DISCOUNT_PCT}% off their first month, and when they pay, your next month is ${REFERRAL_DISCOUNT_PCT}% off too.` },
   { q: "Are professional services included?", a: "No. GST registration, ITR filing, ROC filings and audits are ordered separately, at the price shown on each service. Audits are performed by an independent Chartered Accountant." },
@@ -115,7 +115,7 @@ export default function PricingPage() {
             Bookkeeping that runs itself, <span style={{ color: GREEN }}>priced to grow with you</span>
           </h1>
           <p className="text-lg mb-8 leading-relaxed" style={{ color: MUTED }}>
-            Every FreBook feature on every plan. Choose by businesses and AI credits — bigger plans get AI credits up to {Math.max(...FREBOOK_PLANS_LIST.map(p => Math.round((1 - (p.price / p.credits) / (FREBOOK_PLANS_LIST[0].price / FREBOOK_PLANS_LIST[0].credits)) * 100)))}% cheaper. From {FREBOOK_PRICE_LABEL}/month + GST.
+            Every FreBook feature on every plan. Any number of businesses on every plan; choose by AI credits — bigger plans get AI credits up to {Math.max(...FREBOOK_PLANS_LIST.map(p => Math.round((1 - (p.price / p.credits) / (FREBOOK_PLANS_LIST[0].price / FREBOOK_PLANS_LIST[0].credits)) * 100)))}% cheaper. From {FREBOOK_PRICE_LABEL}/month + GST.
           </p>
 
           <div className="flex flex-wrap justify-center gap-2.5">
