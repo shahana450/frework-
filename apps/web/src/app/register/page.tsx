@@ -9,9 +9,10 @@ import { supabase } from "@/lib/supabase";
 import WhatsAppSignIn from "@/components/WhatsAppSignIn";
 
 type Step = "role" | "method" | "details" | "mobile" | "done";
-type UserRole = "client" | "freelancer" | "space_owner";
+type UserRole = "frebook" | "client" | "freelancer" | "space_owner";
 
 const ROLES: { key: UserRole; emoji: string; label: string; desc: string; color: string }[] = [
+  { key: "frebook",     emoji: "📒", label: "Keep my business books (FreBook)", desc: "AI accounting, GST & Tally — 14 days free", color: "#C9A84C" },
   { key: "client",      emoji: "💼", label: "I need services",    desc: "GST, ITR, Accounting, CA support", color: "#1E40AF" },
   { key: "freelancer",  emoji: "🧑‍💻", label: "I'm a Freelancer",   desc: "Offer skills, get hired by businesses", color: "#059669" },
   { key: "space_owner", emoji: "🏢", label: "I own a Space",      desc: "List coworking spaces for free", color: "#7C3AED" },
@@ -20,7 +21,7 @@ const ROLES: { key: UserRole; emoji: string; label: string; desc: string; color:
 export default function RegisterPage() {
   const router = useRouter();
   const [step, setStep] = useState<Step>("role");
-  const [role, setRole] = useState<UserRole>("client");
+  const [role, setRole] = useState<UserRole>("frebook");
   const [showPass, setShowPass] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -44,7 +45,7 @@ export default function RegisterPage() {
     try {
       const { error: err } = await supabase.auth.signInWithOAuth({
         provider: "google",
-        options: { redirectTo: `${window.location.origin}/auth/callback` },
+        options: { redirectTo: `${window.location.origin}/auth/callback?next=${role === "frebook" ? "/finance" : "/dashboard"}` },
       });
       if (err) throw err;
       // Page redirects to Google — keep loading spinner
@@ -196,7 +197,12 @@ export default function RegisterPage() {
                   ))}
                 </div>
 
-                {/* Paid note for clients */}
+                {role === "frebook" && (
+                  <div className="bg-[#C9A84C]/8 border border-[#C9A84C]/25 rounded-2xl px-4 py-3 text-xs text-[#E8C97A]/90 mb-6 flex items-start gap-2">
+                    <span>📒</span>
+                    <span>Record sales, bills and bank entries by chat or WhatsApp, get GST reports and push to Tally. <strong className="text-[#E8C97A]">14 days free with 500 AI credits</strong>, no card needed.</span>
+                  </div>
+                )}
                 {role === "client" && (
                   <div className="bg-amber-500/8 border border-amber-500/20 rounded-2xl px-4 py-3 text-xs text-amber-400/80 mb-6 flex items-start gap-2">
                     <span>💡</span>
