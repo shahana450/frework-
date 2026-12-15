@@ -145,6 +145,10 @@ export async function connectTally(opts: { port?: string; preferName?: string; q
     }
     if (!names.length && typeof console !== "undefined") console.warn("[FreBook] Tally gave no company name. Reply:", first.slice(0, 1500), raw === first ? "" : raw.slice(0, 1500));
     lastReply = names.length ? "" : (raw || first).replace(/\s+/g, " ").slice(0, 400);
+    // No company, and the reply is an error ("Could not find Report…") or empty: Tally isn't really there with a company
+    // open — never show a remembered company as connected, and never push to it
+    if (!names.length && (/LINEERROR|could not find|<STATUS>\s*0\s*<\/STATUS>/i.test(`${first} ${raw}`) || !`${first}${raw}`.trim()))
+      throw new Error(`Something answered on port ${port}, but no Tally company is open there. Open TallyPrime, load your company (Gateway → Select Company), then press Reconnect.`);
     // Keep this business's own company; else one named like the business. Never just take whatever is open first.
     const want = opts.preferName || bizName;
     const own = biz ? tallyCompanyLinked(biz, want) : state.company;

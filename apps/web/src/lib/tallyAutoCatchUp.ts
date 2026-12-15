@@ -15,7 +15,7 @@ export const AUTO_PUSH_EVENT = "fw:tally-autopush";   // detail: { text: string;
 const say = (ok: boolean, text: string) => window.dispatchEvent(new CustomEvent(AUTO_PUSH_EVENT, { detail: { ok, text } }));
 
 async function catchUp(bizId: string, t: TallyState, quiet = false) {
-  if (running || !tallyAutoPushOn(bizId) || t.status !== "connected" || !t.company) return;
+  if (running || !tallyAutoPushOn(bizId) || t.status !== "connected" || !t.company || !t.companies.includes(t.company)) return;   // only when Tally lists this company as open
   running = true;
   try {
     // Server lists posted entries (30 s grace) with no push record; this browser's own record is checked too
