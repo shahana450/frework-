@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireUser } from "@/lib/apiAuth";
 import { BASE, accessToken } from "@/lib/portals/sandbox";
 import { decodeGstin, fromGstRecord, type GstinDetails } from "@/lib/gstinInfo";
+import { overHourly, cached, remember } from "@/lib/hourlyLimit";
 
 // GSTIN → business details for setup. State, PAN and type come from the number itself; the registered name,
 // address, constitution and registration type come from the public GST record (Sandbox "search taxpayer").
@@ -25,6 +26,9 @@ export async function GET(req: NextRequest) {
   if (!basics.valid) return NextResponse.json({ error: basics.error }, { status: 400 });
   let details: GstinDetails = { ...basics, source: "gstin" };
   let note: string | null = null, reason: string | null = null;
+  const hit = cached<object>(`gstin:${basics.gstin}`, 6 * 3600_000);
+  if (hit) return NextResponse.json(hit);
+  if (overHourly(`gst:${user.id}`, 40)) return NextResponse.json({ ...details, note: "That's a lot of GSTIN look-ups in an hour, so only state, PAN and type were filled from the GSTIN. Try again a little later.", reason: null });
   try {
     const token = await accessToken();
     let res = await search(basics.gstin, token).catch(e => ({ ok: false, status: 0, body: null, text: String((e as Error)?.message ?? e) }));
@@ -48,5 +52,6 @@ export async function GET(req: NextRequest) {
     note = "Couldn't sign in to the GST data service — state, PAN and type were filled from the GSTIN.";
   }
   if (reason) console.error("gstin-lookup", basics.gstin.slice(0, 2) + "…", reason);
+  if (!reason && details.source === "gst_record") remember(`gstin:${basics.gstin}`, { ...details, note, reason });
   return NextResponse.json({ ...details, note, reason });
 }

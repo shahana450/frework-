@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireUser } from "@/lib/apiAuth";
 import { BASE, accessToken, rowsFromTrack } from "@/lib/portals/sandbox";
 import { decodeGstin } from "@/lib/gstinInfo";
+import { overHourly, cached, remember } from "@/lib/hourlyLimit";
 
 // Any GSTIN's return filing history for a financial year, from the public GST record (no OTP, nothing stored).
 // Used by Utilities → GSTIN check, e.g. to see whether a supplier files GSTR-1 / GSTR-3B on time.
@@ -22,6 +23,10 @@ export async function GET(req: NextRequest) {
   if (!b.valid) return NextResponse.json({ error: b.error }, { status: 400 });
   const y = Number(req.nextUrl.searchParams.get("fy")) || (new Date().getMonth() >= 3 ? new Date().getFullYear() : new Date().getFullYear() - 1);
   const fy = `FY ${y}-${String(y + 1).slice(2)}`;
+  const ck = `track:${b.gstin}:${y}`;
+  const hit = cached<object>(ck, 30 * 60_000);
+  if (hit) return NextResponse.json(hit);
+  if (overHourly(`gst:${user.id}`, 40)) return NextResponse.json({ error: "That's a lot of GSTIN checks in an hour. Try again a little later." }, { status: 429 });
   try {
     const token = await accessToken();
     let res = await track(b.gstin, fy, token).catch(() => ({ status: 0, ok: false, body: null as unknown }));
@@ -36,7 +41,9 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: res.status === 422 ? (msg ?? "The GST system didn't accept this GSTIN.") : "The government GST system isn't answering right now. Try again in a minute.", retry: res.status !== 422 }, { status: 502 });
     }
     const rows = rowsFromTrack(res.body);
-    return NextResponse.json({ gstin: b.gstin, fy, fyStart: y, returns: rows });
+    const out = { gstin: b.gstin, fy, fyStart: y, returns: rows };
+    remember(ck, out);
+    return NextResponse.json(out);
   } catch (e) {
     console.error("gst-track", e);
     return NextResponse.json({ error: (e as Error)?.message?.includes("keys") ? "The GST data service isn't set up on the server." : "Couldn't read the filing record right now. Try again in a minute.", retry: true }, { status: 502 });
