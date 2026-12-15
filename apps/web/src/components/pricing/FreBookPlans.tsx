@@ -201,6 +201,36 @@ export function FreBookPlans({ billing, onBilling, cta, discountPct = 0 }: {
         </div>
         <div style={{ fontSize: 12.5, color: "var(--muted)" }}>You&apos;ll see a note when 80% of the month&apos;s credits are used. At 100% the AI pauses until next month; everything else keeps working.</div>
       </section>
+
+      <section className="fbp-panel" aria-labelledby="fbp-month-h">
+        <div className="fbp-eyebrow">What a month covers</div>
+        <h3 id="fbp-month-h" className="fbp-serif">How much each plan does in a month</h3>
+        <div style={{ overflowX: "auto" }}>
+          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13.5, fontVariantNumeric: "tabular-nums" }}>
+            <thead>
+              <tr style={{ textAlign: "left", color: "var(--muted)", fontSize: 12 }}>
+                <th style={{ padding: "6px 8px 6px 0" }}>Plan</th>
+                <th style={{ padding: "6px 8px", textAlign: "right" }}>Entries, bills or questions</th>
+                <th style={{ padding: "6px 8px", textAlign: "right" }}>Per day</th>
+                <th style={{ padding: "6px 8px", textAlign: "right" }}>or PDF statement pages</th>
+                <th style={{ padding: "6px 0 6px 8px" }}>Suits</th>
+              </tr>
+            </thead>
+            <tbody>
+              {PLANS.map(p => (
+                <tr key={p.id} style={{ borderTop: "1px solid rgba(127,127,127,.22)" }}>
+                  <td style={{ padding: "8px 8px 8px 0", fontWeight: 800, whiteSpace: "nowrap" }}>{p.name} <span style={{ fontWeight: 400, color: "var(--muted)" }}>₹{fmt(p.price)}</span></td>
+                  <td style={{ padding: "8px", textAlign: "right", fontWeight: 700 }}>{fmt(p.credits)}</td>
+                  <td style={{ padding: "8px", textAlign: "right" }}>~{fmt(Math.floor(p.credits / 30))}</td>
+                  <td style={{ padding: "8px", textAlign: "right" }}>~{fmt(Math.floor(p.credits / 3))}</td>
+                  <td style={{ padding: "8px 0 8px 8px", color: "var(--muted)" }}>{p.audience}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div style={{ fontSize: 12.5, color: "var(--muted)" }}>Mix them as you like: e.g. on Starter, 15 entries + 5 bills + 2 questions a day plus 20 statement pages still leaves about 250 credits spare. Statement pages include AI ledger suggestions. Excel/CSV statements and templates cost far less, since reading them is free.</div>
+      </section>
     </div>
   );
 }
