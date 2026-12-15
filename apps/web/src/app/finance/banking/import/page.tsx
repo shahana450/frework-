@@ -14,7 +14,7 @@ import { parseStatementGrid } from "@/lib/bankExcel";
 import { readActiveBusiness } from "@/lib/activeBusiness";
 import GroupChips, { guessGroup } from "@/components/GroupChips";
 import { headByKey, inferHead } from "@/lib/ledgerHeads";
-import { groupKeyOf } from "@/lib/statementGroups";
+import { groupKeyOf, learnHistory } from "@/lib/statementGroups";
 
 /* ─── Types ─────────────────────────────────────────────── */
 // A loan here: a loan-named liability, or any liability ledger chosen as the statement account
@@ -30,6 +30,8 @@ type TxRow = {
   ledger_id: string | null;
   ledger_name: string | null;
   pushed: boolean;
+  why?: string;          // why it was suggested (history, rule, or the AI's reason)
+  aiNew?: { name: string; group: string };   // AI proposes a ledger that doesn't exist yet: one click creates and uses it
   suggested?: boolean;   // filled by "Suggest ledgers" — check before pushing
   error?: string;
 };
@@ -371,6 +373,8 @@ export default function BankingPage() {
     try {
       const want = new Map<string, string>();               // ledger name → group key
       const pick: Record<string, string> = {};              // row id → ledger name
+      const why: Record<string, string> = {};               // row id → reason shown on the ✨ chip
+      const askAi: TxRow[] = [];
       // A loan statement: the loan ledger is the statement account, amounts follow the running balance
       const acct0 = coa.find(a => a.id === bankAccountId);
       let loanAcct = !!acct0 && !bankAccounts.some(b => b.id === acct0.id && !loanLike(b as never));
@@ -393,13 +397,38 @@ export default function BankingPage() {
           if (!ex && !want.has(ln)) want.set(ln, ln === "Bank Account" ? "bank" : "indirect_expense");
           continue;
         }
+        // 1) how you posted this payee / purpose before  2) a clear purpose rule (charges, interest, ATM, GST…)  3) the AI, below
         const g = groupKeyOf(r.description);
-        const name = g.rule ? (out ? g.rule[2] : g.rule[3]) : g.label !== "Other" ? g.label : null;
-        if (!name) continue;
+        const learned = history[`${g.key}|${out ? "out" : "in"}`];
+        if (learned && coa.some(a => a.name === learned)) { pick[r.id] = learned; why[r.id] = "You posted this here before"; continue; }
+        const name = g.rule ? (out ? g.rule[2] : g.rule[3]) : null;
+        if (!name) { askAi.push(r); continue; }
         const existing = coa.find(a => a.name.trim().toLowerCase() === name.toLowerCase());
-        pick[r.id] = existing?.name ?? name;
-        if (!existing && !want.has(name)) want.set(name, g.rule ? (inferHead(name)?.key ?? guessGroup(name, out ? "out" : "in")) : out ? "creditors" : "debtors");
+        pick[r.id] = existing?.name ?? name; why[r.id] = `Looks like ${g.label.toLowerCase()}`;
+        if (!existing && !want.has(name)) want.set(name, inferHead(name)?.key ?? guessGroup(name, out ? "out" : "in"));
       }
+      // The AI brain for everything else: knows bank codes, your ledgers and your past postings
+      const proposals: Record<string, { name: string; group: string }> = {};
+      let aiNote = "";
+      for (let i = 0; i < askAi.length; i += 40) {
+        const chunk = askAi.slice(i, i + 40);
+        setSuggestMsg(`✨ AI is reading ${Math.min(i + 40, askAi.length)} of ${askAi.length} rows…`);
+        try {
+          const res = await fetch("/api/finance/bank-ai-categorize", { method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ business_id: bizId, rows: chunk.map(c => ({ id: c.id, date: c.date, description: c.description, debit: c.debit, credit: c.credit })) }) });
+          const d = await res.json();
+          if (!res.ok) { aiNote = d.error ?? "AI suggestions unavailable"; break; }
+          for (const s of (d.suggestions ?? []) as { id: string; account: string; existing: boolean; group: string; confidence: number; reason: string }[]) {
+            if (!s.account) continue;
+            const ex = coa.find(a => a.name.trim().toLowerCase() === s.account.toLowerCase());
+            why[s.id] = s.reason || "AI suggestion";
+            if (ex) { pick[s.id] = ex.name; continue; }
+            if (createMissing && s.confidence >= 0.6) { pick[s.id] = s.account; if (!want.has(s.account)) want.set(s.account, s.group); }
+            else proposals[s.id] = { name: s.account, group: s.group };
+          }
+        } catch { aiNote = "AI suggestions unavailable right now"; break; }
+      }
+      if (Object.keys(proposals).length) setRows(rs => rs.map(x => proposals[x.id] && !x.ledger_id ? { ...x, aiNew: proposals[x.id], why: why[x.id] } : x));
       let all = coa;
       if (!createMissing) { for (const [id, nm] of Object.entries(pick)) if (!coa.some(a => a.name.trim().toLowerCase() === nm.toLowerCase())) delete pick[id]; want.clear(); }
       if (want.size) {
@@ -414,10 +443,11 @@ export default function BankingPage() {
       }
       const byName = new Map(all.map(a => [a.name.toLowerCase(), a]));
       let n = 0;
-      setRows(rs => rs.map(x => { const nm = pick[x.id]; const a = nm ? byName.get(nm.toLowerCase()) : undefined; if (!a || x.ledger_id || x.pushed) return x; n++; return { ...x, ledger_id: a.id, ledger_name: a.name, suggested: true }; }));
+      setRows(rs => rs.map(x => { const nm = pick[x.id]; const a = nm ? byName.get(nm.toLowerCase()) : undefined; if (!a || x.ledger_id || x.pushed) return x; n++; return { ...x, ledger_id: a.id, ledger_name: a.name, suggested: true, why: why[x.id], aiNew: undefined }; }));
       const left = work.filter(r => !r.pushed && !r.ledger_id && !pick[r.id]).length;
+      const nNew = Object.keys(proposals).length;
       if (want.size) setNewLedgers(l => [...new Set([...l, ...want.keys()])]);
-      setSuggestMsg(`✨ ${Object.keys(pick).length} suggested${want.size ? ` · ${want.size} new ledger${want.size > 1 ? "s" : ""} created — grouped above` : ""}${left ? ` · ${left} need you to choose` : ""}. Check the ✨ rows, then push.`);
+      setSuggestMsg(`✨ ${Object.keys(pick).length} suggested${want.size ? ` · ${want.size} new ledger${want.size > 1 ? "s" : ""} created — grouped above` : ""}${nNew ? ` · ${nNew} new ledger${nNew > 1 ? "s" : ""} proposed — press ＋ Create on the row` : ""}${left - nNew > 0 ? ` · ${left - nNew} need you to choose` : ""}. Check the ✨ rows, then push.${aiNote ? ` (${aiNote})` : ""}`);
     } catch (e) {
       setSuggestMsg(`Couldn't suggest: ${(e as { message?: string })?.message ?? String(e)}`);
     } finally {
@@ -478,6 +508,43 @@ export default function BankingPage() {
     if (error) { alert(`Couldn't add the bank: ${error.message}`); return; }
     const a = data as CoaAccount;
     setCoa(c => [...c, a]); setBankAccounts(b => [...b, a]); setBankAccountId(a.id); setNewBank("");
+  }
+
+  // Learn "payee / purpose → ledger" from bank rows you posted before, so the same payee goes to the same ledger
+  const [history, setHistory] = useState<Record<string, string>>({});
+  useEffect(() => {
+    if (!bizId || !coa.length) return;
+    let off = false;
+    void (async () => {
+      const { data: past } = await supabase.from("fw_fin_journals").select("narration,fw_fin_journal_lines(account_id,dr_amount,cr_amount)")
+        .eq("business_id", bizId).eq("status", "posted").in("source", ["bank_import", "statement"]).order("date", { ascending: false }).limit(1500);
+      const byId = new Map(coa.map(a => [a.id, a]));
+      const bankIds = new Set(bankAccounts.map(b => b.id));
+      const learned: { description: string; ledger: string; debit: number }[] = [];
+      for (const j of (past ?? []) as unknown as { narration: string | null; fw_fin_journal_lines: { account_id: string; dr_amount: number; cr_amount: number }[] }[]) {
+        const ls = j.fw_fin_journal_lines ?? [];
+        const bank = ls.find(l => bankIds.has(l.account_id)); const other = ls.find(l => l !== bank && !bankIds.has(l.account_id));
+        const acc = other ? byId.get(other.account_id) : null;
+        if (bank && acc && j.narration) learned.push({ description: j.narration, ledger: acc.name, debit: Number(bank.cr_amount) > 0 ? 1 : 0 });
+      }
+      if (!off) setHistory(learnHistory(learned));
+    })();
+    return () => { off = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bizId, coa.length, bankAccounts.length]);
+
+  // AI proposed a ledger that doesn't exist yet: create it under the AI's group and use it on every row with the same proposal
+  async function createProposed(p: { name: string; group: string }) {
+    if (!bizId) return;
+    const same = coa.find(a => a.name.trim().toLowerCase() === p.name.toLowerCase());
+    let acct = same;
+    if (!acct) {
+      const h = headByKey(p.group) ?? headByKey("indirect_expense")!;
+      const { data, error } = await supabase.from("fw_fin_chart_of_accounts").insert({ business_id: bizId, name: p.name, code: `AUTO-${Date.now().toString().slice(-7)}`, type: h.type, sub_type: h.sub_type, is_group: false, is_system: false, description: `Created from bank statement under ${h.label}` }).select("id,name,type,code").single();
+      if (error) { alert(`Couldn't add the ledger: ${error.message}`); return; }
+      acct = data as CoaAccount; setCoa(c => [...c, acct!]); setNewLedgers(l => [...new Set([...l, p.name])]);
+    }
+    setRows(rs => rs.map(x => x.aiNew && x.aiNew.name.toLowerCase() === p.name.toLowerCase() && !x.ledger_id && !x.pushed ? { ...x, ledger_id: acct!.id, ledger_name: acct!.name, suggested: true, aiNew: undefined } : x));
   }
 
   // Suggestions fill in by themselves when a statement is loaded (existing ledgers only; "Suggest ledgers" also creates missing ones)
@@ -1218,7 +1285,13 @@ export default function BankingPage() {
                               {row.balance ? `${cur()}${fmt(row.balance)}` : ""}
                             </td>
                             <td style={{ padding: "0.5rem 0.75rem" }}>
-                              {row.suggested && !row.pushed && addLedgerRow !== row.id && <span title="Suggested from the description — change it if wrong" style={{ display: "inline-block", fontSize: 12, fontWeight: 800, color: "#865C1B", background: "#FFF4DB", borderRadius: 999, padding: "1px 7px", marginBottom: 4 }}>✨ Suggested</span>}
+                              {row.suggested && !row.pushed && addLedgerRow !== row.id && <span title={`${row.why ?? "Suggested from the description"} — change it if wrong`} style={{ display: "inline-block", fontSize: 12, fontWeight: 800, color: "#865C1B", background: "#FFF4DB", borderRadius: 999, padding: "1px 7px", marginBottom: 4 }}>✨ {row.why && row.why.length <= 34 ? row.why : "Suggested"}</span>}
+                              {row.aiNew && !row.ledger_id && !row.pushed && addLedgerRow !== row.id && (
+                                <button onClick={() => createProposed(row.aiNew!)} title={`${row.why ?? "AI suggestion"} · creates the ledger under ${headByKey(row.aiNew.group)?.label ?? row.aiNew.group}`}
+                                  style={{ display: "block", marginBottom: 4, fontSize: 12, fontWeight: 800, color: "#0B5E45", background: "#E7F5EE", border: "1px dashed #0B7A55", borderRadius: 999, padding: "2px 9px", cursor: "pointer" }}>
+                                  ✨ ＋ Create “{row.aiNew.name}” · {(headByKey(row.aiNew.group)?.label ?? row.aiNew.group).replace(/ \(.*\)$/, "")}
+                                </button>
+                              )}
                               {row.pushed ? (
                                 <span className="bs-chip" style={{ background: "rgba(11,122,85,0.12)", color: "#0B7A55" }}>✓ Pushed</span>
                               ) : addLedgerRow === row.id ? (

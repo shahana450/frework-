@@ -1,5 +1,6 @@
 // FreBook chat handler, shared by the Node route (messages with files) and the Edge route (typed messages).
 // It never imports the file readers itself — the Node route passes them in — so it can run at the edge.
+import { isInterSupply, fixGstSplit } from "./gstSplitFix";
 import { NextRequest, NextResponse, after } from "next/server";
 import { relevantAccounts } from "@/lib/aiLedgers";
 import { planCashSale, customerGstin } from "@/lib/saleSplit";
@@ -297,6 +298,22 @@ Format: plain text. Use "- " for bullet points and "1. " for steps; **bold** for
       } else if (party) {
         const { data: c } = await supabase.from("fw_fin_contacts").select("gstin").eq("business_id", business_id).ilike("name", party.replace(/[%_]/g, "\\$&")).limit(1).maybeSingle();
         partyGstin = (c as { gstin?: string | null } | null)?.gstin ?? null;
+      }
+    }
+
+    // IGST or CGST + SGST by rule: the party's GSTIN state vs ours; no GSTIN → the place of supply if named, else CGST + SGST
+    if (biz.country === "IN" || !biz.country) {
+      const inter = isInterSupply(biz.gstin, partyGstin ?? parsed.party_gstin, message);
+      if (inter !== null) {
+        const fixed = fixGstSplit(parsed.lines, inter, ((accounts ?? []) as { name: string }[]).map(a => a.name));
+        if (fixed.changed) {
+          parsed.lines = fixed.lines;
+          const t = (re: RegExp) => fixed.lines.filter(l => re.test(l.account)).reduce((s, l) => s + Math.abs((Number(l.debit) || 0) - (Number(l.credit) || 0)), 0);
+          if (parsed.gst) parsed.gst = { ...parsed.gst, igst: t(/\bigst\b/i), cgst: t(/\bcgst\b/i), sgst: t(/\b(s|ut)gst\b/i), transaction_type: inter ? "inter" : "intra" };
+          parsed.warnings.push(inter
+            ? `ℹ IGST used: ${partyGstin ? `the party's GSTIN is from another state (${partyGstin.slice(0, 2)})` : "the place of supply is another state"}.`
+            : `ℹ CGST + SGST used: ${partyGstin ? "the party's GSTIN is from your state" : "no party GSTIN or other-state place of supply given"}.`);
+        }
       }
     }
 

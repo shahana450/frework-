@@ -1,17 +1,38 @@
+// AI ledger suggestions for bank-statement rows. The AI sees: the business's ledgers (with their groups), how this business
+// posted similar rows before, and what Indian bank narration codes mean. It picks an existing ledger whenever one fits,
+// otherwise proposes a specific, properly named new ledger with its group. 1 AI credit per 25 rows.
 import { NextRequest, NextResponse } from "next/server";
 import { requireBusiness } from "@/lib/apiAuth";
-
-export const maxDuration = 300;
-import { getAI } from "@/lib/ai";
+import { getAI, asJson } from "@/lib/ai";
 import { createClient } from "@supabase/supabase-js";
 import { partyFromNarration, isControlLedger } from "@/lib/bankParty";
 import { tagUsage } from "@/lib/usage";
+import { groupKeyOf } from "@/lib/statementGroups";
+import { checkCredits, addCredits } from "@/lib/credits";
+import { headByKey, LEDGER_HEADS } from "@/lib/ledgerHeads";
 
+export const maxDuration = 300;
 const anthropic = getAI();
 const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!);
 
 type BankRow = { id: string; description: string; debit: number; credit: number; date: string };
-type Suggestion = { id: string; account: string; account_type: string; confidence: number; narration: string };
+type Suggestion = { id: string; account: string; account_type: string; group: string; existing: boolean; confidence: number; narration: string; reason: string };
+
+const GROUPS = LEDGER_HEADS.map(h => h.key);
+const VAGUE = /^(add|misc|miscellaneous|suspense|expenses?|income|others?|payment|receipt|transfer|bank|neft|imps|upi|rtgs|cms|bil|onl|inft|ach|mmt|unknown|na|n\/a)$/i;
+
+const GLOSSARY = `Indian bank narration codes:
+- UPI/<ref>/<name or VPA>/... : UPI transfer. The person/merchant name is after the reference. P2M = paid to a merchant, P2A = to a person.
+- NEFT/RTGS/IMPS/MMT/IMPS-<ref>-<NAME>-<IFSC> : bank transfer to/from the named party. "MMT/IMPS" = mobile IMPS.
+- INFT/<ref>/<NAME> or "INF/INFT" : ICICI internal fund transfer to/from the named party.
+- CMS/<ref>/<COMPANY> or "CMS/ NEFT <COMPANY>" : corporate Cash-Management collection — money received from that company (usually a customer). "AVENUES" / "AVENUES INDIA" = CCAvenue payment gateway settlement → online sales collections.
+- BIL/ONL/<ref>/<biller> or BIL/INFT : bill payment through net banking (credit card bill, utility, insurance, tax). A word after it like "add" is the user's own remark, NOT a party.
+- ACH/<company>/<ref> or NACH/ECS : auto-debit mandate — loan EMI, SIP/mutual fund, insurance premium; ACH CREDIT = dividend / refund.
+- ATM/CWDR/NFS = cash withdrawal → Cash in Hand. CDM/BY CASH = cash deposit.
+- CHQ/CLG = cheque. POS/PCD/ECOM = debit-card purchase at the named merchant.
+- RAZORPAY/PAYU/CASHFREE/PHONEPE PG/CCAVENUE/AVENUES/STRIPE settlement → sales collected online.
+- CHRG/SMS/AMC/MIN BAL/GST ON CHG → Bank Charges. INT/INT.PD/SB INT → Interest Received; INT COLL on a loan → Interest Paid.
+- CBDT/OLTAS/ITNS = income tax/TDS. GSTN/GST PMT/CPIN = GST payment. EPFO/ESIC = PF/ESI.`;
 
 export async function POST(req: NextRequest) {
   try {
@@ -19,70 +40,91 @@ export async function POST(req: NextRequest) {
     const gate = await requireBusiness(req, business_id);
     if (gate instanceof NextResponse) return gate;
     tagUsage(business_id, gate.user.id);
-    if (!rows?.length) {
-      return NextResponse.json({ error: "rows and business_id required" }, { status: 400 });
+    if (!rows?.length) return NextResponse.json({ error: "rows and business_id required" }, { status: 400 });
+    const list = rows.slice(0, 60);
+
+    const cost = Math.max(1, Math.ceil(list.length / 25));
+    const credit = await checkCredits(supabase, business_id, gate.user.email, cost, "AI ledger suggestions");
+    if (!credit.ok) return NextResponse.json({ suggestions: [], error: credit.error }, { status: 402 });
+
+    const [{ data: accounts }, { data: past }] = await Promise.all([
+      supabase.from("fw_fin_chart_of_accounts").select("id,name,type,sub_type").eq("business_id", business_id).eq("is_group", false).limit(600),
+      supabase.from("fw_fin_journals").select("narration,fw_fin_journal_lines(account_id,dr_amount,cr_amount)")
+        .eq("business_id", business_id).eq("status", "posted").in("source", ["bank_import", "statement"]).order("date", { ascending: false }).limit(800),
+    ]);
+    const accs = (accounts ?? []) as { id: string; name: string; type: string; sub_type: string | null }[];
+    const byId = new Map(accs.map(a => [a.id, a]));
+    const isBank = (a?: { sub_type: string | null }) => a?.sub_type === "bank" || a?.sub_type === "cash";
+
+    // How this business posted similar rows before: one example per payee/purpose and direction
+    const examples: string[] = []; const seen = new Set<string>();
+    for (const j of (past ?? []) as unknown as { narration: string | null; fw_fin_journal_lines: { account_id: string; dr_amount: number; cr_amount: number }[] }[]) {
+      const ls = j.fw_fin_journal_lines ?? [];
+      const bank = ls.find(l => isBank(byId.get(l.account_id)));
+      const other = ls.find(l => l !== bank && !isBank(byId.get(l.account_id)));
+      const acc = other ? byId.get(other.account_id) : null;
+      if (!bank || !acc || !j.narration) continue;
+      const dir = Number(bank.cr_amount) > 0 ? "out" : "in";
+      const k = `${groupKeyOf(j.narration).key}|${dir}`;
+      if (seen.has(k)) continue; seen.add(k);
+      examples.push(`"${j.narration.slice(0, 90)}" (${dir === "out" ? "paid" : "received"}) → ${acc.name}`);
+      if (examples.length >= 60) break;
     }
 
-    // Fetch chart of accounts for context
-    const { data: accounts } = await supabase
-      .from("fw_fin_chart_of_accounts")
-      .select("name,type")
-      .eq("business_id", business_id)
-      .eq("is_group", false)
-      .limit(120);
+    const heads = new Map<string, string>();
+    for (const h of LEDGER_HEADS) if (!heads.has(`${h.type}|${h.sub_type}`)) heads.set(`${h.type}|${h.sub_type}`, h.key);
+    const ledgerList = accs.filter(a => !isBank(a)).map(a => `${a.name} [${heads.get(`${a.type}|${a.sub_type}`) ?? a.type}]`).join("; ");
 
-    const accountList = (accounts ?? []).map(a => `${a.name} (${a.type})`).join(", ");
+    const prompt = `You are a senior Indian chartered accountant posting a client's bank statement. For each row choose the ledger the OTHER side should go to.
 
-    const prompt = `You are an Indian business accountant. Categorize these bank statement rows into the correct ledger accounts.
+${GLOSSARY}
 
-Available accounts: ${accountList || "Cash, Sales, Purchases, Expenses, Debtors Control, Creditors Control, Capital Account"}
+The client's ledgers (name [group]): ${ledgerList || "(none yet)"}
 
-Bank rows to categorize (JSON array):
-${JSON.stringify(rows.map(r => ({ id: r.id, date: r.date, description: r.description, debit: r.debit, credit: r.credit })))}
+How this client posted similar rows before (follow these when the payee/purpose matches):
+${examples.join("\n") || "(no history yet)"}
+
+Rows (debit = money paid out, credit = money received):
+${JSON.stringify(list.map(r => ({ id: r.id, description: r.description, debit: r.debit || 0, credit: r.credit || 0 })))}
 
 Rules:
-- Credit (money in) → usually Sales, Receipts from Debtors, Capital, Loan Received
-- Debit (money out) → usually Purchases, Expenses, Payment to Creditors, Loan Repayment
-- "NEFT/RTGS/IMPS/UPI" transfers to or from a person or firm → use THAT PARTY'S NAME as the ledger (e.g. "SUVIN K"), never a group such as "Sundry Debtors", "Sundry Creditors", "Debtors" or "Creditors"
-- "SALARY" or "SAL" → Salary & Wages
-- "GST" → GST Payable or GST Input Credit
-- "EMI" or "LOAN" → Loan Repayment / Interest
-- "RENT" → Rent Expense
-- "UPI" → look at merchant name in description
-- Use an account from the available list when it fits the nature of the transaction.
-- Otherwise propose a SPECIFIC, standard Indian ledger name — never a vague one like "Expenses", "Income", "Misc" or "Suspense". Examples:
-  electricity/KSEB/BESCOM → "Electricity Charges"; salary/wages → "Salary & Wages"; bank charges/SMS charges → "Bank Charges";
-  ATM/cash withdrawal → "Cash in Hand"; rent → "Rent"; fuel/petrol → "Fuel Expenses"; phone/Jio/Airtel recharge → "Telephone & Internet";
-  furniture/chairs/tables → "Furniture & Fixtures"; laptop/computer → "Computers"; GST payment → "GST Payable"; TDS → "TDS Payable";
-  interest credited → "Interest Received"; loan EMI → "Loan Account"; NEFT/IMPS from a named party → that party name as a debtor (money in) or creditor (money out).
-- account_type for the proposed ledger must be one of: expense, income, asset, liability, equity.
+1. Prefer an EXISTING ledger from the list when it is the same party or purpose (match short / misspelt names, e.g. "SUJITH S" → "Sujith S", "AVENUES" → "CCAvenue"). Copy its name exactly.
+2. Otherwise propose a NEW ledger with a proper name:
+   - a person or firm → their clean name in Title Case without codes/IFSC/VPA (e.g. "SHABNAMJAL/FDRL0001056" → "Shabnam Jal", "yapar.17225410@icici" → "Yapar"), group "debtors" when money is received from them, "creditors" when paid to them — unless the description shows a purpose (salary → "Salary & Wages"; rent → "Rent").
+   - a purpose → a standard ledger: Bank Charges, Interest Received, Electricity Charges, Telephone & Internet, Rent, Salary & Wages, Fuel Expenses, Travelling Expenses, Software Subscriptions, Insurance, Printing & Stationery, Staff Welfare, Professional Fees, GST Payable, TDS Payable, Loan Account, Cash in Hand, Credit Card Payable, Online Sales Collections, Drawings.
+3. NEVER use codes or remarks as a ledger: not "Add", "Cms", "Bil", "Onl", "Inft", "Ach", "Mmt", "Neft", "Upi", "Transfer", "Misc", "Suspense", "Expenses", "Payment".
+4. BIL/ONL with no biller named → "Credit Card Payable" only if the remark suggests a card; otherwise leave account "" (the user will choose). If truly unclear, return account "" with confidence 0.
+5. group must be one of: ${GROUPS.join(", ")}.
 
-Return ONLY a JSON array (no explanation):
-[{"id":"row_id","account":"Account Name","account_type":"expense|income|bank|cash|asset|liability","confidence":0.0-1.0,"narration":"Short narration for journal"}]`;
+Return ONLY a JSON array: [{"id":"row id","account":"ledger name or empty","existing":true|false,"group":"group key","confidence":0.0-1.0,"reason":"max 8 words why","narration":"short narration"}]`;
 
-    const response = await anthropic.messages.create({
-      model: "claude-haiku-4-5-20251001",
-      max_tokens: 8192,
-      messages: [{ role: "user", content: prompt }],
-    });
-
+    const response = await anthropic.messages.create(asJson({ model: "claude-haiku-4-5-20251001", max_tokens: 8192, temperature: 0, messages: [{ role: "user" as const, content: prompt }] }));
+    await addCredits(supabase, credit.ownerId, cost);
     const raw = response.content[0].type === "text" ? response.content[0].text.trim() : "[]";
     const match = raw.match(/\[[\s\S]*\]/);
     if (!match) return NextResponse.json({ suggestions: [] });
+    const got = JSON.parse(match[0]) as Partial<Suggestion>[];
 
-    const suggestions: Suggestion[] = JSON.parse(match[0]);
-    // A transfer naming a party gets that party's own ledger (debtor for money in, creditor for money out) instead of a
-    // vague group / control ledger — the ledger is created under Sundry Debtors / Creditors when the entry is posted
-    const byId = new Map(rows.map(r => [r.id, r]));
-    const have = new Map((accounts ?? []).map(a => [a.name.trim().toLowerCase(), a.name]));
-    for (const sg of suggestions) {
-      const row = byId.get(sg.id); if (!row) continue;
-      const party = partyFromNarration(row.description);
-      if (party && sg.account?.trim().toLowerCase() === party.toLowerCase()) { sg.account_type = row.credit > 0 ? "debtors" : "creditors"; continue; }
-      if (!party || !(isControlLedger(sg.account) || !sg.account?.trim() || /^(suspense|misc)/i.test(sg.account))) continue;
-      sg.account = have.get(party.toLowerCase()) ?? party;
-      sg.account_type = row.credit > 0 ? "debtors" : "creditors";
-      sg.confidence = Math.max(sg.confidence ?? 0, 0.7);
+    const have = new Map(accs.map(a => [a.name.trim().toLowerCase(), a]));
+    const rowById = new Map(list.map(r => [r.id, r]));
+    const suggestions: Suggestion[] = [];
+    for (const g of got) {
+      const row = g.id ? rowById.get(g.id) : undefined; if (!row) continue;
+      let account = String(g.account ?? "").trim();
+      let group = GROUPS.includes(String(g.group)) ? String(g.group) : "";
+      let confidence = Number(g.confidence ?? 0.5);
+      if (!account || VAGUE.test(account) || isControlLedger(account)) {
+        // A transfer that names a party: that party's own ledger
+        const party = partyFromNarration(row.description);
+        if (party && !VAGUE.test(party)) { account = party; group = row.credit > 0 ? "debtors" : "creditors"; confidence = Math.min(confidence || 0.6, 0.6); }
+        else continue;
+      }
+      const ex = have.get(account.toLowerCase());
+      if (ex) { account = ex.name; group = heads.get(`${ex.type}|${ex.sub_type}`) ?? group; }
+      if (!group) group = row.credit > 0 ? "debtors" : "creditors";
+      const h = headByKey(group);
+      suggestions.push({ id: row.id, account, existing: !!ex, group, account_type: group === "debtors" || group === "creditors" ? group : h?.type ?? "expense",
+        confidence, reason: String(g.reason ?? "").slice(0, 80), narration: String(g.narration ?? "").slice(0, 200) });
     }
     return NextResponse.json({ suggestions });
   } catch (e) {

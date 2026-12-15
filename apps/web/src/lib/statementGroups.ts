@@ -8,7 +8,7 @@ export type StmtGroup = {
   suggested: string; source: "history" | "rule" | "ai" | "none"; reason: string;
 };
 
-const STOP = new Set(["UPI", "DR", "CR", "NEFT", "IMPS", "RTGS", "P2A", "P2M", "MB", "IB", "NET", "TRF", "TRANSFER", "TO", "BY", "FROM", "THE", "AND", "OF", "INB", "MMT", "REF", "NO", "TXN", "PAYMENT", "PAY", "BANK", "LTD", "PVT", "LIMITED", "INDIA", "YES", "OK", "NA", "ACH", "ECS", "NACH", "POS", "CHQ", "CHEQUE", "CLG", "BIL", "BILLPAY", "ONL", "ONLINE", "SBIN", "HDFC", "ICIC", "UTIB", "KKBK", "PUNB", "BARB", "IDIB", "CNRB", "FDRL", "IOBA", "UBIN", "YESB", "INDB", "PYTM", "AXIS", "ICICI", "SBI", "KOTAK", "PAYTM", "OKAXIS", "OKSBI", "OKICICI", "OKHDFCBANK", "YBL", "IBL", "APL", "AXL", "PTYES", "PTSBI", "PTAXIS", "WAICICI", "IKWIK"]);
+const STOP = new Set(["UPI", "DR", "CR", "NEFT", "IMPS", "RTGS", "P2A", "P2M", "MB", "IB", "NET", "TRF", "TRANSFER", "TO", "BY", "FROM", "THE", "AND", "OF", "INB", "MMT", "REF", "NO", "TXN", "PAYMENT", "PAY", "BANK", "LTD", "PVT", "LIMITED", "INDIA", "YES", "OK", "NA", "ACH", "ECS", "NACH", "POS", "CHQ", "CHEQUE", "CLG", "BIL", "BILLPAY", "ONL", "ONLINE", "SBIN", "HDFC", "ICIC", "UTIB", "KKBK", "PUNB", "BARB", "IDIB", "CNRB", "FDRL", "IOBA", "UBIN", "YESB", "INDB", "PYTM", "AXIS", "ICICI", "SBI", "KOTAK", "PAYTM", "OKAXIS", "OKSBI", "OKICICI", "OKHDFCBANK", "YBL", "IBL", "APL", "AXL", "PTYES", "PTSBI", "PTAXIS", "WAICICI", "IKWIK", "CMS", "INFT", "INF", "ICI", "BIL", "NACH", "MMT"]);
 
 // Purpose rules: [pattern, group label, ledger when money goes out, ledger when money comes in]
 const RULES: [RegExp, string, string | null, string | null][] = [
