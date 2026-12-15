@@ -21,7 +21,8 @@ function bestMatch(name: string, ledgers: string[]): string | null {
   return close.length === 1 ? close[0] : null;
 }
 import { voucherOf, type SimpleEntry } from "@/lib/simpleTemplate";
-import { tradeInvoiceMeta, rebuildTrade, resplitTrade, normRate, type TradeEntry, type TradeItem } from "@/lib/tradeTemplate";
+import { supabase } from "@/lib/supabase";
+import { tradeInvoiceMeta, rebuildTrade, resplitTrade, posCode, normRate, type TradeEntry, type TradeItem } from "@/lib/tradeTemplate";
 import { partyDuplicates } from "@/lib/partyDuplicate";
 import UploadProgress from "@/components/finance/UploadProgress";
 import { natureOf, mainLedgerOf, isCashBankName, VOUCHER_LABEL, VOUCHER_TONE } from "@/lib/voucherNature";
@@ -48,8 +49,33 @@ export default function SimpleTemplateModal({ fileName, fileKey, entries: initia
     });
     return rebuildTrade({ ...t, items });
   }));
+  // IGST vs CGST + SGST always against this business's own GSTIN (or state), looked up here — sheets read before the
+  // business was known, and drafts saved earlier, are corrected: party GSTIN of another state → IGST, else CGST + SGST
+  useEffect(() => {
+    if (!bizId || !entries.some(e => "kind" in e && (e as TradeEntry).india !== false)) return;
+    let off = false;
+    void supabase.from("fw_fin_businesses").select("gstin,state").eq("id", bizId).maybeSingle().then(({ data }) => {
+      const b = (data ?? {}) as { gstin?: string | null; state?: string | null };
+      const g = String(b.gstin ?? "").trim().toUpperCase();
+      const home = /^\d{2}/.test(g) ? g.slice(0, 2) : posCode(String(b.state ?? ""));
+      if (off || !home) return;
+      setEntries(list => list.map(e => {
+        if (!("kind" in e)) return e;
+        const t = e as TradeEntry;
+        if (t.india === false || (t.home === home && !/GSTIN isn't saved/.test(t.warning ?? ""))) return e;
+        const next = resplitTrade({ ...t, home, items: t.items.map(i => ({ ...i })) });
+        rebuildTrade(next);
+        const pg = (next.partyGstin ?? "").toUpperCase();
+        if (pg && pg.slice(0, 2) !== home && !/\(IGST\)/.test(next.narration)) next.narration = next.narration.replace(`GSTIN ${pg}`, `GSTIN ${pg} (IGST)`);
+        if (pg && pg.slice(0, 2) === home) next.narration = next.narration.replace(` (IGST)`, "");
+        return next;
+      }));
+    });
+    return () => { off = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bizId, entries.length]);
   const [editing, setEditing] = useState<number | null>(null);
-  const saveEdit = (next: SimpleEntry) => {
+  const saveEdit =(next: SimpleEntry) => {
     setEntries(list => list.map(x => (x.row === next.row ? next : x)));
     setEditing(null);
     if (!next.error) setSel(s0 => new Set(s0).add(next.row));
