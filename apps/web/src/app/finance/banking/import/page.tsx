@@ -1156,15 +1156,21 @@ export default function BankingPage() {
                 const sel = rows.filter(r => selected.has(r.id));
                 const sum = (l: TxRow[], k: "debit" | "credit") => l.reduce((t, r) => t + (r[k] || 0), 0);
                 const pick = (l: TxRow[]) => setSelected(new Set(l.map(r => r.id)));
+                // Selecting a set also shows just those lines; pressing it again shows every line
+                const show = (l: TxRow[], type: "all" | "debit" | "credit", status: "all" | "unassigned") => {
+                  if (same(l) && filterType === type && filterStatus === status) { setSelected(new Set()); setFilterType("all"); setFilterStatus("all"); return; }
+                  pick(l); setFilterType(type); setFilterStatus(status); setSearch(""); setFilterDateFrom(""); setFilterDateTo("");
+                  setTimeout(() => document.getElementById("bi-table")?.scrollIntoView({ behavior: "smooth", block: "start" }), 30);
+                };
                 const same = (l: TxRow[]) => l.length > 0 && l.length === sel.length && l.every(r => selected.has(r.id));
                 return (
                   <div className="bi-bulk">
                     <div className="bi-bulk-row">
                       <span className="bi-bulk-lbl">SELECT</span>
-                      <button className={"bi-pick dr" + (same(drs) ? " on" : "")} onClick={() => pick(drs)} disabled={!drs.length}>All Dr <b>{drs.length}</b><small>{cur()}{fmt(sum(drs, "debit")) || "0.00"}</small></button>
-                      <button className={"bi-pick cr" + (same(crs) ? " on" : "")} onClick={() => pick(crs)} disabled={!crs.length}>All Cr <b>{crs.length}</b><small>{cur()}{fmt(sum(crs, "credit")) || "0.00"}</small></button>
-                      <button className={"bi-pick" + (same(un) ? " on" : "")} onClick={() => pick(un)} disabled={!un.length}>No ledger <b>{un.length}</b></button>
-                      {sel.length > 0 && <button className="bi-clear" onClick={() => setSelected(new Set())}>Clear</button>}
+                      <button className={"bi-pick dr" + (same(drs) ? " on" : "")} onClick={() => show(drs, "debit", "all")} disabled={!drs.length}>All Dr <b>{drs.length}</b><small>{cur()}{fmt(sum(drs, "debit")) || "0.00"}</small></button>
+                      <button className={"bi-pick cr" + (same(crs) ? " on" : "")} onClick={() => show(crs, "credit", "all")} disabled={!crs.length}>All Cr <b>{crs.length}</b><small>{cur()}{fmt(sum(crs, "credit")) || "0.00"}</small></button>
+                      <button className={"bi-pick" + (same(un) ? " on" : "")} onClick={() => show(un, "all", "unassigned")} disabled={!un.length}>No ledger <b>{un.length}</b></button>
+                      {(sel.length > 0 || filterType !== "all" || filterStatus !== "all") && <button className="bi-clear" onClick={() => { setSelected(new Set()); setFilterType("all"); setFilterStatus("all"); }}>Clear</button>}
                     </div>
                     {sel.length > 0 && (
                       <div className="bi-dock" role="region" aria-label="Selected lines">
