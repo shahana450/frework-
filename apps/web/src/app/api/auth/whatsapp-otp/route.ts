@@ -52,13 +52,13 @@ export async function POST(req: NextRequest) {
     if (action === "send") {
       if (who === "none") {
         const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "?";
-        if (limited("p:" + p, 4) || limited("i:" + ip, 10)) return NextResponse.json({ error: "Too many codes requested. Try again in an hour, or sign up with email." }, { status: 429 });
+        if (limited("p:" + p, 4) || limited("i:" + ip, 10)) return NextResponse.json({ error: "Too many codes requested. Try again in an hour, or sign up with Google." }, { status: 429 });
         const otp = String(randomInt(100000, 1000000));
         const r = await sendLinkCode(p, otp);
-        if (!r.ok) return NextResponse.json({ error: `${r.error.replace(/ — use the LINK message below.*$/, ".")} Sign up with email for now.` }, { status: 502 });
+        if (!r.ok) return NextResponse.json({ error: `${r.error.replace(/ — use the LINK message below.*$/, ".")} Sign up with Google for now.` }, { status: 502 });
         return NextResponse.json({ ok: true, sent: true, isNew: true, ticket: makeTicket(p, otp) });
       }
-      if (who === "many") return NextResponse.json({ error: `This number is linked to more than one FreWork account. Sign in with email instead. ${FALLBACK}` }, { status: 409 });
+      if (who === "many") return NextResponse.json({ error: `This number is linked to more than one FreWork account. Sign in with Google instead. ${FALLBACK}` }, { status: 409 });
       if (await count("whatsapp_login_code_sent", t, 60) >= 5) return NextResponse.json({ error: `Too many codes for this number in the last hour. ${FALLBACK}` }, { status: 429 });
       const otp = String(randomInt(100000, 1000000));
       await supabase.from("fw_fin_wa_links").update({ code: otp, code_expires: new Date(Date.now() + 10 * 60000).toISOString() }).eq("phone", p).eq("verified", true);
@@ -73,7 +73,7 @@ export async function POST(req: NextRequest) {
       if (who === "none") {
         if (typed.length !== 6 || !ticketOk(ticket, p, typed)) return NextResponse.json({ error: "That code doesn't match or has expired." }, { status: 400 });
         const token = await phoneAccountToken(supabase, p);
-        if (!token) return NextResponse.json({ error: "Couldn't create your account this way. Sign up with email." }, { status: 500 });
+        if (!token) return NextResponse.json({ error: "Couldn't create your account this way. Sign up with Google." }, { status: 500 });
         return NextResponse.json({ ok: true, token, isNew: true });
       }
       if (who === "many") return NextResponse.json({ error: "That code doesn't match. Ask for a new one." }, { status: 400 });

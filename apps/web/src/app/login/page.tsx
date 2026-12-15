@@ -23,6 +23,8 @@ function LoginForm() {
   const [resent, setResent] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  // Email sign-in only for accounts created with email before Google / WhatsApp became the only ways to join
+  const [showEmail, setShowEmail] = useState(false);
   const [mobile, setMobile] = useState("");
   const [userId, setUserId] = useState("");
 
@@ -52,7 +54,7 @@ function LoginForm() {
       if (err) throw err;
       // Page will redirect — keep loading
     } catch {
-      setError("Google sign-in failed. Please try email below.");
+      setError("Google sign-in failed. Try again, or use WhatsApp below.");
       setLoading(false);
     }
   };
@@ -192,9 +194,15 @@ function LoginForm() {
 
                 <WhatsAppSignIn />
 
+                {!showEmail && !loginHelp && (
+                  <button type="button" onClick={() => setShowEmail(true)} className="w-full text-center text-xs text-white/35 hover:text-white/60 transition-colors py-2">
+                    Created your account with email earlier? Sign in with email
+                  </button>
+                )}
+                {(showEmail || !!loginHelp) && <>
                 <div className="relative mb-5">
                   <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-white/8" /></div>
-                  <div className="relative flex justify-center"><span className="text-xs text-white/30 bg-[#060C18] px-3">or sign in with email</span></div>
+                  <div className="relative flex justify-center"><span className="text-xs text-white/30 bg-[#060C18] px-3">email accounts created earlier</span></div>
                 </div>
 
                 <form onSubmit={handleEmail} className="space-y-4">
@@ -222,6 +230,7 @@ function LoginForm() {
                     {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : <><span>Sign In</span><ArrowRight className="w-4 h-4" /></>}
                   </button>
                 </form>
+                </>}
 
                 <p className="text-center text-sm text-white/35 mt-6">
                   New to FreWork?{" "}

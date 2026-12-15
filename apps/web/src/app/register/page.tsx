@@ -49,7 +49,7 @@ export default function RegisterPage() {
       if (err) throw err;
       // Page redirects to Google — keep loading spinner
     } catch {
-      setError("Google sign-up failed. Please try email below.");
+      setError("Google sign-up failed. Try again, or use WhatsApp below.");
       setLoading(false);
     }
   };
@@ -259,15 +259,6 @@ export default function RegisterPage() {
 
                 <WhatsAppSignIn label="Sign up with WhatsApp" />
 
-                <div className="relative mb-5">
-                  <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-white/8" /></div>
-                  <div className="relative flex justify-center"><span className="text-xs text-white/30 bg-[#060C18] px-3">or create with email</span></div>
-                </div>
-
-                <button onClick={() => setStep("details")}
-                  className="w-full flex items-center justify-center gap-2 h-12 rounded-2xl border border-white/12 text-white/70 hover:text-white hover:border-white/25 hover:bg-white/[0.04] transition-all font-medium text-sm">
-                  <Mail className="w-4 h-4" /> Continue with Email
-                </button>
 
                 <p className="text-center text-sm text-white/35 mt-6">
                   Already have an account?{" "}
