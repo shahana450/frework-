@@ -2,6 +2,7 @@
 // It never imports the file readers itself — the Node route passes them in — so it can run at the edge.
 import { NextRequest, NextResponse, after } from "next/server";
 import { relevantAccounts } from "@/lib/aiLedgers";
+import { planCashSale, customerGstin } from "@/lib/saleSplit";
 import { createClient } from "@supabase/supabase-js";
 import type Anthropic from "@anthropic-ai/sdk";
 import { getAI, asJson } from "@/lib/ai";
@@ -270,6 +271,14 @@ Format: plain text. Use "- " for bullet points and "1. " for steps; **bold** for
     parsed.lines = mergeSameLedgerLines(parsed.lines);
     parsed.narrative = verdict.narration;
     for (const b of verdict.blocked) parsed.warnings.unshift(`⛔ ${b}`);
+
+    // A cash / bank sale to a customer with a GSTIN posts as two entries — say so on the draft
+    {
+      const g = customerGstin(parsed.party_gstin, message, null, biz.gstin);
+      const cb = (n: string) => { const a = ((accounts ?? []) as { name: string; type?: string; sub_type?: string | null }[]).find(x => x.name.trim().toLowerCase() === n.trim().toLowerCase()); return a && (a.sub_type === "bank" || a.sub_type === "cash") ? true : undefined; };
+      const plan = biz.country === "IN" || !biz.country ? planCashSale(parsed, g, cb) : null;
+      if (plan) parsed.warnings.push(`ℹ Customer GSTIN ${plan.gstin}: this posts as two entries, a B2B sales invoice to ${plan.customer} and a receipt of ₹${plan.received.toLocaleString("en-IN")} from them, so GSTR-1 shows it as B2B.`);
+    }
 
     // Period lock check
     if (parsed.status === "complete" && fy?.is_locked) {

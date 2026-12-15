@@ -89,6 +89,8 @@ export type ParsedTransaction = {
   narrative: string;
   amount: number;
   party_name: string | null;
+  /** the customer's GSTIN when the AI read one (sales) */
+  party_gstin?: string | null;
   party_type: string | null;
   invoice_number: string | null;
   payment_mode: string | null;
@@ -248,7 +250,7 @@ export async function interpret(sb: SupabaseClient, ai: AiIntent, accounts: { na
   }
   const base = {
     transaction_date: /^\d{4}-\d{2}-\d{2}$/.test(ai.transaction_date ?? "") ? ai.transaction_date! : today,
-    narrative: ai.narrative ?? "", party_name: ai.party_name ?? null, party_type: null, invoice_number: ai.invoice_number ?? null,
+    narrative: ai.narrative ?? "", party_name: ai.party_name ?? null, party_gstin: ai.buyer_gstin ?? null, party_type: null, invoice_number: ai.invoice_number ?? null,
     document_summary: ai.document_summary ?? null, document_kind: ai.document_kind ?? null, reason: ai.reason ?? "",
     confidence: Math.max(0, Math.min(1, Number(ai.confidence ?? 0.8))), account_confidence: Math.max(0, Math.min(1, Number(ai.account_confidence ?? ai.confidence ?? 0.8))),
     alternatives: (ai.alternatives ?? []).filter(Boolean).slice(0, 3),

@@ -8,6 +8,8 @@ import { can } from "@/lib/permissions";
 import { canonicalName } from "@/lib/frebook/validateDraft";
 import { voucherKind } from "@/lib/voucherSeries";
 import { inferHead, headFromType } from "@/lib/ledgerHeads";
+import { planCashSale, customerGstin } from "@/lib/saleSplit";
+import { STATE_CODES } from "@/lib/gstinInfo";
 
 const canonKeyOf = (s: string) => canonicalName(s).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 const isGstLedger = (s: string) => /\b(cgst|sgst|igst|utgst|gst|cess)\b/i.test(s);
@@ -68,18 +70,32 @@ export async function POST(req: NextRequest) {
     if (country === "IN" && !(gstin && gstin.trim().length >= 15) && transaction.lines.some(l => isGstLedger(l.account) && ((l.debit ?? 0) || (l.credit ?? 0)))) {
       return NextResponse.json({ error: "This business has no GSTIN, so GST can't be charged or claimed. Remove the GST lines, or add your GSTIN in Business Details if you're registered.", code: "GST_UNREGISTERED" }, { status: 422 });
     }
+    // A cash / bank sale to a customer with a GSTIN: a B2B invoice to the customer, then the receipt from them
+    const accOf = (n: string) => (existing ?? []).find(x => canonKeyOf(x.name) === canonKeyOf(n)) as { name: string; type?: string; sub_type?: string | null } | undefined;
+    const isCashBankAcc = (n: string) => { const a = accOf(n); return a && (a.sub_type === "bank" || a.sub_type === "cash" || /^(cash|bank)$/i.test(a.type ?? "")) ? true : undefined; };
+    const escLike = (s: string) => s.replace(/[%_]/g, "\\$&");
+    const { data: savedCust } = transaction.party_name?.trim() && /sale/i.test(transaction.transaction_type ?? "")
+      ? await supabase.from("fw_fin_contacts").select("id,gstin").eq("business_id", business_id).ilike("name", escLike(transaction.party_name.trim())).limit(1).maybeSingle()
+      : { data: null };
+    const custGstin = customerGstin(transaction.party_gstin, original_message, (savedCust as { gstin?: string | null } | null)?.gstin, gstin);
+    const plan = country === "IN" ? planCashSale(transaction, custGstin, isCashBankAcc) : null;
+    const saleLines = plan ? plan.sale : transaction.lines;
+    const allLines = plan ? [...plan.sale, ...plan.receipt] : transaction.lines;
+    const heads: Record<string, string> = { ...(account_heads ?? {}) };
+    if (plan && !accOf(plan.customer) && !heads[plan.customer]) heads[plan.customer] = "debtors";   // the customer's ledger goes under Sundry Debtors
+
     // No silent ledger creation: every new ledger needs its group confirmed by the user
     const have = new Set((existing ?? []).map(a => canonKeyOf(a.name)));
-    const unconfirmed = [...new Set(transaction.lines.map(l => l.account.trim()))].filter(n => !have.has(canonKeyOf(n)) && !(account_heads ?? {})[n]);
+    const unconfirmed = [...new Set(allLines.map(l => l.account.trim()))].filter(n => !have.has(canonKeyOf(n)) && !heads[n]);
     if (unconfirmed.length) {
-      return NextResponse.json({ needs_heads: unconfirmed.map(account => ({ account, suggested: suggestedHead(account, transaction.lines.find(l => l.account.trim() === account)?.suggested_type) })), will_create: [] });
+      return NextResponse.json({ needs_heads: unconfirmed.map(account => ({ account, suggested: suggestedHead(account, allLines.find(l => l.account.trim() === account)?.suggested_type) })), will_create: [] });
     }
 
-    const resolved = await resolveLedgers(supabase, business_id, transaction.lines.map(l => ({ name: l.account, suggestedType: l.suggested_type })), account_heads ?? {});
+    const resolved = await resolveLedgers(supabase, business_id, allLines.map(l => ({ name: l.account, suggestedType: l.suggested_type })), heads);
     if (!resolved.ok) return NextResponse.json({ needs_heads: resolved.needHeads, will_create: resolved.willCreate });
 
     const narration = transaction.narrative || original_message?.slice(0, 200) || "FreBook entry";
-    const resolvedLines = transaction.lines.map(l => {
+    const resolvedLines = saleLines.map(l => {
       const acc = resolved.ids.get(l.account.trim())!;
       return { account_id: acc.id, account_name: acc.name, dr_amount: l.debit ?? 0, cr_amount: l.credit ?? 0, fc_dr: l.fc_debit, fc_cr: l.fc_credit };
     });
@@ -88,7 +104,7 @@ export async function POST(req: NextRequest) {
     try {
       posted = await postJournal(supabase, {
         businessId: business_id, actorId: user_id, date: transaction.transaction_date,
-        type: voucherKind(voucherTypeFor(transaction.transaction_type), transaction.lines.map(l => { const a = (existing ?? []).find(x => canonKeyOf(x.name) === canonKeyOf(l.account)) as { sub_type?: string | null; type?: string } | undefined; return { cashBank: a?.sub_type === "bank" || a?.sub_type === "cash" || /^(cash|bank)$/i.test(a?.type ?? "") || /\b(cash in hand|petty cash)\b|^cash$|\bbank\b/i.test(l.account) && !/charges|interest|commission/i.test(l.account), dr: l.debit ?? 0, cr: l.credit ?? 0, isGoodsPurchase: transaction.transaction_type === "purchase" && /^purchases?\b|purchase a\/c|stock|raw material/i.test(l.account) }; })), narration, referenceNo: transaction.invoice_number,
+        type: plan ? "sales" : voucherKind(voucherTypeFor(transaction.transaction_type), transaction.lines.map(l => { const a = (existing ?? []).find(x => canonKeyOf(x.name) === canonKeyOf(l.account)) as { sub_type?: string | null; type?: string } | undefined; return { cashBank: a?.sub_type === "bank" || a?.sub_type === "cash" || /^(cash|bank)$/i.test(a?.type ?? "") || /\b(cash in hand|petty cash)\b|^cash$|\bbank\b/i.test(l.account) && !/charges|interest|commission/i.test(l.account), dr: l.debit ?? 0, cr: l.credit ?? 0, isGoodsPurchase: transaction.transaction_type === "purchase" && /^purchases?\b|purchase a\/c|stock|raw material/i.test(l.account) }; })), narration, referenceNo: transaction.invoice_number,
         partyName: transaction.party_name, source: "ai_copilot", aiGenerated: true, force: force_post,
         lines: resolvedLines.map(l => ({ accountId: l.account_id, dr: l.dr_amount, cr: l.cr_amount, fcDr: l.fc_dr, fcCr: l.fc_cr })),
         currency: transaction.fx?.currency ?? null, exchangeRate: transaction.fx?.rate ?? null,
@@ -98,6 +114,7 @@ export async function POST(req: NextRequest) {
           original_message, ai_narrative: transaction.narrative, transaction_type: transaction.transaction_type,
           party: transaction.party_name, gst: transaction.gst, tds: transaction.tds, ai_confidence: transaction.confidence,
           warnings: transaction.warnings, document_summary: transaction.document_summary ?? null, confirmed_by: user_id, fx: transaction.fx ?? null,
+          ...(plan ? { customer_gstin: plan.gstin, split_from_cash_sale: true } : {}),
         },
       });
     } catch (e) {
@@ -108,7 +125,30 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: p.message, code: p.code, duplicate: p.duplicate }, { status: p.status });
     }
     const journal = { id: posted.id };
-    const entryNo = posted.entryNo;
+    let entryNo = posted.entryNo;
+    let receiptNo: string | null = null;
+    if (plan) {
+      // The customer keeps their GSTIN (GSTR-1 reports the sale as B2B against it)
+      const { data: cust } = await supabase.from("fw_fin_contacts").select("id,gstin").eq("business_id", business_id).ilike("name", escLike(plan.customer)).limit(1).maybeSingle();
+      const state = STATE_CODES[plan.gstin.slice(0, 2)] ?? null;
+      if (cust && !(cust as { gstin?: string | null }).gstin) await supabase.from("fw_fin_contacts").update({ gstin: plan.gstin, ...(state ? { state } : {}) }).eq("id", (cust as { id: string }).id);
+      else if (!cust) await supabase.from("fw_fin_contacts").insert({ business_id, name: plan.customer, type: "customer", gstin: plan.gstin, state, is_active: true, ledger_account_id: resolved.ids.get(plan.customer)?.id ?? null }).then(() => null, () => null);
+      // 2. The receipt: cash / bank received from the customer against the invoice
+      try {
+        const rc = await postJournal(supabase, {
+          businessId: business_id, actorId: user_id, date: transaction.transaction_date, type: "receipt",
+          narration: `Received from ${plan.customer} against ${entryNo}`, referenceNo: entryNo, partyName: plan.customer, source: "ai_copilot", aiGenerated: true, force: force_post,
+          lines: plan.receipt.map(l => ({ accountId: resolved.ids.get(l.account.trim())!.id, dr: l.debit ?? 0, cr: l.credit ?? 0 })),
+          checkDuplicate: false,
+          metadata: { client_key: key ? `${key}:receipt` : null, receipt_for: journal.id, original_message, confirmed_by: user_id, split_from_cash_sale: true },
+        });
+        receiptNo = rc.entryNo;
+        entryNo = `${entryNo} + ${rc.entryNo}`;
+      } catch (e) {
+        const p = postingErrorMessage(e);
+        return NextResponse.json({ success: true, journal_id: journal.id, entry_no: entryNo, receipt_error: `The sales invoice ${entryNo} is posted, but the receipt couldn't be: ${p.message} Record the receipt from ${plan.customer} separately.` });
+      }
+    }
     const totalDr = posted.total, totalCr = posted.total;
     const created = resolved.created;
 
@@ -130,6 +170,7 @@ export async function POST(req: NextRequest) {
       total_dr: totalDr,
       total_cr: totalCr,
       created_ledgers: created,
+      ...(plan ? { split: { invoice: posted.entryNo, receipt: receiptNo, customer: plan.customer, gstin: plan.gstin, amount: plan.received } } : {}),
     });
   } catch (e) {
     return serverError("chat-book/confirm", e, "We couldn't post this entry. Nothing was saved — please try again.");
