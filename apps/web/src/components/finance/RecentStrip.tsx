@@ -6,13 +6,23 @@ import { navIconPath } from "@/lib/navIcons";
 
 export type RecentPage = { href: string; label: string };
 const key = (userId: string) => `fw_recent:${userId || "anon"}`;
+// One-time hand-offs (?q= sends a chat message, ?prefill= / ?snap= / ?templates= open things) must not be replayed from here
+const ONE_SHOT = ["q", "prefill", "snap", "templates", "embed"];
+export function cleanHref(href: string): string {
+  const [path, qs = ""] = href.split("?");
+  const sp = new URLSearchParams(qs);
+  for (const k of ONE_SHOT) sp.delete(k);
+  const rest = sp.toString();
+  return rest ? `${path}?${rest}` : path;
+}
 
 export function readRecent(userId: string): RecentPage[] {
-  try { const v = JSON.parse(localStorage.getItem(key(userId)) ?? "[]"); return Array.isArray(v) ? v.filter(x => x && typeof x.href === "string" && typeof x.label === "string") : []; }
+  try { const v = JSON.parse(localStorage.getItem(key(userId)) ?? "[]"); return Array.isArray(v) ? v.filter(x => x && typeof x.href === "string" && typeof x.label === "string").map(x => ({ ...x, href: cleanHref(x.href) })).filter((x, i, a) => a.findIndex(y => y.href === x.href) === i) : []; }
   catch { return []; }
 }
 /** Puts a page at the front of the list (one entry per page), keeping the last few. */
 export function rememberRecent(userId: string, page: RecentPage, keep = 7): RecentPage[] {
+  page = { ...page, href: cleanHref(page.href) };
   const list = [page, ...readRecent(userId).filter(p => p.href !== page.href)].slice(0, keep);
   try { localStorage.setItem(key(userId), JSON.stringify(list)); } catch { /* private mode: the strip just stays short */ }
   return list;
