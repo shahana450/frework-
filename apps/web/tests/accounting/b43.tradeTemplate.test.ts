@@ -59,3 +59,15 @@ test("mistakes are named by row", () => {
 test("other sheets are not mistaken for these templates", () => {
   assert.equal(parseTradeGrid([["Date", "Particulars", "Debit", "Credit", "Narration"]], ctx), null);
 });
+
+test("GST split: GSTIN state decides; no GSTIN → Place of Supply if given, else CGST+SGST", () => {
+  const out = parseTradeGrid([SALES_SUMMARY_HEADERS,
+    ["01-04-2026", "A1", "Kerala Co", "32AAAAA1111A1Z5", 1000, 18, "", "", "", "Karnataka"],
+    ["01-04-2026", "A2", "Delhi Co", "07AAAAA1111A1Z5", 1000, 18, "", "", ""],
+    ["01-04-2026", "A3", "Walk-in", "", 1000, 18, "", "Cash", ""],
+    ["01-04-2026", "A4", "Online buyer", "", 1000, 18, "", "Cash", "", "Karnataka"],
+    ["01-04-2026", "A5", "Local buyer", "", 1000, 18, "", "Cash", "", "32-Kerala"],
+  ], ctx)!;
+  const tax = (e: { lines: { ledger: string }[] }) => e.lines.map(l => l.ledger).filter(l => /GST/.test(l)).join(",");
+  assert.deepEqual(out.map(tax), ["Output CGST,Output SGST", "Output IGST", "Output CGST,Output SGST", "Output IGST", "Output CGST,Output SGST"]);
+});

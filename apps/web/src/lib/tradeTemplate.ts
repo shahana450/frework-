@@ -7,6 +7,7 @@
 // GST split: the business's GSTIN state vs the party's — same state CGST + SGST, otherwise IGST. Outside India: one VAT ledger.
 // Pure: give it the sheet as a grid.
 import { cellDate, cellNum } from "./bankExcel";
+import { STATE_CODES } from "./gstinInfo";
 import type { SimpleEntry } from "./simpleTemplate";
 
 export type TradeKind = "sales" | "purchase";
@@ -18,10 +19,10 @@ export type TradeEntry = SimpleEntry & {
 };
 export type TradeContext = { homeGstin?: string | null; country?: string | null };
 
-export const SALES_SUMMARY_HEADERS = ["Date", "Invoice No", "Customer", "Customer GSTIN", "Taxable Value", "GST %", "Sales Ledger", "Received In", "Narration"];
-export const SALES_ITEM_HEADERS = ["Date", "Invoice No", "Customer", "Customer GSTIN", "Item", "HSN/SAC", "Qty", "Unit", "Rate", "GST %", "Sales Ledger", "Received In", "Narration"];
-export const PURCHASE_SUMMARY_HEADERS = ["Date", "Bill No", "Supplier", "Supplier GSTIN", "Taxable Value", "GST %", "Purchase Ledger", "Paid From", "Narration"];
-export const PURCHASE_ITEM_HEADERS = ["Date", "Bill No", "Supplier", "Supplier GSTIN", "Item", "HSN/SAC", "Qty", "Unit", "Rate", "GST %", "Purchase Ledger", "Paid From", "Narration"];
+export const SALES_SUMMARY_HEADERS = ["Date", "Invoice No", "Customer", "Customer GSTIN", "Taxable Value", "GST %", "Sales Ledger", "Received In", "Narration", "Place of Supply"];
+export const SALES_ITEM_HEADERS = ["Date", "Invoice No", "Customer", "Customer GSTIN", "Item", "HSN/SAC", "Qty", "Unit", "Rate", "GST %", "Sales Ledger", "Received In", "Narration", "Place of Supply"];
+export const PURCHASE_SUMMARY_HEADERS = ["Date", "Bill No", "Supplier", "Supplier GSTIN", "Taxable Value", "GST %", "Purchase Ledger", "Paid From", "Narration", "Place of Supply"];
+export const PURCHASE_ITEM_HEADERS = ["Date", "Bill No", "Supplier", "Supplier GSTIN", "Item", "HSN/SAC", "Qty", "Unit", "Rate", "GST %", "Purchase Ledger", "Paid From", "Narration", "Place of Supply"];
 
 const r2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
 const norm = (s: unknown) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -49,6 +50,7 @@ function header(grid: unknown[][]) {
       rate: at("gst", "gstrate", "gstpercent", "taxrate", "vat", "vatrate"),
       ledger: at("salesledger", "purchaseledger", "ledger", "account"),
       settled: at("receivedin", "paidfrom", "paymentmode", "cashbank", "mode"),
+      pos: at("placeofsupply", "pos", "state", "customerstate", "supplierstate", "partystate"),
       nar: at("narration", "remarks", "notes", "description2"),
       item: at("item", "itemname", "product", "description", "particulars"),
       hsn: at("hsnsac", "hsn", "sac", "hsncode"),
@@ -66,6 +68,17 @@ function header(grid: unknown[][]) {
   return null;
 }
 
+/** Place of Supply as a 2-digit state code: "32", "32-Kerala", "Kerala" (or "" when not recognised). */
+export function posCode(v: string): string {
+  const s = v.trim();
+  const d = s.match(/^(\d{1,2})\b/);
+  if (d) { const k = d[1].padStart(2, "0"); return STATE_CODES[k] ? k : ""; }
+  const n = s.toLowerCase().replace(/[^a-z]/g, "");
+  if (!n) return "";
+  for (const [k, name] of Object.entries(STATE_CODES)) if (name.toLowerCase().replace(/[^a-z]/g, "") === n) return k;
+  return "";
+}
+
 /** Null when the sheet isn't one of the four Sales / Purchase templates. */
 export function parseTradeGrid(grid: unknown[][], ctx: TradeContext = {}): TradeEntry[] | null {
   const h = header(grid);
@@ -76,12 +89,12 @@ export function parseTradeGrid(grid: unknown[][], ctx: TradeContext = {}): Trade
   const cell = (r: unknown[], i: number) => i >= 0 ? r[i] : "";
 
   // Rows → invoices (item-wise rows with the same invoice no. and party join; a row with only an item continues the last one)
-  type Row = { row: number; date: string; rawDate: string; no: string; party: string; gstin: string; ledger: string; settled: string; nar: string; item: string; hsn: string; qty: number; unit: string; price: number; taxable: number; rate: number; rateRaw: string; cgst: number; sgst: number; igst: number; total: number };
+  type Row = { row: number; date: string; rawDate: string; no: string; party: string; gstin: string; pos: string; ledger: string; settled: string; nar: string; item: string; hsn: string; qty: number; unit: string; price: number; taxable: number; rate: number; rateRaw: string; cgst: number; sgst: number; igst: number; total: number };
   const rows: Row[] = [];
   for (let i = h.row + 1; i < grid.length; i++) {
     const r = grid[i] ?? [];
     const num = (k: number) => { const n = cellNum(cell(r, k)); return isNaN(n) ? 0 : n; };
-    const row: Row = { row: i + 1, date: cellDate(cell(r, h.date)) || "", rawDate: txt(cell(r, h.date)), no: txt(cell(r, h.no)), party: txt(cell(r, h.party)), gstin: txt(cell(r, h.gstin)).toUpperCase(),
+    const row: Row = { row: i + 1, date: cellDate(cell(r, h.date)) || "", rawDate: txt(cell(r, h.date)), no: txt(cell(r, h.no)), party: txt(cell(r, h.party)), gstin: txt(cell(r, h.gstin)).toUpperCase(), pos: posCode(txt(cell(r, h.pos))),
       ledger: txt(cell(r, h.ledger)), settled: txt(cell(r, h.settled)), nar: txt(cell(r, h.nar)), item: txt(cell(r, h.item)), hsn: txt(cell(r, h.hsn)).replace(/\D/g, "").slice(0, 8),
       qty: num(h.qty), unit: txt(cell(r, h.unit)).toUpperCase().slice(0, 8), price: num(h.price), taxable: num(h.taxable), rate: normRate(num(h.rate)), rateRaw: txt(cell(r, h.rate)),
       cgst: Math.abs(num(h.cgst)), sgst: Math.abs(num(h.sgst)), igst: Math.abs(num(h.igst)), total: Math.abs(num(h.total)) };
@@ -108,7 +121,9 @@ export function parseTradeGrid(grid: unknown[][], ctx: TradeContext = {}): Trade
     if (!f.date) fail(f.rawDate ? `Row ${f.row}: "${f.rawDate}" isn't a date (use DD-MM-YYYY).` : `Row ${f.row}: the date is empty.`);
     if (!f.party) fail(`Row ${f.row}: ${sale ? "Customer" : "Supplier"} is empty.`);
     if (f.gstin && india && !GSTIN.test(f.gstin)) fail(`Row ${f.row}: GSTIN "${f.gstin}" doesn't look right (15 characters, e.g. 32ABCDE1234F1Z5).`);
-    const inter = india && !!home && !!f.gstin && GSTIN.test(f.gstin) && f.gstin.slice(0, 2) !== home;
+    // GST split: a valid GSTIN decides (its state vs ours); with no GSTIN, the Place of Supply if written; otherwise same state
+    const partyState = f.gstin && GSTIN.test(f.gstin) ? f.gstin.slice(0, 2) : g.map(r => r.pos).find(Boolean) ?? "";
+    const inter = india && !!home && !!partyState && partyState !== home;
     for (const r of g) {
       const taxable = r2(h.itemWise ? r.qty * r.price : r.taxable);
       if (h.itemWise && !r.item) fail(`Row ${r.row}: Item is empty.`);

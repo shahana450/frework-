@@ -31,7 +31,8 @@ export async function downloadTradeTemplate(kind: "sales" | "purchase", itemWise
          ["02-04-2026", "INV-102", "Walk-in customer", "", "Basmati rice 25 kg", "1006", 1, "BAG", 1900, 5, "Sales", "Cash", "Counter sale"]]
       : [["01-04-2026", "INV-101", "Asha Traders", "32AAAAA1111A1Z5", 10000, 18, "Sales", "", "Goods sold on credit"],
          ["02-04-2026", "INV-102", "Bengaluru Retail Pvt Ltd", "29BBBBB2222B1Z5", 25000, 18, "Sales", "HDFC Bank", "Paid by NEFT"],
-         ["03-04-2026", "INV-103", "Walk-in customer", "", 1500, 5, "Sales", "Cash", ""]])
+         ["03-04-2026", "INV-103", "Walk-in customer", "", 1500, 5, "Sales", "Cash", ""],
+         ["04-04-2026", "INV-104", "Ravi (Bengaluru)", "", 3000, 18, "Sales", "Cash", "Online order shipped to Karnataka", "Karnataka"]])
     : (itemWise
       ? [["01-04-2026", "B-77", "Kerala Supplies", "32CCCCC3333C1Z5", "Basmati rice 25 kg", "1006", 40, "BAG", 1600, 5, "Purchase", "", ""],
          ["01-04-2026", "B-77", "Kerala Supplies", "", "Sugar 1 kg", "1701", 100, "KG", 38, 5, "Purchase", "", ""],
@@ -48,7 +49,8 @@ export async function downloadTradeTemplate(kind: "sales" | "purchase", itemWise
     ["• Date: DD-MM-YYYY."],
     [`• ${no}: the ${sale ? "invoice" : "supplier's bill"} number — it goes into the entry, GSTR-1 / ITC and the invoice.`],
     [`• ${who}: the name as in your books. A new name becomes a new ledger after you confirm its group.`],
-    [`• ${who} GSTIN: optional. Same state as your GSTIN → CGST + SGST; another state → IGST. No GSTIN → treated as same state (B2C).`],
+    [`• ${who} GSTIN: optional. Same state as your GSTIN → CGST + SGST; another state → IGST. No GSTIN → CGST + SGST, unless you write the Place of Supply.`],
+    ["• Place of Supply: optional, only needed when there is no GSTIN — the state name or code (e.g. Karnataka or 29). Another state → IGST."],
     [itemWise ? "• Qty and Rate: rate per unit BEFORE GST. Taxable value = Qty × Rate. Unit: NOS, KG, BAG, BOX …" : "• Taxable Value: the amount BEFORE GST."],
     ["• GST %: 0, 5, 12, 18 or 28 (VAT % outside India). The tax is worked out for you."],
     [`• ${led}: optional — ${sale ? "Sales" : "Purchase"} if left blank (e.g. ${sale ? "Sales - Services" : "Purchase - Raw material, Office Expenses"}).`],
