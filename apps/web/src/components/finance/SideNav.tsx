@@ -46,11 +46,11 @@ function useCreditsLeft(): { left: number; allowance: number } | null {
   return v;
 }
 
-export default function SideNav({ pathname, search, accountant, onToggleMode, india, hide, bizName, tally, reviewCount, onCollapse, onPrefetch, logo }: {
+export default function SideNav({ pathname, search, accountant, onToggleMode, india, hide, bizName, tally, reviewCount, onCollapse, onPrefetch, logo, pinned = true }: {
   pathname: string | null; search: string; accountant: boolean; onToggleMode: () => void; india: boolean;
   hide: (i: NavItem) => boolean;   // view-only and similar filters from the layout
   bizName: string; tally: { connected: boolean; word: string; company: string | null; error: boolean };
-  reviewCount: number; onCollapse: () => void; onPrefetch: (href: string) => void; logo?: { src: string; name: string; tagline: string } | null;
+  reviewCount: number; onCollapse: () => void; onPrefetch: (href: string) => void; logo?: { src: string; name: string; tagline: string } | null; pinned?: boolean;
 }) {
   const zoho = useZohoStatus();
   const credits = useCreditsLeft();
@@ -98,7 +98,7 @@ export default function SideNav({ pathname, search, accountant, onToggleMode, in
             </div>
           )}
         </div>
-        <button className="sn-col" onClick={onCollapse} aria-label="Collapse menu" title="Collapse menu">←</button>
+        <button className="sn-col" onClick={onCollapse} aria-label={pinned ? "Auto-hide menu" : "Keep menu open"} title={pinned ? "Auto-hide: show icons, open on hover" : "Keep the menu open"}>{pinned ? "←" : "📌"}</button>
       </div>
 
       {/* Click: the list of your businesses drops down right here — search, switch, or add one */}

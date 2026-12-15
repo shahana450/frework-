@@ -120,6 +120,10 @@ export default function FinanceLayout({ children }: { children: React.ReactNode 
   const [bizCount, setBizCount] = useState(0);
   const brand = useBrand();
   const [collapsed, setCollapsed] = useState(false);
+  // Auto sidebar: an icon strip that opens on hover, unless the person pins it open (kept on this device)
+  const [pinned, setPinned] = useState(false);
+  useEffect(() => { try { setPinned(localStorage.getItem("fw_nav_pinned") === "1"); } catch { /* */ } }, []);
+  const pin = (on: boolean) => { setPinned(on); try { localStorage.setItem("fw_nav_pinned", on ? "1" : "0"); } catch { /* */ } };
   // Collapsed menu opens while the pointer is over it (desktop), and closes when it leaves
   const [peek, setPeek] = useState(false);
   // Gold portal: clicking a tab ripples gold where you clicked; the page that opens grows out of that point
@@ -377,8 +381,8 @@ export default function FinanceLayout({ children }: { children: React.ReactNode 
 
   // FreBook (Command Desk) and phones get the narrow icon strip; the arrow still expands it
   useEffect(() => {
-    setCollapsed(pathname.startsWith("/finance/chat-book") || window.innerWidth < 760);   // one menu everywhere: the full sidebar (FreBook chat keeps its own)
-  }, [pathname]);
+    setCollapsed(!pinned || pathname.startsWith("/finance/chat-book") || window.innerWidth < 760);
+  }, [pathname, pinned]);
 
   // Don't show sidebar on setup/pricing/admin pages, and wait for sub check
   if (UNGUARDED.some(p => pathname.startsWith(p))) return <div className={pathname.startsWith("/finance/chat-book") ? undefined : "fw-page"}><ActiveBusinessProvider>{children}</ActiveBusinessProvider></div>;
@@ -400,7 +404,7 @@ export default function FinanceLayout({ children }: { children: React.ReactNode 
       {/* Sidebar */}
       {mobNav && <div className="fw-scrim" aria-hidden="true" onClick={() => setMobNav(false)} />}
       <aside className={"fw-side" + (mobNav ? " open" : "")} aria-label="Menu"
-        onMouseEnter={() => { if (collapsed && !pathname?.startsWith("/finance/chat-book") && window.matchMedia("(hover: hover) and (min-width: 760px)").matches) { clearTimeout(peekTimer.current); peekTimer.current = setTimeout(() => setPeek(true), 600); } }}
+        onMouseEnter={() => { if (collapsed && window.matchMedia("(hover: hover) and (min-width: 760px)").matches) { clearTimeout(peekTimer.current); peekTimer.current = setTimeout(() => setPeek(true), 200); } }}
         onMouseLeave={() => { clearTimeout(peekTimer.current); setPeek(false); }}
         style={{
         width: slim ? 96 : 268, boxShadow: peek ? "18px 0 40px -20px rgba(0,0,0,0.55)" : "none", flexShrink: 0,
@@ -413,7 +417,8 @@ export default function FinanceLayout({ children }: { children: React.ReactNode 
           <SideNav pathname={pathname} search={search} accountant={accountant} onToggleMode={toggleMode} india={india} bizName={bizName ?? ""} reviewCount={reviewCount}
             hide={i => !!(viewOnly && (i.href === "/finance" || WRITE_PAGES.some(w => i.href.startsWith(w))))}
             tally={{ connected: tallyConnected, word: tallyCompany ? tallyStatusWord(tallyState) : "not connected", company: tallyCompany ?? null, error: tallyState.status === "error" }}
-            onCollapse={() => { setPeek(false); setCollapsed(true); }}
+            pinned={!collapsed}
+            onCollapse={() => { setPeek(false); if (collapsed) { pin(true); setCollapsed(false); } else { pin(false); setCollapsed(true); } }}
             onPrefetch={h => { try { router.prefetch(h.split("?")[0]); } catch { /* speed-up only */ } }}
             logo={brand.logo ? { src: brand.logo, name: brand.name, tagline: brand.tagline } : null} />
         ) : (<>
@@ -435,7 +440,7 @@ export default function FinanceLayout({ children }: { children: React.ReactNode 
               <span style={{ display: "flex", flexDirection: "column", lineHeight: 1.15 }}><span style={{ fontFamily: "'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif", fontWeight: 700, fontSize: "1.1rem", color: "#FFFFFF" }}>FreBook</span><span style={{ fontFamily: "'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif", fontStyle: "italic", fontSize: "0.75rem", color: "#D9B56F" }}>Chat in. Books out.</span></span>
             </Link>
           )}
-          <button onClick={() => { setPeek(false); setCollapsed(c => !c); }} aria-label={collapsed ? "Pin the menu open" : "Collapse menu"} style={{ width: slim ? 48 : "auto", height: slim ? 48 : "auto", borderRadius: "50%", border: slim ? "1px solid rgba(217,181,111,0.55)" : "none", display: "flex", alignItems: "center", justifyContent: "center", background: "none", color: "#D9B56F", cursor: "pointer", padding: 4, fontSize: "0.9rem", marginLeft: slim ? "auto" : 0, marginRight: slim ? "auto" : 0 }}>
+          <button onClick={() => { setPeek(false); pin(collapsed); setCollapsed(c => !c); }} aria-label={collapsed ? "Pin the menu open" : "Collapse menu"} style={{ width: slim ? 48 : "auto", height: slim ? 48 : "auto", borderRadius: "50%", border: slim ? "1px solid rgba(217,181,111,0.55)" : "none", display: "flex", alignItems: "center", justifyContent: "center", background: "none", color: "#D9B56F", cursor: "pointer", padding: 4, fontSize: "0.9rem", marginLeft: slim ? "auto" : 0, marginRight: slim ? "auto" : 0 }}>
             {slim ? <FreBookGlyph size={34} tone="gold" /> : "←"}
           </button>
         </div>
