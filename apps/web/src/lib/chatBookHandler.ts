@@ -3,6 +3,7 @@
 import { tagFeature } from "./usage";
 import { quickQuery } from "./quickQuery";
 import { KHATA_RULES } from "./khata";
+import { affordAmount, affordCheck } from "./affordCheck";
 import { isInterSupply, fixGstSplit } from "./gstSplitFix";
 import { NextRequest, NextResponse, after } from "next/server";
 import { relevantAccounts } from "@/lib/aiLedgers";
@@ -86,6 +87,9 @@ async function handleChatBookInner(req: NextRequest, deps: { readAttachment?: (f
     // A plain report question ("profit this month", "GST payable", "bank balance"): answered from the books — no AI, no credit
     if (!attachment && !bulk && !splitOnly) {
       const todayQ = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+      // "Can I afford ₹2 lakh of stock now?" — a 30-day cash forecast from the books
+      const spend = affordAmount(message);
+      if (spend) { const r = await affordCheck(supabase, business_id, spend, todayQ).catch(() => null); if (r) return NextResponse.json({ answer: r.answer, session_id }); }
       const { data: fyQ } = await supabase.from("fw_fin_financial_years").select("label,start_date,end_date").eq("business_id", business_id).eq("is_current", true).maybeSingle();
       const fyP: Period = fyQ ? { from: fyQ.start_date, to: fyQ.end_date, label: `FY ${String(fyQ.label).replace(/^FY\s*/i, "")}` } : { from: "2000-01-01", to: todayQ, label: "all time" };
       const q = quickQuery(message, todayQ, fyP);

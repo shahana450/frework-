@@ -2,6 +2,7 @@
 // with the same engine, rules, compliance checks and duplicate guard as FreBook in the app.
 import { tagFeature } from "../usage";
 import { isClosingDone, loadClosingFacts, closedText } from "../eveningClosing";
+import { affordAmount, affordCheck } from "../affordCheck";
 import { featureHelp, smallTalk } from "@/lib/featureHelp";
 import { relevantAccounts } from "@/lib/aiLedgers";
 import { helpAnswer, isAppQuestion, isTopicWord, HELP_FALLBACK } from "@/lib/helpSearch";
@@ -114,6 +115,11 @@ async function handleWhatsAppInner(sb: SupabaseClient, m: Incoming, meter: { not
       const f = await loadClosingFacts(sb, link.business_id, today).catch(() => null);
       return f ? closedText(f) : "✅ Day closed. Good night! 🌙";
     }
+  }
+  // "Can I afford ₹2 lakh now?" — cash forecast from the books, no AI
+  if (!m.media && !sess.pending?.parsed) {
+    const spend = affordAmount(m.text);
+    if (spend) { const r = await affordCheck(sb, link.business_id, spend, new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" })).catch(() => null); if (r) return `*${r.title}*\n\n${r.summary}`; }
   }
   if (cmd.type === "help") { await sendMenu(m.from, link.name); return helpText(link.name); }
   // "What are the features?" / "How do I reconcile?" — answered here, not searched in the books

@@ -1,4 +1,5 @@
 "use client";
+import { penaltyFor } from "@/lib/penaltyClock";
 import { activeCountry, cur, formatINR } from "@/lib/money";
 import { dueChip } from "@/lib/dueText";
 // FreBook home — a desk, read top to bottom: the question, books at a glance, what needs you today, what's coming up.
@@ -302,6 +303,7 @@ export default function HomeDesk({ dash, bizName, greeting, controls, dashErr, o
                     <span style={{ flex: 1, minWidth: 0 }}>
                       <span style={{ display: "block", fontWeight: 700, fontSize: 14 }}>{d.title}</span>
                       <span style={{ display: "block", fontSize: 12, color: "#5B4A2A", overflowWrap: "anywhere" }}>{d.period}{d.amount ? ` · ${money(d.amount)}` : ""}</span>
+                      {(() => { const pen = !unknown && d.daysLeft <= 10 ? penaltyFor(d) : null; return pen ? <span title={pen.text} style={{ display: "block", fontSize: 11.5, fontWeight: 700, color: late ? "#B3261E" : "#8A5A00" }}>⏱ {pen.short}</span> : null; })()}
                     </span>
                     <span style={{ fontSize: 12, fontWeight: 800, padding: "3px 9px", borderRadius: 999, background: late ? "#B3261E" : "#0B2C25", color: "#FFFFFF", whiteSpace: "nowrap" }}>{chip}</span>
                   </Link>

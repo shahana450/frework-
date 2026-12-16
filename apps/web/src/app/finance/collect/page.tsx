@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { reminderText, type Debtor, type Tone } from "@/lib/collect";
+import { upiRef } from "@/lib/upiRef";
 import { formatMoney } from "@/lib/money";
 import { readActiveBusiness } from "@/lib/activeBusiness";
 import PageHero, { HeroAction, SERIF } from "@/components/finance/PageHero";
@@ -42,7 +43,7 @@ export default function CollectPage() {
 
   const fmt = useMemo(() => (n: number) => formatMoney(n, { currency: data?.currency ?? "INR", locale: data?.locale ?? "en-IN" }, { decimals: false }), [data]);
   const d = data?.debtors.find(x => x.name === sel) ?? null;
-  const msg = d && data ? reminderText(d, data.business || "Your supplier", tone, fmt, upi.trim() || null) : "";
+  const msg = d && data ? reminderText(d, data.business || "Your supplier", tone, fmt, upi.trim() || null, bizId ? upiRef(bizId, d.name) : null) : "";
   const phoneOf = (x: Debtor) => (phoneEdit[x.name] ?? x.phone ?? "").replace(/\D/g, "");
   const waLink = (x: Debtor, text: string) => { const p = phoneOf(x); const num = p.length === 10 ? `91${p}` : p; return `https://wa.me/${num}?text=${encodeURIComponent(text)}`; };
   const overdue = data?.debtors.filter(x => x.oldestDays > 30) ?? [];
@@ -148,6 +149,7 @@ export default function CollectPage() {
                 <label style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 12, fontWeight: 600, color: C.muted }}>
                   Your UPI ID (adds a pay link)
                   <input value={upi} onChange={e => saveUpi(e.target.value)} placeholder="yourbusiness@bank" style={{ height: 42, borderRadius: 10, border: `1px solid ${C.line}`, padding: "0 12px", fontSize: 14, color: C.ink }} />
+                  {upi.trim() && bizId && <span style={{ fontWeight: 400, lineHeight: 1.45 }}>The link carries reference <b style={{ fontFamily: "monospace" }}>{upiRef(bizId, d.name)}</b> for {d.name}. When the payment shows in your bank statement or feed, FreBook books it to {d.name} automatically.</span>}
                 </label>
                 {phoneOf(d).length >= 10
                   ? <a href={waLink(d, msg)} target="_blank" rel="noopener noreferrer" style={{ height: 46, borderRadius: 12, background: C.wa, color: "#FFFFFF", fontWeight: 800, fontSize: 15, display: "flex", alignItems: "center", justifyContent: "center", textDecoration: "none" }}>Open in WhatsApp</a>

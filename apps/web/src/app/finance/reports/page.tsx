@@ -1,4 +1,5 @@
 "use client";
+import { downloadApiFile } from "@/lib/apiAuthClient";
 import { readSelectedFy, writeSelectedFy } from "@/lib/selectedFy";
 import { cur, activeMoney } from "@/lib/money";
 import { useState, useEffect, Fragment } from "react";
@@ -156,6 +157,7 @@ export default function ReportsPage() {
 
   // TB, P&L and Balance Sheet come from one load per year; switching tabs is instant
   const [loadedFy, setLoadedFy] = useState("");
+  const [loanBusy, setLoanBusy] = useState(false);
   useEffect(() => {
     if (bizId && fyId && tab !== "cash_flow" && loadedFy !== fyId) fetchAll(bizId, fyId);
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -226,6 +228,15 @@ export default function ReportsPage() {
                   await downloadAllStatements({ tb: tbData, pl: plData, bs: bsData, cf, meta, fmt });
                 } finally { setXlBusy(false); }
               }}>{xlBusy ? "Preparing…" : "↓ Excel — all statements"}</button>
+          )}
+          {bizId && fyId && (
+            <button disabled={loanBusy} title="For a bank or MUDRA loan: summary, CMA-style operating statement and balance sheet analysis, ratios (current ratio, TOL/TNW, DSCR), 2-year projections and cash flow" style={{ ...btn(false), cursor: loanBusy ? "wait" : "pointer" }}
+              onClick={async () => {
+                setLoanBusy(true); setError("");
+                try { await downloadApiFile(`/api/finance/loan-pack?business_id=${bizId}&fy_id=${fyId}&growth=15`, "Loan-Pack.xlsx"); }
+                catch (e) { setError(e instanceof Error ? e.message : "Couldn't make the loan pack."); }
+                finally { setLoanBusy(false); }
+              }}>{loanBusy ? "Preparing…" : "🏦 Loan pack"}</button>
           )}
           <button onClick={() => window.print()} title="Print, or choose 'Save as PDF'" style={btn(false)}>Print / PDF</button>
         </div>

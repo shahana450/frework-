@@ -6,10 +6,11 @@ import { loadReminderData } from "./reminderData";
 import { loadOverdue, fmtINR } from "./collectAlert";
 import type { Summary } from "./reminders";
 import type { DueItem } from "./compliance";
+import { penaltyFor } from "./penaltyClock";
 
 export type ClosingFacts = {
   business: string; today: string; entriesToday: number; summary: Summary;
-  dueSoon: { title: string; daysLeft: number; amount: number | null }[];
+  dueSoon: { title: string; daysLeft: number; amount: number | null; penalty?: string | null }[];
   topDebtor: { name: string; balance: number } | null; networkBills: number;
 };
 
@@ -29,7 +30,7 @@ function moneyLines(s: Summary): string[] {
 
 function extras(f: ClosingFacts): string[] {
   const out: string[] = [];
-  for (const c of f.dueSoon.slice(0, 2)) out.push(`⏰ ${c.title} ${c.daysLeft <= 0 ? "is due today" : `due in ${c.daysLeft} day${c.daysLeft === 1 ? "" : "s"}`}${c.amount ? ` (${fmtINR(c.amount)})` : ""}.`);
+  for (const c of f.dueSoon.slice(0, 2)) out.push(`⏰ ${c.title} ${c.daysLeft < 0 ? `is ${-c.daysLeft} day${c.daysLeft === -1 ? "" : "s"} late` : c.daysLeft === 0 ? "is due today" : `due in ${c.daysLeft} day${c.daysLeft === 1 ? "" : "s"}`}${c.amount ? ` (${fmtINR(c.amount)})` : ""}.${c.penalty ? ` ${c.penalty}` : ""}`);
   if (f.topDebtor) out.push(`👥 ${f.topDebtor.name} owes you ${fmtINR(f.topDebtor.balance)}. Reply *LIST* for reminders to send.`);
   if (f.networkBills) out.push(`📥 ${f.networkBills} bill${f.networkBills === 1 ? "" : "s"} from suppliers waiting in FreBook Network — accept in the app.`);
   return out;
@@ -76,7 +77,7 @@ export async function loadClosingFacts(sb: SupabaseClient, bizId: string, today:
   const top = (overdue?.overdue ?? []).slice().sort((a, b) => b.balance - a.balance)[0];
   return {
     business: d.business, today, entriesToday: count ?? 0, summary: d.summary,
-    dueSoon: (d.compliance as DueItem[]).filter(c => !c.filed && c.daysLeft <= 5 && c.daysLeft >= -3).map(c => ({ title: c.title, daysLeft: c.daysLeft, amount: c.amount ?? null })),
+    dueSoon: (d.compliance as DueItem[]).filter(c => !c.filed && c.daysLeft <= 5 && c.daysLeft >= -3).map(c => ({ title: c.title, daysLeft: c.daysLeft, amount: c.amount ?? null, penalty: penaltyFor(c)?.text ?? null })),
     topDebtor: top ? { name: top.name, balance: top.balance } : null,
     networkBills: (net as { count?: number | null }).count ?? 0,
   };

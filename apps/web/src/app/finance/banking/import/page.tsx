@@ -1,4 +1,5 @@
 "use client";
+import { ledgerForUpiRef } from "@/lib/upiRef";
 import { isLoanAccount, looksLikeLoanStatement, normaliseLoanRows, suggestLoanLedger } from "@/lib/bankImport";
 import { readBankStatement, SCANNED_TIP } from "@/lib/readStatement";
 import { takePendingFiles } from "@/lib/pendingFile";
@@ -399,6 +400,8 @@ export default function BankingPage() {
           if (!ex && !want.has(ln)) want.set(ln, ln === "Bank Account" ? "bank" : "indirect_expense");
           continue;
         }
+        // 0) money in carrying a FreBook UPI reference (from a payment reminder): that customer, for certain
+        if (!out) { const cust = ledgerForUpiRef(bizId, r.description, coa.map(a => a.name)); if (cust) { pick[r.id] = cust; why[r.id] = "Paid via your FreBook UPI reminder"; continue; } }
         // 1) how you posted this payee / purpose before  2) a clear purpose rule (charges, interest, ATM, GST…)  3) the AI, below
         const g = groupKeyOf(r.description);
         const learned = history[`${g.key}|${out ? "out" : "in"}`];

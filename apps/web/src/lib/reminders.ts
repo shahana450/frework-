@@ -2,6 +2,7 @@
 // compliance due dates, and a daily summary of the books. Pure: the cron loads the data, this decides what is due and
 // writes the words. FreBook never messages customers — the owner forwards the ready-made reminders themselves.
 import type { DueItem } from "./compliance";
+import { penaltyFor } from "./penaltyClock";
 
 export type Repeat = "once" | "weekly" | "monthly" | "quarterly" | "yearly";
 export type PayReminder = {
@@ -53,7 +54,11 @@ export function everyDue(freq: string, today: string, last: string | null): bool
 
 /** Compliance items to remind about: not filed, due within `before` days, or overdue (up to a month back). */
 export const complianceDueNow = (items: DueItem[], before: number) => items.filter(i => !i.filed && i.daysLeft <= before && i.daysLeft >= -30);
-export const complianceLine = (i: DueItem, today: string) => `• ${i.title} — ${i.period}${i.amount ? ` · ${inr(i.amount)}` : ""} · ${whenText(i.due, today)}`;
+export const complianceLine = (i: DueItem, today: string) => {
+  // Penalty clock: what being late costs, for anything due within a week or already late
+  const pen = i.daysLeft <= 7 ? penaltyFor(i) : null;
+  return `• ${i.title} — ${i.period}${i.amount ? ` · ${inr(i.amount)}` : ""} · ${whenText(i.due, today)}${pen ? `\n   ⚠ ${pen.text}` : ""}`;
+};
 
 export type Bal = { name: string; balance: number };
 export type Summary = {
