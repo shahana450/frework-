@@ -45,6 +45,11 @@ if (typeof window !== "undefined") {
     } catch { return null; }
   };
   supabase.auth.getSession = (() => {
+    // No internet: don't try to renew the sign-in at all (it only waits and fails) — use the saved one straight away
+    if (typeof navigator !== "undefined" && navigator.onLine === false) {
+      const s = stored();
+      if (s) return Promise.resolve({ data: { session: s }, error: null } as Awaited<ReturnType<typeof realGetSession>>);
+    }
     const p = realGetSession();
     const fallback = new Promise<Awaited<typeof p>>(res => setTimeout(() => { const s = stored(); if (s) res({ data: { session: s }, error: null } as Awaited<typeof p>); }, 6000));
     // Offline: the sign-in can't be renewed, so an expired one would read as "signed out" and send the person to the

@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { FINANCE_NAV } from "@/lib/financeNav";
+import { readActiveBusiness } from "@/lib/activeBusiness";
 import { queuedEntries, syncQueued, discardQueued, retryQueued, QUEUE_EVENT, type QueuedEntry } from "@/lib/offlineQueue";
 
 const ago = (t: number) => {
@@ -30,6 +31,19 @@ export default function OfflineBar() {
         if (!navigator.onLine || localStorage.getItem("fb-warm-at") === stamp) return;
         const urls = [...new Set(["/finance", "/finance/journals/new", ...FINANCE_NAV.flatMap(g => g.items.map(i => i.href))])];
         setTimeout(() => { reg.active?.postMessage({ type: "fb-warm", urls }); localStorage.setItem("fb-warm-at", stamp); }, 8000);
+        // And this year's reports for the open business, read exactly as the Reports page reads them (so the saved copy matches)
+        setTimeout(async () => {
+          try {
+            const { data } = await supabase.auth.getSession();
+            const uid = data.session?.user.id; if (!uid) return;
+            const biz = (readActiveBusiness(uid) ?? "").replace(/﻿/g, "").trim(); if (!biz) return;
+            await supabase.from("fw_fin_businesses").select("name,business_type").eq("id", biz).maybeSingle();
+            const { data: fys } = await supabase.from("fw_fin_financial_years").select("id,label,is_current,start_date,end_date").eq("business_id", biz).order("start_date", { ascending: false });
+            const today = new Date().toISOString().slice(0, 10);
+            const fy = ((fys ?? []) as { id: string; start_date: string; end_date: string }[]).find(f => f.start_date <= today && f.end_date >= today);
+            if (fy) await fetch(`/api/finance/reports?business_id=${biz}&fy_id=${fy.id}&from=${fy.start_date}&to=${fy.end_date}&report=all`);
+          } catch { /* best effort */ }
+        }, 20000);
       }).catch(() => null);
       navigator.serviceWorker.addEventListener("message", e => { if (e.data?.type === "fb-offline-served") setSavedAt(a => Math.max(a, Number(e.data.at) || 0)); });
     }

@@ -171,7 +171,9 @@ export default function ReportsPage() {
       if (!res.ok) throw new Error(json.error ?? "We couldn't load this report right now.");
       setTbData(json.trial_balance); setPlData(json.profit_loss); setBsData(json.balance_sheet); setLoadedFy(fy);
     } catch (e: unknown) {
-      setError(e instanceof Error ? e.message : "Failed to load report");
+      setError(!navigator.onLine || /failed to fetch|network/i.test(e instanceof Error ? e.message : "")
+        ? "You're offline, and this year's reports aren't saved on this device yet. Open Reports once while online (for this year) and they'll be here offline too."
+        : e instanceof Error ? e.message : "Failed to load report");
     } finally {
       setLoading(false);
     }
