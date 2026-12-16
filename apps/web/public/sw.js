@@ -2,6 +2,8 @@
 // copy is shown (marked with when it was saved). Nothing is ever served from here while the network answers.
 const STATIC = "fb-static-v1", PAGES = "fb-pages-v2", DATA = "fb-data-v1";
 const MAX_ENTRIES = { [PAGES]: 120, [DATA]: 600 };
+let simOfflineUntil = 0;
+const net = req => (Date.now() < simOfflineUntil ? Promise.reject(new TypeError("Failed to fetch (simulated offline)")) : fetch(req));
 
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", e => e.waitUntil((async () => {
@@ -16,6 +18,8 @@ self.addEventListener("message", e => {
   if (e.data && e.data.type === "fb-clear") e.waitUntil(Promise.all([PAGES, DATA].map(k => caches.delete(k))));
   // While online: save every FreBook page (and the code it needs), so any tab opens offline
   if (e.data && e.data.type === "fb-warm" && Array.isArray(e.data.urls)) e.waitUntil(warm(e.data.urls));
+  // Support / testing: behave as if the internet were down for a while (no effect on anything else)
+  if (e.data && e.data.type === "fb-sim-offline") simOfflineUntil = Date.now() + Math.min(Number(e.data.ms) || 60000, 600000);
 });
 
 async function warm(urls) {
@@ -84,7 +88,7 @@ function keyFor(req) {
 async function networkFirst(req, cacheName, e) {
   const key = keyFor(req);
   try {
-    const res = await fetch(req);
+    const res = await net(req);
     const html = (res.headers.get("content-type") || "").includes("text/html");
     if (res.ok && res.status === 200 && (cacheName !== PAGES || html)) {
       const copy = res.clone();
