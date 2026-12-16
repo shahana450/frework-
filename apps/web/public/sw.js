@@ -26,7 +26,8 @@ self.addEventListener("fetch", e => {
   if (u.origin === self.location.origin) {
     if (u.pathname.startsWith("/_next/static/") || /\.(woff2?|png|jpg|svg|ico|mjs)$/.test(u.pathname)) return e.respondWith(cacheFirst(req));
     if (req.mode === "navigate" || req.headers.get("RSC") === "1" || u.searchParams.has("_rsc")) {
-      if (u.pathname.startsWith("/finance")) return e.respondWith(networkFirst(req, PAGES, e));
+      // Every page (the installed app opens at "/"): offline, a page never saved falls back to saved FreBook
+      if (!u.pathname.startsWith("/api/")) return e.respondWith(networkFirst(req, PAGES, e));
       return;
     }
     if (u.pathname.startsWith("/api/finance/") && !NO_SAVE.test(u.pathname)) return e.respondWith(networkFirst(req, DATA, e));
@@ -73,7 +74,10 @@ async function networkFirst(req, cacheName, e) {
   } catch (err) {
     const c = await caches.open(cacheName);
     const hit = await c.match(key);
-    if (!hit && req.mode === "navigate") return offlinePage();
+    if (!hit && req.mode === "navigate") {
+      const home = new URL(req.url).pathname === "/finance" ? null : await c.match(new URL("/finance", self.location.origin).href);
+      return home ? Response.redirect("/finance", 302) : offlinePage();
+    }
     if (!hit) throw err;
     const at = Number(hit.headers.get("x-fb-saved-at") || 0);
     const clients = await self.clients.matchAll({ type: "window" });
