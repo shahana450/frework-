@@ -5,6 +5,10 @@ import { tallyGuidFor } from "@/lib/tallyMatch";
 import { explainTallyError, eduDateOk, parseImportReply, xmlDec, diagnoseTallyLedgers, ledgerDiagnosisMessage } from "@/lib/integrations/tally";
 import { readTallyLedgerGroups } from "@/lib/integrations/tallyClient";
 import { deleteAttempts, deletedInReply } from "@/lib/tallyDuplicates";
+import { readTallyVouchers } from "@/lib/integrations/tallyClient";
+import { findTwin, type Twin } from "@/lib/tallyTwins";
+import { askInApp } from "@/lib/apiAuthClient";
+import type { TallyVoucher } from "@/lib/tallyUtils";
 
 export type PushState = { at: string; guid?: string; target?: string | null } | { error: string; target?: string | null };
 
@@ -60,6 +64,8 @@ const asJournal = (xml: string) => xml.replace(/VCHTYPE="[^"]+"/, 'VCHTYPE="Jour
 export async function pushToTally(opts: {
   bizId: string; ids: string[]; dates: Record<string, string>; company: string; port: string; educational: boolean;
   onProgress?: (msg: string) => void;
+  /** Background push (no one to ask): an entry that looks already in Tally is not sent, and is marked as found. */
+  auto?: boolean;
 }): Promise<{ results: Record<string, PushState>; ok: number; failed: number; blocked: number; message: string }> {
   const { bizId, company, port, educational, onProgress } = opts;
   opts = { ...opts, ids: opts.ids.filter(id => !inFlight.has(id)) };
@@ -73,7 +79,19 @@ export async function pushToTally(opts: {
   onProgress?.("Checking the company open in Tally…");
   const live = await verifyOpenCompany(port, company);
   if (live) return { results, ok: 0, failed: 0, blocked: 0, message: live };
-  let ok = 0, failed = 0, newLedgers = 0, deleted = 0, skipped = 0, asJ = 0, n = 0;
+  let ok = 0, failed = 0, newLedgers = 0, deleted = 0, skipped = 0, asJ = 0, n = 0, twins = 0;
+  // Already in Tally? Read Tally's vouchers for these dates once: same date + amount + party → ask before sending
+  let inTally: TallyVoucher[] | null = null, checkNote = "";
+  const used = new Set<number>();
+  {
+    const ds = ids.map(id => opts.dates[id]).filter(Boolean).sort();
+    if (ds.length) {
+      onProgress?.("Checking Tally for the same entries…");
+      try { inTally = await readTallyVouchers(tallyUrl, ds[0], ds[ds.length - 1], company || null, m => onProgress?.(m)); }
+      catch { checkNote = " Couldn't read Tally to check for duplicates."; }
+    }
+  }
+  const foundIt = (id: string, t: Twin) => { results[id] = { at: new Date().toISOString(), guid: `found:${t.type} ${t.vno}`, target: company || null }; twins++; };
   const done = (id: string, guid?: string) => { results[id] = { at: new Date().toISOString(), guid, target: company || null }; };
   const fail = (id: string, error: string) => { results[id] = { error, target: company || null }; failed++; };
   let tallyLeds: Record<string, string> | null = null;
@@ -94,8 +112,30 @@ export async function pushToTally(opts: {
         try { newLedgers += parseInt((await (await tallyFetch(tallyUrl, masters, 15000)).text()).match(/<CREATED>\s*(\d+)/i)?.[1] ?? "0", 10); } catch { /* vouchers report missing ledgers */ }
       }
 
+      // Entries in this batch that look already entered in Tally: one question for all of them
+      const twinOf = new Map<string, Twin>();
+      if (inTally) for (const v of data.vouchers as Prepared[]) {
+        if (!v.xml || v.skip || v.cancel || v.opening) continue;
+        const t = findTwin(v.id, v.xml, inTally, used);
+        if (t) { used.add(t.i); twinOf.set(v.id, t.twin); }
+      }
+      let pushTwins = false;
+      if (twinOf.size && !opts.auto) {
+        const inr = (x: number) => `₹${x.toLocaleString("en-IN")}`;
+        const list = (data.vouchers as Prepared[]).filter(v => twinOf.has(v.id)).slice(0, 6).map(v => {
+          const t = twinOf.get(v.id)!;
+          return `• ${v.entry_no} → Tally ${t.type} ${t.vno}: ${new Date(t.date + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}, ${inr(t.amount)}, ${t.party}${t.narration ? ` — ${t.narration.replace(/\[FW [^\]]*\]/g, "").trim().slice(0, 60)}` : ""}`;
+        }).join("\n");
+        const more = twinOf.size > 6 ? `\n…and ${twinOf.size - 6} more.` : "";
+        pushTwins = await askInApp(
+          twinOf.size === 1 ? "This entry may already be in Tally" : `${twinOf.size} entries may already be in Tally`,
+          `Tally already has a voucher with the same date, amount and party:\n\n${list}${more}\n\nPush only if ${twinOf.size === 1 ? "it is" : "they are"} separate transactions. Skipping marks ${twinOf.size === 1 ? "it" : "them"} as already in Tally.`,
+          twinOf.size === 1 ? "Push anyway" : "Push all anyway", "Skip — it's a duplicate");
+      }
+
       for (const v of data.vouchers as Prepared[]) {
         n++;
+        if (twinOf.has(v.id) && !pushTwins) { foundIt(v.id, twinOf.get(v.id)!); continue; }
         // Deleted in FreBook before it reached Tally: nothing to send
         if (v.skip) { done(v.id, "skipped"); skipped++; continue; }
         // Deleted after it was in Tally: delete the original voucher there (no reversal voucher)
@@ -146,7 +186,9 @@ export async function pushToTally(opts: {
       const all = { ...JSON.parse(localStorage.getItem(key) ?? "{}"), ...results };
       localStorage.setItem(key, JSON.stringify(all));
     } catch { /* */ }
-    const rows = Object.entries(results).map(([journal_id, s]) => "at" in s ? { journal_id, status: "pushed" as const, external_ref: s.guid ?? null } : { journal_id, status: "failed" as const, error: s.error });
+    const rows = Object.entries(results).map(([journal_id, s]) => "at" in s
+      ? (s.guid?.startsWith("found:") ? { journal_id, status: "found" as const, external_ref: s.guid.slice(6) } : { journal_id, status: "pushed" as const, external_ref: s.guid ?? null })
+      : { journal_id, status: "failed" as const, error: s.error });
     if (rows.length) fetch("/api/finance/integrations/sync", { method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ business_id: bizId, provider: "tally", target: company, results: rows }) }).catch(() => { /* kept locally */ });
   }
@@ -154,10 +196,11 @@ export async function pushToTally(opts: {
     ok ? `${ok} pushed` : "",
     deleted ? `${deleted} deleted in Tally (cancelled in FreBook)` : "",
     skipped ? `${skipped} skipped (deleted before reaching Tally)` : "",
+    twins ? `${twins} already in Tally (same date, amount and party) — not sent again` : "",
   ].filter(Boolean).join(", ");
   const notes = (asJ ? ` ${asJ} sent as Journal — Tally refused the original voucher type.` : "")
     + (newLedgers ? ` ${newLedgers} new ledger${newLedgers > 1 ? "s" : ""} created in Tally.` : "")
-    + (blockedIds.length ? ` ${blockedIds.length} not sent — Educational mode only accepts the 1st, 2nd and 31st.` : "");
+    + (blockedIds.length ? ` ${blockedIds.length} not sent — Educational mode only accepts the 1st, 2nd and 31st.` : "") + checkNote;
   return { results, ok: ok + deleted + skipped, failed, blocked: blockedIds.length,
     message: failed ? `${parts ? parts + ", " : ""}${failed} failed — the reason is shown on each row.${notes}` : `✓ ${parts || "Done"}.${notes}` };
 }

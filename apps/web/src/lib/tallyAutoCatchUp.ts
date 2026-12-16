@@ -31,7 +31,7 @@ async function catchUp(bizId: string, t: TallyState, quiet = false) {
     // Another business's company: push only while that company is open in Tally, and say nothing when it isn't
     if (quiet && await verifyOpenCompany(t.port, t.company)) return;
     todo.forEach(r => lastTry.set(r.id, now));
-    const r = await pushToTally({ bizId, ids: todo.map(x => x.id), dates: Object.fromEntries(todo.map(x => [x.id, x.date])), company: t.company, port: t.port, educational: t.educational });
+    const r = await pushToTally({ bizId, ids: todo.map(x => x.id), dates: Object.fromEntries(todo.map(x => [x.id, x.date])), company: t.company, port: t.port, educational: t.educational, auto: true });
     const what = todo.length === 1 ? todo[0].entry_no : `${todo.length} entries`;
     say(r.ok > 0 && !r.failed, r.ok && !r.failed ? `Auto-push: ${what} sent to Tally (${t.company}).` : `Auto-push (${what}): ${r.message}`);
   } catch (e) { say(false, `Auto-push stopped: ${e instanceof Error ? e.message : "error"}`); } finally { running = false; }
