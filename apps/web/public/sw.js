@@ -1,6 +1,6 @@
 // FreBook offline: while online, pages and the data they read are saved on this device; offline, the last saved
 // copy is shown (marked with when it was saved). Nothing is ever served from here while the network answers.
-const STATIC = "fb-static-v1", PAGES = "fb-pages-v1", DATA = "fb-data-v1";
+const STATIC = "fb-static-v1", PAGES = "fb-pages-v2", DATA = "fb-data-v1";
 const MAX_ENTRIES = { [PAGES]: 120, [DATA]: 600 };
 
 self.addEventListener("install", () => self.skipWaiting());
@@ -48,7 +48,9 @@ self.addEventListener("fetch", e => {
   const u = new URL(req.url);
   if (u.origin === self.location.origin) {
     if (u.pathname.startsWith("/_next/static/") || /\.(woff2?|png|jpg|svg|ico|mjs)$/.test(u.pathname)) return e.respondWith(cacheFirst(req));
-    if (req.mode === "navigate" || req.headers.get("RSC") === "1" || u.searchParams.has("_rsc")) {
+    // Background page data for in-app tab switches is never saved: offline, those clicks open the full saved page
+    if (req.headers.get("RSC") === "1" || u.searchParams.has("_rsc")) return;
+    if (req.mode === "navigate") {
       // Every page (the installed app opens at "/"): offline, a page never saved falls back to saved FreBook
       if (!u.pathname.startsWith("/api/")) return e.respondWith(networkFirst(req, PAGES, e));
       return;
@@ -83,7 +85,8 @@ async function networkFirst(req, cacheName, e) {
   const key = keyFor(req);
   try {
     const res = await fetch(req);
-    if (res.ok && res.status === 200 && !(res.headers.get("cache-control") || "").includes("no-store-offline")) {
+    const html = (res.headers.get("content-type") || "").includes("text/html");
+    if (res.ok && res.status === 200 && (cacheName !== PAGES || html)) {
       const copy = res.clone();
       e.waitUntil((async () => {
         const body = await copy.blob();
@@ -97,7 +100,9 @@ async function networkFirst(req, cacheName, e) {
   } catch (err) {
     const c = await caches.open(cacheName);
     // A page saved with other query text (?tab=…) is still that page
-    const hit = await c.match(key) || (req.mode === "navigate" ? await c.match(key, { ignoreSearch: true }) : undefined);
+    const isHtml = r => !!r && (r.headers.get("content-type") || "").includes("text/html");
+    let hit = await c.match(key);
+    if (req.mode === "navigate" && !isHtml(hit)) hit = (await c.matchAll(key, { ignoreSearch: true })).find(isHtml);
     if (!hit && req.mode === "navigate") {
       const home = new URL(req.url).pathname === "/finance" ? null : await c.match(new URL("/finance", self.location.origin).href);
       return home ? Response.redirect("/finance", 302) : offlinePage();
