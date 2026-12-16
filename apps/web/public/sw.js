@@ -6,7 +6,8 @@ const MAX_ENTRIES = { [PAGES]: 120, [DATA]: 600 };
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", e => e.waitUntil((async () => {
   const keep = new Set([STATIC, PAGES, DATA]);
-  for (const k of await caches.keys()) if (k.startsWith("fb-") && !keep.has(k)) await caches.delete(k);
+  // Older versions, and the caches of the earlier offline worker (workbox: hundreds of MB), are removed
+  for (const k of await caches.keys()) if (!keep.has(k)) await caches.delete(k);
   await self.clients.claim();
 })()));
 
