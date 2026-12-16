@@ -84,19 +84,25 @@ export async function POST(req: NextRequest) {
     }
     if (bErr) throw new Error(`business: ${bErr.message}`);
 
+    // Entries can't go into a locked year: years are restored open, then locked again once everything is in
+    const lockedYears = (tables.fw_fin_financial_years ?? []).filter(y => y.is_locked).map(y => String(y.id));
+    for (const y of tables.fw_fin_financial_years ?? []) y.is_locked = false;
     for (const t of BACKUP_TABLES) {
       const rows = tables[t.table];
       if (!rows?.length) continue;
       made.push({ table: t.table, ids: rows.map(r => String(r.id)) });
       for (const layer of parentsFirst(rows)) await insertRows(sb, t.table, layer);
     }
+    if (lockedYears.length) await sb.from("fw_fin_financial_years").update({ is_locked: true }).in("id", lockedYears);
     await logAudit(sb, { businessId: newBiz, actor: user.id, action: "backup_restore", source: "settings", detail: { from: String(file.business.name ?? ""), exported_at: file.exported_at, ...file.counts } });
     return NextResponse.json({ ok: true, business_id: newBiz, name, counts: file.counts });
   } catch (e) {
     // Half a restore is worse than none: remove what was added
     if (newBiz) {
       for (const m of [...made].reverse()) for (let i = 0; i < m.ids.length; i += 300) await sb.from(m.table).delete().in("id", m.ids.slice(i, i + 300)).then(() => null, () => null);
-      await sb.from("fw_fin_businesses").delete().eq("id", newBiz).then(() => null, () => null);
+      const del = await sb.from("fw_fin_businesses").delete().eq("id", newBiz).then(r => r.error, e => e);
+      // Anything the database wouldn't remove: hide the half-made business (purged with other deleted ones)
+      if (del) await sb.from("fw_fin_businesses").update({ deleted_at: new Date().toISOString(), is_active: false }).eq("id", newBiz).then(() => null, () => null);
     }
     return serverError("backup/restore", e, "Couldn't restore this backup. Nothing was changed.");
   }

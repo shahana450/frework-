@@ -98,7 +98,8 @@ export function remapBackup(f: BackupFile, newBizId: string, userId: string, new
     : v;
   const tables: Record<string, Row[]> = {};
   for (const [t, rows] of Object.entries(f.tables)) {
-    tables[t] = rows.map(r => Object.fromEntries(Object.entries(r).map(([k, v]) =>
+    // Fresh created/updated times: the database protects posted entries by age, and a restore is new data
+    tables[t] = rows.map(r => Object.fromEntries(Object.entries(r).filter(([k]) => k !== "created_at" && k !== "updated_at").map(([k, v]) =>
       [k, k === "business_id" ? newBizId : USER_COL.test(k) && v ? userId : swap(v)])));
   }
   const business: Row = Object.fromEntries(Object.entries(f.business).filter(([k]) => !BUSINESS_DROP.test(k) && !LINKED.test(k) && !SECRET.test(k)));
