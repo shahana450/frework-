@@ -4,6 +4,7 @@ import { tagFeature } from "./usage";
 import { quickQuery } from "./quickQuery";
 import { KHATA_RULES } from "./khata";
 import { affordAmount, affordCheck } from "./affordCheck";
+import { cashEntryWarnings } from "./checks";
 import { isInterSupply, fixGstSplit } from "./gstSplitFix";
 import { NextRequest, NextResponse, after } from "next/server";
 import { relevantAccounts } from "@/lib/aiLedgers";
@@ -382,6 +383,13 @@ Format: plain text. Use "- " for bullet points and "1. " for steps; **bold** for
         });
         if (match) duplicate = { entry_no: match.entry_no, date: match.date, narration: match.narration };
       }
+    }
+
+    // Cash rules, at the moment of entry: s.40A(3) cash expense over ₹10,000, s.269ST ₹2 lakh cash received, s.269SS/T cash loans
+    {
+      const accBy = new Map(((accounts ?? []) as { name: string; type: string; sub_type: string | null }[]).map(a => [a.name.trim().toLowerCase(), a]));
+      const cashLines = parsed.lines.map(l => { const a = accBy.get(l.account.trim().toLowerCase()); return { name: l.account, type: a?.type ?? l.suggested_type ?? "", sub_type: a?.sub_type ?? null, dr: l.debit || 0, cr: l.credit || 0 }; });
+      for (const w of cashEntryWarnings(cashLines)) parsed.warnings.push(w);
     }
 
     if (bulk) return NextResponse.json({ parsed, verdict, session_id: null, duplicate, fy_locked: !!fy?.is_locked });

@@ -13,6 +13,7 @@ export const FINANCE_NAV: NavGroup[] = [
     { icon: "🚀", label: "Get Started", href: "/finance/start" },
     { icon: "🤖", label: "Review Queue", href: "/finance/ai-review", badge: "review" },
     { icon: "🔗", label: "Network Bills", href: "/finance/network" },
+    { icon: "🛡", label: "Checks", href: "/finance/checks" },
     { icon: "📎", label: "Upload Documents", href: "/finance/upload" },
     { icon: "💡", label: "Insights", href: "/finance/insights" },
     { icon: "🧮", label: "Utilities", href: "/finance/utilities" },

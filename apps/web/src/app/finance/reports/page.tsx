@@ -238,6 +238,15 @@ export default function ReportsPage() {
                 finally { setLoanBusy(false); }
               }}>{loanBusy ? "Preparing…" : "🏦 Loan pack"}</button>
           )}
+          {bizId && fyId && (
+            <button disabled={loanBusy} title="For your CA: computation of income with add-backs (cash payments, s.43B dues, personal expenses), income-tax depreciation, TDS and advance tax" style={{ ...btn(false), cursor: loanBusy ? "wait" : "pointer" }}
+              onClick={async () => {
+                setLoanBusy(true); setError("");
+                try { await downloadApiFile(`/api/finance/itr-pack?business_id=${bizId}&fy_id=${fyId}`, "ITR-Pack.xlsx"); }
+                catch (e) { setError(e instanceof Error ? e.message : "Couldn't make the ITR pack."); }
+                finally { setLoanBusy(false); }
+              }}>🧾 ITR pack</button>
+          )}
           <button onClick={() => window.print()} title="Print, or choose 'Save as PDF'" style={btn(false)}>Print / PDF</button>
         </div>
 

@@ -28,7 +28,7 @@ export async function GET(req: NextRequest) {
     const sideP = Promise.all([
       loadBusinessContext(supabase, bizId!),
       supabase.from("fw_fin_businesses").select("*").eq("id", bizId!).maybeSingle(),
-      supabase.from("fw_fin_shelf_items").select("id,title,period,reply_due,amount").eq("business_id", bizId!).is("deleted_at", null).eq("status", "open").not("reply_due", "is", null).lte("reply_due", soon),
+      supabase.from("fw_fin_shelf_items").select("id,title,period,reply_due,amount,rack").eq("business_id", bizId!).is("deleted_at", null).eq("status", "open").not("reply_due", "is", null).lte("reply_due", soon),
       supabase.from("fw_fin_portal_status").select("portal,form,period,status,arn,filed_on,demo").eq("business_id", bizId!).in("kind", ["return", "itr"]),
       supabase.from("fw_fin_portal_links").select("portal,identifier,status,last_sync_at,provider").eq("business_id", bizId!),
       supabase.from("fw_fin_portal_status").select("portal,kind,form,period,status,arn,filed_on,amount,demo").eq("business_id", bizId!).in("kind", ["return", "itr", "refund"]).order("period", { ascending: false }).limit(12),
@@ -50,7 +50,7 @@ export async function GET(req: NextRequest) {
     const dash = computeDashboard(books.accounts, books.journals, today, period, { pendingReview: pending.count ?? 0, drafts: drafts.count ?? 0, business: { gstin: (b.gstin as string) ?? null, tan: (b.tan as string) ?? null, audit: !!b.tax_audit, state: (b.state as string) ?? null, country: (b.country as string) ?? "IN", fyStart: (b.fiscal_year_start as string) ?? null } }, { currency: biz.baseCurrency, locale: biz.country === "IN" ? "en-IN" : "en-US" });
     // Open notices on the Shelf with a reply date join the Due dates list
     for (const n of (notices ?? []) as { id: string; title: string; period: string | null; reply_due: string; amount: number | null }[]) {
-      dash.compliance.push({ key: `notice-${n.id}`, kind: "notice", title: `Reply to ${n.title}`, period: n.period ?? "Notice", due: n.reply_due, daysLeft: Math.round((Date.parse(n.reply_due) - Date.parse(today)) / 86400000), amount: n.amount ? Number(n.amount) : null, href: "/finance/shelf?rack=notices", note: "From the Shelf — mark it replied there when done." });
+      dash.compliance.push({ key: `notice-${n.id}`, kind: "notice", title: (n as { rack?: string }).rack === "registrations" ? `Renew ${n.title}` : `Reply to ${n.title}`, period: (n as { rack?: string }).rack === "registrations" ? "Licence / registration" : n.period ?? "Notice", due: n.reply_due, daysLeft: Math.round((Date.parse(n.reply_due) - Date.parse(today)) / 86400000), amount: n.amount ? Number(n.amount) : null, href: "/finance/shelf?rack=notices", note: "From the Shelf — mark it replied there when done." });
     }
     dash.compliance.sort((a, b) => a.due.localeCompare(b.due));
     // Returns already filed on the GST / Income-tax portal show as Filed instead of a countdown

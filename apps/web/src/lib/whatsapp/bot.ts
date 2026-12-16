@@ -3,6 +3,7 @@
 import { tagFeature } from "../usage";
 import { isClosingDone, loadClosingFacts, closedText } from "../eveningClosing";
 import { affordAmount, affordCheck } from "../affordCheck";
+import { fileStaffClaim } from "../staffClaim";
 import { featureHelp, smallTalk } from "@/lib/featureHelp";
 import { relevantAccounts } from "@/lib/aiLedgers";
 import { helpAnswer, isAppQuestion, isTopicWord, HELP_FALLBACK } from "@/lib/helpSearch";
@@ -396,9 +397,11 @@ Works once and expires soon. Don't forward this link — it signs in as you. Sha
     return answerText(ans, biz.baseCurrency) + (sess.pending?.parsed ? "" : DASH_HINT);
   }
 
-  if (!can(role, "post")) return "Your role can view but not post. Ask a question instead, e.g. *Profit this month*.";
+  // Staff who can't post: their expense becomes a claim for the owner to approve (below, once it's read)
+  const claimOnly = !can(role, "post");
   if (m.media) console.log("wa bill read", JSON.stringify({ action: ai.action, items: (ai.items ?? []).map(i => [i.kind, i.account, i.taxable, i.rate]) }).slice(0, 600));   // no party or amounts beyond the lines
   const parsed = await interpret(sb, ai, accounts ?? [], link.business_id, today, biz);
+  if (claimOnly) return fileStaffClaim(sb, link.business_id, { id: link.user_id, name: au?.user?.user_metadata?.full_name ?? au?.user?.user_metadata?.name ?? au?.user?.email?.split("@")[0] ?? "staff" }, parsed, m.text || "bill");
   parsed.lines = mergeSameLedgerLines(parsed.lines);
   if (fy?.is_locked) parsed.warnings.push("This accounting period is locked.");
   if (parsed.status === "needs_clarification" && parsed.needs_clarification.length) {

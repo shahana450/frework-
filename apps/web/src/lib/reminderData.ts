@@ -30,10 +30,10 @@ export async function loadReminderData(sb: SupabaseClient, bizId: string, today:
   const dash = computeDashboard(books.accounts, books.journals, today, period, { pendingReview: 0, drafts: 0, business: { gstin: (b.gstin as string) ?? null, tan: (b.tan as string) ?? null, audit: !!b.tax_audit, state: (b.state as string) ?? null, country: (b.country as string) ?? "IN", fyStart: (b.fiscal_year_start as string) ?? null } }, { currency: ctx.baseCurrency, locale: "en-IN" });
 
   // Compliance: add open Shelf notices, mark returns already filed on the portals
-  const { data: notices } = await sb.from("fw_fin_shelf_items").select("id,title,period,reply_due,amount").eq("business_id", bizId).is("deleted_at", null).eq("status", "open").not("reply_due", "is", null);
+  const { data: notices } = await sb.from("fw_fin_shelf_items").select("id,title,period,reply_due,amount,rack").eq("business_id", bizId).is("deleted_at", null).eq("status", "open").not("reply_due", "is", null);
   let compliance = [...dash.compliance];
   for (const n of (notices ?? []) as { id: string; title: string; period: string | null; reply_due: string; amount: number | null }[])
-    compliance.push({ key: `notice-${n.id}`, kind: "notice", title: `Reply to ${n.title}`, period: n.period ?? "Notice", due: n.reply_due, daysLeft: daysFrom(today, n.reply_due), amount: n.amount ? Number(n.amount) : null, href: "/finance/shelf?rack=notices" });
+    compliance.push({ key: `notice-${n.id}`, kind: "notice", title: (n as { rack?: string }).rack === "registrations" ? `Renew ${n.title}` : `Reply to ${n.title}`, period: (n as { rack?: string }).rack === "registrations" ? "Licence / registration" : n.period ?? "Notice", due: n.reply_due, daysLeft: daysFrom(today, n.reply_due), amount: n.amount ? Number(n.amount) : null, href: "/finance/shelf?rack=notices" });
   const { data: filed } = await sb.from("fw_fin_portal_status").select("portal,form,period,status,arn,filed_on,demo").eq("business_id", bizId).in("kind", ["return", "itr"]);
   if (filed?.length) compliance = markFiled(compliance, filed as FetchedStatus[]);
   compliance.sort((a, c) => a.due.localeCompare(c.due));

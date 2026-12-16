@@ -1,5 +1,6 @@
 "use client";
 // ITC Match — GSTR-2B against the purchase register, and GSTR-3B Table 4 worked out for the month.
+import SupplierChaser from "@/components/finance/SupplierChaser";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -191,6 +192,7 @@ export default function ItcMatchPage() {
         )}
         {err && <div role="alert" style={{ background: C.negSoft, color: C.neg, borderRadius: 12, padding: "10px 14px", fontWeight: 700 }}>{err}</div>}
 
+        {rows.length > 0 && <SupplierChaser bizId={bizId} month={month} rows={rows} />}
         {rows.length > 0 && (
           <>
             {/* Summary tiles */}
