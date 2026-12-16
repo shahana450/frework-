@@ -14,7 +14,30 @@ self.addEventListener("activate", e => e.waitUntil((async () => {
 self.addEventListener("message", e => {
   // Signed out: forget everything saved for offline on this device
   if (e.data && e.data.type === "fb-clear") e.waitUntil(Promise.all([PAGES, DATA].map(k => caches.delete(k))));
+  // While online: save every FreBook page (and the code it needs), so any tab opens offline
+  if (e.data && e.data.type === "fb-warm" && Array.isArray(e.data.urls)) e.waitUntil(warm(e.data.urls));
 });
+
+async function warm(urls) {
+  const pages = await caches.open(PAGES), stat = await caches.open(STATIC);
+  const assets = new Set();
+  let i = 0;
+  const one = async () => {
+    while (i < urls.length) {
+      const url = new URL(urls[i++], self.location.origin).href;
+      try {
+        const res = await fetch(url, { credentials: "include" });
+        if (!res.ok || !(res.headers.get("content-type") || "").includes("text/html")) continue;
+        const html = await res.text();
+        const h = new Headers(res.headers); h.set("x-fb-saved-at", String(Date.now()));
+        await pages.put(url, new Response(html, { status: 200, headers: h }));
+        for (const m of html.matchAll(/\/_next\/static\/[^"'\s)\\]+/g)) assets.add(m[0]);
+      } catch { /* offline or blocked: skip */ }
+    }
+  };
+  await Promise.all([one(), one(), one()]);
+  for (const a of assets) { try { if (!(await stat.match(a))) { const r = await fetch(a); if (r.ok) await stat.put(a, r); } } catch { /* skip */ } }
+}
 
 const isSupabaseRead = u => /\.supabase\.co$/.test(u.hostname) && (u.pathname.startsWith("/rest/v1/") || u.pathname === "/auth/v1/user");
 const NO_SAVE = /^\/api\/(admin|auth|phonepe|razorpay)|^\/api\/finance\/(backup|data-export|chat-book|whatsapp|tally-proxy)/;
@@ -73,7 +96,8 @@ async function networkFirst(req, cacheName, e) {
     return res;
   } catch (err) {
     const c = await caches.open(cacheName);
-    const hit = await c.match(key);
+    // A page saved with other query text (?tab=…) is still that page
+    const hit = await c.match(key) || (req.mode === "navigate" ? await c.match(key, { ignoreSearch: true }) : undefined);
     if (!hit && req.mode === "navigate") {
       const home = new URL(req.url).pathname === "/finance" ? null : await c.match(new URL("/finance", self.location.origin).href);
       return home ? Response.redirect("/finance", 302) : offlinePage();

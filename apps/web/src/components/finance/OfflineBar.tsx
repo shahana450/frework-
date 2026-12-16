@@ -3,6 +3,7 @@
 // copy, and posts entries made offline as soon as the internet is back.
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
+import { FINANCE_NAV } from "@/lib/financeNav";
 import { queuedEntries, syncQueued, discardQueued, retryQueued, QUEUE_EVENT, type QueuedEntry } from "@/lib/offlineQueue";
 
 const ago = (t: number) => {
@@ -23,6 +24,13 @@ export default function OfflineBar() {
     setOnline(navigator.onLine);
     if ("serviceWorker" in navigator && window.self === window.top && location.hostname !== "localhost") {
       navigator.serviceWorker.register("/sw.js").catch(() => null);
+      // Once a day (and after each update) while online: save every FreBook page so any tab opens offline
+      navigator.serviceWorker.ready.then(reg => {
+        const stamp = `${process.env.NEXT_PUBLIC_BUILD_ID ?? "dev"}|${new Date().toDateString()}`;
+        if (!navigator.onLine || localStorage.getItem("fb-warm-at") === stamp) return;
+        const urls = [...new Set(["/finance", "/finance/journals/new", ...FINANCE_NAV.flatMap(g => g.items.map(i => i.href))])];
+        setTimeout(() => { reg.active?.postMessage({ type: "fb-warm", urls }); localStorage.setItem("fb-warm-at", stamp); }, 8000);
+      }).catch(() => null);
       navigator.serviceWorker.addEventListener("message", e => { if (e.data?.type === "fb-offline-served") setSavedAt(a => Math.max(a, Number(e.data.at) || 0)); });
     }
     const { data: sub } = supabase.auth.onAuthStateChange((ev, s) => {
@@ -31,13 +39,24 @@ export default function OfflineBar() {
       if (ev === "SIGNED_OUT") navigator.serviceWorker?.controller?.postMessage({ type: "fb-clear" });
     });
     supabase.auth.getSession().then(({ data }) => setUserId(data.session?.user.id ?? null));
+    // Offline, a tab switch can't fetch the next page in the background: open it as a full page from the saved copy
+    const onClick = (e: MouseEvent) => {
+      if (navigator.onLine || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = (e.target as HTMLElement | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
+      if (!a || a.target === "_blank" || a.hasAttribute("download")) return;
+      const url = new URL(a.href, location.href);
+      if (url.origin !== location.origin || (url.pathname === location.pathname && url.search === location.search)) return;
+      e.preventDefault(); e.stopPropagation();
+      location.assign(url.href);
+    };
+    document.addEventListener("click", onClick, true);
     const refresh = () => setQueue(queuedEntries());
     const on = () => { setOnline(true); setSavedAt(0); };
     const off = () => setOnline(false);
     refresh();
     window.addEventListener("online", on); window.addEventListener("offline", off);
     window.addEventListener(QUEUE_EVENT, refresh); window.addEventListener("storage", refresh);
-    return () => { sub.subscription.unsubscribe(); window.removeEventListener("online", on); window.removeEventListener("offline", off); window.removeEventListener(QUEUE_EVENT, refresh); window.removeEventListener("storage", refresh); };
+    return () => { document.removeEventListener("click", onClick, true); sub.subscription.unsubscribe(); window.removeEventListener("online", on); window.removeEventListener("offline", off); window.removeEventListener(QUEUE_EVENT, refresh); window.removeEventListener("storage", refresh); };
   }, []);
 
   const mine = queue.filter(q => !q.user_id || q.user_id === userId);
