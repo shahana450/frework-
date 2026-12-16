@@ -9,6 +9,7 @@ import WindowDock, { openInWindow, sendToDock } from "@/components/finance/Windo
 import RecentStrip, { readRecent, rememberRecent, type RecentPage } from "@/components/finance/RecentStrip";
 import { useTallyAutoSync, AUTOSYNC_EVENT } from "@/lib/tallyAutoSync";
 import InstallApp from "@/components/finance/InstallApp";
+import OfflineBar from "@/components/finance/OfflineBar";
 import FloatingHelper from "@/components/finance/FloatingHelper";
 import FreBookGuide from "@/components/finance/FreBookGuide";
 import BizSwitcher from "@/components/finance/BizSwitcher";
@@ -624,7 +625,7 @@ export default function FinanceLayout({ children }: { children: React.ReactNode 
         )}
         <div className={pathname.startsWith("/finance/chat-book") ? undefined : "fw-page"}><ActiveBusinessProvider>{children}</ActiveBusinessProvider></div>
         <WindowDock />
-        <InstallApp />
+        <InstallApp /><OfflineBar />
         <FreBookGuide />
         <FloatingHelper />
       </main>
