@@ -1,6 +1,7 @@
 // FreBook on WhatsApp. A registered number acts as its FreWork user: drafts entries (posted only on YES) and answers questions
 // with the same engine, rules, compliance checks and duplicate guard as FreBook in the app.
 import { tagFeature } from "../usage";
+import { isClosingDone, loadClosingFacts, closedText } from "../eveningClosing";
 import { featureHelp, smallTalk } from "@/lib/featureHelp";
 import { relevantAccounts } from "@/lib/aiLedgers";
 import { helpAnswer, isAppQuestion, isTopicWord, HELP_FALLBACK } from "@/lib/helpSearch";
@@ -105,6 +106,15 @@ async function handleWhatsAppInner(sb: SupabaseClient, m: Incoming, meter: { not
   const role = au?.user ? await roleOf({ id: au.user.id, email: au.user.email }, link.business_id) : null;
   if (!role) return `❌ Your FreWork account no longer has access to ${link.name}. Ask the owner, or unlink in the app.`;
 
+  // DONE after today's evening closing message: close the day with the figures as they now stand (no AI, no credit)
+  if (!m.media && !sess.pending?.parsed && isClosingDone(m.text)) {
+    const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+    const { data: cl } = await sb.from("fw_fin_wa_links").select("closing_last").eq("phone", m.from).eq("business_id", link.business_id).maybeSingle();
+    if ((cl as { closing_last?: string | null } | null)?.closing_last === today) {
+      const f = await loadClosingFacts(sb, link.business_id, today).catch(() => null);
+      return f ? closedText(f) : "✅ Day closed. Good night! 🌙";
+    }
+  }
   if (cmd.type === "help") { await sendMenu(m.from, link.name); return helpText(link.name); }
   // "What are the features?" / "How do I reconcile?" — answered here, not searched in the books
   if (!m.media && !sess.pending?.parsed) { const hi = smallTalk(m.text); if (hi) return hi; }

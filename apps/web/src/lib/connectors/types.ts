@@ -6,7 +6,7 @@ export type ProposedLine = { ledger: string; head: string; dr: number; cr: numbe
 
 export type FeedItem = {
   external_id: string;
-  kind: "payment" | "receipt" | "settlement" | "refund" | "order" | "journal";
+  kind: "payment" | "receipt" | "settlement" | "refund" | "order" | "journal" | "purchase";
   date: string;                // YYYY-MM-DD
   description: string;
   party: string | null;

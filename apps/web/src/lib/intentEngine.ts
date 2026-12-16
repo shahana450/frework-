@@ -1,5 +1,6 @@
 // Shared "understanding" layer: the AI describes a transaction (or a question); rules and queries do the rest.
 // Used by the Copilot chat and by document upload so both follow the same accounting rules.
+import { KHATA_RULES } from "./khata";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { buildEntry, questionFor, ACTIONS, DEFAULT_LEDGERS, type Intent } from "./accountingRules";
 import { makeFinder } from "./ledgerResolve";
@@ -188,6 +189,9 @@ export function intentSystemFor(ctx: BusinessContext): string {
 
 THIS BUSINESS: country ${ctx.country}${ctx.state ? `, state ${ctx.state}` : ""}; base currency ${ctx.baseCurrency}.
 TAX (${ctx.tax.name}): ${ctx.tax.aiRules}
+
+${KHATA_RULES}
+A handwritten page with several lines on different dates: book the first line, and every other line in "more".
 
 WHAT THIS BUSINESS SELLS (its item list): ${ctx.sells?.length ? ctx.sells.join(", ") : "none recorded"}. On a supplier bill, only goods like these are stock (items kind \"purchase\"). If none are recorded, or the bill's goods are not like them, treat them as fixed assets or expenses unless the user says they are for resale. A ledger such as \"Purchase @18%\" existing in the list is NOT evidence that the business sells these goods.`;
 }

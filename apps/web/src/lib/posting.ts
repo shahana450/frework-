@@ -183,7 +183,17 @@ async function saveForReview(sb: SupabaseClient, req: PostingRequest, lines: Pos
 }
 
 /** Posts one balanced entry atomically through the database posting function. */
+/** Posts the entry. A sale to a customer who also uses FreBook (same GSTIN) is then offered to them as a purchase. */
 export async function postJournal(sb: SupabaseClient, reqIn: PostingRequest): Promise<PostingResult> {
+  const r = await postJournalCore(sb, reqIn);
+  if (/sale/i.test(reqIn.type)) {
+    const run = () => import("./frebookNetwork").then(m => m.deliverToNetwork(sb, reqIn.businessId, r.id)).catch(() => 0);
+    try { const { after } = await import("next/server"); after(run); } catch { void run(); }
+  }
+  return r;
+}
+
+async function postJournalCore(sb: SupabaseClient, reqIn: PostingRequest): Promise<PostingResult> {
   validateEntry(reqIn.lines, reqIn.date);
   const req = await routeToParty(sb, reqIn);
   const { lines, review } = validateJournal({ type: req.type, date: req.date, lines: req.lines }, await ruleContext(sb, req));

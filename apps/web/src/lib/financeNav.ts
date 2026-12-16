@@ -12,6 +12,7 @@ export const FINANCE_NAV: NavGroup[] = [
     { icon: "🗂", label: "All Businesses", href: "/finance/portfolio" },
     { icon: "🚀", label: "Get Started", href: "/finance/start" },
     { icon: "🤖", label: "Review Queue", href: "/finance/ai-review", badge: "review" },
+    { icon: "🔗", label: "Network Bills", href: "/finance/network" },
     { icon: "📎", label: "Upload Documents", href: "/finance/upload" },
     { icon: "💡", label: "Insights", href: "/finance/insights" },
     { icon: "🧮", label: "Utilities", href: "/finance/utilities" },

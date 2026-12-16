@@ -2,6 +2,7 @@
 // It never imports the file readers itself — the Node route passes them in — so it can run at the edge.
 import { tagFeature } from "./usage";
 import { quickQuery } from "./quickQuery";
+import { KHATA_RULES } from "./khata";
 import { isInterSupply, fixGstSplit } from "./gstSplitFix";
 import { NextRequest, NextResponse, after } from "next/server";
 import { relevantAccounts } from "@/lib/aiLedgers";
@@ -203,7 +204,9 @@ async function handleChatBookInner(req: NextRequest, deps: { readAttachment?: (f
 A voucher = one invoice, bill, receipt, payment voucher, journal voucher, credit/debit note or expense slip. Read EVERY page. Pages that continue the same voucher are ONE voucher.
 If the document is a bank statement or passbook, reply {"kind":"bank_statement"} only.
 Otherwise reply JSON only: {"kind":"vouchers","vouchers":["..."]} — one plain sentence per voucher with every fact shown: type (sale/purchase/expense/receipt/payment/journal/credit note/debit note), date (YYYY-MM-DD), party name, voucher/invoice number, description, taxable value, GST rate and amounts (CGST/SGST/IGST), total, TDS if shown, and how it was paid (cash/bank name/credit) if shown. Example: "Purchase bill B-552 dated 2026-09-03 from XYZ Suppliers for raw material, taxable 50000 plus 12% GST (CGST 3000, SGST 3000), total 56000, on credit".
-Never invent facts; leave out what is not shown.`,
+Never invent facts; leave out what is not shown.
+${KHATA_RULES}
+For a handwritten book page, each line is one voucher sentence, e.g. "Sale on credit dated 2026-12-05 to Ravi for rice, total 1200".`,
           messages: [{ role: "user", content: [...attachment.blocks, { type: "text", text: `File: ${attachment.name}.${attachment.text ? `\nContents:\n${attachment.text.slice(0, 60000)}` : ""}\nUser note: ${message}\nList the vouchers.` }] }],
         }));
         const sraw = split.content[0].type === "text" ? split.content[0].text : "";

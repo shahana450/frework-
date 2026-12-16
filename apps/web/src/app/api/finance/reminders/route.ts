@@ -7,6 +7,7 @@ import { nextDue, FREQ_DAYS, digestText, digestOneLine, type Repeat } from "@/li
 import { loadReminderData, buildDigest, type LinkPrefs } from "@/lib/reminderData";
 import { sendOwner } from "@/lib/whatsapp/ownerMessage";
 import { waConfigured } from "@/lib/whatsapp/transport";
+import { loadClosingFacts, closingText } from "@/lib/eveningClosing";
 
 // Reminder settings (on the signed-in user's linked WhatsApp numbers for this business) and payment reminders.
 const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!);
@@ -29,11 +30,14 @@ export async function GET(req: NextRequest) {
     ]);
     if (missing(links.error?.message) || missing(list.error?.message)) return NextResponse.json({ setup_needed: NEEDS });
     if (links.error) return serverError("reminders", links.error);
-    const l = (links.data ?? [])[0] as (LinkPrefs & { phone: string; remind_hour: number }) | undefined;
+    const l = (links.data ?? [])[0] as (LinkPrefs & { phone: string; remind_hour: number; id: string }) | undefined;
+    // Evening closing hour (a newer column: missing until 2026-12-16_evening_closing.sql is run)
+    const cq = l ? await sb.from("fw_fin_wa_links").select("closing_hour").eq("id", l.id).maybeSingle() : null;
+    const closing = cq && !cq.error ? { available: true, hour: (cq.data as { closing_hour: number | null } | null)?.closing_hour ?? null } : { available: false, hour: null };
     return NextResponse.json({
       linked: !!l, phone: l ? `…${String(l.phone).slice(-4)}` : null, whatsapp: waConfigured(),
       settings: l ? { remind_hour: l.remind_hour, daily_summary: l.daily_summary, compliance_alert: l.compliance_alert, compliance_before: l.compliance_before, collect_alert: l.collect_alert, collect_alert_days: l.collect_alert_days } : null,
-      payments: list.data ?? [],
+      payments: list.data ?? [], closing,
     });
   } catch (e) { return serverError("reminders", e); }
 }
@@ -56,6 +60,12 @@ export async function POST(req: NextRequest) {
         collect_alert_days: [7, 15, 30, 45, 60, 90].includes(Number(s.collect_alert_days)) ? Number(s.collect_alert_days) : 30,
       };
       const { data, error } = await sb.from("fw_fin_wa_links").update(patch).eq("business_id", bizId).eq("user_id", gate.user.id).eq("verified", true).select("id");
+      // Evening closing: an hour, or null for off
+      if (!error && "closing_hour" in s) {
+        const h = s.closing_hour === null || s.closing_hour === "" ? null : Math.min(23, Math.max(0, Math.round(Number(s.closing_hour))));
+        const ce = (await sb.from("fw_fin_wa_links").update({ closing_hour: h }).eq("business_id", bizId).eq("user_id", gate.user.id).eq("verified", true)).error;
+        if (ce) return NextResponse.json({ error: "Evening closing isn't switched on for your account yet — FreWork support will turn it on." }, { status: 400 });
+      }
       if (error) return missing(error.message) ? NextResponse.json({ error: NEEDS }, { status: 400 }) : serverError("reminders", error);
       if (!data?.length) return NextResponse.json({ error: "Link your WhatsApp number first (FreBook → WhatsApp)." }, { status: 400 });
       return NextResponse.json({ ok: true, settings: patch });
@@ -90,6 +100,18 @@ export async function POST(req: NextRequest) {
       await sb.from("fw_fin_payment_reminders").update(nxt ? { due_date: nxt, last_sent: null, paid_history: history } : { status: "paid", paid_history: history }).eq("id", r.id);
       await logAudit(sb, { businessId: bizId, actor: gate.user.id, action: "payment_reminder_paid", detail: { title: r.title, due: r.due_date, next: nxt } });
       return NextResponse.json({ ok: true, next: nxt });
+    }
+
+    if (body.action === "test_closing") {
+      const { data: links } = await sb.from("fw_fin_wa_links").select("phone").eq("business_id", bizId).eq("user_id", gate.user.id).eq("verified", true);
+      if (!links?.length) return NextResponse.json({ error: "Link your WhatsApp number first (FreBook → WhatsApp)." }, { status: 400 });
+      const f = await loadClosingFacts(sb, bizId, today());
+      if (!f) return NextResponse.json({ error: "Couldn't read the books right now." }, { status: 500 });
+      const t = closingText(f);
+      const res = await sendOwner(sb, links[0].phone, f.business, t.full, t.oneLine);
+      if (!res.ok) return NextResponse.json({ error: `WhatsApp didn't accept the message${res.error ? `: ${res.error}` : ""}. Send any message to FreBook on WhatsApp first, then try again.` }, { status: 502 });
+      await sb.from("fw_fin_wa_links").update({ closing_last: today() }).eq("business_id", bizId).eq("user_id", gate.user.id).then(() => null, () => null);
+      return NextResponse.json({ ok: true, via: res.via, preview: t.full });
     }
 
     if (body.action === "test") {

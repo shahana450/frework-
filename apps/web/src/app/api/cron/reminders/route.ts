@@ -5,6 +5,7 @@ import { sendOwner } from "@/lib/whatsapp/ownerMessage";
 import { loadReminderData, buildDigest, type BizReminderData, type LinkPrefs } from "@/lib/reminderData";
 import { digestText, digestOneLine } from "@/lib/reminders";
 import { logUsage } from "@/lib/usage";
+import { loadClosingFacts, closingText } from "@/lib/eveningClosing";
 
 // Hourly (Vercel Cron). For each linked WhatsApp number whose chosen hour (India time) is now: one message with the
 // daily summary, payments to make, compliance due dates and customer reminders to forward — whatever is switched on
@@ -49,5 +50,20 @@ export async function GET(req: NextRequest) {
     out.dueIds.forEach(id => sentPayments.add(id));
   }
   if (sentPayments.size) await supabase.from("fw_fin_payment_reminders").update({ last_sent: today }).in("id", [...sentPayments]);
-  return NextResponse.json({ ok: true, hour, sent, skipped, failed });
+
+  // Evening closing: today's books so far, and "anything not booked yet?" (needs 2026-12-16_evening_closing.sql)
+  let closings = 0;
+  const { data: cl } = await supabase.from("fw_fin_wa_links").select("id,phone,business_id,closing_last").eq("verified", true).eq("closing_hour", forceHour ? +forceHour : hour);
+  for (const l of (cl ?? []) as { id: string; phone: string; business_id: string; closing_last: string | null }[]) {
+    if (l.closing_last === today) continue;
+    const f = await loadClosingFacts(supabase, l.business_id, today).catch(() => null);
+    if (!f) { failed++; continue; }
+    const t = closingText(f);
+    const res = await sendOwner(supabase, l.phone, f.business, t.full, t.oneLine);
+    if (!res.ok) { failed++; console.error("closing send", res.error); continue; }
+    closings++;
+    logUsage({ kind: "wa_business", provider: "whatsapp", model: "utility" });
+    await supabase.from("fw_fin_wa_links").update({ closing_last: today }).eq("id", l.id);
+  }
+  return NextResponse.json({ ok: true, hour, sent, skipped, failed, closings });
 }

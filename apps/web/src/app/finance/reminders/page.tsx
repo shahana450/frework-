@@ -10,7 +10,7 @@ import PageHero, { HeroAction, HT, SERIF } from "@/components/finance/PageHero";
 
 type Settings = { remind_hour: number; daily_summary: boolean; compliance_alert: boolean; compliance_before: number; collect_alert: string; collect_alert_days: number };
 type Pay = { id: string; kind: "payment" | "emi"; title: string; party: string | null; amount: number | null; due_date: string; repeat: string; remind_before: number; every_days: number; status: string; last_sent: string | null };
-type Data = { linked?: boolean; phone?: string | null; whatsapp?: boolean; settings?: Settings | null; payments?: Pay[]; setup_needed?: string };
+type Data = { linked?: boolean; phone?: string | null; whatsapp?: boolean; settings?: Settings | null; payments?: Pay[]; setup_needed?: string; closing?: { available: boolean; hour: number | null } };
 
 const inr = (n: number | null) => n == null ? "" : "₹" + Math.round(n).toLocaleString("en-IN");
 const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
@@ -105,6 +105,23 @@ export default function Reminders() {
                 </select>}
               </div>
             </div>
+          </section>
+        )}
+
+        {s && d?.closing && (
+          <section style={{ ...card, display: "flex", flexDirection: "column", gap: 10 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+              <h2 style={{ margin: 0, fontWeight: 400, fontSize: 23, flex: 1 }}>🌙 Evening closing</h2>
+              {d.closing.available && <label style={{ ...lbl, flexDirection: "row", alignItems: "center", gap: 8 }}>
+                <select aria-label="Evening closing time" value={d.closing.hour ?? ""} onChange={async e => { await post({ action: "settings", settings: { ...s, closing_hour: e.target.value === "" ? null : +e.target.value } }, e.target.value === "" ? "Evening closing is off." : `Evening closing every day at ${hourLabel(+e.target.value)}.`); }} style={{ ...field, width: 150 }}>
+                  <option value="">Off</option>
+                  {[17, 18, 19, 20, 21, 22].map(h => <option key={h} value={h}>{hourLabel(h)}</option>)}
+                </select>
+              </label>}
+              {d.closing.available && <button style={btn()} disabled={busy === "closing" || !d.linked} onClick={async () => { setBusy("closing"); const j = await post({ action: "test_closing" }); setBusy(""); if (j) { setPreview(j.preview); setMsg({ ok: true, t: j.via === "template" ? "Sent as a short message (WhatsApp's 24-hour rule)." : "Sent to your WhatsApp — reply there with anything not booked, then DONE." }); } }}>{busy === "closing" ? "Sending…" : "Send it now"}</button>}
+            </div>
+            <span style={{ fontSize: 13.5, color: HT.muted, lineHeight: 1.55 }}>Every evening FreBook sends what&apos;s booked today with your cash and bank balances, and asks: <i>anything not booked yet?</i> Reply on WhatsApp — type it or send a voice note — and FreBook books it. Reply <b>DONE</b> to close the day with the final figures. A one-minute habit that keeps the books up to date.</span>
+            {!d.closing.available && <span style={{ fontSize: 13, color: "#8A5A00" }}>Evening closing isn&apos;t switched on for your account yet — FreWork support will turn it on.</span>}
           </section>
         )}
 
