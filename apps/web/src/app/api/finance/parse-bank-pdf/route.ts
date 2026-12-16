@@ -5,6 +5,7 @@ import { fileToShelf, fyOfDate } from "@/lib/shelf";
 import { parseStatementGrid } from "@/lib/bankExcel";
 import { checkStatementPages, addStatementPages } from "@/lib/statementQuota";
 import { fileHash, aiCacheKey, aiCacheGet, aiCachePut } from "@/lib/aiCache";
+import { STATEMENT_ROWS_FORMAT, parseStatementReply } from "@/lib/statementRows";
 
 export const maxDuration = 300;
 import { getAI, aiConfigured } from "@/lib/ai";
@@ -32,7 +33,7 @@ export async function POST(req: NextRequest) {
     const bizIdRaw = (form.get("business_id") as string) || "";
     const bizGate = bizIdRaw ? await requireBusiness(req, bizIdRaw) : null;
     const quotaBiz = bizGate && !(bizGate instanceof NextResponse) ? bizIdRaw : null;
-    tagUsage(quotaBiz, user.id);
+    tagUsage(quotaBiz, user.id, "bank statement read (AI)");
     // Keep a copy on the business's Shelf (Bank rack). Best effort — never blocks reading the statement.
     // Big PDFs arrive in page batches; only the first batch is filed (shelf=0 on the rest).
     const shelfBiz = form.get("shelf") === "0" ? "" : bizIdRaw;
@@ -77,14 +78,13 @@ export async function POST(req: NextRequest) {
     if (!quota.ok) return NextResponse.json({ error: quota.error, code: "page_limit", upgrade: quota.upgrade, used: quota.used, allowance: quota.allowance }, { status: 402 });
 
     const prompt = `This is a bank statement. Extract ALL transaction rows from it.
-Return ONLY a valid JSON array — no markdown fences, no explanation, nothing else before or after.
-Each element must be:
-{"date":"YYYY-MM-DD","description":"narration as shown","debit":0,"credit":0,"balance":0}
+${STATEMENT_ROWS_FORMAT}
 
 Rules:
-- Amounts: plain numbers only (no ₹, $, commas). Use 0 if empty.
-- Withdrawal / Dr / Debit column → debit field
-- Deposit / Cr / Credit column → credit field
+- Amounts: plain numbers only (no ₹, $, commas). Use 0 if empty; leave balance empty if not shown.
+- Never put "|" inside the description.
+- Withdrawal / Dr / Debit column → debit
+- Deposit / Cr / Credit column → credit
 - Skip header rows, opening/closing balance lines and summary/total rows
 - Extract every individual transaction row from every page, in statement order
 - Keep the description short (max 120 characters) but keep names, UPI IDs and reference numbers`;
@@ -102,23 +102,14 @@ Rules:
 
     const raw = response.content[0].type === "text" ? response.content[0].text.trim() : "";
 
-    // Strip markdown fences if Claude wrapped it anyway
-    const stripped = raw.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "").trim();
-    let jsonMatch = stripped.match(/\[[\s\S]*\]/);
-    // A long statement can cut the reply off mid-way: keep every complete row that arrived
-    if (!jsonMatch && stripped.startsWith("[")) {
-      const cut = stripped.lastIndexOf("}");
-      if (cut > 0) jsonMatch = [stripped.slice(0, cut + 1) + "]"] as unknown as RegExpMatchArray;
-    }
-
-    if (!jsonMatch) {
+    // Pipe rows (or JSON, from older replies); a reply cut off mid-way keeps every complete line
+    const transactions = parseStatementReply(raw);
+    if (!transactions.length && !/^\s*\[|\d{4}-\d{2}-\d{2}\|/.test(raw)) {
       return NextResponse.json({
         error: /\.(xlsx|xls|csv)$/.test(lower) ? "Couldn't find the transaction columns in this sheet. It needs columns like Date, Narration/Description, Debit/Withdrawal and Credit/Deposit (or Amount with Dr/Cr)." : "AI could not extract transactions from this PDF. Try saving the statement as Excel (.xlsx) from your bank's portal and uploading that instead.",
         raw: raw.slice(0, 600),
       }, { status: 422 });
     }
-
-    const transactions = JSON.parse(jsonMatch[0]);
     if (!Array.isArray(transactions) || transactions.length === 0) {
       return NextResponse.json({ error: "No transactions found in this PDF. Try downloading the statement as Excel from your bank portal." }, { status: 422 });
     }

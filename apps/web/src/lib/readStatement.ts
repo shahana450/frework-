@@ -125,13 +125,16 @@ async function readPdfAsImages(file: File, opts: { bizId?: string; shelf?: boole
   if (stoppedReason && !transactions.length) throw new Error(stoppedReason);
   const missingPages = results.map((r, i) => (r === null ? String(i + 1) : "")).filter(Boolean);
   if (!transactions.length) throw new Error(missingPages.length ? failMessage(lastErr) : "No transactions found in this statement.");
-  return { transactions, missingPages, stoppedReason };
+  return { transactions, missingPages, stoppedReason, scannedPages: images.length };
 }
+
+/** Shown after a scanned statement was read by AI page by page: the bank's own download is free and exact. */
+export const SCANNED_TIP = "This statement was a scanned picture, so AI had to read every page (2 credits a page). Next time, download it from NetBanking → Account Statement as Excel, CSV or PDF — that is read free, instantly and exactly.";
 
 import { fixDirections, rebuildByBalance, balanceBreaks } from "./bankDirection";
 
 /** Reads a statement; withdrawals and deposits are then checked against the running balance (see bankDirection). */
-export async function readBankStatement(file: File, opts: { bizId?: string; shelf?: boolean; password?: string; onProgress?: (p: ReadProgress) => void } = {}): Promise<{ transactions: StatementTx[]; missingPages: string[]; stoppedReason?: string; directionFixed?: number; balanceBreaks?: number }> {
+export async function readBankStatement(file: File, opts: { bizId?: string; shelf?: boolean; password?: string; onProgress?: (p: ReadProgress) => void } = {}): Promise<{ transactions: StatementTx[]; missingPages: string[]; stoppedReason?: string; directionFixed?: number; balanceBreaks?: number; scannedPages?: number }> {
   const r = await readRaw(file, opts);
   // Columns that ran together (amount and balance in the wrong cells) are rebuilt from the running balance first
   const opening = (r.transactions as StatementTx[] & { opening?: number | null }).opening ?? null;
@@ -140,7 +143,7 @@ export async function readBankStatement(file: File, opts: { bizId?: string; shel
   return { ...r, transactions: f.rows, directionFixed: b.fixed + f.fixed, balanceBreaks: balanceBreaks(f.rows, opening) };
 }
 
-async function readRaw(file: File, opts: { bizId?: string; shelf?: boolean; password?: string; onProgress?: (p: ReadProgress) => void } = {}): Promise<{ transactions: StatementTx[]; missingPages: string[]; stoppedReason?: string }> {
+async function readRaw(file: File, opts: { bizId?: string; shelf?: boolean; password?: string; onProgress?: (p: ReadProgress) => void } = {}): Promise<{ transactions: StatementTx[]; missingPages: string[]; stoppedReason?: string; scannedPages?: number }> {
   const isPdf = /\.pdf$/i.test(file.name) || file.type === "application/pdf";
   let pageCount = 0, src: import("pdf-lib").PDFDocument | null = null, encrypted = false;
   if (isPdf) {

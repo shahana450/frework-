@@ -1,6 +1,6 @@
 "use client";
 import { isLoanAccount, looksLikeLoanStatement, normaliseLoanRows, suggestLoanLedger } from "@/lib/bankImport";
-import { readBankStatement } from "@/lib/readStatement";
+import { readBankStatement, SCANNED_TIP } from "@/lib/readStatement";
 import { takePendingFiles } from "@/lib/pendingFile";
 import UploadProgress from "@/components/finance/UploadProgress";
 import { PdfPasswordError } from "@/lib/pdfUnlock";
@@ -65,6 +65,7 @@ export default function BankingPage() {
   const [parseProgress, setParseProgress] = useState(0);
   const [pushProg, setPushProg] = useState<{ done: number; total: number } | null>(null);
   const [parseError, setParseError] = useState("");
+  const [scanTip, setScanTip] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
 
   // Transactions
@@ -180,6 +181,7 @@ export default function BankingPage() {
     // Long PDFs are read in page batches with real progress
     // The page files the full statement on the Shelf itself, so the reader doesn't
     const json = await readBankStatement(file, { bizId: bizId ?? undefined, shelf: false, password: pdfPassword || undefined, onProgress: p => { if (p.total > 1) { stopAnim(); setParseProgress(Math.round(5 + (p.done / p.total) * 90)); setParseStep(p.label); } } });
+    setScanTip(json.scannedPages ? SCANNED_TIP : "");
     if (json.stoppedReason) setParseError(`Read part of the statement, then stopped: ${json.stoppedReason}`);
     else if (json.missingPages.length) setParseError(`Some pages couldn't be read (pages ${json.missingPages.join(", ")}). Everything else is below — upload those pages again, or the Excel statement, to fill the gap.`);
     return (json.transactions as Omit<TxRow, "id" | "ledger_id" | "ledger_name" | "pushed">[]).map(t => ({
@@ -891,6 +893,11 @@ export default function BankingPage() {
               </form>
             )}
 
+            {scanTip && !parseError && (
+              <div style={{ marginTop: "1rem", background: "rgba(201,168,76,0.10)", border: "1px solid rgba(201,168,76,0.35)", borderRadius: 10, padding: "0.8rem 1rem", fontSize: "0.8rem", color: "#10241F", lineHeight: 1.55 }}>
+                💡 {scanTip}
+              </div>
+            )}
             {parseError && (
               <div style={{ marginTop: "1rem", background: "rgba(194,50,31,0.07)", border: "1px solid rgba(194,50,31,0.25)", borderRadius: 10, padding: "1rem 1.1rem" }}>
                 <div style={{ color: "#B4321F", fontSize: "0.85rem", fontWeight: 600, marginBottom: "0.5rem" }}>⚠ {parseError}</div>

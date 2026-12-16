@@ -1,6 +1,7 @@
 // FreBook chat handler, shared by the Node route (messages with files) and the Edge route (typed messages).
 // It never imports the file readers itself — the Node route passes them in — so it can run at the edge.
 import { tagFeature } from "./usage";
+import { quickQuery } from "./quickQuery";
 import { isInterSupply, fixGstSplit } from "./gstSplitFix";
 import { NextRequest, NextResponse, after } from "next/server";
 import { relevantAccounts } from "@/lib/aiLedgers";
@@ -80,6 +81,22 @@ async function handleChatBookInner(req: NextRequest, deps: { readAttachment?: (f
     user_id = gate.user.id;
     if (!message) message = "Book this transaction from the attached document.";
     if (looksLikeInjection(message)) return NextResponse.json({ error: INJECTION_REPLY, code: "INSTRUCTION_REFUSED" }, { status: 422 });
+
+    // A plain report question ("profit this month", "GST payable", "bank balance"): answered from the books — no AI, no credit
+    if (!attachment && !bulk && !splitOnly) {
+      const todayQ = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+      const { data: fyQ } = await supabase.from("fw_fin_financial_years").select("label,start_date,end_date").eq("business_id", business_id).eq("is_current", true).maybeSingle();
+      const fyP: Period = fyQ ? { from: fyQ.start_date, to: fyQ.end_date, label: `FY ${String(fyQ.label).replace(/^FY\s*/i, "")}` } : { from: "2000-01-01", to: todayQ, label: "all time" };
+      const q = quickQuery(message, todayQ, fyP);
+      if (q) {
+        const [books, bizQ] = await Promise.all([loadBooksWith(supabase, business_id, [q.p.to, todayQ].sort().pop()!), loadBusinessContext(supabase, business_id)]);
+        if (!books.error) {
+          const answer = runTool(q.tool, books.accounts, books.journals, {}, { p: q.p, p2: q.p, today: todayQ }, { currency: bizQ.baseCurrency, locale: bizQ.country === "IN" ? "en-IN" : "en-US" });
+          return NextResponse.json({ answer: { ...answer, tool: q.tool, note: [answer.note, "Answered straight from your reports — no AI credit used."].filter(Boolean).join(" ") }, session_id });
+        }
+      }
+    }
+
     // AI credits: 1 per entry, bill or question. Listing the vouchers in a PDF is free — each is charged when drafted.
     const credit = await checkCredits(supabase, business_id, gate.user.email, CREDIT_COST.chat, attachment ? "reading this bill" : "this message");
     if (!credit.ok) return NextResponse.json({ error: credit.error, code: "credit_limit", upgrade: credit.upgrade, used: credit.used, allowance: credit.allowance }, { status: 402 });
@@ -361,6 +378,14 @@ Format: plain text. Use "- " for bullet points and "1. " for steps; **bold** for
     }
 
     if (bulk) return NextResponse.json({ parsed, verdict, session_id: null, duplicate, fy_locked: !!fy?.is_locked });
+
+    // Many sales typed one by one today: point to invoices / the sales template, which cost no credits
+    if (!attachment && /sale/i.test(parsed.transaction_type ?? "") && !/return|credit/i.test(parsed.transaction_type ?? "")) {
+      const dayStart = new Date(`${new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" })}T00:00:00+05:30`).toISOString();
+      const { count: salesToday } = await supabase.from("fw_fin_journals").select("id", { count: "exact", head: true })
+        .eq("business_id", business_id).eq("source", "ai_copilot").eq("type", "sales").gte("created_at", dayStart);
+      if ((salesToday ?? 0) >= 9) parsed.warnings.push("💡 Making many sales today? Create them as invoices (/finance/invoices) or upload your sales register with the Sales template — both are free and use no AI credits.");
+    }
 
     // Persist session
     const histContent = message + (attachment ? ` [Attached ${attachment.name}: ${parsed.document_summary ?? "document"}]` : "");

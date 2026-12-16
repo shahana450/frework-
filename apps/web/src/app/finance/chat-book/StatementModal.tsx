@@ -1,5 +1,5 @@
 "use client";
-import { readBankStatement } from "@/lib/readStatement";
+import { readBankStatement, SCANNED_TIP } from "@/lib/readStatement";
 import { PdfPasswordError } from "@/lib/pdfUnlock";
 import { useAutoDraft } from "@/lib/importDraft";
 import { isCashBankAccount } from "@/lib/journalRules";
@@ -103,7 +103,7 @@ export default function StatementModal({ file, bizId, userId, onClose, onPosted,
       setLocked(null);
       if (cancelled) return;
       // Rows that don't add up to the bank's printed balance: say so before anything is posted
-      setProgress(data.balanceBreaks ? `⚠ ${data.balanceBreaks} row${data.balanceBreaks === 1 ? "" : "s"} don't add up to the bank's running balance — compare with the PDF before posting (a line may be missing or on the wrong side).` : "");
+      setProgress([data.balanceBreaks ? `⚠ ${data.balanceBreaks} row${data.balanceBreaks === 1 ? "" : "s"} don't add up to the bank's running balance — compare with the PDF before posting (a line may be missing or on the wrong side).` : "", (data as { scannedPages?: number }).scannedPages ? `💡 ${SCANNED_TIP}` : ""].filter(Boolean).join(" "));
       const isLoan = looksLikeLoanStatement(file.name, data.transactions.map(t => ({ description: String(t.description ?? "") })));
       const src = isLoan ? normaliseLoanRows(data.transactions.map(t => ({ ...t, description: String(t.description ?? ""), debit: Number(t.debit) || 0, credit: Number(t.credit) || 0 }))) : data.transactions;
       const parsed: Row[] = (src as { date: string; description: string; debit: number; credit: number }[])

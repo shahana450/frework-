@@ -82,7 +82,7 @@ export function creditNote(used: number, allowance: number, trial = false): stri
   const left = Math.max(0, allowance - used);
   return trial
     ? `${n(left)} of your ${n(allowance)} free-trial AI credits left. Choose a plan to keep the AI going; manual entries, sales & purchase templates, Excel/CSV statements and reports are always free.`
-    : `${n(left)} of this month's ${n(allowance)} AI credits left. Excel/CSV statements, sales & purchase templates, manual entries and reports don't use credits.`;
+    : `${n(left)} of this month's ${n(allowance)} AI credits left. To save credits: download bank statements as Excel/CSV or PDF from NetBanking (not scans), make sales as invoices or upload the sales template, and open reports for profit, GST and balances — all free.`;
 }
 
 /** Whether `cost` more credits fit this month. Admins and unowned businesses are never blocked. */
