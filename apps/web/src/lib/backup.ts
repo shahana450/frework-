@@ -32,16 +32,27 @@ const LINKED = /tally|zoho|qbo|quickbooks|whatsapp|^wa_|portal|connection|webhoo
 const BUSINESS_DROP = /^(id|owner_id|created_at|updated_at|deleted_at|purge_at|is_test)$/;
 const USER_COL = /(^|_)(user_id|owner_id|created_by|updated_by|approved_by|confirmed_by|posted_by|actor_id|reviewed_by|deleted_by)$/;
 
-async function readAll(sb: SupabaseClient, table: string, bizId: string, via?: "journal"): Promise<Row[] | null> {
+/** The books themselves: a backup without any of these is refused rather than made incomplete. */
+const CORE = new Set(["fw_fin_financial_years", "fw_fin_chart_of_accounts", "fw_fin_contacts", "fw_fin_journals", "fw_fin_journal_lines"]);
+
+async function readPaged(read: (from: number) => PromiseLike<{ data: unknown[] | null; error: { message: string } | null }>, table: string): Promise<Row[] | null> {
   const out: Row[] = [];
   for (let from = 0; ; from += 1000) {
-    const q = via === "journal"
-      ? sb.from(table).select("*, fw_fin_journals!inner(business_id)").eq("fw_fin_journals.business_id", bizId)
-      : sb.from(table).select("*").eq("business_id", bizId);
-    const { data, error } = await q.order("id").range(from, from + 999);
-    if (error) return from === 0 ? null : out;   // table not in this database (or not per business): left out
-    out.push(...((data ?? []) as Row[]).map(r => { const { fw_fin_journals: _j, ...rest } = r; void _j; return rest; }));
-    if (!data || data.length < 1000) break;
+    const { data, error } = await read(from);
+    if (error) { if (CORE.has(table)) throw new Error(`${table}: ${error.message}`); return null; }   // optional table missing: left out
+    out.push(...((data ?? []) as Row[]));
+    if (!data || data.length < 1000) return out;
+  }
+}
+
+async function readAll(sb: SupabaseClient, table: string, bizId: string, via: "journal" | undefined, journalIds: string[]): Promise<Row[] | null> {
+  if (via !== "journal") return readPaged(from => sb.from(table).select("*").eq("business_id", bizId).order("id").range(from, from + 999), table);
+  // Lines belong to entries: read them by entry id, 200 entries at a time
+  const out: Row[] = [];
+  for (let i = 0; i < journalIds.length; i += 200) {
+    const ids = journalIds.slice(i, i + 200);
+    const rows = await readPaged(from => sb.from(table).select("*").in("journal_id", ids).order("id").range(from, from + 999), table);
+    out.push(...(rows ?? []));
   }
   return out;
 }
@@ -52,7 +63,7 @@ export async function buildBackup(sb: SupabaseClient, bizId: string): Promise<{ 
   if (error || !business) throw new Error("Business not found");
   const tables: Record<string, Row[]> = {};
   for (const t of BACKUP_TABLES) {
-    const rows = await readAll(sb, t.table, bizId, t.via);
+    const rows = await readAll(sb, t.table, bizId, t.via, (tables.fw_fin_journals ?? []).map(j => String(j.id)));
     if (rows) tables[t.table] = rows.map(r => Object.fromEntries(Object.entries(r).filter(([k]) => !SECRET.test(k))));
   }
   const file: BackupFile = {
@@ -72,6 +83,7 @@ export function readBackup(bytes: Uint8Array): BackupFile {
   try { f = JSON.parse(text); } catch { throw new Error("This file isn't a FreBook backup (.frebook)."); }
   if (f?.format !== BACKUP_FORMAT || !f.tables || !f.business) throw new Error("This file isn't a FreBook backup (.frebook).");
   if (Number(f.version) > BACKUP_VERSION) throw new Error("This backup was made by a newer FreBook. Refresh the page and try again.");
+  if (f.tables.fw_fin_journals?.length && !f.tables.fw_fin_journal_lines?.length) throw new Error("This backup is incomplete (its entries have no lines). Download a fresh backup and restore that.");
   return f;
 }
 
