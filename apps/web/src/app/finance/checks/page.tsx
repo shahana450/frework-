@@ -10,6 +10,7 @@ import { readActiveBusiness } from "@/lib/activeBusiness";
 import { saveEntry } from "@/lib/postEntry";
 import { HT, SERIF } from "@/components/finance/PageHero";
 import type { CashFinding, PersonalFinding, PriceFinding, DepProposal, GapFinding } from "@/lib/checks";
+import { sec, actName, underNewAct } from "@/lib/itAct";
 
 type Licence = { id: string; title: string; reference: string | null; authority: string | null; reply_due: string; status: string };
 type Data = { period: { from: string; to: string; label: string; fy_id: string | null }; cash: CashFinding[]; personal: PersonalFinding[]; prices: PriceFinding[]; depreciation: DepProposal[]; gaps: GapFinding[]; licences: Licence[] };
@@ -130,6 +131,8 @@ export default function ChecksPage() {
     { k: "licences", label: "Licences", count: licSoon.length, tone: licSoon.some(l => daysTo(l.reply_due) < 0) ? "bad" : licSoon.length ? "warn" : "ok", note: d.licences.length ? `${d.licences.length} on file` : "Add your licences" },
     { k: "notice", label: "Notice reply", count: 0, tone: "info", note: "Draft a reply with AI" },
   ] : [];
+  const fyFrom = d?.period.from ?? new Date().toISOString().slice(0, 10);
+  const secOf = (r: string) => sec(r, fyFrom, true);
   const atRisk = items.filter(i => i.tone === "bad" || i.tone === "warn").length;
 
   return (
@@ -192,18 +195,18 @@ export default function ChecksPage() {
           {/* ── Cash rules ── */}
           {d && tab === "cash" && (
             <section style={card}>
-              <Head kicker="Income-tax cash rules" title="Cash rules" sub="Payments and receipts in cash above these limits are either not allowed as an expense or bring a penalty equal to the amount. FreBook also warns you at the moment you make such an entry." />
+              <Head kicker={`Cash rules · ${actName(fyFrom)}`} title="Cash rules" sub={<>Payments and receipts in cash above these limits are either not allowed as an expense or bring a penalty equal to the amount. FreBook also warns you at the moment you make such an entry.{underNewAct(fyFrom) ? <> From 1 April 2026 the Income-tax Act, 2025 applies: s.40A(3) is now <b>s.36(4)</b>, s.269SS <b>s.185</b>, s.269ST <b>s.186</b> and s.269T <b>s.188</b> — the limits are the same.</> : null}</>} />
               {!d.cash.length ? <Empty>No cash rule breaks in {d.period.label}.</Empty> : (
                 <>
                   {/* Impact */}
                   <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(200px,1fr))", gap: 10, marginBottom: 16 }}>
                     <div style={{ background: "#FBEDE8", border: "1px solid #F1CFC4", borderRadius: 14, padding: "14px 16px" }}>
-                      <div style={{ fontSize: 12.5, color: "#8A2A1A", fontWeight: 700 }}>Expense not allowed (s.40A(3))</div>
+                      <div style={{ fontSize: 12.5, color: "#8A2A1A", fontWeight: 700 }}>Expense not allowed ({sec("40A(3)", fyFrom)})</div>
                       <div style={{ fontSize: 26 }}>{inr(disallowed)}</div>
                       <div style={{ fontSize: 12.5, color: HT.muted }}>≈ {inr(disallowed * 0.312)} more tax at 30% + cess</div>
                     </div>
                     <div style={{ background: penalty ? "#FBEDE8" : "#F6F1E6", border: `1px solid ${penalty ? "#F1CFC4" : HT.line}`, borderRadius: 14, padding: "14px 16px" }}>
-                      <div style={{ fontSize: 12.5, color: penalty ? "#8A2A1A" : HT.muted, fontWeight: 700 }}>Penalty exposure (s.269ST / SS / T)</div>
+                      <div style={{ fontSize: 12.5, color: penalty ? "#8A2A1A" : HT.muted, fontWeight: 700 }}>Penalty exposure ({underNewAct(fyFrom) ? "s.186 / 185 / 188" : "s.269ST / SS / T"})</div>
                       <div style={{ fontSize: 26 }}>{inr(penalty)}</div>
                       <div style={{ fontSize: 12.5, color: HT.muted }}>Cash receipts ₹2L+ and cash loans ₹20,000+</div>
                     </div>
@@ -219,7 +222,7 @@ export default function ChecksPage() {
                     {(["all", "40A(3)", "269ST", "269SS/269T"] as const).map(r => {
                       const n = r === "all" ? d.cash.length : d.cash.filter(f => f.rule === r).length;
                       if (r !== "all" && !n) return null;
-                      return <button key={r} onClick={() => setRule(r)} style={{ ...btn(rule === r, true) }}>{r === "all" ? "All" : RULE[r].short} · {n}</button>;
+                      return <button key={r} onClick={() => setRule(r)} style={{ ...btn(rule === r, true) }}>{r === "all" ? "All" : secOf(r)} · {n}</button>;
                     })}
                     <label style={{ marginLeft: "auto", fontSize: 13, color: HT.muted, display: "flex", gap: 6, alignItems: "center", fontFamily: "inherit" }}>
                       <input type="checkbox" checked={showReviewed} onChange={e => setShowReviewed(e.target.checked)} /> Show reviewed
@@ -233,7 +236,7 @@ export default function ChecksPage() {
                     return (
                       <div key={key} style={{ border: `1px solid ${HT.line}`, borderRadius: 14, marginTop: 10, background: "#FFFFFF", opacity: allReviewed ? 0.55 : 1, overflow: "hidden" }}>
                         <button onClick={() => setOpen(isOpen ? null : key)} aria-expanded={isOpen} style={{ display: "grid", gridTemplateColumns: "auto minmax(0,1fr) auto auto", gap: 12, alignItems: "center", width: "100%", padding: "14px 16px", border: "none", background: "transparent", cursor: "pointer", fontFamily: "inherit", textAlign: "left", color: HT.ink }}>
-                          <span style={pill(RULE[g.rule].tone)}>{RULE[g.rule].short}</span>
+                          <span style={pill(RULE[g.rule].tone)}>{secOf(g.rule)}</span>
                           <span style={{ minWidth: 0 }}>
                             <span style={{ display: "block", fontWeight: 700, fontSize: 16, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{g.party}</span>
                             <span style={{ display: "block", fontSize: 12.5, color: HT.muted }}>{g.items.length} day{g.items.length === 1 ? "" : "s"} · {g.items.map(f => dshort(f.date)).slice(0, 4).join(", ")}{g.items.length > 4 ? "…" : ""} · {RULE[g.rule].what}</span>

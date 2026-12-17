@@ -4,6 +4,7 @@
 // • personal spending booked as business expense
 // • suppliers raising prices (same item, higher rate than last time)
 // • year-end: depreciation not yet booked (Income-tax WDV rates) and regular expenses missing for some months
+import { sec } from "./itAct";
 type Acc = { id: string; name: string; type: string; sub_type: string | null };
 type Line = { account_id: string; dr: number; cr: number };
 type J = { id: string; date: string; entry_no: string; narration: string; type: string; party_name?: string | null; lines: Line[] };
@@ -16,7 +17,7 @@ const isMoneyAcc = (a?: Acc) => !!a && (isCashAcc(a) || a.sub_type === "bank" ||
 export type CashFinding = { rule: "40A(3)" | "269ST" | "269SS/269T"; date: string; party: string; amount: number; entries: string[]; journalIds: string[]; effect: string };
 
 /** One entry, at the moment it is made: a cash payment or receipt that breaks a cash rule. */
-export function cashEntryWarnings(lines: { name: string; sub_type: string | null; type: string; dr: number; cr: number }[]): string[] {
+export function cashEntryWarnings(lines: { name: string; sub_type: string | null; type: string; dr: number; cr: number }[], date = new Date().toISOString().slice(0, 10)): string[] {
   const cashOut = lines.filter(l => isCashAcc(l) && l.cr > 0).reduce((s, l) => s + l.cr, 0);
   const cashIn = lines.filter(l => isCashAcc(l) && l.dr > 0).reduce((s, l) => s + l.dr, 0);
   const others = lines.filter(l => !isCashAcc(l));
@@ -24,9 +25,9 @@ export function cashEntryWarnings(lines: { name: string; sub_type: string | null
   const bankSide = others.some(l => l.sub_type === "bank" || /\bbank\b/i.test(l.name));
   const capital = others.some(l => /capital|drawing/i.test(l.name));
   const out: string[] = [];
-  if (loan && (cashIn >= 20000 || cashOut >= 20000)) out.push(`⚠ Cash loan of ₹${r0(Math.max(cashIn, cashOut)).toLocaleString("en-IN")}: taking or repaying a loan or deposit of ₹20,000 or more in cash is not allowed (s.269SS / 269T — penalty equal to the amount). Use bank transfer.`);
-  else if (cashOut > 10000 && !bankSide && !capital) out.push(`⚠ Cash payment of ₹${r0(cashOut).toLocaleString("en-IN")}: a business expense paid in cash over ₹10,000 to one party in a day is not allowed as a deduction in income tax (s.40A(3)). Pay by bank or UPI.`);
-  if (!loan && cashIn >= 200000 && !bankSide && !capital) out.push(`⚠ Cash received ₹${r0(cashIn).toLocaleString("en-IN")}: taking ₹2 lakh or more in cash from one person in a day attracts a penalty equal to the amount (s.269ST). Ask for bank / UPI payment.`);
+  if (loan && (cashIn >= 20000 || cashOut >= 20000)) out.push(`⚠ Cash loan of ₹${r0(Math.max(cashIn, cashOut)).toLocaleString("en-IN")}: taking or repaying a loan or deposit of ₹20,000 or more in cash is not allowed (${sec("269SS/269T", date)} — penalty equal to the amount). Use bank transfer.`);
+  else if (cashOut > 10000 && !bankSide && !capital) out.push(`⚠ Cash payment of ₹${r0(cashOut).toLocaleString("en-IN")}: a business expense paid in cash over ₹10,000 to one party in a day is not allowed as a deduction in income tax (${sec("40A(3)", date)}). Pay by bank or UPI.`);
+  if (!loan && cashIn >= 200000 && !bankSide && !capital) out.push(`⚠ Cash received ₹${r0(cashIn).toLocaleString("en-IN")}: taking ₹2 lakh or more in cash from one person in a day attracts a penalty equal to the amount (${sec("269ST", date)}). Ask for bank / UPI payment.`);
   return out;
 }
 
@@ -43,12 +44,12 @@ export function cashFindings(accounts: Acc[], journals: J[], from: string, to: s
     const partyLine = others.find(l => (out ? +l.dr : +l.cr) > 0);
     const party = (j.party_name || acc.get(partyLine?.account_id ?? "")?.name || "Unknown").trim();
     if (others.some(l => isLoanAcc(acc.get(l.account_id)))) {
-      if (Math.max(out, inn) >= 20000) loans.push({ rule: "269SS/269T", date: j.date, party, amount: r0(Math.max(out, inn)), entries: [j.entry_no], journalIds: [j.id], effect: "Penalty equal to the amount (s.271D / 271E)" });
+      if (Math.max(out, inn) >= 20000) loans.push({ rule: "269SS/269T", date: j.date, party, amount: r0(Math.max(out, inn)), entries: [j.entry_no], journalIds: [j.id], effect: "Penalty equal to the amount" });
       continue;
     }
     const k = `${j.date}|${party.toLowerCase()}`;
     if (out > 0) { const f = pay.get(k) ?? { rule: "40A(3)" as const, date: j.date, party, amount: 0, entries: [], journalIds: [], effect: "Expense not allowed in income tax" }; f.amount += out; f.entries.push(j.entry_no); f.journalIds.push(j.id); pay.set(k, f); }
-    if (inn > 0) { const f = rec.get(k) ?? { rule: "269ST" as const, date: j.date, party, amount: 0, entries: [], journalIds: [], effect: "Penalty equal to the amount received (s.271DA)" }; f.amount += inn; f.entries.push(j.entry_no); f.journalIds.push(j.id); rec.set(k, f); }
+    if (inn > 0) { const f = rec.get(k) ?? { rule: "269ST" as const, date: j.date, party, amount: 0, entries: [], journalIds: [], effect: "Penalty equal to the amount received" }; f.amount += inn; f.entries.push(j.entry_no); f.journalIds.push(j.id); rec.set(k, f); }
   }
   return [...[...pay.values()].filter(f => f.amount > 10000), ...[...rec.values()].filter(f => f.amount >= 200000), ...loans]
     .map(f => ({ ...f, amount: r0(f.amount) })).sort((a, b) => b.amount - a.amount);

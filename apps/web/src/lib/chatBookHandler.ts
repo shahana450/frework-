@@ -389,7 +389,7 @@ Format: plain text. Use "- " for bullet points and "1. " for steps; **bold** for
     {
       const accBy = new Map(((accounts ?? []) as { name: string; type: string; sub_type: string | null }[]).map(a => [a.name.trim().toLowerCase(), a]));
       const cashLines = parsed.lines.map(l => { const a = accBy.get(l.account.trim().toLowerCase()); return { name: l.account, type: a?.type ?? l.suggested_type ?? "", sub_type: a?.sub_type ?? null, dr: l.debit || 0, cr: l.credit || 0 }; });
-      for (const w of cashEntryWarnings(cashLines)) parsed.warnings.push(w);
+      for (const w of cashEntryWarnings(cashLines, parsed.transaction_date || undefined)) parsed.warnings.push(w);
     }
 
     if (bulk) return NextResponse.json({ parsed, verdict, session_id: null, duplicate, fy_locked: !!fy?.is_locked });
