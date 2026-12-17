@@ -12,7 +12,14 @@ export const maxDuration = 300;
 
 const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!);
 
-type InVoucher = { date: string; voucherType: string; voucherNumber: string; narration: string; seq?: number; lines: { ledgerName: string; amount: number; isDeemed: boolean }[] };
+type InVoucher = { date: string; voucherType: string; voucherNumber: string; narration: string; seq?: number; partyGstin?: string | null; partyName?: string | null; lines: { ledgerName: string; amount: number; isDeemed: boolean }[] };
+const GSTIN_OK = /^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
+/** The party GSTIN typed on the voucher, kept on the entry: customer_gstin for sales-side vouchers (read by GSTR-1), supplier_gstin for purchases. */
+const gstinMeta = (v: InVoucher, type: string): Record<string, string> => {
+  const g = String(v.partyGstin ?? "").toUpperCase().trim();
+  if (!GSTIN_OK.test(g)) return {};
+  return /purchase|debit_note|payment|expense/.test(type) ? { supplier_gstin: g } : { customer_gstin: g };
+};
 
 // Tally → FreWork. Every voucher goes through the posting engine (balance, year lock, audit log)
 // and keeps Tally's number as its entry number, so importing the same voucher twice is impossible.
@@ -82,14 +89,20 @@ export async function POST(req: NextRequest) {
       const n = (seq.get(k) ?? 0) + 1; seq.set(k, n);
       return { v, entryNo: importEntryNo(v, Number.isInteger(v.seq) && v.seq! > 0 ? v.seq! : n) };   // the browser's count covers every batch
     });
-    const have = new Map<string, { id: string; total: number }>();
+    const have = new Map<string, { id: string; total: number; metadata?: Record<string, unknown> }>();
     for (let i = 0; i < todo.length; i += 300) {
-      const { data } = await supabase.from("fw_fin_journals").select("id,entry_no,total_debit").eq("business_id", business_id).in("entry_no", todo.slice(i, i + 300).map(t => t.entryNo));
-      for (const j of data ?? []) have.set(j.entry_no, { id: j.id, total: Number(j.total_debit) || 0 });
+      const { data } = await supabase.from("fw_fin_journals").select("id,entry_no,total_debit,metadata").eq("business_id", business_id).in("entry_no", todo.slice(i, i + 300).map(t => t.entryNo));
+      for (const j of data ?? []) have.set(j.entry_no, { id: j.id, total: Number(j.total_debit) || 0, metadata: (j.metadata ?? {}) as Record<string, unknown> });
     }
     // Already imported: check its lines still say what Tally says (an earlier import may have used the wrong ledger,
     // or a failed clear may have left it empty) and put Tally's lines back when they don't. Totals never change.
     const old = todo.filter(t => have.has(t.entryNo));
+    // Imported before without the party's GSTIN: add it now (amounts and lines untouched) so GSTR-1 files it as B2B
+    for (const t of old) {
+      const j = have.get(t.entryNo)!, add = gstinMeta(t.v, tallyVoucherTypeToFP(t.v.voucherType));
+      const k = Object.keys(add)[0];
+      if (k && !j.metadata?.[k]) await supabase.from("fw_fin_journals").update({ metadata: { ...(j.metadata ?? {}), ...add } }).eq("id", j.id).eq("business_id", business_id);
+    }
     const sig = (ls: { accountId: string; dr: number; cr: number }[]) => ls.map(l => `${l.accountId}:${l.dr.toFixed(2)}:${l.cr.toFixed(2)}`).sort().join("|");
     for (let i = 0; i < old.length; i += 100) {
       const chunk = old.slice(i, i + 100);
@@ -123,7 +136,8 @@ export async function POST(req: NextRequest) {
           await postJournal(supabase, {
             businessId: business_id, actorId: gate.user.id, date: String(v.date).slice(0, 10), type: tallyVoucherTypeToFP(v.voucherType),
             narration: xmlDec(v.narration) || entryNo, referenceNo: v.voucherNumber || null, source: "tally_import", entryNo,
-            lines, metadata: { tally: { voucher_type: v.voucherType, voucher_number: v.voucherNumber, company: company ?? null } },
+            lines, metadata: { tally: { voucher_type: v.voucherType, voucher_number: v.voucherNumber, company: company ?? null }, ...gstinMeta(v, tallyVoucherTypeToFP(v.voucherType)) },
+            partyName: v.partyName ? xmlDec(v.partyName) : null,
             // Tally is the books of record: post what it says (e.g. an exempt sale with no GST lines) instead of holding it as a draft
             reviewed: true,
           });

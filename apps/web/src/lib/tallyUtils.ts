@@ -130,7 +130,7 @@ export function alterIdsInRange(xml: string, fromIso: string, toIso: string): nu
 export function vouchersByAlterIdXml(lo: number, hi: number, fromIso: string, toIso: string, company?: string | null): string {
   const id = "FPA" + Date.now().toString(36) + (++tseq), f = id + "F";
   return "<ENVELOPE><HEADER><VERSION>1</VERSION><TALLYREQUEST>Export</TALLYREQUEST><TYPE>Collection</TYPE><ID>" + id + "</ID></HEADER><BODY><DESC><STATICVARIABLES><SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>" + periodTags(fromIso, toIso) + companyTag(company)
-    + "</STATICVARIABLES><TDL><TDLMESSAGE><COLLECTION NAME=\"" + id + "\" ISMODIFY=\"No\"><TYPE>Voucher</TYPE><FETCH>Date,VoucherTypeName,VoucherNumber,Narration,AlterID,AllLedgerEntries</FETCH><FILTER>" + f + "</FILTER></COLLECTION>"
+    + "</STATICVARIABLES><TDL><TDLMESSAGE><COLLECTION NAME=\"" + id + "\" ISMODIFY=\"No\"><TYPE>Voucher</TYPE><FETCH>Date,VoucherTypeName,VoucherNumber,Narration,PartyGSTIN,PartyLedgerName,AlterID,AllLedgerEntries</FETCH><FILTER>" + f + "</FILTER></COLLECTION>"
     + "<SYSTEM TYPE=\"Formulae\" NAME=\"" + f + "\">$AlterID &gt;= " + Math.floor(lo) + " AND $AlterID &lt;= " + Math.floor(hi) + "</SYSTEM></TDLMESSAGE></TDL></DESC></BODY></ENVELOPE>";
 }
 
@@ -162,7 +162,7 @@ export function voucherTypesInRange(xml: string, fromIso: string, toIso: string)
 export function vouchersOfTypeXml(type: string, company?: string | null): string {
   const id = "FPT" + Date.now().toString(36) + (++tseq), f = id + "F";
   return "<ENVELOPE><HEADER><VERSION>1</VERSION><TALLYREQUEST>Export</TALLYREQUEST><TYPE>Collection</TYPE><ID>" + id + "</ID></HEADER><BODY><DESC><STATICVARIABLES><SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>" + companyTag(company)
-    + "</STATICVARIABLES><TDL><TDLMESSAGE><COLLECTION NAME=\"" + id + "\" ISMODIFY=\"No\"><TYPE>Voucher</TYPE><FETCH>Date,VoucherTypeName,VoucherNumber,Narration,AllLedgerEntries</FETCH><FILTER>" + f + "</FILTER></COLLECTION>"
+    + "</STATICVARIABLES><TDL><TDLMESSAGE><COLLECTION NAME=\"" + id + "\" ISMODIFY=\"No\"><TYPE>Voucher</TYPE><FETCH>Date,VoucherTypeName,VoucherNumber,Narration,PartyGSTIN,PartyLedgerName,AllLedgerEntries</FETCH><FILTER>" + f + "</FILTER></COLLECTION>"
     + "<SYSTEM TYPE=\"Formulae\" NAME=\"" + f + "\">$VoucherTypeName = \"" + xmlText(type) + "\"</SYSTEM></TDLMESSAGE></TDL></DESC></BODY></ENVELOPE>";
 }
 
@@ -176,7 +176,7 @@ export function vouchersInRangeXml(fromIso: string, toIso: string, withItems = t
   const cv = company ? "<SVCURRENTCOMPANY>" + company.replace(/&/g, "&amp;").replace(/</g, "&lt;") + "</SVCURRENTCOMPANY>" : "";
   return "<ENVELOPE><HEADER><VERSION>1</VERSION><TALLYREQUEST>Export</TALLYREQUEST><TYPE>Collection</TYPE><ID>" + f + "V</ID></HEADER><BODY><DESC><STATICVARIABLES><SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>"
     + "<SVFROMDATE TYPE=\"Date\">" + tdlDate(fromIso) + "</SVFROMDATE><SVTODATE TYPE=\"Date\">" + tdlDate(toIso) + "</SVTODATE>" + cv + "</STATICVARIABLES><TDL><TDLMESSAGE>"
-    + "<COLLECTION NAME=\"" + f + "V\" ISMODIFY=\"No\"><TYPE>Voucher</TYPE><FETCH>Date,VoucherTypeName,VoucherNumber,Narration,AllLedgerEntries" + (withItems ? ",AllInventoryEntries" : "") + "</FETCH></COLLECTION>"
+    + "<COLLECTION NAME=\"" + f + "V\" ISMODIFY=\"No\"><TYPE>Voucher</TYPE><FETCH>Date,VoucherTypeName,VoucherNumber,Narration,PartyGSTIN,PartyLedgerName,AllLedgerEntries" + (withItems ? ",AllInventoryEntries" : "") + "</FETCH></COLLECTION>"
     + "</TDLMESSAGE></TDL></DESC></BODY></ENVELOPE>";
 }
 
@@ -196,6 +196,8 @@ export type TallyVoucher = {
   narration: string;
   lines: { ledgerName: string; amount: number; isDeemed: boolean }[];
   remoteId?: string | null; guid?: string | null; masterId?: string | null;
+  /** The buyer / supplier GSTIN typed on the voucher (Tally's party details), and the party ledger */
+  partyGstin?: string | null; partyName?: string | null;
 };
 
 export function parseTallyVouchers(xml: string): TallyVoucher[] {
@@ -242,7 +244,9 @@ export function parseTallyVouchers(xml: string): TallyVoucher[] {
     const base = all.length ? all : read(/<(?<![A-Z])LEDGERENTRIES\.LIST[^>]*>([\s\S]*?)<\/LEDGERENTRIES\.LIST>/gi);
     lines.push(...base);
     if (alloc.length && (!base.length || Math.abs(net(base)) >= 0.01)) lines.push(...alloc);
-    if (date && lines.length >= 1) results.push({ date, voucherType, voucherNumber, narration, lines, remoteId, guid, masterId });
+    const partyGstin = ((block.match(/<PARTYGSTIN[^>]*>\s*([0-9]{2}[A-Z0-9]{13})\s*</i) ?? [])[1] ?? "").toUpperCase() || null;
+    const partyName = (block.match(/<PARTYLEDGERNAME[^>]*>([^<]+)<\/PARTYLEDGERNAME>/i) ?? [])[1]?.trim() || null;
+    if (date && lines.length >= 1) results.push({ date, voucherType, voucherNumber, narration, lines, remoteId, guid, masterId, partyGstin, partyName });
   }
   return results;
 }
@@ -306,4 +310,4 @@ export function monthsInRange(startIso: string, endIso: string): { from: string;
 }
 
 export const VOUCHER_FETCH_XML = (fd: string, td: string) =>
-  `<ENVELOPE><HEADER><VERSION>1</VERSION><TALLYREQUEST>Export</TALLYREQUEST><TYPE>Collection</TYPE><ID>FP_Vouchers</ID></HEADER><BODY><DESC><STATICVARIABLES><SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT><SVFROMDATE>${fd}</SVFROMDATE><SVTODATE>${td}</SVTODATE></STATICVARIABLES><TDL><TDLMESSAGE><COLLECTION NAME="FP_Vouchers" ISMODIFY="No"><TYPE>Voucher</TYPE><FETCH>Date,VoucherTypeName,VoucherNumber,Narration,AllLedgerEntries,AllInventoryEntries</FETCH></COLLECTION></TDLMESSAGE></TDL></DESC></BODY></ENVELOPE>`;
+  `<ENVELOPE><HEADER><VERSION>1</VERSION><TALLYREQUEST>Export</TALLYREQUEST><TYPE>Collection</TYPE><ID>FP_Vouchers</ID></HEADER><BODY><DESC><STATICVARIABLES><SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT><SVFROMDATE>${fd}</SVFROMDATE><SVTODATE>${td}</SVTODATE></STATICVARIABLES><TDL><TDLMESSAGE><COLLECTION NAME="FP_Vouchers" ISMODIFY="No"><TYPE>Voucher</TYPE><FETCH>Date,VoucherTypeName,VoucherNumber,Narration,PartyGSTIN,PartyLedgerName,AllLedgerEntries,AllInventoryEntries</FETCH></COLLECTION></TDLMESSAGE></TDL></DESC></BODY></ENVELOPE>`;

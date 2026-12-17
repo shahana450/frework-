@@ -45,3 +45,9 @@ test("'OUT PUT IGST' (Tally spelling with a space) is output tax", async () => {
   const { taxKind } = await import("../../src/lib/gstr1Source");
   assert.equal(taxKind("OUT PUT IGST 18%"), "igst");
 });
+
+test("Tally voucher's own party GSTIN is read", async () => {
+  const { parseTallyVouchers } = await import("../../src/lib/tallyUtils");
+  const v = parseTallyVouchers(`<VOUCHER><DATE>20261104</DATE><VOUCHERTYPENAME>B2B</VOUCHERTYPENAME><VOUCHERNUMBER>TEG/26-27/133</VOUCHERNUMBER><PARTYGSTIN>32AXLPV5730A1ZM</PARTYGSTIN><PARTYLEDGERNAME>GENR AUTOMATION</PARTYLEDGERNAME><ALLLEDGERENTRIES.LIST><LEDGERNAME>GENR AUTOMATION</LEDGERNAME><AMOUNT>-80900</AMOUNT></ALLLEDGERENTRIES.LIST><ALLLEDGERENTRIES.LIST><LEDGERNAME>SALES@5%</LEDGERNAME><AMOUNT>80900</AMOUNT></ALLLEDGERENTRIES.LIST></VOUCHER>`)[0];
+  assert.equal(v.partyGstin, "32AXLPV5730A1ZM"); assert.equal(v.partyName, "GENR AUTOMATION");
+});
