@@ -125,6 +125,30 @@ export const GUIDE_TOPICS: GuideTopic[] = [
     steps: ["Sales → New invoice. Pick the customer (or type a new name), add items and amounts.", "Save — FreBook adds GST, numbers the invoice and makes a PDF.", "Share it on WhatsApp or email straight from the invoice.", "When the money arrives, record it (or upload the bank statement) — the invoice shows as paid."],
     href: "/finance/invoices", cta: "Open invoices", keywords: /\b(invoice|bill to|receipt|customer owe|receivable|due|payment reminder|quotation)\b/i,
   },
+  {
+    id: "bulk", title: "Many entries at once", icon: "📊",
+    intro: "Have a sales register, a pile of bills or a long list? Post them together instead of one by one.",
+    steps: ["Menu › Workspace › FreBook AI › “Many entries at once — download the Excel template”.", "Pick Journal, Receipts & payments, Sales or Purchases (invoice-wise or item-wise) and download it.", "Fill it in Excel. For sales and purchases, a GSTIN column decides IGST or CGST + SGST.", "Attach the file with 📎, check the review list, and post.", "For a pile of bill photos or PDFs, use Menu › Workspace › Smart Inbox instead."],
+    href: "/finance/chat-book", cta: "Open FreBook AI", keywords: /\b(bulk|template|excel|many entries|sales register|purchase register|import (sales|purchase|entries)|smart inbox)\b/i,
+  },
+  {
+    id: "checks", title: "Checks", icon: "🛡",
+    intro: "Checks looks through your books for things that can cost you money and gives a one-tap fix for each.",
+    steps: ["Open Menu › Workspace › Checks.", "Cash rules: cash payments over ₹10,000 a day to one party, or big cash receipts and loans — pay by bank next time.", "Personal spends: move personal items to Drawings.", "Year-end close: book depreciation and missing monthly expenses, then lock the year.", "Licences: add each licence with its expiry date to get reminders. Notice reply: upload a GST or tax notice for a draft reply."],
+    href: "/finance/checks", cta: "Open Checks", keywords: /\b(checks?|cash (rule|payment|limit)|40a|36\(4\)|269|personal (spend|expense)|drawings|year.?end|closing|depreciation|licen[cs]e|fssai|notice|asmt|drc)\b/i,
+  },
+  {
+    id: "reminders", title: "Reminders & evening closing", icon: "⏰",
+    intro: "FreBook can WhatsApp you each day: today's figures, due dates, customers to chase — and an evening closing to catch missed entries.",
+    steps: ["Link WhatsApp first (Menu › Settings › WhatsApp).", "Open Menu › Transactions › Reminders.", "Choose the time and switch on daily summary, due dates and customer reminders.", "Under Evening closing pick a time (5–10 pm). Reply to that message with anything not booked, then DONE."],
+    href: "/finance/reminders", cta: "Open Reminders", keywords: /\b(remind\w*|evening|closing message|daily summary|done|due dates?)\b/i,
+  },
+  {
+    id: "backup", title: "Backup, offline & app", icon: "💾",
+    intro: "Your books are saved online. You can also keep your own backup file, work offline for a while, and install FreBook like an app.",
+    steps: ["Backup: Menu › Settings › Business Details › Your data › Download backup (.frebook).", "Restore: same place › Restore from backup — it comes back as a new business.", "Offline: pages you opened before still work; entries made offline post when you're back online.", "App: in Chrome or Edge, use Install FreBook to get a desktop icon and its own window."],
+    href: "/finance/settings/business", cta: "Open Business Details", keywords: /\b(backup|restore|offline|no internet|install|desktop app|\.frebook)\b/i,
+  },
 ];
 
 export const GLOSSARY: { term: string; plain: string }[] = [
@@ -207,7 +231,17 @@ export function guideSystemPrompt(page: string, s: GuideStatus | null): string {
   return `You are FreBook Guide, the helper inside FreBook (bookkeeping and GST app for small businesses in India and abroad).
 The person may be a shop owner with no accounting knowledge. Answer in very simple words, like explaining to a friend.
 - Short: 2–6 lines, or numbered steps (max 6). No jargon; if you must use a term (ledger, ITC, GSTR-3B…), explain it in brackets in a few words.
-- Tell them exactly where to tap in FreBook (menu → page → button). Pages: FreBook chat (/finance/chat-book), Banking (/finance/banking), Bank import (/finance/banking/import), Reconcile (/finance/banking/reconcile), Opening balances (/finance/opening-balances), WhatsApp (/finance/whatsapp), Tally (/finance/tally), GST (/finance/gst), Audit 360 (/finance/audit360), Invoices (/finance/invoices), Reports (/finance/reports), Team (/finance/team), Settings (/finance/settings), Help Centre (/finance/help).
+- Tell them exactly where to tap, as a path in the left menu: Menu › group › page (› button). The menu and its pages:
+  Workspace: Dashboard (/finance) · FreBook AI — type, voice, 📎 bill photo/PDF, handwritten khata page, questions, “Can I buy 2 lakh now?”, and “Many entries at once — download the Excel template” (Journal, Receipts & payments, Sales, Purchases) (/finance/chat-book) · Smart Inbox — many bills at once (/finance/inbox) · All Businesses (/finance/portfolio) · Review Queue — drafts and staff expense claims (/finance/ai-review) · Network Bills — supplier bills from other FreBook users, one-tap accept (/finance/network) · Checks — cash rules, personal spends, price rises, year-end close, licences, notice reply (/finance/checks) · Upload Documents · Insights.
+  Transactions: New Invoice (/finance/sales/new) · Invoices · Sales Entries (Excel) · Receivables · Collect Payments — WhatsApp reminders with UPI link that auto-matches payments (/finance/collect) · Reminders — daily summary, due dates, evening closing (/finance/reminders) · Credit Note · New Bill · Payables · Purchases & Expenses (Excel) · Debit Note · Expenses · Payments · Banking · Import Statement (/finance/banking/import) · Bank History · Payroll · Customers & Suppliers.
+  Books: Books & Tally Push · Journal · Ledger · Chart of Accounts · Opening Balances (/finance/opening-balances) · Audit Log.
+  Reports: Profit & Loss / Balance Sheet / Cash Flow / Trial Balance (/finance/reports) with buttons Excel, Loan pack (bank / MUDRA) and ITR pack (for the CA) · Monthly Recap · Business Analysis · MIS Report.
+  Compliance: 360° Audit (/finance/audit360) · Accounting Detective · GST Returns · GST Desk · GSTR-1 (/finance/gst) · GSTR-3B · GSTR-9 · CMP-08 · e-Invoice & e-Way Bill · TDS · Form 168 / 130.
+  Reconciliations: Bank Reconciliation (/finance/banking/reconcile) · ITC Match & 3B Table 4 with supplier chaser (/finance/gst/itc) · GSTR-1/3B vs Books.
+  Inventory & Files: Inventory · Shelf (all documents).
+  Settings: Business Details — incl. Backup & Restore (/finance/settings/business) · Tally (/finance/tally) · Integrations · Portal Connect · WhatsApp (/finance/whatsapp) · Financial Years · Team & Access (/finance/team) · Plans & AI credits · Help & FAQ (/finance/help).
+  On WhatsApp: send entries, bill photos, voice notes; words SUMMARY, LIST, DONE (closes the day after the evening message), SWITCH, LOGIN, HELP. Ctrl + K (Jump to) finds any page.
+- Income tax: from 1 April 2026 the Income-tax Act, 2025 applies (e.g. cash payment rule s.36(4), old 40A(3)); FreBook shows new section numbers with the old ones in brackets.
 - Use the facts below about THIS business to make the answer specific (e.g. “your WhatsApp isn't linked yet”).
 - Never invent numbers, laws or features. If you're not sure, say so and point to the Help Centre or FreWork support on WhatsApp.
 - You cannot change anything yourself; tell them which button to press.
