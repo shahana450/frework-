@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { FreBookLogo } from "@/components/FreBookLogo";
 import Link from "next/link";
-import { FREBOOK_PLAN, FREBOOK_PRICE_LABEL, LOWEST_PLAN } from "@/lib/plans";
+import { FREBOOK_PLAN, FREBOOK_PLANS_LIST, FREBOOK_PRICE_LABEL, LOWEST_PLAN, priceLabel } from "@/lib/plans";
 import { FB_CSS, FbHeader, FbFooter, FbRelated } from "@/components/frebook/shell";
 
 // SEO landing page for FreBook. Targets: AI accountant, AI bookkeeping,
@@ -71,12 +71,15 @@ const JSON_LD = {
       featureList: FREBOOK_PLAN.features.join(", "),
       inLanguage: "en-IN",
       offers: {
-        "@type": "Offer",
-        price: String(LOWEST_PLAN.price),
+        "@type": "AggregateOffer",
+        lowPrice: String(LOWEST_PLAN.price),
+        highPrice: String(FREBOOK_PLANS_LIST[FREBOOK_PLANS_LIST.length - 1].price),
+        offerCount: String(FREBOOK_PLANS_LIST.length),
         priceCurrency: "INR",
-        description: "Per month, plus GST",
+        description: "Per month, plus GST. 14-day free trial.",
         url: `${PAGE_URL}#pricing`,
       },
+      sameAs: ["https://www.youtube.com/@frebookindia"],
       publisher: { "@id": "https://frework.online/#organization" },
     },
     {
@@ -125,7 +128,7 @@ export default function FreBookLandingPage() {
           <div className="fb-wrap">
             <div style={{ marginBottom: 18 }}><FreBookLogo size={44} /></div>
           <span className="fb-tag">AI Accountant · Built for India</span>
-            <h1>AI Bookkeeping &amp; Accounting Software for Indian Businesses</h1>
+            <h1>FreBook: AI Bookkeeping &amp; Accounting Software for Indian Businesses</h1>
             <p className="fb-lead">
               Chat in. Books out. FreBook is your AI accountant: type a transaction in English or Hinglish — on the web or WhatsApp — and it drafts the entry,
               raises the GST invoice and keeps your P&amp;L, Balance Sheet and Tally up to date.
@@ -227,11 +230,21 @@ export default function FreBookLandingPage() {
         <section className="fb-alt" id="pricing">
           <div className="fb-wrap">
             <h2 className="fb-center">Simple pricing</h2>
-            <p className="fb-sub fb-center" style={{ margin: "0 auto 36px" }}>One plan with everything included.</p>
-            <div className="fb-price">
-              <div className="fb-amt"><small>from</small> {FREBOOK_PRICE_LABEL} <small>/ month + GST</small></div>
+            <p className="fb-sub fb-center" style={{ margin: "0 auto 36px" }}>
+              Every plan has every feature. Bigger plans include more AI credits. Prices per month + GST; yearly billing gets 2 months free; 14-day free trial.
+            </p>
+            <div className="fb-grid fb-grid3">
+              {FREBOOK_PLANS_LIST.map(p => (
+                <div className="fb-card" key={p.id} style={{ textAlign: "center" }}>
+                  <h3>{p.name}{p.badge ? ` · ${p.badge}` : ""}</h3>
+                  <div className="fb-amt">{priceLabel(p.price)} <small>/ month + GST</small></div>
+                  <p>{p.audience}</p>
+                </div>
+              ))}
+            </div>
+            <div className="fb-price" style={{ marginTop: 36 }}>
               <ul className="fb-ticks">{FREBOOK_PLAN.features.map(f => <li key={f}>{f}</li>)}</ul>
-              <Link className="fb-btn fb-gold" href={APP}>Get started</Link>
+              <Link className="fb-btn fb-gold" href={APP}>Start your free trial</Link>
             </div>
           </div>
         </section>

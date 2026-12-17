@@ -13,6 +13,7 @@ export function FbHeader() {
         <nav className="fb-nav">
           <Link href="/frebook/ai-accountant">AI Accountant</Link>
           <Link href="/frebook/tally-ai">Tally + AI</Link>
+          <Link href="/frebook/best-ai-bookkeeping-software-india">Compare</Link>
           <Link href="/frebook#pricing">Pricing</Link>
           <Link href={FB_APP}>Start</Link>
         </nav>
@@ -29,6 +30,10 @@ export function FbFooter() {
         <Link href="/frebook">FreBook</Link>
         <Link href="/frebook/ai-accountant">AI Accountant</Link>
         <Link href="/frebook/tally-ai">Connect Tally with AI</Link>
+        <Link href="/frebook/best-ai-bookkeeping-software-india">Best AI bookkeeping software in India</Link>
+        <Link href="/frebook/books-of-accounts-with-ai">Books of accounts using AI</Link>
+        <Link href="/frebook/accounting-for-startups">Accounting for startups</Link>
+        <a href="https://www.youtube.com/@frebookindia" target="_blank" rel="noopener">FreBook on YouTube</a>
         <Link href="/services/accounting">Virtual Accountant</Link>
         <Link href="/contact">Contact</Link>
         <p>© {new Date().getFullYear()} FreWork — India’s Business Platform · FreBook is a product of FRENODE (OPC) PRIVATE LIMITED · CIN U62011KL2026OPC108016 · GSTIN 32AAHCF3500G1Z8 · DPIIT-recognised startup (DIPP298701) · Kerala Startup Mission (KSUM6094)</p>
@@ -38,11 +43,16 @@ export function FbFooter() {
 }
 
 /** Cross-links between the FreBook pages, so each one passes weight to the others. */
-export function FbRelated({ current }: { current: "main" | "ai-accountant" | "tally-ai" }) {
+export type FbPageKey = "main" | "ai-accountant" | "tally-ai" | "best-ai-bookkeeping" | "books-of-accounts" | "startups";
+
+export function FbRelated({ current }: { current: FbPageKey }) {
   const all = [
     { k: "main", href: "/frebook", h: "FreBook overview", p: "Features, pricing and how FreBook works." },
     { k: "ai-accountant", href: "/frebook/ai-accountant", h: "AI accountant for small business", p: "What an AI accountant does and where your CA still fits." },
     { k: "tally-ai", href: "/frebook/tally-ai", h: "Connect Tally with AI", p: "Keep Tally and add chat bookkeeping on top." },
+    { k: "best-ai-bookkeeping", href: "/frebook/best-ai-bookkeeping-software-india", h: "Best AI bookkeeping software in India", p: "How the main options compare, and how to choose." },
+    { k: "books-of-accounts", href: "/frebook/books-of-accounts-with-ai", h: "Books of accounts using AI", p: "What Indian law asks you to keep, and how AI keeps it current." },
+    { k: "startups", href: "/frebook/accounting-for-startups", h: "Accounting for startups in India", p: "Investor-ready books from day one, without a full-time accountant." },
   ].filter(x => x.k !== current);
   return (
     <section className="fb-alt">
