@@ -115,7 +115,7 @@ export function parse26asRows(rows: unknown[][]): NonNullable<PortalData["tds26a
 // ── Books side ──────────────────────────────────────────────────────────────────────────────────────────────────────
 const head = (name: string) => { const n = name.toLowerCase(); return /\bigst\b/.test(n) ? "igst" : /\b(sgst|utgst)\b/.test(n) ? "sgst" : /\bcgst\b/.test(n) ? "cgst" : /\bcess\b/.test(n) ? "cess" : null; };
 const isGst = (a?: AuditAccount) => !!a && !!head(a.name) && !/\b(tds|tcs)\b/i.test(a.name) && !/\brcm\b|reverse charge/i.test(a.name);
-const isOutputGst = (a?: AuditAccount) => isGst(a) && (/\boutput\b|payable/i.test(a!.name) || a!.type === "liability") && !/\binput\b/i.test(a!.name);
+const isOutputGst = (a?: AuditAccount) => isGst(a) && (/\bout\s*put\b|payable/i.test(a!.name) || a!.type === "liability") && !/\binput\b/i.test(a!.name);
 const isInputGst = (a?: AuditAccount) => isGst(a) && !isOutputGst(a);
 const isSales = (a?: AuditAccount) => !!a && a.type === "income" && (a.sub_type === "revenue" || a.sub_type === "direct_income" || /\bsales?\b/i.test(a.name));
 const isTdsRecv = (a?: AuditAccount) => !!a && /\btds\b/i.test(a.name) && (a.type === "asset" || /receivable|recoverable|advance tax/i.test(a.name));

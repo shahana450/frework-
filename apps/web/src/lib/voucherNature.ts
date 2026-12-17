@@ -8,7 +8,7 @@ import { isGoodsLedger } from "./voucherSeries";
 
 const CB = /\b(cash|bank|hdfc|icici|sbi|axis|kotak|federal|canara|pnb|idfc|indusind|yes bank|od|overdraft|upi|gpay|paytm|phonepe)\b/i;
 const NOT_CB = /\b(charges?|interest|commission|fees?|loan)\b/i;
-const SALES = /\b(sales?|revenue|turnover)\b|\boutput\b.*\b(gst|cgst|sgst|igst|vat|tax)\b/i;
+const SALES = /\b(sales?|revenue|turnover)\b|\bout\s*put\b.*\b(gst|cgst|sgst|igst|vat|tax)\b/i;
 const TAX = /\b(gst|cgst|sgst|igst|utgst|cess|tds|tcs|vat)\b|round(ing)?\s*off/i;
 
 export const isCashBankName = (n: string) => CB.test(n) && !NOT_CB.test(n);

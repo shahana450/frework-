@@ -40,3 +40,8 @@ test("template rows → GSTR-1 (B2B by rate, B2C summary, tax worked out when bl
   assert.equal(b2b.count, 2); assert.equal(b2b.igst, 4576.26);
   assert.equal(b2c.taxable, 3001701.5); assert.equal(b2c.cgst, 270153.14);
 });
+
+test("'OUT PUT IGST' (Tally spelling with a space) is output tax", async () => {
+  const { taxKind } = await import("../../src/lib/gstr1Source");
+  assert.equal(taxKind("OUT PUT IGST 18%"), "igst");
+});

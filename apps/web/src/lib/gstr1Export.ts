@@ -53,7 +53,7 @@ export async function buildMonthGstr1(sb: SupabaseClient, bizId: string, month: 
   ]);
   // A sale is any entry that charges output GST against a sales / income ledger — a sales invoice, or a sale booked as a
   // journal (bulk templates, Tally, older entries). Output GST credited = a sale; debited = a credit note.
-  const isOutput = (n: string) => /\b(output|payable)\b/i.test(n) && /\b(cgst|sgst|igst|utgst|cess)\b/i.test(n) && !/\b(rcm|reverse)\b/i.test(n);
+  const isOutput = (n: string) => /\b(out\s*put|payable)\b/i.test(n) && /\b(cgst|sgst|igst|utgst|cess)\b/i.test(n) && !/\b(rcm|reverse)\b/i.test(n);
   const saleLike = rows.filter(j => {
     if (j.type === "sales" || j.type === "credit_note") return true;
     const ls = j.fw_fin_journal_lines ?? [];
