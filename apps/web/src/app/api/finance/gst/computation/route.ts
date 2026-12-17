@@ -4,6 +4,7 @@ import { requireBusiness, serverError } from "@/lib/apiAuth";
 import { buildGstr1, GSTIN_RE, stateCode, STATE_CODES } from "@/lib/gstr1";
 import { docsFromTemplate, type TemplateRow } from "@/lib/gstr1Template";
 import { logAudit } from "@/lib/audit";
+import { fileToShelf, fyOfDate } from "@/lib/shelf";
 
 // GSTR-1 Computation tab.
 // POST {action:"override", business_id, journal_id, gstin?, pos?, include?} — corrects one entry for GSTR-1 (saved on
@@ -57,6 +58,42 @@ export async function POST(req: NextRequest) {
       for (const t of problems) result.issues.unshift({ level: "warn", text: t });
       await logAudit(sb, { businessId: bizId, actor: gate.user.id, action: "gstr1_from_template", source: "gst", detail: { month, rows: rows.length } });
       return NextResponse.json({ ...result, fileName: `GSTR1_${gstin || "GSTIN"}_${month.slice(5, 7)}${month.slice(0, 4)}.json` });
+    }
+    // Save the uploaded computation for the month (kept on the Shelf, GST rack) / read the latest one back
+    if (b.action === "save_template" || b.action === "get_template") {
+      const month = String(b.month ?? "");
+      if (!/^\d{4}-\d{2}$/.test(month)) return NextResponse.json({ error: "Choose the month." }, { status: 400 });
+      const fileName = `GSTR1-template-${month}.json`;
+      const { data: biz } = await sb.from("fw_fin_businesses").select("gstin,state").eq("id", bizId).single();
+      const gstin = String(biz?.gstin ?? "").toUpperCase();
+      const build = (rows: TemplateRow[], hsn: Record<string, string>) => {
+        const { docs, problems } = docsFromTemplate(rows, month, biz?.state ?? null, hsn);
+        const result = buildGstr1(gstin, biz?.state ?? null, month, docs);
+        for (const t of problems) result.issues.unshift({ level: "warn", text: t });
+        return { ...result, fileName: `GSTR1_${gstin || "GSTIN"}_${month.slice(5, 7)}${month.slice(0, 4)}.json` };
+      };
+      if (b.action === "save_template") {
+        const rows = (b.rows ?? []).slice(0, 20000);
+        if (!rows.length) return NextResponse.json({ error: "Nothing to save." }, { status: 400 });
+        const result = build(rows, b.hsn_by_rate ?? {});
+        const label = new Date(month + "-01T00:00:00Z").toLocaleDateString("en-IN", { month: "long", year: "numeric", timeZone: "UTC" });
+        const saved_at = new Date().toISOString();
+        const body = JSON.stringify({ month, rows, hsn_by_rate: b.hsn_by_rate ?? {}, totals: result.totals, saved_at });
+        // A newer save replaces the older one for the month
+        await sb.from("fw_fin_shelf_items").update({ deleted_at: saved_at }).eq("business_id", bizId).eq("file_name", fileName).is("deleted_at", null);
+        const r = await fileToShelf(sb, { businessId: bizId, actorId: gate.user.id, rack: "gst", title: `GSTR-1 computation (template) · ${label}`, fileName, mime: "application/json",
+          bytes: new TextEncoder().encode(body), source: "gstr1", fy: fyOfDate(`${month}-01`), period: label, docType: "GSTR-1 template" });
+        if (!r) return NextResponse.json({ error: "Couldn't save it on the Shelf." }, { status: 500 });
+        await sb.from("fw_fin_shelf_items").update({ deleted_at: null }).eq("id", r.id);
+        await logAudit(sb, { businessId: bizId, actor: gate.user.id, action: "gstr1_template_saved", source: "gst", detail: { month, rows: rows.length } });
+        return NextResponse.json({ ok: true, saved_at, ...result });
+      }
+      const { data: it } = await sb.from("fw_fin_shelf_items").select("file_path,created_at").eq("business_id", bizId).eq("file_name", fileName).is("deleted_at", null).order("created_at", { ascending: false }).limit(1).maybeSingle();
+      if (!it) return NextResponse.json({ saved: null });
+      const { data: blob } = await sb.storage.from("shelf").download(it.file_path);
+      if (!blob) return NextResponse.json({ saved: null });
+      const s = JSON.parse(await blob.text()) as { rows: TemplateRow[]; hsn_by_rate?: Record<string, string>; saved_at?: string };
+      return NextResponse.json({ saved: { rows: s.rows, hsn_by_rate: s.hsn_by_rate ?? {}, saved_at: s.saved_at ?? it.created_at, ...build(s.rows, s.hsn_by_rate ?? {}) } });
     }
     return NextResponse.json({ error: "Unknown action." }, { status: 400 });
   } catch (e) {

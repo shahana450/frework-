@@ -39,6 +39,23 @@ export default function Gstr1Computation({ bizId, month, monthLabel }: { bizId: 
   const fileRef = useRef<HTMLInputElement>(null);
   const [tplRows, setTplRows] = useState<TemplateRow[] | null>(null);
   const [hsnRate, setHsnRate] = useState<Record<string, string>>({});
+  const [savedAt, setSavedAt] = useState<string | null>(null);
+  const post = (body: Record<string, unknown>) => fetch("/api/finance/gst/computation", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ business_id: bizId, month, ...body }) }).then(async r => ({ ok: r.ok, j: await r.json().catch(() => ({})) }));
+  // The computation saved for this month, if any
+  useEffect(() => {
+    setTpl(null); setTplRows(null); setSavedAt(null);
+    if (!bizId) return;
+    post({ action: "get_template" }).then(({ j }) => { const s = j.saved; if (s) { setTpl(s); setTplRows(s.rows); setHsnRate(s.hsn_by_rate ?? {}); setSavedAt(s.saved_at); } });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bizId, month]);
+  async function saveTemplate() {
+    if (!tplRows) return;
+    setSaving("tplsave"); setMsg(null);
+    const { ok, j } = await post({ action: "save_template", rows: tplRows, hsn_by_rate: hsnRate });
+    setSaving("");
+    if (!ok) { setMsg({ ok: false, t: j.error ?? "Couldn't save." }); return; }
+    setTpl(j); setSavedAt(j.saved_at); setMsg({ ok: true, t: `Saved for ${monthLabel}. It's kept on the Shelf (GST rack) and used by GSTR-3B for this month.` });
+  }
 
   const load = useCallback(async () => {
     setErr("");
@@ -196,7 +213,13 @@ export default function Gstr1Computation({ bizId, month, monthLabel }: { bizId: 
       const r = await fetch("/api/finance/gst/computation", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "from_rows", business_id: bizId, month, rows, hsn_by_rate: guess }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) { setMsg({ ok: false, t: j.error ?? "Couldn't read the template." }); return; }
-      setTpl(j); setMsg({ ok: true, t: `Read ${rows.length} rows from ${f.name}. Check the totals below, then download the GSTR-1 JSON.` });
+      setTpl(j); setSavedAt(null);
+      // Dates in another month: the page is probably on the wrong month
+      const ms = rows.filter(x => x.date).map(x => x.date!.slice(0, 7)), other = ms.filter(m => m !== month);
+      if (ms.length && other.length > ms.length / 2) {
+        const top = Object.entries(other.reduce<Record<string, number>>((a, m) => (a[m] = (a[m] ?? 0) + 1, a), {})).sort((a, b) => b[1] - a[1])[0][0];
+        setMsg({ ok: false, t: `Most invoices in ${f.name} are dated ${new Date(top + "-01T00:00:00").toLocaleDateString("en-IN", { month: "long", year: "numeric" })}, but this page is on ${monthLabel}. Choose that month at the top and upload again (or fix the dates in the sheet — Excel may have swapped day and month).` });
+      } else setMsg({ ok: true, t: `Read ${rows.length} rows from ${f.name}. Check the totals below, then press Save.` });
     } catch (e) { setMsg({ ok: false, t: e instanceof Error ? e.message : "Couldn't read that file." }); }
     finally { setSaving(""); if (fileRef.current) fileRef.current.value = ""; }
   }
@@ -222,7 +245,7 @@ export default function Gstr1Computation({ bizId, month, monthLabel }: { bizId: 
 
       {tpl && (
         <section style={{ background: "#FFF7EC", border: "1px solid #EBC98F", borderRadius: 16, padding: 16, display: "flex", flexDirection: "column", gap: 10 }}>
-          <b>Template mode — GSTR-1 from your uploaded sheet (not from the books)</b>
+          <b>Template mode — GSTR-1 from your uploaded sheet (not from the books){savedAt ? <span style={{ fontWeight: 400, color: "#0B5E42" }}> · saved {new Date(savedAt).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span> : <span style={{ fontWeight: 400, color: "#8A2A1A" }}> · not saved yet</span>}</b>
           <table style={{ width: "100%", borderCollapse: "collapse", background: "#FFFFFF", borderRadius: 10 }}>
             <thead><tr>{["Section", "Docs", "Taxable", "IGST", "CGST", "SGST"].map((h, i) => <th key={h} style={{ ...th, textAlign: i > 1 ? "right" : "left" }}>{h}</th>)}</tr></thead>
             <tbody>{tpl.totals.map(t => <tr key={t.section}><td style={td}>{t.section}</td><td style={td}>{t.count}</td><td style={num}>{n2(t.taxable)}</td><td style={num}>{n2(t.igst)}</td><td style={num}>{n2(t.cgst)}</td><td style={num}>{n2(t.sgst)}</td></tr>)}</tbody>
@@ -240,7 +263,8 @@ export default function Gstr1Computation({ bizId, month, monthLabel }: { bizId: 
           )}
           {tpl.issues.length > 0 && <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13, color: "#7A5300" }}>{tpl.issues.slice(0, 12).map((x, i) => <li key={i}>{x.text}</li>)}</ul>}
           <div style={{ display: "flex", gap: 8 }}>
-            <button style={btn(true)} onClick={() => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(tpl.json, null, 2)], { type: "application/json" })); a.download = tpl.fileName; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 3000); }}>Download GSTR-1 JSON (from template)</button>
+            <button style={btn(true)} disabled={saving === "tplsave"} onClick={saveTemplate}>{saving === "tplsave" ? "Saving…" : savedAt ? "Save again" : `Save for ${monthLabel}`}</button>
+            <button style={btn()} onClick={() => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(tpl.json, null, 2)], { type: "application/json" })); a.download = tpl.fileName; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 3000); }}>Download GSTR-1 JSON (from template)</button>
             <button style={btn()} onClick={() => setTpl(null)}>Close</button>
           </div>
         </section>

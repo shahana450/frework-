@@ -33,6 +33,7 @@ export default function Gstr3bPanel({ bizId, month, monthLabel, gstin }: { bizId
   const [filter, setFilter] = useState<"all" | "ticked" | "unticked" | "carried">("all");
   const fileRef = useRef<HTMLInputElement>(null);
   const [books, setBooks] = useState<BookRcm[]>([]);
+  const [fromTpl, setFromTpl] = useState<string | null>(null);
   const [bookTick, setBookTick] = useState<Set<string>>(new Set());
 
   const loadSaved = useCallback(async () => {
@@ -51,7 +52,12 @@ export default function Gstr3bPanel({ bizId, month, monthLabel, gstin }: { bizId
   useEffect(() => {
     if (!bizId) return;
     setG1(null); setTwoB(null); setSrc(""); setMsg(null);
-    fetch(`/api/finance/gst?business_id=${bizId}&month=${month}&report=gstr1`).then(r => r.json()).then(setG1).catch(() => setG1({ totals: [] }));
+    setFromTpl(null);
+    // A computation saved on the Computation tab wins over the books for 3.1
+    fetch("/api/finance/gst/computation", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "get_template", business_id: bizId, month }) }).then(r => r.json()).then(j => {
+      if (j.saved) { setG1({ totals: j.saved.totals }); setFromTpl(j.saved.saved_at); }
+      else fetch(`/api/finance/gst?business_id=${bizId}&month=${month}&report=gstr1`).then(r => r.json()).then(setG1).catch(() => setG1({ totals: [] }));
+    }).catch(() => fetch(`/api/finance/gst?business_id=${bizId}&month=${month}&report=gstr1`).then(r => r.json()).then(setG1).catch(() => setG1({ totals: [] })));
     loadSaved(); fromShelf(true);
     setBooks([]);
     const [y, m] = month.split("-").map(Number); const last = new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);
@@ -134,7 +140,7 @@ export default function Gstr3bPanel({ bizId, month, monthLabel, gstin }: { bizId
             <tbody>{tbl3.map(r => <tr key={r.s}><td style={{ ...td, fontFamily: "monospace", color: HT.muted }}>{r.s}</td><td style={{ ...td, whiteSpace: "normal" }}>{r.l}</td><td style={{ ...num, fontWeight: 700 }}>{g1 ? n2(r.t) : "…"}</td><td style={num}>{n2(r.i)}</td><td style={num}>{n2(r.c)}</td><td style={num}>{n2(r.g)}</td></tr>)}</tbody>
           </table>
         </div>
-        <div style={{ padding: "8px 14px", fontSize: 12.5, color: HT.muted }}>Same documents as GSTR-1 (delivery challans, proforma invoices and own-GSTIN transfers left out). Correct invoices on the Computation tab.</div>
+        <div style={{ padding: "8px 14px", fontSize: 12.5, color: HT.muted }}>{fromTpl ? `From the computation sheet saved on the Computation tab (${new Date(fromTpl).toLocaleDateString("en-IN")}).` : "Same documents as GSTR-1 (delivery challans, proforma invoices and own-GSTIN transfers left out). Correct invoices on the Computation tab."}</div>
       </section>
 
       {/* ITC from 2B */}
