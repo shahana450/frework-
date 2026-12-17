@@ -9,7 +9,7 @@ import type { TemplateRow } from "@/lib/gstr1Template";
 import { HT, SERIF } from "@/components/finance/PageHero";
 
 type Excluded = { ref: string | null; no: string; date: string; party: string | null; gstin: string | null; value: number; taxable: number; reason: string };
-type Data = { docs: Doc[]; excluded: Excluded[]; gstin: string; home: string | null; totals: { section: string; count: number; taxable: number; igst: number; cgst: number; sgst: number }[] };
+type Data = { hsnUsed?: { ledger: string; hsn: string }[]; docs: Doc[]; excluded: Excluded[]; gstin: string; home: string | null; totals: { section: string; count: number; taxable: number; igst: number; cgst: number; sgst: number }[] };
 type Row = { ref: string | null; no: string; party: string; gstin: string; date: string; value: number; rate: number; taxable: number; igst: number; cgst: number; sgst: number; pos: string; first: boolean };
 type FromRows = { json: unknown; totals: { section: string; count: number; taxable: number; igst: number; cgst: number; sgst: number }[]; issues: { level: string; text: string }[]; fileName: string };
 
@@ -37,6 +37,8 @@ export default function Gstr1Computation({ bizId, month, monthLabel }: { bizId: 
   const [showB2c, setShowB2c] = useState(false);
   const [tpl, setTpl] = useState<FromRows | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const [tplRows, setTplRows] = useState<TemplateRow[] | null>(null);
+  const [hsnRate, setHsnRate] = useState<Record<string, string>>({});
 
   const load = useCallback(async () => {
     setErr("");
@@ -124,18 +126,18 @@ export default function Gstr1Computation({ bizId, month, monthLabel }: { bizId: 
   };
 
   // ── Excel: the computation in the CA's layout, and the blank template ──
-  const B2B_HEAD = ["Invoice Number", "Customer Name", "GSTIN", "Invoice Date", "Invoice Value", "Tax Rate", "Taxable Value", "IGST", "CGST", "SGST", "State of Supply"];
-  const B2C_HEAD = ["State of Supply", "Tax Rate", "Taxable Value", "IGST", "CGST", "SGST"];
-  const toSheetRows = (rows: Row[]) => rows.map(r => [r.no, r.party, r.gstin, r.date.split("-").reverse().join("-"), r.first ? r.value : r.value, r.rate, r2(r.taxable), r2(r.igst), r2(r.cgst), r2(r.sgst), STATE_NAME[r.pos] ?? r.pos]);
+  const B2B_HEAD = ["Invoice Number", "Customer Name", "GSTIN", "Invoice Date", "Invoice Value", "Tax Rate", "Taxable Value", "IGST", "CGST", "SGST", "State of Supply", "HSN / SAC"];
+  const B2C_HEAD = ["State of Supply", "Tax Rate", "Taxable Value", "IGST", "CGST", "SGST", "HSN / SAC"];
+  const toSheetRows = (rows: Row[]) => rows.map(r => [r.no, r.party, r.gstin, r.date.split("-").reverse().join("-"), r.value, r.rate, r2(r.taxable), r2(r.igst), r2(r.cgst), r2(r.sgst), STATE_NAME[r.pos] ?? r.pos, ""]);
   async function downloadExcel(blank = false) {
     const XLSX = await import("xlsx");
     const wb = XLSX.utils.book_new();
     const add = (name: string, rows: (string | number)[][]) => { const ws = XLSX.utils.aoa_to_sheet(rows); ws["!cols"] = rows[0].map((_, i) => ({ wch: i === 1 ? 36 : 16 })); XLSX.utils.book_append_sheet(wb, ws, name); };
     if (blank) {
-      add("B2B", [B2B_HEAD, ["TEG/26-27/133", "GENR AUTOMATION", "32AXLPV5730A1ZM", "04-11-2026", 80900, 5, 69069, "", 1726.73, 1726.73, "Kerala"], ["TEG/26-27/133", "GENR AUTOMATION", "32AXLPV5730A1ZM", "04-11-2026", 80900, 18, 7100, "", 639, 639, "Kerala"]]);
-      add("B2C", [B2C_HEAD, ["Kerala", 18, 3001701.5, "", 270153.13, 270153.13], ["Kerala", 5, 7515885.31, "", 187897.12, 187897.12]]);
+      add("B2B", [B2B_HEAD, ["TEG/26-27/133", "GENR AUTOMATION", "32AXLPV5730A1ZM", "04-11-2026", 80900, 5, 69069, "", 1726.73, 1726.73, "Kerala", "998719"], ["TEG/26-27/133", "GENR AUTOMATION", "32AXLPV5730A1ZM", "04-11-2026", 80900, 18, 7100, "", 639, 639, "Kerala", "998319"]]);
+      add("B2C", [B2C_HEAD, ["Kerala", 18, 3001701.5, "", 270153.13, 270153.13, "998319"], ["Kerala", 5, 7515885.31, "", 187897.12, 187897.12, "998719"]]);
       add("Credit Notes", [B2B_HEAD]);
-      add("How to fill", [["FreBook GSTR-1 computation template"], ["One row per invoice per tax rate. An invoice with 5% and 18% items has two rows with the same invoice number."], ["Leave IGST / CGST / SGST blank to work them out from the rate (IGST for another state, CGST + SGST for your own)."], ["Dates as DD-MM-YYYY. State of supply as a name (Kerala) or code (32)."], ["B2C: one row per state and rate (totals for the month). Credit Notes: same columns as B2B."], ["Upload it on GST → Computation → Upload filled template, check the totals, then download the GSTR-1 JSON."]]);
+      add("How to fill", [["FreBook GSTR-1 computation template"], ["One row per invoice per tax rate. An invoice with 5% and 18% items has two rows with the same invoice number."], ["Leave IGST / CGST / SGST blank to work them out from the rate (IGST for another state, CGST + SGST for your own)."], ["Dates as DD-MM-YYYY (type them as text, e.g. 04-11-2026, so Excel doesn't swap day and month). State of supply as a name (Kerala) or code (32). HSN / SAC: 4–8 digits; leave blank to use the code your books use for that rate."], ["B2C: one row per state and rate (totals for the month). Credit Notes: same columns as B2B."], ["Upload it on GST → Computation → Upload filled template, check the totals, then download the GSTR-1 JSON."]]);
       XLSX.writeFile(wb, "FreBook-GSTR1-Computation-Template.xlsx");
       return;
     }
@@ -172,7 +174,7 @@ export default function Gstr1Computation({ bizId, month, monthLabel }: { bizId: 
         if (hi < 0) continue;
         const head = grid[hi].map(norm);
         const col = (...ks: string[]) => head.findIndex(h => ks.some(k => h.includes(k)));
-        const c = { no: col("invoicenumber", "invoiceno", "notenumber", "number"), party: col("customer", "party", "name"), gstin: col("gstin"), date: col("invoicedate", "date"), value: col("invoicevalue", "value"), rate: col("taxrate", "rate"), taxable: col("taxable"), igst: col("igst"), cgst: col("cgst"), sgst: col("sgst", "utgst"), state: col("stateofsupply", "placeofsupply", "state", "pos") };
+        const c = { no: col("invoicenumber", "invoiceno", "notenumber", "number"), party: col("customer", "party", "name"), gstin: col("gstin"), date: col("invoicedate", "date"), value: col("invoicevalue", "value"), rate: col("taxrate", "rate"), taxable: col("taxable"), igst: col("igst"), cgst: col("cgst"), sgst: col("sgst", "utgst"), state: col("stateofsupply", "placeofsupply", "state", "pos"), hsn: col("hsn", "sac") };
         for (const r of grid.slice(hi + 1)) {
           if (/^total/i.test(String(r[0] ?? "")) || /^total/i.test(String(r[1] ?? ""))) continue;
           const g = (i: number) => (i >= 0 ? r[i] : "");
@@ -183,11 +185,15 @@ export default function Gstr1Computation({ bizId, month, monthLabel }: { bizId: 
             igst: String(g(c.igst)).trim() === "" || g(c.igst) === "-" ? undefined : Number(String(g(c.igst)).replace(/[, -]/g, "")) || 0,
             cgst: String(g(c.cgst)).trim() === "" || g(c.cgst) === "-" ? undefined : Number(String(g(c.cgst)).replace(/[, -]/g, "")) || 0,
             sgst: String(g(c.sgst)).trim() === "" || g(c.sgst) === "-" ? undefined : Number(String(g(c.sgst)).replace(/[, -]/g, "")) || 0,
-            state: String(g(c.state)).trim() });
+            state: String(g(c.state)).trim(), hsn: String(g(c.hsn)).trim() });
         }
       }
       if (!rows.length) { setMsg({ ok: false, t: "No rows found. Use the FreBook template (sheets B2B, B2C, Credit Notes) with a Taxable Value column." }); return; }
-      const r = await fetch("/api/finance/gst/computation", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "from_rows", business_id: bizId, month, rows }) });
+      // HSN / SAC per rate where the sheet has none: from the codes your books already use for that rate
+      const guess: Record<string, string> = { ...hsnRate };
+      for (const rt of new Set(rows.filter(x => !x.hsn).map(x => String(x.rate)))) if (!guess[rt]) { const h = (d?.hsnUsed ?? []).find(u => new RegExp(`(^|[^\\d.])${rt.replace(".", "\\.")}\\s*%`).test(u.ledger)); if (h) guess[rt] = h.hsn; }
+      setHsnRate(guess); setTplRows(rows);
+      const r = await fetch("/api/finance/gst/computation", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "from_rows", business_id: bizId, month, rows, hsn_by_rate: guess }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) { setMsg({ ok: false, t: j.error ?? "Couldn't read the template." }); return; }
       setTpl(j); setMsg({ ok: true, t: `Read ${rows.length} rows from ${f.name}. Check the totals below, then download the GSTR-1 JSON.` });
@@ -221,6 +227,17 @@ export default function Gstr1Computation({ bizId, month, monthLabel }: { bizId: 
             <thead><tr>{["Section", "Docs", "Taxable", "IGST", "CGST", "SGST"].map((h, i) => <th key={h} style={{ ...th, textAlign: i > 1 ? "right" : "left" }}>{h}</th>)}</tr></thead>
             <tbody>{tpl.totals.map(t => <tr key={t.section}><td style={td}>{t.section}</td><td style={td}>{t.count}</td><td style={num}>{n2(t.taxable)}</td><td style={num}>{n2(t.igst)}</td><td style={num}>{n2(t.cgst)}</td><td style={num}>{n2(t.sgst)}</td></tr>)}</tbody>
           </table>
+          {tplRows && tplRows.some(x => !x.hsn) && (
+            <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", fontSize: 13.5 }}>
+              <b>HSN / SAC for rows without one:</b>
+              {[...new Set(tplRows.filter(x => !x.hsn).map(x => String(x.rate)))].map(rt => (
+                <label key={rt} style={{ display: "flex", gap: 6, alignItems: "center" }}>{rt}%
+                  <input value={hsnRate[rt] ?? ""} onChange={e => setHsnRate(s => ({ ...s, [rt]: e.target.value.replace(/\D/g, "").slice(0, 8) }))} placeholder="e.g. 998719" style={{ ...cellIn, width: 110 }} />
+                </label>
+              ))}
+              <button style={btn()} onClick={async () => { const r = await fetch("/api/finance/gst/computation", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "from_rows", business_id: bizId, month, rows: tplRows, hsn_by_rate: hsnRate }) }); const j = await r.json().catch(() => ({})); if (r.ok) { setTpl(j); setMsg({ ok: true, t: "HSN / SAC applied." }); } else setMsg({ ok: false, t: j.error ?? "Couldn't apply." }); }}>Apply</button>
+            </div>
+          )}
           {tpl.issues.length > 0 && <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13, color: "#7A5300" }}>{tpl.issues.slice(0, 12).map((x, i) => <li key={i}>{x.text}</li>)}</ul>}
           <div style={{ display: "flex", gap: 8 }}>
             <button style={btn(true)} onClick={() => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(tpl.json, null, 2)], { type: "application/json" })); a.download = tpl.fileName; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 3000); }}>Download GSTR-1 JSON (from template)</button>

@@ -51,3 +51,10 @@ test("Tally voucher's own party GSTIN is read", async () => {
   const v = parseTallyVouchers(`<VOUCHER><DATE>20261104</DATE><VOUCHERTYPENAME>B2B</VOUCHERTYPENAME><VOUCHERNUMBER>TEG/26-27/133</VOUCHERNUMBER><PARTYGSTIN>32AXLPV5730A1ZM</PARTYGSTIN><PARTYLEDGERNAME>GENR AUTOMATION</PARTYLEDGERNAME><ALLLEDGERENTRIES.LIST><LEDGERNAME>GENR AUTOMATION</LEDGERNAME><AMOUNT>-80900</AMOUNT></ALLLEDGERENTRIES.LIST><ALLLEDGERENTRIES.LIST><LEDGERNAME>SALES@5%</LEDGERNAME><AMOUNT>80900</AMOUNT></ALLLEDGERENTRIES.LIST></VOUCHER>`)[0];
   assert.equal(v.partyGstin, "32AXLPV5730A1ZM"); assert.equal(v.partyName, "GENR AUTOMATION");
 });
+
+test("template HSN: from the row, else the code for that rate; no HSN warning", () => {
+  const { docs } = docsFromTemplate([{ section: "B2B", no: "T/1", gstin: "32BJAPT6856K1ZS", date: "2026-11-30", rate: 5, taxable: 1000 }, { section: "B2C", rate: 18, taxable: 500, state: "Kerala", hsn: "998319" }], "2026-11", "Kerala", { "5": "998719" });
+  assert.equal(docs.find(d => d.no === "T/1")!.items[0].hsn, "998719");
+  const g = buildGstr1("32AAMFT8431G1Z3", "Kerala", "2026-11", docs);
+  assert.ok(!g.issues.some(i => /HSN/.test(i.text)));
+});

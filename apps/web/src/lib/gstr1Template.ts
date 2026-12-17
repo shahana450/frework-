@@ -5,14 +5,14 @@ import { stateCode, GSTIN_RE, type Doc, type Item } from "./gstr1";
 export type TemplateRow = {
   section: "B2B" | "B2C" | "CN";
   no?: string; party?: string; gstin?: string; date?: string;   // date YYYY-MM-DD
-  value?: number; rate: number; taxable: number; igst?: number; cgst?: number; sgst?: number; state?: string;
+  value?: number; rate: number; taxable: number; igst?: number; cgst?: number; sgst?: number; state?: string; hsn?: string;
 };
 
 const r2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
 const num = (v: unknown) => { const n = Number(String(v ?? "").replace(/[,₹\s]|Dr|Cr/gi, "")); return Number.isFinite(n) ? n : 0; };
 
 /** Turn rows (one per invoice per rate) into GSTR-1 documents. B2C rows become one summary document each. */
-export function docsFromTemplate(rows: TemplateRow[], month: string, homeState: string | null): { docs: Doc[]; problems: string[] } {
+export function docsFromTemplate(rows: TemplateRow[], month: string, homeState: string | null, hsnByRate: Record<string, string> = {}): { docs: Doc[]; problems: string[] } {
   const problems: string[] = [];
   const home = stateCode(homeState);
   const byInv = new Map<string, Doc>();
@@ -27,7 +27,8 @@ export function docsFromTemplate(rows: TemplateRow[], month: string, homeState: 
     const igst = r.igst != null && String(r.igst) !== "" ? num(r.igst) : inter ? r2(taxable * rate / 100) : 0;
     const cgst = r.cgst != null && String(r.cgst) !== "" ? num(r.cgst) : inter ? 0 : r2(taxable * rate / 200);
     const sgst = r.sgst != null && String(r.sgst) !== "" ? num(r.sgst) : inter ? 0 : r2(taxable * rate / 200);
-    const item: Item = { rate, taxable: r2(taxable), igst: r2(igst), cgst: r2(cgst), sgst: r2(sgst), cess: 0 };
+    const hsn = String(r.hsn ?? "").replace(/\D/g, "") || String(hsnByRate[String(rate)] ?? "").replace(/\D/g, "");
+    const item: Item = { rate, taxable: r2(taxable), igst: r2(igst), cgst: r2(cgst), sgst: r2(sgst), cess: 0, hsn: /^\d{4,8}$/.test(hsn) ? hsn : null, desc: rate ? `Supplies @${rate}%` : null, uqc: "OTH", qty: 0 };
     if (r.section === "B2C") {
       docs.push({ kind: "invoice", no: `B2C-${pos ?? "XX"}-${rate}`, date: `${month}-01`, party: null, gstin: null, partyState: null, pos, value: r2(taxable + igst + cgst + sgst), items: [item], derived: false });
       return;

@@ -14,7 +14,7 @@ const NAME_OF = Object.fromEntries(Object.entries(STATE_CODES).map(([n, c]) => [
 
 export async function POST(req: NextRequest) {
   try {
-    const b = await req.json().catch(() => ({})) as { action?: string; business_id?: string; journal_id?: string; gstin?: string | null; pos?: string | null; include?: boolean | null; month?: string; rows?: TemplateRow[]; party?: string | null };
+    const b = await req.json().catch(() => ({})) as { action?: string; business_id?: string; journal_id?: string; gstin?: string | null; pos?: string | null; include?: boolean | null; month?: string; rows?: TemplateRow[]; party?: string | null; hsn_by_rate?: Record<string, string> };
     const gate = await requireBusiness(req, b.business_id, { write: true });
     if (gate instanceof NextResponse) return gate;
     const bizId = b.business_id!;
@@ -52,7 +52,7 @@ export async function POST(req: NextRequest) {
       if (!rows.length) return NextResponse.json({ error: "No rows found in the template." }, { status: 400 });
       const { data: biz } = await sb.from("fw_fin_businesses").select("gstin,state").eq("id", bizId).single();
       const gstin = String(biz?.gstin ?? "").toUpperCase();
-      const { docs, problems } = docsFromTemplate(rows, month, biz?.state ?? null);
+      const { docs, problems } = docsFromTemplate(rows, month, biz?.state ?? null, b.hsn_by_rate ?? {});
       const result = buildGstr1(gstin, biz?.state ?? null, month, docs);
       for (const t of problems) result.issues.unshift({ level: "warn", text: t });
       await logAudit(sb, { businessId: bizId, actor: gate.user.id, action: "gstr1_from_template", source: "gst", detail: { month, rows: rows.length } });
