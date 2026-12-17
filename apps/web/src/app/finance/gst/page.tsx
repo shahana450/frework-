@@ -1,4 +1,5 @@
 "use client";
+import Gstr1Computation from "./Gstr1Computation";
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
@@ -94,12 +95,12 @@ export default function GSTPage() {
   const [summary, setSummary] = useState<GSTSummary | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [activeTab, setActiveTab] = useState<"dashboard" | "gstr1" | "gstr3b">("dashboard");
+  const [activeTab, setActiveTab] = useState<"dashboard" | "gstr1" | "computation" | "gstr3b">("dashboard");
   // Opened from a request like "prepare GSTR1 Oct 2026": ?tab=gstr1&month=2026-10
   useEffect(() => {
     const sp = new URLSearchParams(window.location.search);
     const t = sp.get("tab"), m = sp.get("month");
-    if (t === "gstr1" || t === "gstr3b") setActiveTab(t);
+    if (t === "gstr1" || t === "gstr3b" || t === "computation") setActiveTab(t);
     if (m && /^\d{4}-\d{2}$/.test(m)) setWantMonth(m);
   }, []);
 
@@ -165,6 +166,7 @@ export default function GSTPage() {
           {([
             { key: "dashboard", label: "Tax summary" },
             { key: "gstr1", label: "GSTR-1 · outward supplies" },
+            { key: "computation", label: "Computation" },
             { key: "gstr3b", label: "GSTR-3B · summary return" },
           ] as const).map(t => (
             <button key={t.key} onClick={() => setActiveTab(t.key)} style={{ height: 42, padding: "0 18px", borderRadius: 999, border: `1px solid ${activeTab === t.key ? HT.green : HT.line}`, background: activeTab === t.key ? HT.green : HT.paper, color: activeTab === t.key ? "#FFFFFF" : HT.ink, fontFamily: SERIF, fontSize: 15, cursor: "pointer" }}>{t.label}</button>
@@ -212,6 +214,7 @@ export default function GSTPage() {
             )}
 
             {activeTab === "gstr1" && <Gstr1Panel bizId={bizId ?? ""} month={selectedMonth} monthLabel={monthLabel} />}
+            {activeTab === "computation" && <Gstr1Computation bizId={bizId ?? ""} month={selectedMonth} monthLabel={monthLabel} />}
 
             {activeTab === "gstr3b" && (
               <div style={{ background: "#FFFDF8", border: "1px solid rgba(16,36,31,0.11)", borderRadius: 12, overflow: "hidden" }}>

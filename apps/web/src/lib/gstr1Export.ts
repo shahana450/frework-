@@ -1,8 +1,8 @@
 // GSTR-1 for a month, from posted sales and credit notes: the portal JSON, the issues to fix, and a copy filed on the
 // Shelf (GST rack). Used by the GST page download and by WhatsApp ("GSTR1 JSON August 2026").
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { buildGstr1, type Gstr1 } from "./gstr1";
-import { docsFromJournals, type SrcJournal } from "./gstr1Source";
+import { buildGstr1, type Gstr1, type Doc } from "./gstr1";
+import { docsFromJournals, overrideOf, type SrcJournal } from "./gstr1Source";
 import { fileToShelf, fyOfDate } from "./shelf";
 import { fillHsn } from "./hsnResolve";
 
@@ -43,7 +43,8 @@ export const monthRange = (month: string) => ({ from: `${month}-01`, to: new Dat
 export const monthLabel = (month: string) => new Date(`${month}-01T00:00:00Z`).toLocaleDateString("en-IN", { month: "long", year: "numeric", timeZone: "UTC" });
 
 /** GSTR-1 for the month (YYYY-MM): the return plus any issues to fix before filing. */
-export async function buildMonthGstr1(sb: SupabaseClient, bizId: string, month: string, opts: { defaultHsn?: string | null } = {}): Promise<Gstr1 & { gstin: string; fileName: string; hsnUsed: { ledger: string; hsn: string; from: string; taxable: number; auto: boolean }[] }> {
+export type ExcludedDoc = { ref: string | null; no: string; date: string; party: string | null; gstin: string | null; value: number; taxable: number; reason: string };
+export async function buildMonthGstr1(sb: SupabaseClient, bizId: string, month: string, opts: { defaultHsn?: string | null } = {}): Promise<Gstr1 & { gstin: string; fileName: string; hsnUsed: { ledger: string; hsn: string; from: string; taxable: number; auto: boolean }[]; excluded: ExcludedDoc[]; docs: Doc[]; home: string | null }> {
   const { from, to } = monthRange(month);
   const [rows, { data: biz }, { data: contacts }] = await Promise.all([
     monthJournals(sb, bizId, from, to),
@@ -99,7 +100,24 @@ export async function buildMonthGstr1(sb: SupabaseClient, bizId: string, month: 
   const inSeries = (s: SrcJournal) => /^(INV|CN|DN)\//.test(s.entry_no ?? "");
   const left = src.filter(s => !inSeries(s));
   // Every sale is reported; ones outside the INV / CN / DN series are flagged so their invoice numbers get checked
-  const docs = docsFromJournals(src, contacts ?? [], (biz as { gstin?: string } | null)?.gstin ?? null);
+  const allDocs = docsFromJournals(src, contacts ?? [], (biz as { gstin?: string } | null)?.gstin ?? null);
+  // Not supplies: delivery challans, proforma invoices / quotations, and "sales" billed to our own GSTIN (stock moved
+  // between our own godowns). They stay in the books but are not reported — unless included on the Computation tab.
+  const srcById = new Map(src.map(s => [s.id, s]));
+  const excluded: ExcludedDoc[] = [];
+  const docs = allDocs.filter(d => {
+    const s = srcById.get(d.ref ?? ""), ov = overrideOf(s?.metadata);
+    if (ov.include === true) return true;
+    const text = `${s?.entry_no ?? ""} ${d.no} ${(s as { narration?: string } | undefined)?.narration ?? ""}`;
+    const reason = ov.include === false ? "Left out by you"
+      : /proforma|quotation|estimate|sales\s*order/i.test(text) ? "Proforma invoice / quotation — not a supply"
+      : /deliver\w*\s*chall|\bchallan\b|(^|[^A-Z])DCH\//i.test(text) ? "Delivery challan — not a tax invoice"
+      : gstin && d.gstin?.toUpperCase() === gstin ? "Billed to your own GSTIN (stock transfer within the same GSTIN)"
+      : null;
+    if (!reason) return true;
+    if (d.date.slice(0, 7) === month) excluded.push({ ref: d.ref ?? null, no: d.no, date: d.date, party: d.party, gstin: d.gstin, value: d.value, taxable: d.items.reduce((x, i) => x + i.taxable, 0), reason });
+    return false;
+  });
   // Sales booked without an HSN / SAC get one from the month's code, Items, earlier invoices or FreBook AI
   const hsnNotes = await fillHsn(sb, bizId, docs, { monthCode: opts.defaultHsn ?? null, bizName: (biz as { name?: string } | null)?.name ?? null }).catch(e => { console.error("fillHsn", e); return [] as string[]; });
   const result = buildGstr1(gstin, (biz as { state?: string } | null)?.state ?? null, month, docs, opts);
@@ -117,7 +135,8 @@ export async function buildMonthGstr1(sb: SupabaseClient, bizId: string, month: 
   const hsnUsed = [...used.values()].sort((a, b) => b.taxable - a.taxable);
   for (const t of computedNotes) result.issues.push({ level: "warn", text: t });
   if (left.length) result.issues.push({ level: "warn", text: `${left.length} sale${left.length === 1 ? " was" : "s were"} booked outside the INV invoice series (e.g. ${left.slice(0, 3).map(s => s.entry_no).join(", ")}). They're included — check each one's invoice number (its reference) before filing.` });
-  return { ...result, gstin, hsnUsed, fileName: `GSTR1_${gstin || "GSTIN"}_${month.slice(5, 7)}${month.slice(0, 4)}.json` };
+  if (excluded.length) result.issues.unshift({ level: "warn", text: `${excluded.length} entr${excluded.length === 1 ? "y is" : "ies are"} not reported (₹${Math.round(excluded.reduce((s, e) => s + e.value, 0)).toLocaleString("en-IN")}): delivery challans, proforma invoices or bills to your own GSTIN. See the Computation tab — include any that is a real sale.` });
+  return { ...result, gstin, hsnUsed, excluded, docs: docs.filter(d => d.date.slice(0, 7) === month), home: (biz as { state?: string } | null)?.state ?? null, fileName: `GSTR1_${gstin || "GSTIN"}_${month.slice(5, 7)}${month.slice(0, 4)}.json` };
 }
 
 /** Files the exported JSON on the Shelf (GST rack); a newer export of the same month replaces the older copy. */
