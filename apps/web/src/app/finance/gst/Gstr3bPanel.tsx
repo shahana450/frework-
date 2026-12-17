@@ -5,7 +5,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { parse2BJson, parse2BGrid, type TwoBDoc } from "@/lib/itcMatch";
-import { claimList, itcOf, type ClaimRow } from "@/lib/itcClaims";
+import { claimList, itcOf, bookRcmEntries, type ClaimRow, type BookRcm } from "@/lib/itcClaims";
 import { setOff, ZERO, type Tax } from "@/lib/gstReturns";
 import { HT, SERIF } from "@/components/finance/PageHero";
 
@@ -32,6 +32,8 @@ export default function Gstr3bPanel({ bizId, month, monthLabel, gstin }: { bizId
   const [busy, setBusy] = useState("");
   const [filter, setFilter] = useState<"all" | "ticked" | "unticked" | "carried">("all");
   const fileRef = useRef<HTMLInputElement>(null);
+  const [books, setBooks] = useState<BookRcm[]>([]);
+  const [bookTick, setBookTick] = useState<Set<string>>(new Set());
 
   const loadSaved = useCallback(async () => {
     const j = await fetch(`/api/finance/gst/itc-claims?business_id=${bizId}`).then(r => r.json()).catch(() => ({}));
@@ -51,6 +53,9 @@ export default function Gstr3bPanel({ bizId, month, monthLabel, gstin }: { bizId
     setG1(null); setTwoB(null); setSrc(""); setMsg(null);
     fetch(`/api/finance/gst?business_id=${bizId}&month=${month}&report=gstr1`).then(r => r.json()).then(setG1).catch(() => setG1({ totals: [] }));
     loadSaved(); fromShelf(true);
+    setBooks([]);
+    const [y, m] = month.split("-").map(Number); const last = new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);
+    fetch(`/api/finance/books?business_id=${bizId}&from=${month}-01&to=${last}`).then(r => r.json()).then(j => setBooks(bookRcmEntries(j.journals ?? []))).catch(() => setBooks([]));
   }, [bizId, month, loadSaved, fromShelf]);
 
   const list = useMemo(() => claimList(month, twoB ?? [], saved), [month, twoB, saved]);
@@ -74,14 +79,24 @@ export default function Gstr3bPanel({ bizId, month, monthLabel, gstin }: { bizId
 
   // Outward supplies (3.1) from GSTR-1
   const out = useMemo(() => (g1?.totals ?? []).reduce((s, t) => ({ taxable: s.taxable + t.taxable, igst: s.igst + t.igst, cgst: s.cgst + t.cgst, sgst: s.sgst + t.sgst }), { taxable: 0, igst: 0, cgst: 0, sgst: 0 }), [g1]);
+  // Book RCM that is already in 2B (same tax within ₹1) is left unticked so it isn't counted twice
+  const rcm2b = list.rows.filter(r => r.rcm && !inel.has(r.key));
+  const inTwoB = (b: BookRcm) => rcm2b.some(r => Math.abs((r.igst + r.cgst + r.sgst) - (b.igst + b.cgst + b.sgst)) <= 1);
+  useEffect(() => { setBookTick(new Set(books.filter(b => !inTwoB(b)).map(b => b.id))); }, [books, twoB]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const bookSel = books.filter(b => bookTick.has(b.id));
+  const bookT: Tax = bookSel.reduce((s, b) => ({ igst: s.igst + b.igst, cgst: s.cgst + b.cgst, sgst: s.sgst + b.sgst, cess: s.cess + b.cess }), { igst: 0, cgst: 0, sgst: 0, cess: 0 });
   const chosen = list.rows.filter(r => ticked.has(r.key) && !inel.has(r.key));
-  const itcNormal = itcOf(chosen.filter(r => !r.rcm)), itcRcm = itcOf(chosen.filter(r => r.rcm));
+  const itcNormal = itcOf(chosen.filter(r => !r.rcm)), rcm2bClaim = itcOf(chosen.filter(r => r.rcm));
+  const itcRcm: Tax = { igst: rcm2bClaim.igst + bookT.igst, cgst: rcm2bClaim.cgst + bookT.cgst, sgst: rcm2bClaim.sgst + bookT.sgst, cess: rcm2bClaim.cess + bookT.cess };
+  // RCM tax is payable on every RCM supply (2B or books), whether or not its credit is claimed this month
+  const rcm2bAll = itcOf(rcm2b);
+  const rcmLiab: Tax = { igst: rcm2bAll.igst + bookT.igst, cgst: rcm2bAll.cgst + bookT.cgst, sgst: rcm2bAll.sgst + bookT.sgst, cess: rcm2bAll.cess + bookT.cess };
   const itcAll: Tax = { igst: itcNormal.igst + itcRcm.igst, cgst: itcNormal.cgst + itcRcm.cgst, sgst: itcNormal.sgst + itcRcm.sgst, cess: itcNormal.cess + itcRcm.cess };
   const carried = list.rows.filter(r => !ticked.has(r.key) && !inel.has(r.key));
   const carriedT = itcOf(carried);
   const liability: Tax = { igst: Math.max(0, out.igst), cgst: Math.max(0, out.cgst), sgst: Math.max(0, out.sgst), cess: 0 };
   const so = setOff(liability, { igst: Math.max(0, itcAll.igst), cgst: Math.max(0, itcAll.cgst), sgst: Math.max(0, itcAll.sgst), cess: Math.max(0, itcAll.cess) });
-  const rcmCash = itcRcm;   // reverse-charge tax is paid in cash, then claimed as ITC
+  const rcmCash = rcmLiab;   // reverse-charge tax is paid in cash, then claimed as ITC (4(A)(3))
   const cashTotal = so.cash.igst + so.cash.cgst + so.cash.sgst + so.cash.cess + Math.max(0, rcmCash.igst + rcmCash.cgst + rcmCash.sgst + rcmCash.cess);
 
   const shown = list.rows.filter(r => filter === "all" ? true : filter === "ticked" ? ticked.has(r.key) && !inel.has(r.key) : filter === "unticked" ? !ticked.has(r.key) || inel.has(r.key) : r.firstPeriod < month);
@@ -100,7 +115,9 @@ export default function Gstr3bPanel({ bizId, month, monthLabel, gstin }: { bizId
 
   const tbl3 = [
     { s: "3.1(a)", l: "Outward taxable supplies (other than zero rated, nil and exempted)", t: out.taxable, i: out.igst, c: out.cgst, g: out.sgst },
-    { s: "3.1(d)", l: "Inward supplies liable to reverse charge", t: chosen.filter(r => r.rcm).reduce((s, r) => s + r.taxable, 0), i: rcmCash.igst, c: rcmCash.cgst, g: rcmCash.sgst },
+    { s: "3.1(d)", l: `Inward supplies liable to reverse charge (${rcm2b.length} from 2B, ${bookSel.length} from books)`, t: rcm2b.reduce((s, r) => s + (r.note ? -1 : 1) * r.taxable, 0) + bookSel.reduce((s, b) => s + b.taxable, 0), i: rcmCash.igst, c: rcmCash.cgst, g: rcmCash.sgst },
+    { s: "4(A)(3)", l: "ITC on inward supplies liable to reverse charge (claimed this month)", t: 0, i: itcRcm.igst, c: itcRcm.cgst, g: itcRcm.sgst },
+    { s: "4(A)(5)", l: "All other ITC (from GSTR-2B)", t: 0, i: itcNormal.igst, c: itcNormal.cgst, g: itcNormal.sgst },
   ];
 
   return (
@@ -113,7 +130,7 @@ export default function Gstr3bPanel({ bizId, month, monthLabel, gstin }: { bizId
         {head(`GSTR-3B · ${monthLabel} · GSTIN ${gstin || "—"}`)}
         <div style={{ overflowX: "auto" }}>
           <table style={{ width: "100%", borderCollapse: "collapse" }}>
-            <thead><tr>{["", "3.1 Outward and reverse-charge supplies", "Taxable value", "IGST", "CGST", "SGST"].map((h, i) => <th key={h + i} style={{ ...th, textAlign: i > 1 ? "right" : "left" }}>{h}</th>)}</tr></thead>
+            <thead><tr>{["", "Table", "Taxable value", "IGST", "CGST", "SGST"].map((h, i) => <th key={h + i} style={{ ...th, textAlign: i > 1 ? "right" : "left" }}>{h}</th>)}</tr></thead>
             <tbody>{tbl3.map(r => <tr key={r.s}><td style={{ ...td, fontFamily: "monospace", color: HT.muted }}>{r.s}</td><td style={{ ...td, whiteSpace: "normal" }}>{r.l}</td><td style={{ ...num, fontWeight: 700 }}>{g1 ? n2(r.t) : "…"}</td><td style={num}>{n2(r.i)}</td><td style={num}>{n2(r.c)}</td><td style={num}>{n2(r.g)}</td></tr>)}</tbody>
           </table>
         </div>
@@ -177,6 +194,28 @@ export default function Gstr3bPanel({ bizId, month, monthLabel, gstin }: { bizId
         )}
       </section>
 
+      {/* RCM from the books */}
+      <section style={card}>
+        {head(`Reverse charge in your books, not in GSTR-2B · ${books.length}`)}
+        <div style={{ padding: "8px 14px", fontSize: 13, color: HT.muted }}>Entries that charge RCM tax (rent from an unregistered or RCM landlord, legal fees, GTA, security…). Ticked ones go into 3.1(d) — tax paid in cash — and are claimed as ITC in 4(A)(3). Ones that match an RCM invoice in 2B are left unticked so they aren&apos;t counted twice.</div>
+        {!books.length ? <div style={{ padding: "4px 14px 14px", fontSize: 13.5, color: HT.muted }}>No reverse-charge entries in your books this month (ledgers named “RCM” or “reverse charge”).</div> : (
+          <div style={{ overflowX: "auto" }}>
+            <table style={{ width: "100%", borderCollapse: "collapse", background: "#FFFFFF" }}>
+              <thead><tr><th style={th}><input type="checkbox" aria-label="Select all book RCM" checked={books.every(b => bookTick.has(b.id))} onChange={() => setBookTick(books.every(b => bookTick.has(b.id)) ? new Set() : new Set(books.map(b => b.id)))} /></th>
+                {["Entry", "Party", "Date", "Taxable", "IGST", "CGST", "SGST", ""].map((h, i) => <th key={h + i} style={{ ...th, textAlign: i >= 3 && i <= 6 ? "right" : "left" }}>{h}</th>)}</tr></thead>
+              <tbody>{books.map(b => (
+                <tr key={b.id} style={{ background: bookTick.has(b.id) ? "#FFFFFF" : "#FBF6EC" }}>
+                  <td style={td}><input type="checkbox" aria-label={`Include ${b.entryNo}`} checked={bookTick.has(b.id)} onChange={() => setBookTick(s => { const n = new Set(s); if (n.has(b.id)) n.delete(b.id); else n.add(b.id); return n; })} /></td>
+                  <td style={td}><Link href={`/finance/entry/${b.id}`} style={{ color: HT.green }}>{b.entryNo}</Link></td>
+                  <td style={{ ...td, fontWeight: 700 }}>{b.party}</td><td style={td}>{dmy(b.date)}</td>
+                  <td style={num}>{n2(b.taxable)}</td><td style={num}>{n2(b.igst)}</td><td style={num}>{n2(b.cgst)}</td><td style={num}>{n2(b.sgst)}</td>
+                  <td style={{ ...td, fontSize: 12, color: "#7A5300" }}>{inTwoB(b) ? "Also in 2B" : ""}</td>
+                </tr>
+              ))}</tbody>
+            </table>
+          </div>
+        )}
+      </section>
       {/* 6.1 payment */}
       <section style={card}>
         {head("6.1 · Payment of tax — ITC set off in the legal order")}

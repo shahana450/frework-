@@ -43,6 +43,28 @@ export function claimList(month: string, twoB: TwoBDoc[], saved: { doc_key: stri
       igst: Number(s.igst), cgst: Number(s.cgst), sgst: Number(s.sgst), cess: Number(s.cess), key: s.doc_key, firstPeriod: s.first_period, status: s.status as ClaimRow["status"], claimedPeriod: s.claimed_period });
   }
   const anySaved = rows.some(r => r.status === "claimed" && r.claimedPeriod === month);
-  const ticked = new Set(rows.filter(r => anySaved ? r.status === "claimed" && r.claimedPeriod === month : r.itcAvailable && !r.rcm && r.status !== "ineligible").map(r => r.key));
+  const ticked = new Set(rows.filter(r => anySaved ? r.status === "claimed" && r.claimedPeriod === month : r.itcAvailable && r.status !== "ineligible").map(r => r.key));
   return { rows, ticked };
+}
+
+// ── Reverse charge from the books (rent, legal fees, GTA… not in GSTR-2B) ──
+export type BookRcm = { id: string; entryNo: string; date: string; party: string; taxable: number; igst: number; cgst: number; sgst: number; cess: number };
+type BJ = { id: string; entry_no: string; date: string; status?: string; party_name?: string | null; narration?: string | null; fw_fin_journal_lines?: { dr_amount: number; cr_amount: number; fw_fin_chart_of_accounts: { name: string } | null }[] };
+const rcmKind = (n: string): keyof Tax | null => !/\b(rcm|reverse)\b/i.test(n) ? null : /igst/i.test(n) ? "igst" : /cgst/i.test(n) ? "cgst" : /sgst|utgst/i.test(n) ? "sgst" : /cess/i.test(n) ? "cess" : null;
+const isTaxLedger = (n: string) => /\b(gst|cgst|sgst|igst|utgst|cess|tds|tcs)\b/i.test(n);
+
+/** Entries that raise reverse-charge tax (credit to an RCM / reverse-charge GST ledger). Payments of that tax are not counted. */
+export function bookRcmEntries(journals: BJ[]): BookRcm[] {
+  const out: BookRcm[] = [];
+  for (const j of journals) {
+    if (j.status && j.status !== "posted") continue;
+    const ls = (j.fw_fin_journal_lines ?? []).map(l => ({ name: l.fw_fin_chart_of_accounts?.name ?? "", dr: Number(l.dr_amount) || 0, cr: Number(l.cr_amount) || 0 }));
+    const t = { igst: 0, cgst: 0, sgst: 0, cess: 0 };
+    for (const l of ls) { const k = rcmKind(l.name); if (k) t[k] += l.cr; }
+    if (t.igst + t.cgst + t.sgst + t.cess < 0.5) continue;
+    const exp = ls.filter(l => l.dr > 0 && !isTaxLedger(l.name));
+    const party = j.party_name || ls.filter(l => l.cr > 0 && !isTaxLedger(l.name)).sort((a, b) => b.cr - a.cr)[0]?.name || "";
+    out.push({ id: j.id, entryNo: j.entry_no, date: String(j.date).slice(0, 10), party, taxable: r2(exp.reduce((s, l) => s + l.dr, 0)), igst: r2(t.igst), cgst: r2(t.cgst), sgst: r2(t.sgst), cess: r2(t.cess) });
+  }
+  return out.sort((a, b) => a.date.localeCompare(b.date));
 }
