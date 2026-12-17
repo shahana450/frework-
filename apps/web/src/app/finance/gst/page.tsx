@@ -1,4 +1,5 @@
 "use client";
+import Gstr3bPanel from "./Gstr3bPanel";
 import Gstr1Computation from "./Gstr1Computation";
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
@@ -216,38 +217,7 @@ export default function GSTPage() {
             {activeTab === "gstr1" && <Gstr1Panel bizId={bizId ?? ""} month={selectedMonth} monthLabel={monthLabel} />}
             {activeTab === "computation" && <Gstr1Computation bizId={bizId ?? ""} month={selectedMonth} monthLabel={monthLabel} />}
 
-            {activeTab === "gstr3b" && (
-              <div style={{ background: "#FFFDF8", border: "1px solid rgba(16,36,31,0.11)", borderRadius: 12, overflow: "hidden" }}>
-                <div style={{ padding: "1rem 1.25rem", borderBottom: "1px solid rgba(16,36,31,0.11)", fontWeight: 700 }}>GSTR-3B Summary — {monthLabel}</div>
-                {[
-                  { section: "3.1", label: "Tax on outward and reverse charge inward supplies", value: summary.output_tax },
-                  { section: "3.1(a)", label: "Outward taxable supplies (other than zero rated, nil and exempted)", value: summary.taxable_sales ?? summary.total_sales, sub: true },
-                  { section: "3.1(c)", label: "Other outward supplies (nil rated, exempted)", value: summary.nil_exempt_sales ?? 0, sub: true },
-                  { section: "3.1(e)", label: "Non-GST outward supplies", value: summary.non_gst_sales ?? 0, sub: true },
-                  { section: "4", label: "Eligible ITC", value: summary.input_credit },
-                  { section: "4(A)(5)", label: "All other ITC (inputs, capital goods, services)", value: summary.input_credit, sub: true },
-                  { section: "6.1", label: "Net Tax Payable (3.1 − 4)", value: summary.net_gst_payable },
-                ].map(row => (
-                  <div key={row.section} style={{
-                    display: "flex", gap: "1rem", padding: `${row.sub ? "0.5rem 1.5rem" : "0.75rem 1rem"}`,
-                    borderTop: "1px solid rgba(16,36,31,0.08)",
-                    background: row.section === "6.1" ? "rgba(18,53,45,0.06)" : "transparent",
-                  }}>
-                    <span style={{ fontSize: "0.75rem", color: "rgba(16,36,31,0.60)", width: 56, flexShrink: 0, fontFamily: "monospace" }}>{row.section}</span>
-                    <span style={{ flex: 1, fontSize: row.sub ? "0.82rem" : "0.88rem", color: row.sub ? "rgba(16,36,31,0.90)" : "#10241F", fontWeight: row.section === "6.1" ? 700 : 400 }}>{row.label}</span>
-                    <span style={{ fontVariantNumeric: "tabular-nums", fontWeight: row.section === "6.1" ? 700 : 400, color: row.section === "6.1" && row.value > 0 ? "#B4321F" : "#10241F" }}>₹{fmt(row.value)}</span>
-                  </div>
-                ))}
-                <div style={{ padding: "1rem", borderTop: "1px solid rgba(16,36,31,0.11)", display: "flex", gap: "1rem", justifyContent: "flex-end" }}>
-                  <button onClick={() => {
-                    const text = `GSTR-3B Summary — ${monthLabel}\nGSTIN: ${gstin}\n\nOutward Tax: ₹${fmt(summary.output_tax)}\nInput Credit: ₹${fmt(summary.input_credit)}\nNet Payable: ₹${fmt(summary.net_gst_payable)}`;
-                    navigator.clipboard.writeText(text);
-                  }} style={{ background: "rgba(16,36,31,0.08)", border: "1px solid rgba(16,36,31,0.14)", color: "#10241F", padding: "7px 16px", borderRadius: 6, cursor: "pointer", fontSize: "0.82rem" }}>
-                    Copy Summary
-                  </button>
-                </div>
-              </div>
-            )}
+            {activeTab === "gstr3b" && <Gstr3bPanel bizId={bizId ?? ""} month={selectedMonth} monthLabel={monthLabel} gstin={gstin ?? ""} />}
           </>
         )}
       </div>
