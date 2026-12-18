@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import { requireBusiness, serverError } from "@/lib/apiAuth";
 import { refreshSession, saveGstr1, waitForStatus, proceedToFile, gstr1Summary, sendEvcOtp, fileGstr1Evc } from "@/lib/gstTaxpayer";
 import { buildMonthGstr1 } from "@/lib/gstr1Export";
+import { loadSavedTemplate } from "@/lib/gstr1TemplateStore";
 import { logAudit } from "@/lib/audit";
 import { PortalError, GSTIN_RE } from "@/lib/portals/types";
 
@@ -31,7 +32,7 @@ async function sessionToken(bizId: string): Promise<string | null> {
   return token;
 }
 
-const ended = () => NextResponse.json({ error: "The GST portal session has ended. Connect again with an OTP (Shelf → GST → GST portal), then come back.", reconnect: true }, { status: 401 });
+const ended = () => NextResponse.json({ error: "The GST portal isn't connected. Connect it with an OTP (the “Connect the GST portal” box on this page), then try again.", reconnect: true }, { status: 401 });
 
 export async function POST(req: NextRequest) {
   try {
@@ -48,7 +49,9 @@ export async function POST(req: NextRequest) {
     if (!token) return ended();
 
     if (body.action === "prepare") {
-      const r = await buildMonthGstr1(sb, bizId, month);
+      // From the books, or from the computation sheet saved on the Computation tab
+      const r = body.source === "template" ? await loadSavedTemplate(sb, bizId, month) : await buildMonthGstr1(sb, bizId, month);
+      if (!r) return NextResponse.json({ error: "No computation sheet saved for this month. Upload it on GST → Computation and press Save first." }, { status: 400 });
       const errors = r.issues.filter(i => i.level === "error");
       if (errors.length) return NextResponse.json({ error: `Fix ${errors.length} problem${errors.length === 1 ? "" : "s"} before filing.`, issues: errors }, { status: 400 });
       const docs = r.totals.reduce((s, t) => s + t.count, 0);

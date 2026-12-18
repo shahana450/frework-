@@ -11,7 +11,7 @@ const MONO = "'IBM Plex Mono',ui-monospace,monospace";
 const fmt = (n: number | undefined) => (n ?? 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 type Step = "start" | "preparing" | "review" | "otp" | "filing" | "filed";
 
-export default function Gstr1FilePanel({ bizId, month, monthLabel, ours, blocked }: { bizId: string; month: string; monthLabel: string; ours: Gstr1["totals"]; blocked: number }) {
+export default function Gstr1FilePanel({ bizId, month, monthLabel, ours, blocked, source = "books" }: { bizId: string; month: string; monthLabel: string; ours: Gstr1["totals"]; blocked: number; source?: "books" | "template" }) {
   const [step, setStep] = useState<Step>("start");
   const [err, setErr] = useState("");
   const [portalErrors, setPortalErrors] = useState<unknown>(null);
@@ -23,7 +23,7 @@ export default function Gstr1FilePanel({ bizId, month, monthLabel, ours, blocked
   const [arn, setArn] = useState("");
 
   const call = async (body: Record<string, unknown>) => {
-    const r = await fetch("/api/finance/gst-file", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ business_id: bizId, month, ...body }) });
+    const r = await fetch("/api/finance/gst-file", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ business_id: bizId, month, source, ...body }) });
     const d = await r.json().catch(() => ({}));
     if (!r.ok) { setErr(d.error ?? "That didn't go through."); setReconnect(!!d.reconnect); setPortalErrors(d.portal_errors ?? null); }
     return r.ok ? d : null;
@@ -57,7 +57,7 @@ export default function Gstr1FilePanel({ bizId, month, monthLabel, ours, blocked
     <section aria-label="File GSTR-1 on the GST portal" style={{ background: "#FFFDF8", border: `1px solid ${C.line}`, borderRadius: 12, padding: 16, display: "flex", flexDirection: "column", gap: 12 }}>
       <div style={{ display: "flex", alignItems: "baseline", gap: 10, flexWrap: "wrap" }}>
         <b style={{ fontSize: 15 }}>File on the GST portal</b>
-        <span style={{ fontSize: 12.5, color: C.muted }}>Straight from FreBook — no JSON upload. Needs the portal connected (OTP) and the signatory&apos;s EVC OTP.</span>
+        <span style={{ fontSize: 12.5, color: C.muted }}>{source === "template" ? "Uploads the saved computation sheet." : "Uploads FreBook's GSTR-1 from your books."} Needs the portal connected (OTP) and, to file, the signatory&apos;s EVC OTP.</span>
       </div>
 
       {step === "filed" ? (
@@ -119,7 +119,7 @@ export default function Gstr1FilePanel({ bizId, month, monthLabel, ours, blocked
 
       {err && (
         <div role="alert" style={{ padding: "10px 12px", borderRadius: 10, background: C.negSoft, color: C.neg, fontSize: 13.5, fontWeight: 600 }}>
-          {err} {reconnect && <Link href="/finance/shelf?rack=gst" style={{ color: C.primary }}>Connect the portal →</Link>}
+          {err} {reconnect && <Link href="/finance/shelf?rack=gst" style={{ color: C.primary }}>Open Shelf → GST portal →</Link>}
           {portalErrors != null && <pre style={{ marginTop: 8, whiteSpace: "pre-wrap", fontSize: 12, fontWeight: 400, color: C.ink, maxHeight: 220, overflow: "auto" }}>{JSON.stringify(portalErrors, null, 2)}</pre>}
         </div>
       )}

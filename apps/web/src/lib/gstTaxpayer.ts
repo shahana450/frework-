@@ -31,7 +31,7 @@ export function gstnMessage(code?: string, msg?: string): string {
 async function call(path: string, init: { method: "GET" | "POST"; token: string; body?: unknown }): Promise<Gstn> {
   const r = await fetch(`${BASE()}${path}`, {
     method: init.method,
-    headers: { authorization: init.token, "x-api-key": key(), "x-api-version": "1.0.0", ...(init.body ? { "Content-Type": "application/json" } : {}) },
+    headers: { authorization: init.token, "x-api-key": key(), "x-api-version": "1.0.0", "x-source": "primary", ...(init.body ? { "Content-Type": "application/json" } : {}) },
     body: init.body ? JSON.stringify(init.body) : undefined,
   });
   const d = (await r.json().catch(() => ({}))) as Gstn;

@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { STATE_CODES, GSTIN_RE, stateCode, type Doc } from "@/lib/gstr1";
 import type { TemplateRow } from "@/lib/gstr1Template";
+import Gstr1FilePanel from "./Gstr1FilePanel";
 import { HT, SERIF } from "@/components/finance/PageHero";
 
 type Excluded = { ref: string | null; no: string; date: string; party: string | null; gstin: string | null; value: number; taxable: number; reason: string };
@@ -267,6 +268,9 @@ export default function Gstr1Computation({ bizId, month, monthLabel }: { bizId: 
             <button style={btn()} onClick={() => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(tpl.json, null, 2)], { type: "application/json" })); a.download = tpl.fileName; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 3000); }}>Download GSTR-1 JSON (from template)</button>
             <button style={btn()} onClick={() => setTpl(null)}>Close</button>
           </div>
+          {savedAt
+            ? <Gstr1FilePanel bizId={bizId} month={month} monthLabel={monthLabel} ours={tpl.totals} blocked={tpl.issues.filter(i => i.level === "error").length} source="template" />
+            : <div style={{ fontSize: 13, color: "#7A5300" }}>Save it first — then you can upload it to the GST portal from here.</div>}
         </section>
       )}
 

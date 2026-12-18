@@ -5,8 +5,9 @@ import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import Gstr1Panel from "./Gstr1Panel";
+import GstPortalDownload from "@/components/finance/GstPortalDownload";
 import Link from "next/link";
-import PageHero, { HeroAction, HeroFyPicker, HT, SERIF } from "@/components/finance/PageHero";
+import { HeroFyPicker, HT, SERIF } from "@/components/finance/PageHero";
 import { useFinancialYear } from "@/lib/selectedFy";
 import { readActiveBusiness } from "@/lib/activeBusiness";
 import { getFinancialYear, fyClosed } from "@/lib/finance/fy";
@@ -96,12 +97,16 @@ export default function GSTPage() {
   const [summary, setSummary] = useState<GSTSummary | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [activeTab, setActiveTab] = useState<"dashboard" | "gstr1" | "computation" | "gstr3b">("dashboard");
+  const [activeTab, setActiveTab] = useState<"dashboard" | "gstr1" | "computation" | "gstr3b">("computation");
+  const [showPortal, setShowPortal] = useState(false);
+  const [portalTick, setPortalTick] = useState(0);
+  const [portal, setPortal] = useState<{ connected: boolean; until: string | null } | null>(null);
+  useEffect(() => { if (bizId) fetch(`/api/finance/gst-download?business_id=${bizId}`).then(r => r.json()).then(setPortal).catch(() => setPortal(null)); }, [bizId, portalTick, showPortal]);
   // Opened from a request like "prepare GSTR1 Oct 2026": ?tab=gstr1&month=2026-10
   useEffect(() => {
     const sp = new URLSearchParams(window.location.search);
     const t = sp.get("tab"), m = sp.get("month");
-    if (t === "gstr1" || t === "gstr3b" || t === "computation") setActiveTab(t);
+    if (t === "gstr1" || t === "gstr3b" || t === "computation" || t === "dashboard") setActiveTab(t);
     if (m && /^\d{4}-\d{2}$/.test(m)) setWantMonth(m);
   }, []);
 
@@ -141,40 +146,74 @@ export default function GSTPage() {
     <div style={{ minHeight: "100vh", background: "#F4EFE4", color: "#10241F", fontFamily: "'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif" }}>
       {(() => {
         const [y, m] = selectedMonth.split("-").map(Number);
-        const nxt = new Date(y, m, 1).toLocaleDateString("en-IN", { month: "short" });
+        const nx = new Date(y, m, 1);
+        const due = (d: number) => { const dt = new Date(nx.getFullYear(), nx.getMonth(), d); const left = Math.ceil((dt.getTime() - Date.now()) / 86400000); return { label: dt.toLocaleDateString("en-IN", { day: "numeric", month: "short" }), left }; };
+        const d1 = due(11), d3 = due(20);
+        const dueText = (x: { label: string; left: number }) => x.left < 0 ? `was due ${x.label}` : x.left === 0 ? "due today" : `due ${x.label} · ${x.left} day${x.left === 1 ? "" : "s"} left`;
+        const steps = [
+          { key: "computation" as const, n: "1", title: "Computation", sub: "Check every invoice, fix GSTIN & state, or upload your own sheet", fig: summary ? `₹${fmt(summary.taxable_sales ?? summary.total_sales)}` : "—", figSub: "taxable sales", tone: "" },
+          { key: "gstr1" as const, n: "2", title: "GSTR-1", sub: "Review, download JSON, upload & file on the portal", fig: dueText(d1), figSub: "outward supplies", tone: d1.left < 0 ? "bad" : d1.left <= 3 ? "warn" : "" },
+          { key: "gstr3b" as const, n: "3", title: "GSTR-3B", sub: "Pick ITC from 2B, add RCM, see the cash to pay", fig: summary ? `₹${fmt(summary.net_gst_payable)}` : "—", figSub: `net payable (books) · ${dueText(d3)}`, tone: d3.left < 0 ? "bad" : d3.left <= 3 ? "warn" : "" },
+        ];
         return (
-          <PageHero eyebrow={`Goods & services tax · ${monthLabel}`} title="GST returns, from your books"
-            sub={gstin ? `${bizName} · GSTIN ${gstin}` : undefined}
-            actions={<span style={{ display: "inline-flex", gap: 10, flexWrap: "wrap" }}><HeroFyPicker years={years} value={fy?.id ?? ""} onChange={setFy} /><select value={selectedMonth} onChange={e => setSelectedMonth(e.target.value)} aria-label="Return month"
-              style={{ height: 46, padding: "0 16px", borderRadius: 999, border: "1px solid rgba(255,255,255,0.28)", background: HT.green, color: "#FFFFFF", fontFamily: SERIF, fontSize: 15, cursor: "pointer" }}>
-              {monthOptions.map(mo => <option key={mo.value} value={mo.value}>{mo.label}</option>)}
-            </select></span>}
-            tiles={[
-              { label: "Taxable sales", sub: "As in GSTR-1 — every invoice that charged GST", value: summary ? `₹${fmt(summary.taxable_sales ?? summary.total_sales)}` : "—" },
-              { label: "Purchases", value: summary ? `₹${fmt(summary.total_purchases)}` : "—" },
-              ...(gstin ? [{ label: "Net GST payable", value: summary ? `₹${fmt(summary.net_gst_payable)}` : "—", tone: (summary && summary.net_gst_payable > 0 ? "bad" : "good") as "bad" | "good", sub: summary ? `Output ₹${fmt(summary.output_tax ?? 0)} − ITC ₹${fmt(summary.input_credit ?? 0)} on invoices${Math.abs(summary.other_tax_movement ?? 0) >= 1 ? ` · ₹${fmt(summary.other_tax_movement ?? 0)} moved on GST ledgers by journals, not counted` : ""} · GSTR-1 due 11 ${nxt}, 3B due 20 ${nxt}` : `GSTR-1 due 11 ${nxt} · GSTR-3B due 20 ${nxt}` }] : []),
-            ]}
-            side={gstin ? undefined : <>
-              <div style={{ fontSize: 17 }}><span style={{ color: HT.rose }}>●</span> GSTIN not set</div>
-              <ol style={{ margin: "8px 0 14px", paddingLeft: 20, fontSize: 14, color: "#D3DCD8", lineHeight: 1.6 }}><li>Add your GSTIN in Business details</li><li>Returns are prepared from posted invoices and bills</li></ol>
-              <HeroAction href="/finance/settings/business" primary>Add GSTIN →</HeroAction>
-            </>} />
+          <>
+            <header style={{ background: `linear-gradient(135deg, ${HT.green} 0%, #0E2A23 100%)`, color: "#FFFFFF", padding: "26px clamp(14px,3vw,28px) 22px" }}>
+              <div style={{ maxWidth: 1240, margin: "0 auto", display: "flex", gap: 16, alignItems: "flex-end", flexWrap: "wrap" }}>
+                <div style={{ flex: 1, minWidth: 260 }}>
+                  <div style={{ fontSize: 12, fontWeight: 800, letterSpacing: "0.16em", textTransform: "uppercase", color: HT.gold }}>GST returns · {monthLabel}</div>
+                  <h1 style={{ margin: "6px 0 4px", fontFamily: SERIF, fontWeight: 400, fontSize: "clamp(26px,3vw,36px)", lineHeight: 1.1 }}>{bizName || "Your business"}</h1>
+                  <div style={{ fontSize: 13.5, color: "#CFE0D8" }}>{gstin ? <>GSTIN <span style={{ fontFamily: "ui-monospace, monospace", letterSpacing: "0.04em" }}>{gstin}</span></> : <Link href="/finance/settings/business" style={{ color: HT.gold }}>Add your GSTIN →</Link>}</div>
+                </div>
+                <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
+                  <HeroFyPicker years={years} value={fy?.id ?? ""} onChange={setFy} />
+                  <select value={selectedMonth} onChange={e => setSelectedMonth(e.target.value)} aria-label="Return month"
+                    style={{ height: 44, padding: "0 16px", borderRadius: 999, border: "1px solid rgba(255,255,255,0.28)", background: HT.green, color: "#FFFFFF", fontFamily: SERIF, fontSize: 15, cursor: "pointer" }}>
+                    {monthOptions.map(mo => <option key={mo.value} value={mo.value}>{mo.label}</option>)}
+                  </select>
+                  {gstin && (
+                    <button onClick={() => setShowPortal(v => !v)} title="Connect to the GST portal with an OTP to download GSTR-2B and upload / file returns"
+                      style={{ height: 44, padding: "0 16px", borderRadius: 999, border: "1px solid rgba(255,255,255,0.28)", background: portal?.connected ? "rgba(143,217,182,0.16)" : "rgba(240,167,146,0.14)", color: "#FFFFFF", fontFamily: "inherit", fontSize: 14, cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 8 }}>
+                      <span style={{ width: 9, height: 9, borderRadius: 99, background: portal?.connected ? HT.mint : HT.rose }} />
+                      {portal?.connected ? `Portal connected${portal.until ? ` · till ${new Date(portal.until).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" })}` : ""}` : "Connect GST portal"}
+                    </button>
+                  )}
+                </div>
+              </div>
+            </header>
+
+            <div style={{ maxWidth: 1240, margin: "0 auto", padding: "22px clamp(14px,3vw,28px) 0" }}>
+              {showPortal && bizId && (
+                <div style={{ marginBottom: 16 }}>
+                  <GstPortalDownload bizId={bizId} onSaved={() => setPortalTick(t => t + 1)} />
+                </div>
+              )}
+              <nav aria-label="Return steps" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(230px,1fr))", gap: 10 }}>
+                {steps.map(s => {
+                  const on = activeTab === s.key;
+                  return (
+                    <button key={s.key} onClick={() => setActiveTab(s.key)} aria-current={on ? "step" : undefined}
+                      style={{ textAlign: "left", display: "flex", gap: 12, alignItems: "flex-start", padding: "14px 16px", borderRadius: 16, cursor: "pointer", fontFamily: SERIF,
+                        border: `1px solid ${on ? HT.green : HT.line}`, background: on ? HT.green : HT.paper, color: on ? "#FFFFFF" : HT.ink, boxShadow: on ? "0 14px 30px -20px rgba(16,36,31,.7)" : "none" }}>
+                      <span style={{ width: 30, height: 30, borderRadius: 99, display: "grid", placeItems: "center", fontWeight: 800, fontSize: 14, flex: "none", background: on ? HT.gold : "#EFE7D6", color: on ? "#10241F" : HT.goldInk }}>{s.n}</span>
+                      <span style={{ flex: 1, minWidth: 0 }}>
+                        <span style={{ display: "block", fontSize: 18 }}>{s.title}</span>
+                        <span style={{ display: "block", fontSize: 12.5, color: on ? "#CFE0D8" : HT.muted, lineHeight: 1.4 }}>{s.sub}</span>
+                        <span style={{ display: "block", marginTop: 8, fontSize: 15, fontVariantNumeric: "tabular-nums", color: on ? "#FFFFFF" : s.tone === "bad" ? "#B4321F" : s.tone === "warn" ? "#865C1B" : HT.ink }}>{s.fig}</span>
+                        <span style={{ display: "block", fontSize: 12, color: on ? "#CFE0D8" : s.tone === "bad" ? "#B4321F" : HT.muted }}>{s.figSub}</span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </nav>
+              <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 8 }}>
+                <button onClick={() => setActiveTab("dashboard")} style={{ border: "none", background: "none", color: activeTab === "dashboard" ? HT.green : HT.muted, fontWeight: activeTab === "dashboard" ? 800 : 400, cursor: "pointer", fontFamily: SERIF, fontSize: 14, textDecoration: "underline" }}>Tax summary from the books</button>
+              </div>
+            </div>
+          </>
         );
       })()}
 
-      <div style={{ maxWidth: 1240, margin: "0 auto", padding: "28px 28px 60px" }}>
-        <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", marginBottom: 18 }}>
-          {([
-            { key: "dashboard", label: "Tax summary" },
-            { key: "gstr1", label: "GSTR-1 · outward supplies" },
-            { key: "computation", label: "Computation" },
-            { key: "gstr3b", label: "GSTR-3B · summary return" },
-          ] as const).map(t => (
-            <button key={t.key} onClick={() => setActiveTab(t.key)} style={{ height: 42, padding: "0 18px", borderRadius: 999, border: `1px solid ${activeTab === t.key ? HT.green : HT.line}`, background: activeTab === t.key ? HT.green : HT.paper, color: activeTab === t.key ? "#FFFFFF" : HT.ink, fontFamily: SERIF, fontSize: 15, cursor: "pointer" }}>{t.label}</button>
-          ))}
-          <span style={{ flex: 1 }} />
-          <span style={{ fontSize: 14, color: HT.muted }}>{(() => { const [y, m] = selectedMonth.split("-").map(Number); const nx = new Date(y, m, 1).toLocaleDateString("en-IN", { month: "short" }); return `GSTR-1 due 11 ${nx} · GSTR-3B due 20 ${nx} (monthly)`; })()}</span>
-        </div>
+      <div style={{ maxWidth: 1240, margin: "0 auto", padding: "12px clamp(14px,3vw,28px) 60px" }}>
 
         {error && <div style={{ color: "#B4321F", background: "#FBECE8", padding: "1rem", borderRadius: 12, marginBottom: "1rem" }}>{error}</div>}
 

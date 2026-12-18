@@ -5,6 +5,7 @@ import { buildGstr1, GSTIN_RE, stateCode, STATE_CODES } from "@/lib/gstr1";
 import { docsFromTemplate, type TemplateRow } from "@/lib/gstr1Template";
 import { logAudit } from "@/lib/audit";
 import { fileToShelf, fyOfDate } from "@/lib/shelf";
+import { loadSavedTemplate } from "@/lib/gstr1TemplateStore";
 
 // GSTR-1 Computation tab.
 // POST {action:"override", business_id, journal_id, gstin?, pos?, include?} — corrects one entry for GSTR-1 (saved on
@@ -88,12 +89,7 @@ export async function POST(req: NextRequest) {
         await logAudit(sb, { businessId: bizId, actor: gate.user.id, action: "gstr1_template_saved", source: "gst", detail: { month, rows: rows.length } });
         return NextResponse.json({ ok: true, saved_at, ...result });
       }
-      const { data: it } = await sb.from("fw_fin_shelf_items").select("file_path,created_at").eq("business_id", bizId).eq("file_name", fileName).is("deleted_at", null).order("created_at", { ascending: false }).limit(1).maybeSingle();
-      if (!it) return NextResponse.json({ saved: null });
-      const { data: blob } = await sb.storage.from("shelf").download(it.file_path);
-      if (!blob) return NextResponse.json({ saved: null });
-      const s = JSON.parse(await blob.text()) as { rows: TemplateRow[]; hsn_by_rate?: Record<string, string>; saved_at?: string };
-      return NextResponse.json({ saved: { rows: s.rows, hsn_by_rate: s.hsn_by_rate ?? {}, saved_at: s.saved_at ?? it.created_at, ...build(s.rows, s.hsn_by_rate ?? {}) } });
+      return NextResponse.json({ saved: await loadSavedTemplate(sb, bizId, month) });
     }
     return NextResponse.json({ error: "Unknown action." }, { status: 400 });
   } catch (e) {
