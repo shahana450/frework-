@@ -9,7 +9,7 @@ export const templateFileName = (month: string) => `GSTR1-template-${month}.json
 export function buildFromTemplate(gstin: string, state: string | null, month: string, rows: TemplateRow[], hsn: Record<string, string>) {
   const { docs, problems } = docsFromTemplate(rows, month, state, hsn);
   const result = buildGstr1(gstin, state, month, docs);
-  for (const t of problems) result.issues.unshift({ level: "warn", text: t });
+  for (const t of problems) result.issues.unshift({ level: /outside/.test(t) ? "error" : "warn", text: t });
   return { ...result, fileName: `GSTR1_${gstin || "GSTIN"}_${month.slice(5, 7)}${month.slice(0, 4)}.json` };
 }
 

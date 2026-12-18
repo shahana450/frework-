@@ -251,6 +251,27 @@ export default function Gstr1Computation({ bizId, month, monthLabel }: { bizId: 
             <thead><tr>{["Section", "Docs", "Taxable", "IGST", "CGST", "SGST"].map((h, i) => <th key={h} style={{ ...th, textAlign: i > 1 ? "right" : "left" }}>{h}</th>)}</tr></thead>
             <tbody>{tpl.totals.map(t => <tr key={t.section}><td style={td}>{t.section}</td><td style={td}>{t.count}</td><td style={num}>{n2(t.taxable)}</td><td style={num}>{n2(t.igst)}</td><td style={num}>{n2(t.cgst)}</td><td style={num}>{n2(t.sgst)}</td></tr>)}</tbody>
           </table>
+          {tplRows && tplRows.some(x => x.section !== "B2C") && (
+            <details open style={{ background: "#FFFFFF", borderRadius: 10, border: `1px solid ${HT.line}` }}>
+              <summary style={{ cursor: "pointer", padding: "8px 12px", fontWeight: 700, fontSize: 13.5 }}>Invoices in your sheet · {tplRows.filter(x => x.section === "B2B").length} B2B rows{tplRows.some(x => x.section === "CN") ? ` · ${tplRows.filter(x => x.section === "CN").length} credit-note rows` : ""}</summary>
+              <div style={{ overflowX: "auto", maxHeight: 360 }}>
+                <table style={{ width: "100%", borderCollapse: "collapse" }}>
+                  <thead><tr>{["Section", "Invoice", "Customer", "GSTIN", "Date", "Rate", "Taxable", "IGST", "CGST", "SGST", "State", "HSN"].map((h, i) => <th key={h} style={{ ...th, textAlign: i >= 5 && i <= 9 ? "right" : "left" }}>{h}</th>)}</tr></thead>
+                  <tbody>{tplRows.filter(x => x.section !== "B2C").map((r, i) => (
+                    <tr key={i} style={{ background: r.date && r.date.slice(0, 7) !== month ? "#FBE3DE" : "#FFFFFF" }}>
+                      <td style={td}>{r.section}</td><td style={td}>{r.no}</td><td style={{ ...td, fontWeight: 700 }}>{r.party}</td>
+                      <td style={{ ...td, fontFamily: "ui-monospace, monospace", fontSize: 12.5, color: r.gstin && !GSTIN_RE.test(r.gstin) ? "#B4321F" : HT.ink }}>{r.gstin}</td>
+                      <td style={{ ...td, color: r.date && r.date.slice(0, 7) !== month ? "#B4321F" : HT.ink }}>{r.date ? dmy(r.date) : "—"}</td>
+                      <td style={num}>{r.rate}%</td><td style={{ ...num, fontWeight: 700 }}>{n2(Number(r.taxable))}</td>
+                      <td style={num}>{n2(Number(r.igst ?? 0))}</td><td style={num}>{n2(Number(r.cgst ?? 0))}</td><td style={num}>{n2(Number(r.sgst ?? 0))}</td>
+                      <td style={td}>{r.state}</td><td style={td}>{r.hsn || hsnRate[String(r.rate)] || "—"}</td>
+                    </tr>
+                  ))}</tbody>
+                </table>
+              </div>
+              {tplRows.some(r => r.date && r.date.slice(0, 7) !== month) && <div style={{ padding: "6px 12px", fontSize: 12.5, color: "#8A2A1A" }}>Rows in red are dated outside {monthLabel} — the portal rejects them in this month's return.</div>}
+            </details>
+          )}
           {tplRows && tplRows.some(x => !x.hsn) && (
             <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", fontSize: 13.5 }}>
               <b>HSN / SAC for rows without one:</b>

@@ -151,9 +151,9 @@ export default function GSTPage() {
         const d1 = due(11), d3 = due(20);
         const dueText = (x: { label: string; left: number }) => x.left < 0 ? `was due ${x.label}` : x.left === 0 ? "due today" : `due ${x.label} · ${x.left} day${x.left === 1 ? "" : "s"} left`;
         const steps = [
-          { key: "computation" as const, n: "1", title: "Computation", sub: "Check every invoice, fix GSTIN & state, or upload your own sheet", fig: summary ? `₹${fmt(summary.taxable_sales ?? summary.total_sales)}` : "—", figSub: "taxable sales", tone: "" },
+          { key: "computation" as const, n: "1", title: "Computation", sub: "Check every invoice, fix GSTIN & state, or upload your own sheet", fig: "Start here", figSub: "the figures GSTR-1 and 3B use", tone: "" },
           { key: "gstr1" as const, n: "2", title: "GSTR-1", sub: "Review, download JSON, upload & file on the portal", fig: dueText(d1), figSub: "outward supplies", tone: d1.left < 0 ? "bad" : d1.left <= 3 ? "warn" : "" },
-          { key: "gstr3b" as const, n: "3", title: "GSTR-3B", sub: "Pick ITC from 2B, add RCM, see the cash to pay", fig: summary ? `₹${fmt(summary.net_gst_payable)}` : "—", figSub: `net payable (books) · ${dueText(d3)}`, tone: d3.left < 0 ? "bad" : d3.left <= 3 ? "warn" : "" },
+          { key: "gstr3b" as const, n: "3", title: "GSTR-3B", sub: "Pick ITC from 2B, add RCM, see the cash to pay", fig: dueText(d3), figSub: "summary return & payment", tone: d3.left < 0 ? "bad" : d3.left <= 3 ? "warn" : "" },
         ];
         return (
           <>

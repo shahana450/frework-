@@ -56,7 +56,7 @@ export async function POST(req: NextRequest) {
       const gstin = String(biz?.gstin ?? "").toUpperCase();
       const { docs, problems } = docsFromTemplate(rows, month, biz?.state ?? null, b.hsn_by_rate ?? {});
       const result = buildGstr1(gstin, biz?.state ?? null, month, docs);
-      for (const t of problems) result.issues.unshift({ level: "warn", text: t });
+      for (const t of problems) result.issues.unshift({ level: /outside/.test(t) ? "error" : "warn", text: t });
       await logAudit(sb, { businessId: bizId, actor: gate.user.id, action: "gstr1_from_template", source: "gst", detail: { month, rows: rows.length } });
       return NextResponse.json({ ...result, fileName: `GSTR1_${gstin || "GSTIN"}_${month.slice(5, 7)}${month.slice(0, 4)}.json` });
     }
@@ -70,7 +70,7 @@ export async function POST(req: NextRequest) {
       const build = (rows: TemplateRow[], hsn: Record<string, string>) => {
         const { docs, problems } = docsFromTemplate(rows, month, biz?.state ?? null, hsn);
         const result = buildGstr1(gstin, biz?.state ?? null, month, docs);
-        for (const t of problems) result.issues.unshift({ level: "warn", text: t });
+        for (const t of problems) result.issues.unshift({ level: /outside/.test(t) ? "error" : "warn", text: t });
         return { ...result, fileName: `GSTR1_${gstin || "GSTIN"}_${month.slice(5, 7)}${month.slice(0, 4)}.json` };
       };
       if (b.action === "save_template") {
